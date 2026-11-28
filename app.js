@@ -1,5 +1,5 @@
 /* ---------- SÜRÜM VE HATA GÜNLÜĞÜ ---------- */
-const VER="27.3",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
+const VER="27.6",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
 function elogGet(){try{const a=JSON.parse(localStorage.getItem(ELK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
 function elog(k,m,w){try{const a=elogGet();a.push({t:Date.now(),k:k,m:String(m||"").slice(0,300),w:String(w||"").slice(0,200)});localStorage.setItem(ELK,JSON.stringify(a.slice(-20)))}catch(e){}}
 addEventListener("error",e=>{elog("hata",e.message,String(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno)});
@@ -1228,7 +1228,7 @@ function kInfo(s,c,Gn,N,pot){
 function tcard(s){
   const t=RT(s,s.my),gi=s.G?s.G.findIndex(g=>g.includes(s.my)):-1,tr=t.g>=85?1:t.g>=80?2:t.g>=75?3:0;
   const st3=[["HÜC",t.a],["ORT",t.o],["DEF",t.d]].map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
-  return `<div class="tcw"><div class="tc t${tr}"><div class="tcin">${tr?`<i class="foil"></i>`:""}<i class="gl"></i><div class="tt"><div class="ovr"><b data-cu>${t.g}</b><span>GENEL</span>${fl(t.c)}</div>${badge(s.my,92)}</div><div class="tcn">★ ${esc(t.n)}</div><div class="tcc">${CN[t.c][0]}</div><div class="st3">${st3}</div>${difHtml(s)}</div></div></div><div class="tcap">${gi>=0?gname(s,gi)+" · "+gInfo(s):"Kura bekleniyor"}</div>`}
+  return `<div class="tcw"><div class="tc t${tr}"><div class="tcin"><i class="foil"></i><i class="gl"></i><div class="tt"><div class="ovr"><b data-cu>${t.g}</b><span>GENEL</span>${fl(t.c)}</div>${badge(s.my,92)}</div><div class="tcn">★ ${esc(t.n)}</div><div class="tcc">${CN[t.c][0]}</div><div class="st3">${st3}</div>${difHtml(s)}</div></div></div><div class="tcap">${gi>=0?gname(s,gi)+" · "+gInfo(s):"Kura bekleniyor"}</div>`}
 function grpPts(s){const g=(s.mt||[]).filter(m=>m.rd=="Grup");return g.length?g.reduce((a,m)=>a+(m.gf>m.ga?3:m.gf==m.ga?1:0),0):""}
 const TEAM_COOLDOWN=9;
 function recentCooldownList(s){
@@ -1447,14 +1447,35 @@ function statView(s){
   }
   return nav+body}
 
-const cupSvg=on=>{const k=on?'fill="#e0b43a" stroke="#b8860b" stroke-width="1"':'fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="3 3"',hs=on?'stroke="#b8860b" stroke-width="3"':'stroke="var(--mut)" stroke-width="2" stroke-dasharray="3 3"';
-  return `<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M13 4h22v14c0 8-5 13-11 13S13 26 13 18z" ${k}/><path d="M13 8H6c0 8 4 12 8 13M35 8h7c0 8-4 12-8 13" fill="none" ${hs}/><rect x="21" y="31" width="6" height="9" ${k}/><rect x="14" y="40" width="20" height="5" rx="1" ${on?'fill="#8a5a24"':k}/><rect x="10" y="45" width="28" height="7" rx="1" ${on?'fill="#6b4220"':k}/>${on?'<path d="M17 8v10c0 4 2 7 4 8" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none"/>':""}</svg>`};
+const cupSvg=(on,kind,uid)=>{
+  if(!on){
+    return `<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M14 6h20v12c0 7.5-4.5 12-10 12.5C18.5 30 14 25.5 14 18z" fill="none" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="3 3"/><path d="M14 9H8c0 7 3.5 10.5 7 11.5M34 9h6c0 7-3.5 10.5-7 11.5" fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="3 3"/><rect x="21.5" y="30.5" width="5" height="9.5" fill="none" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="2.5 2.5"/><rect x="13" y="42" width="22" height="9" rx="1.5" fill="none" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="3 3"/></svg>`;
+  }
+  const k=kind||"cup",id=`cg_${k}_${uid||0}`;
+  if(k==="ucl"){
+    return `<svg viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#dbeafe"/><stop offset="76%" stop-color="#8cb4dc"/><stop offset="100%" stop-color="#4e6f94"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#090f1a"/></linearGradient></defs><path d="M16.5 11.5C6.5 4.5 4.2 19.5 11.2 25.2C14 27.4 16.8 27 18.2 25.4" fill="none" stroke="url(#${id})" stroke-width="3.2" stroke-linecap="round"/><path d="M31.5 11.5C41.5 4.5 43.8 19.5 36.8 25.2C34 27.4 31.2 27 29.8 25.4" fill="none" stroke="url(#${id})" stroke-width="3.2" stroke-linecap="round"/><path d="M15.5 7.5H32.5L30.6 22C29.8 28.2 27 31.8 24 32.6C21 31.8 18.2 28.2 17.4 22Z" fill="url(#${id})" stroke="#6489b3" stroke-width=".8"/><rect x="14.5" y="6" width="19" height="2.4" rx="1.2" fill="#f8fbff"/><path d="M21 32.4H27L28.2 40.5H19.8Z" fill="url(#${id})"/><rect x="14.5" y="40.5" width="19" height="4.2" rx="1.2" fill="url(#${id}b)" stroke="#60a5fa" stroke-opacity=".5" stroke-width=".7"/><rect x="11" y="44.7" width="26" height="6.8" rx="1.5" fill="url(#${id}b)" stroke="#93c5fd" stroke-opacity=".42" stroke-width=".8"/><rect x="18" y="46.8" width="12" height="2.4" rx=".8" fill="#dbeafe" fill-opacity=".68"/><path d="M19 10.5L19.9 21.5C20.3 25 21.4 27.5 22.8 29" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>`;
+  }
+  if(k==="uel"){
+    return `<svg viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="36%" stop-color="#fde68a"/><stop offset="72%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#9a4a0c"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2c1d12"/><stop offset="100%" stop-color="#110b07"/></linearGradient></defs><path d="M11.5 6.5H36.5L33.4 21.5C32 28 28 32.2 24 33.4C20 32.2 16 28 14.6 21.5Z" fill="url(#${id})" stroke="#b45309" stroke-width=".85"/><path d="M13 11.5H35" stroke="#fff7ed" stroke-opacity=".55" stroke-width="1.2"/><path d="M19.5 32.5H28.5L30.5 40.5H17.5Z" fill="url(#${id})" stroke="#92400e" stroke-width=".7"/><rect x="13.5" y="40.5" width="21" height="4.2" rx="1.2" fill="url(#${id}b)" stroke="#fb923c" stroke-opacity=".55" stroke-width=".75"/><rect x="10.5" y="44.7" width="27" height="6.8" rx="1.5" fill="url(#${id}b)" stroke="#f59e0b" stroke-opacity=".45" stroke-width=".8"/><rect x="17.5" y="46.8" width="13" height="2.4" rx=".8" fill="#fed7aa" fill-opacity=".65"/><path d="M16 9.5L18.2 22C19 25.8 20.6 28.4 22.3 29.8" stroke="#fff" stroke-opacity=".68" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
+  }
+  if(k==="uecl"){
+    return `<svg viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ecfdf5"/><stop offset="40%" stop-color="#a7f3d0"/><stop offset="75%" stop-color="#10b981"/><stop offset="100%" stop-color="#065f46"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d261d"/><stop offset="100%" stop-color="#06120e"/></linearGradient></defs><path d="M15 6.5H33C32.2 13 33.8 19.5 31 26C29.2 30 26.8 32 24 33C21.2 32 18.8 30 17 26C14.2 19.5 15.8 13 15 6.5Z" fill="url(#${id})" stroke="#059669" stroke-width=".85"/><path d="M20.2 8C19.6 15 19.8 22 21.6 29.5M24 7.5V31M27.8 8C28.4 15 28.2 22 26.4 29.5" stroke="#fff" stroke-opacity=".42" stroke-width="1.15" stroke-linecap="round" fill="none"/><path d="M20.8 32.8H27.2L28.5 40.5H19.5Z" fill="url(#${id})"/><rect x="14.5" y="40.5" width="19" height="4.2" rx="1.2" fill="url(#${id}b)" stroke="#34d399" stroke-opacity=".55" stroke-width=".75"/><rect x="11" y="44.7" width="26" height="6.8" rx="1.5" fill="url(#${id}b)" stroke="#10b981" stroke-opacity=".45" stroke-width=".8"/><rect x="18" y="46.8" width="12" height="2.4" rx=".8" fill="#a7f3d0" fill-opacity=".68"/></svg>`;
+  }
+  return `<svg viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbe6"/><stop offset="38%" stop-color="#f8d86c"/><stop offset="74%" stop-color="#d4a017"/><stop offset="100%" stop-color="#8a5e08"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#362413"/><stop offset="100%" stop-color="#170f07"/></linearGradient></defs><path d="M13.5 8.5H7.2C7.2 16 10.6 20 14.5 21M34.5 8.5H40.8C40.8 16 37.4 20 33.5 21" fill="none" stroke="url(#${id})" stroke-width="3" stroke-linecap="round"/><path d="M13 5.5H35V18C35 26 30 31.2 24 32C18 31.2 13 26 13 18Z" fill="url(#${id})" stroke="#a16c0b" stroke-width=".85"/><rect x="12" y="4.5" width="24" height="2.3" rx="1.1" fill="#fff7d6"/><path d="M20.8 31.8H27.2L28.5 40.2H19.5Z" fill="url(#${id})"/><rect x="14" y="40.2" width="20" height="4.5" rx="1.2" fill="url(#${id}b)" stroke="#e0b43a" stroke-opacity=".55" stroke-width=".75"/><rect x="10" y="44.7" width="28" height="6.8" rx="1.5" fill="url(#${id}b)" stroke="#d4a017" stroke-opacity=".45" stroke-width=".8"/><rect x="17.5" y="46.8" width="13" height="2.4" rx=".8" fill="#fbeaa8" fill-opacity=".68"/><path d="M17.2 9.5V18.5C17.2 22.8 19.2 26 21.5 27.6" stroke="#fff" stroke-opacity=".68" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
+};
 function vitrinCard(){
-  const ch=store.seasons.filter(x=>x.res&&x.res.st==7&&x.my!=null).reverse();
+  const ch=store.seasons.filter(x=>x.res&&x.res.st==7&&x.my!=null&&T[x.my]).reverse();
   const showCh=(st.vitall||ch.length<=3)?ch:ch.slice(0,3);
-  const its=showCh.map(x=>{const t=T[x.my],w=x.ts;return `<div class="it"><span class="cupw">${cupSvg(true)}</span><div class="plq"><b>${esc(x.name)}</b><span>${esc(t.n)}</span>${(w.w||w.d||w.l)?`<em>${w.w||0}G ${w.d||0}B ${w.l||0}M</em>`:""}</div></div>`});
+  const its=showCh.map((x,idx)=>{
+    const t=T[x.my],w=x.ts||{},ck=activeCupOf(x)||(isLg(x.cfg)?"lg":"cup");
+    const cTag=ck==="ucl"?"ŞL":ck==="uel"?"AL":ck==="uecl"?"KL":ck==="lg"?"LİG":"KUPA";
+    return `<button class="it vit-btn cup-${ck}" data-a="karne" data-id="${x.id}" aria-label="${esc(x.name)} şampiyonluk karnesini aç">`+
+      `<div class="cup-stage"><span class="cupw">${cupSvg(true,ck,idx)}</span><span class="cup-cr" aria-hidden="true">${badge(x.my,20)}</span></div>`+
+      `<div class="plq"><span class="plq-tag">${cTag}</span><b>${esc(x.name)}</b><span>${esc(t.n)}</span>${(w.w||w.d||w.l)?`<em>${w.w||0}G ${w.d||0}B ${w.l||0}M</em>`:""}</div>`+
+    `</button>`;
+  });
   const tot=Math.max(3,Math.ceil(its.length/3)*3);
-  while(its.length<tot)its.push(`<div class="it gh">${cupSvg(false)}<div class="plq"><span>Boş raf</span></div></div>`);
+  while(its.length<tot)its.push(`<div class="it gh"><span class="cupw">${cupSvg(false)}</span><div class="plq"><span>Boş raf</span></div></div>`);
   let rows="";for(let i=0;i<its.length;i+=3)rows+=`<div class="shelf pshelf">${its.slice(i,i+3).join("")}</div>`;
   const moreBtn=ch.length>3?`<div class="bar" style="margin:10px 0 0"><button class="btn pset-sec" data-a="vitall" style="width:100%">${st.vitall?"Sadece son 3 kupayı göster":"Tüm kupaları göster ("+ch.length+" kupa)"}</button></div>`:"";
   return psetCard("trophy","gold","Kupa Dolabı","Kariyer şampiyonluk vitrini",`${ch.length} kupa`,rows+moreBtn+(ch.length?"":`<div class="note" style="margin:8px 0 0">İlk şampiyonlukta kupa buraya dizilir.</div>`))}
@@ -2439,13 +2460,16 @@ function homeView(s){
     ey=ch?"ŞAMPİYONLUK SEZONU":"SEZON TAMAMLANDI";
     ttl=rlb(s.res,s.cfg,s.grk);
     txt=`${ts.w||0}G · ${ts.d||0}B · ${ts.l||0}M · ${ts.gf||0}/${ts.ga||0} gol`;
-    mid=`<div class="ph-head"><div class="ph-crest">${badge(s.my,48)}</div><div><div class="rs">${esc(ttl)}</div><div class="hn">${esc(txt)}</div></div></div>`;
+    const chCup=ch?((activeCupOf(s)||(isLg(s.cfg)?"lg":"cup"))):"";
+    mid=`<div class="ph-head"><div class="ph-crest">${badge(s.my,48)}</div><div class="ph-htxt"><div class="rs">${esc(ttl)}</div><div class="hn">${esc(txt)}</div></div>${chCup?`<span class="ph-chcup cup-${chCup}" aria-hidden="true">${cupSvg(true,chCup,"hero")}</span>`:""}</div>`;
     main=`<button class="btn p ph-cta" data-a="ns">${UICO.spark}<span>Yeni Sezon Başlat</span></button>`;
     sec=`<button class="btn ph-sec" data-a="karne" data-id="${s.id}">${UICO.trophy}<span>Karneyi Paylaş</span></button>`;
   }
+  const cupWm=!fin?activeCupOf(s):"";
+  const wmHtml=cupWm&&CUP_SVGS[cupWm]?`<span class="ph-wm" aria-hidden="true">${CUP_SVGS[cupWm]}</span>`:"";
   const topBar=`<div class="ph-top"><span class="ph-ey"><i class="ph-dot"></i>${esc(ey)}</span>${!fin?stkPill():""}</div>`;
   const acts=`<div class="ph-acts${sec?" two":""}">${main}${sec}</div>`;
-  h+=`<div class="big hero phero${fin&&s.res.st==7?" gold":""}"${opCol}>${topBar}${mid}${acts}</div>`;
+  h+=`<div class="big hero phero${fin&&s.res.st==7?" gold":""}${opCol?" has-vs":""}"${opCol}>${wmHtml}${topBar}${mid}${acts}</div>`;
   if(!s.lk)h+=PITCH_ART;h+=iosPwaRemind()+bkRemind();
   const fold=(id,ic,tone,ttl,sub,pill,bodyFn)=>{const op=!!(st.hm&&st.hm[id]);return `<div class="pfold ${tone}${op?" open":""}"><button class="acbtn${op?" open":""}" data-a="hm" data-k="${id}" aria-expanded="${op}"><span class="aci">${UICO[ic]}</span><span class="act"><b>${ttl}</b>${sub?`<small>${sub}</small>`:""}</span><span class="acr">${pill?`<span class="xfpill">${pill}</span>`:""}<span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${op?`<div class="acbody">${bodyFn()}</div>`:""}</div>`};
   if(has){
@@ -3003,11 +3027,30 @@ function fireworks(lv){if(rm())return;
 /* ---------- KONFETİ ---------- */
 function confetti(){if(rm())return;
   const d=document.createElement("div");d.className="cfx";d.setAttribute("aria-hidden","true");
-  const C=["#f8e08a","#d4a017","#0f9d6b","#ffffff","#e0b43a","#3ee6a8"];
-  d.innerHTML=rg(70).map(()=>`<i style="left:${Math.random()*100|0}%;background:${C[Math.random()*C.length|0]};animation-delay:${(Math.random()*.8).toFixed(2)}s;width:${6+Math.random()*6|0}px"></i>`).join("");
+  let ti=null,ck="";
+  try{
+    if(st.coopMode&&typeof coopState==="function"){
+      const cs=coopState();
+      if(cs&&cs.t){ck=activeCupOf(cs.t);ti=cs.t.res&&cs.t.res.ch!=null?cs.t.res.ch:(cs.role==="guest"?cs.gTi:cs.hTi)}
+    }else{
+      const s=cur();
+      if(s){ck=activeCupOf(s);ti=s.my}
+    }
+  }catch(e){}
+  const metal={ucl:["#eff6ff","#60a5fa"],uel:["#fde68a","#f97316"],uecl:["#a7f3d0","#34d399"]}[ck]||["#fbeaa8","#d4a017"];
+  const cb=ti!=null&&T[ti]?bspec(ti):null;
+  const C=[metal[0],metal[1],"#ffffff"];
+  if(cb&&cb.c1)C.push(cb.c1,cb.c1);
+  if(cb&&cb.c2)C.push(cb.c2);
+  else C.push("#3ee6a8","#f0c24b");
+  d.innerHTML=rg(76).map((_,k)=>{
+    const rib=k%3!==0,w=rib?(5+Math.random()*3|0):(8+Math.random()*3|0),h=rib?(14+Math.random()*8|0):w;
+    const dx=Math.round((Math.random()*2-1)*44),dur=(2.1+Math.random()*.85).toFixed(2);
+    return `<i style="left:${Math.random()*100|0}%;background:${C[Math.random()*C.length|0]};animation-delay:${(Math.random()*.85).toFixed(2)}s;animation-duration:${dur}s;width:${w}px;height:${h}px;--dx:${dx}px"></i>`;
+  }).join("");
   document.body.appendChild(d);
   try{navigator.vibrate&&navigator.vibrate([80,40,80,40,200])}catch(e){}
-  setTimeout(()=>d.remove(),3600)}
+  setTimeout(()=>d.remove(),3800)}
 
 /* ---------- REKORLAR ---------- */
 function recCard(){

@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v27.3) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v27.6) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -15,12 +15,12 @@ async function kuraCv(s){
   const G=s.G,gs=G[0].length,n=G.length,lg=isLg(s.cfg);
   const sim=ensureSim(s),hasTbl=(s.cfg.gs||lg||isUcl(s.cfg))&&(s._hasTbl!==undefined?!!s._hasTbl:((sim&&sim.w>0)||(s.mt||[]).some(m=>m.rd==="Grup")));
   if(isUcl(s.cfg)){
-    const W=1080,P=40,gap=20,cb=s.my!=null&&T[s.my]?bspec(s.my):null;
+    const W=1080,P=40,gap=20,cb=s.my!=null&&T[s.my]?bspec(s.my):null,pCup=typeof activeCupOf==="function"?activeCupOf(s):"";
     if(hasTbl){
       // 2-column 36-team UCL Broadcast Standings (1-18 left, 19-36 right)
       const cw=(W-2*P-gap)/2,rh=52,hh=64,ch=hh+18*rh+22,HH=184,H=HH+ch+124;
       const cv=mkCv(W,H),c=cv.getContext("2d");
-      dkBg(c,W,H,cb?cb.c1:"#38bdf8",cb?cb.c2:"#f0c24b",false);
+      dkBg(c,W,H,cb?cb.c1:"#38bdf8",cb?cb.c2:"#f0c24b",false,pCup);
       const maxW=s._maxW!==undefined?s._maxW:Math.max(sim.w||0,(s.mt||[]).filter(m=>m.rd==="Grup").length);
       drawPill(c,"ŞAMPİYONLAR LİGİ · LİG AŞAMASI",44,40,348,38,"rgba(56,189,248,.18)","rgba(56,189,248,.06)","rgba(56,189,248,.52)","#7dd3fc",19);
       c.font="700 48px "+NUMF;tx(c,fit(c,s.name.toLocaleUpperCase("tr")+" · PUAN DURUMU",610),44,114,48,"#f8fafc","left",700);
@@ -87,7 +87,7 @@ async function kuraCv(s){
     const myBoxH=sched.length?258:0,cw=(W-2*P-gap)/2,rh=44,hh=58,ch=hh+9*rh+16,HH=184;
     const potTop=HH+(myBoxH?myBoxH+20:0),H=potTop+2*ch+gap+96;
     const cv=mkCv(W,H),c=cv.getContext("2d");
-    dkBg(c,W,H,cb?cb.c1:"#38bdf8",cb?cb.c2:"#f0c24b",false);
+    dkBg(c,W,H,cb?cb.c1:"#38bdf8",cb?cb.c2:"#f0c24b",false,pCup);
     drawPill(c,"ŞAMPİYONLAR LİGİ KURASI",44,40,290,38,"rgba(56,189,248,.18)","rgba(56,189,248,.06)","rgba(56,189,248,.52)","#7dd3fc",19);
     c.font="700 48px "+NUMF;tx(c,fit(c,s.name.toLocaleUpperCase("tr")+" · 4 TORBA & 8 RAKİP",680),44,114,48,"#f8fafc","left",700);
     tx(c,s.date,W-44,66,24,"#94a3b8","right",600);
@@ -144,7 +144,7 @@ async function kuraCv(s){
     const cv=mkCv(Math.round(W*sc),Math.round(rawH*sc)),c=cv.getContext("2d");
     if(sc<1)c.scale(sc,sc);
     const cb=s.my!=null&&T[s.my]?bspec(s.my):null;
-    dkBg(c,W,rawH,cb?cb.c1:"#38bdf8",cb?cb.c2:"#f0c24b",false);
+    dkBg(c,W,rawH,cb?cb.c1:"#38bdf8",cb?cb.c2:"#f0c24b",false,pCup);
     const maxW=s._maxW!==undefined?s._maxW:Math.max(sim.w||0,(s.mt||[]).filter(m=>m.rd==="Grup").length);
     drawPill(c,lg?"LİG PUAN DURUMU":"PUAN DURUMU",44,40,lg?218:192,38,"rgba(240,194,75,.18)","rgba(240,194,75,.06)","rgba(240,194,75,.52)","#fbeaa8",20);
     c.font="700 50px "+NUMF;tx(c,fit(c,s.name.toLocaleUpperCase("tr")+(lg?" · LİG TABLOSU":" · GRUPLAR"),580),44,114,50,"#f8fafc","left",700);
@@ -219,7 +219,7 @@ async function kuraCv(s){
   const rows=Math.ceil(n/cols),HH=184,H=HH+rows*ch+(rows-1)*gap+96;
   const cv=mkCv(W,H),c=cv.getContext("2d");
   const cb=s.my!=null&&T[s.my]?bspec(s.my):null;
-  dkBg(c,W,H,cb?cb.c1:"#38bdf8",cb?cb.c2:"#f0c24b",false);
+  dkBg(c,W,H,cb?cb.c1:"#38bdf8",cb?cb.c2:"#f0c24b",false,pCup);
 
   // Header cleanly positioned above y=154 divider
   drawPill(c,lg?"LİG TABLOSU":"KURA SONUCU",44,40,176,38,"rgba(240,194,75,.16)","rgba(240,194,75,.06)","rgba(240,194,75,.48)","#fbeaa8",20);
@@ -255,38 +255,111 @@ async function kuraCv(s){
   }));
   drawPosterFooter(c,W,H,s.name.toLocaleUpperCase("tr")+" · "+s.P.length+" TAKIM");
   return cv}
-function dkBg(c,W,H,col1,col2,isGold){
+let _grainCv=null;
+function posterGrain(c,W,H){
+  try{
+    if(!_grainCv){
+      const gc=document.createElement("canvas");
+      gc.width=64;gc.height=64;
+      const gx=gc.getContext("2d");
+      if(gx){
+        const img=gx.createImageData(64,64),d=img.data;
+        let sd=1337;
+        for(let i=0;i<d.length;i+=4){
+          sd=(Math.imul(sd,1664525)+1013904223)>>>0;
+          const v=sd>>>24;
+          if(v>216){d[i]=255;d[i+1]=255;d[i+2]=255;d[i+3]=7}
+          else if(v<38){d[i]=0;d[i+1]=0;d[i+2]=0;d[i+3]=6}
+          else d[i+3]=0;
+        }
+        gx.putImageData(img,0,0);
+        _grainCv=gc;
+      }
+    }
+    if(_grainCv){
+      const pat=c.createPattern(_grainCv,"repeat");
+      if(pat){c.save();c.fillStyle=pat;c.fillRect(0,0,W,H);c.restore()}
+    }
+  }catch(e){}
+}
+function dkBg(c,W,H,col1,col2,isGold,cup){
+  const ck=cup==="ucl"||cup==="uel"||cup==="uecl"?cup:"";
+  const pal={
+    ucl:{b0:"#03081a",b1:"#071436",b2:"#020714",a1:"#60a5fa",a2:"#dbeafe",mid:"#eff6ff",d1:"rgba(96,165,250,.55)",d2:"rgba(219,234,254,.85)"},
+    uel:{b0:"#0c0805",b1:"#18100a",b2:"#070504",a1:"#f97316",a2:"#fde68a",mid:"#fff7ed",d1:"rgba(249,115,22,.55)",d2:"rgba(253,230,138,.85)"},
+    uecl:{b0:"#030f0a",b1:"#071f15",b2:"#020a07",a1:"#10b981",a2:"#a7f3d0",mid:"#ecfdf5",d1:"rgba(16,185,129,.55)",d2:"rgba(167,243,208,.85)"}
+  }[ck]||null;
   const bg=c.createLinearGradient(0,0,0,H);
-  bg.addColorStop(0,"#050a12");bg.addColorStop(.45,"#091423");bg.addColorStop(1,"#04080f");
+  bg.addColorStop(0,pal?pal.b0:"#050a12");
+  bg.addColorStop(.45,pal?pal.b1:"#091423");
+  bg.addColorStop(1,pal?pal.b2:"#04080f");
   c.fillStyle=bg;c.fillRect(0,0,W,H);
-  // Subtle diagonal stadium light beams
+  // Tournament-specific architectural light motif
   c.save();
-  for(let x=-200;x<W+200;x+=120){
-    c.fillStyle="rgba(255,255,255,.012)";
-    c.beginPath();c.moveTo(x,0);c.lineTo(x+52,0);c.lineTo(x-160,H);c.lineTo(x-212,H);c.closePath();c.fill();
+  if(ck==="ucl"){
+    const sx=W-148,sy=128;
+    c.strokeStyle="rgba(147,197,253,.055)";c.lineWidth=2;
+    c.beginPath();c.arc(sx,sy,118,0,Math.PI*2);c.stroke();
+    c.beginPath();c.arc(sx,sy,74,0,Math.PI*2);c.stroke();
+    c.beginPath();
+    for(let k=0;k<8;k++){
+      const ang=k*Math.PI/4;
+      c.moveTo(sx+Math.cos(ang)*28,sy+Math.sin(ang)*28);
+      c.lineTo(sx+Math.cos(ang)*118,sy+Math.sin(ang)*118);
+    }
+    c.stroke();
+  }else if(ck==="uel"){
+    for(let x=-120;x<W+240;x+=140){
+      c.fillStyle="rgba(251,146,60,.024)";
+      c.beginPath();c.moveTo(x,0);c.lineTo(x+38,0);c.lineTo(x-190,H);c.lineTo(x-228,H);c.closePath();c.fill();
+    }
+  }else if(ck==="uecl"){
+    for(let x=48;x<W;x+=96){
+      c.fillStyle="rgba(52,211,153,.020)";
+      c.fillRect(x,0,28,H);
+    }
+  }else{
+    for(let x=-200;x<W+200;x+=120){
+      c.fillStyle="rgba(255,255,255,.012)";
+      c.beginPath();c.moveTo(x,0);c.lineTo(x+52,0);c.lineTo(x-160,H);c.lineTo(x-212,H);c.closePath();c.fill();
+    }
   }
   c.restore();
-  // Ambient dual-club spotlights
-  const cA=isGold?"#f0c24b":(col1||"#38bdf8"),cB=isGold?"#d4a017":(col2||"#f0c24b");
+  // Ambient dual-club spotlights (+ tournament horizon tint)
+  const cA=isGold?"#f0c24b":(col1||(pal?pal.a1:"#38bdf8")),cB=isGold?"#d4a017":(col2||(pal?pal.a2:"#f0c24b"));
   c.save();c.globalAlpha=isGold?.26:.24;
   const g1=c.createRadialGradient(W*.14,120,10,W*.14,120,620);g1.addColorStop(0,cA);g1.addColorStop(1,"transparent");
   c.fillStyle=g1;c.fillRect(0,0,W,780);
   c.globalAlpha=isGold?.22:.20;
   const g2=c.createRadialGradient(W*.86,140,10,W*.86,140,600);g2.addColorStop(0,cB);g2.addColorStop(1,"transparent");
   c.fillStyle=g2;c.fillRect(0,0,W,780);
+  if(pal){
+    c.globalAlpha=.14;
+    const g3=c.createRadialGradient(W*.5,H*.94,20,W*.5,H*.94,W*.65);
+    g3.addColorStop(0,pal.a1);g3.addColorStop(1,"transparent");
+    c.fillStyle=g3;c.fillRect(0,H*.45,W,H*.55);
+  }
   c.restore();
   // Faint architectural pitch geometry watermark
-  c.save();c.strokeStyle="rgba(255,255,255,.032)";c.lineWidth=2;
+  c.save();c.strokeStyle="rgba(255,255,255,.030)";c.lineWidth=2;
   c.beginPath();c.arc(W/2,360,190,0,Math.PI*2);c.stroke();
   c.beginPath();c.arc(W/2,360,8,0,Math.PI*2);c.stroke();
   c.beginPath();c.moveTo(40,360);c.lineTo(W-40,360);c.stroke();
   c.restore();
+  // Anti-banding matte print micro-grain
+  posterGrain(c,W,H);
   // Top metallic rim + header divider
   const topRim=c.createLinearGradient(0,0,W,0);
-  topRim.addColorStop(0,cA);topRim.addColorStop(.5,"#fbeaa8");topRim.addColorStop(1,cB);
+  topRim.addColorStop(0,pal&&!isGold?pal.a1:cA);
+  topRim.addColorStop(.5,isGold?"#fbeaa8":(pal?pal.mid:"#fbeaa8"));
+  topRim.addColorStop(1,pal&&!isGold?pal.a2:cB);
   c.fillStyle=topRim;c.fillRect(0,0,W,6);
   const gl=c.createLinearGradient(44,0,W-44,0);
-  gl.addColorStop(0,"transparent");gl.addColorStop(.15,"rgba(240,194,75,.55)");gl.addColorStop(.5,"rgba(251,234,168,.85)");gl.addColorStop(.85,"rgba(240,194,75,.55)");gl.addColorStop(1,"transparent");
+  gl.addColorStop(0,"transparent");
+  gl.addColorStop(.15,isGold?"rgba(240,194,75,.55)":(pal?pal.d1:"rgba(240,194,75,.55)"));
+  gl.addColorStop(.5,isGold?"rgba(251,234,168,.85)":(pal?pal.d2:"rgba(251,234,168,.85)"));
+  gl.addColorStop(.85,isGold?"rgba(240,194,75,.55)":(pal?pal.d1:"rgba(240,194,75,.55)"));
+  gl.addColorStop(1,"transparent");
   c.fillStyle=gl;c.fillRect(44,154,W-88,2);
 }
 function glassBox(c,x,y,w,h,r,strokeCol,topTint){
@@ -372,7 +445,7 @@ async function karneCv(x,p,targetCv){p=p==null?1:p;const cu=n=>Math.round(n*p);
   H=Math.max(1240,H+84);
   const cv=targetCv||mkCv(W,H);if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
   const c=cv.getContext("2d");c.clearRect(0,0,W,H);
-  dkBg(c,W,H,cb.c1,cb.c2,champ);
+  dkBg(c,W,H,cb.c1,cb.c2,champ,typeof activeCupOf==="function"?activeCupOf(x):"");
 
   // Header
   drawPill(c,champ?"🏆 ŞAMPİYONLUK KARNESİ":"SEZON KARNESİ",48,40,champ?268:198,38,"rgba(240,194,75,.18)","rgba(240,194,75,.06)","rgba(240,194,75,.52)","#fbeaa8",20);
@@ -557,7 +630,8 @@ async function totsCv(s){
   if(typeof preloadLogos==="function")await preloadLogos([].concat(xi.F||[],xi.M||[],xi.D||[],xi.K||[]).map(p=>p.ti));
   const W=1080,H=1460,cv=mkCv(W,H),c=cv.getContext("2d");
   const cb=s.my!=null&&T[s.my]?bspec(s.my):null,champ=!!((s.res&&(s.res.st===7||s.res.hSt===7||s.res.gSt===7))||(s._out&&s._out.done&&(s._out.ch===s.my||s._out.ch===s._gTi)));
-  dkBg(c,W,H,cb?cb.c1:"#3ee6a8",cb?cb.c2:"#f0c24b",champ);
+  const pCup=typeof activeCupOf==="function"?activeCupOf(s):"";
+  dkBg(c,W,H,cb?cb.c1:"#3ee6a8",cb?cb.c2:"#f0c24b",champ,pCup);
 
   // Header
   drawPill(c,"TURNUVANIN EN İYİ 11'İ",48,42,272,38,"rgba(240,194,75,.18)","rgba(240,194,75,.06)","rgba(240,194,75,.52)","#fbeaa8",20);
@@ -573,10 +647,10 @@ async function totsCv(s){
   const pg=c.createLinearGradient(0,py,0,py+ph);
   pg.addColorStop(0,"#062a1b");pg.addColorStop(.5,"#0d462d");pg.addColorStop(1,"#06291a");
   c.fillStyle=pg;c.fillRect(px,py,pw,ph);
-  // Subtle vertical grass bands
-  for(let sx=px;sx<px+pw;sx+=124){
-    c.fillStyle="rgba(255,255,255,.022)";
-    c.fillRect(sx,py,62,ph);
+  // Horizontal stadium mowing bands (broadcast camera perspective)
+  for(let sy=py;sy<py+ph;sy+=118){
+    c.fillStyle="rgba(255,255,255,.026)";
+    c.fillRect(px,sy,pw,59);
   }
   // Ambient vignette & soft center light
   const vig=c.createRadialGradient(px+pw/2,py+ph*.45,120,px+pw/2,py+ph*.5,pw*.72);
@@ -598,7 +672,8 @@ async function totsCv(s){
   poly([[134,416],[226,416],[232,452],[128,452]]);
   c.beginPath();c.moveTo(mapX(148),mapY(370));c.quadraticCurveTo(mapX(180),mapY(350),mapX(212),mapY(370));c.stroke();
   c.restore();
-  c.save();c.lineWidth=2;c.strokeStyle="rgba(62,230,168,.34)";rr(c,px,py,pw,ph,28);c.stroke();c.restore();
+  const pRim=pCup==="ucl"?"rgba(96,165,250,.44)":pCup==="uel"?"rgba(251,146,60,.44)":"rgba(62,230,168,.40)";
+  c.save();c.lineWidth=2;c.strokeStyle=pRim;rr(c,px,py,pw,ph,28);c.stroke();c.restore();
 
   const mvpP=totsFindMvp(xi);
   const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
@@ -698,7 +773,7 @@ async function koCv(s){
   if(sc<1)c.scale(sc,sc);
   const refTi=champTi!=null?champTi:(s.my!=null&&T[s.my]?s.my:null);
   const cb=refTi!=null?bspec(refTi):null,isMyChamp=!!(champTi!=null&&(champTi===s.my||(s._gTi!=null&&champTi===s._gTi)));
-  dkBg(c,W,H,cb?cb.c1:"#38bdf8",champTi!=null?"#f0c24b":(cb?cb.c2:"#f0c24b"),isMyChamp);
+  dkBg(c,W,H,cb?cb.c1:"#38bdf8",champTi!=null?"#f0c24b":(cb?cb.c2:"#f0c24b"),isMyChamp,typeof activeCupOf==="function"?activeCupOf(s):"");
 
   // Subtle architectural dot grid over bracket stage
   c.save();
@@ -964,7 +1039,7 @@ async function karneDnaCv(x){
   if(typeof preloadLogos==="function"&&x&&x.my!=null)await preloadLogos([x.my]);
   const t=RT(x,x.my),W=1080,H=1420,cb=bspec(x.my),champ=x.res&&x.res.st==7;
   const cv=mkCv(W,H),c=cv.getContext("2d");
-  dkBg(c,W,H,cb.c1,cb.c2,champ);
+  dkBg(c,W,H,cb.c1,cb.c2,champ,typeof activeCupOf==="function"?activeCupOf(x):"");
 
   // Header
   drawPill(c,"MENAJER KİMLİĞİ · SAYFA 2/2",48,42,304,38,"rgba(240,194,75,.18)","rgba(240,194,75,.06)","rgba(240,194,75,.52)","#fbeaa8",20);
@@ -1347,7 +1422,7 @@ async function macCv(q){const x=q.x,m=q.m,r=mres(m),oi=m.opp!=null&&T[m.opp]?m.o
   const W=1080,H=616+(stBoxH?stBoxH+24:0)+(ch?ch+24:0)+104+80;
   const cv=mkCv(W,H),c=cv.getContext("2d");
   try{await document.fonts.load('700 30px "FC Sayi"')}catch(e){}
-  dkBg(c,W,H,cHome,cAway,false);
+  dkBg(c,W,H,cHome,cAway,false,typeof activeCupOf==="function"?activeCupOf(x):"");
 
   // Header
   const rdDisp=m.rd==="Grup"?(isUcl(x.cfg)?"Lig Aşaması":isLg(x.cfg)?"Lig":"Grup"):m.rd;

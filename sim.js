@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — 4 Katmanlı Gerçekçi Simülasyon, Puan Tablosu ve Eleme Ağacı Motoru (sim.js · v27.3) */
+/* FC 27 Grup Ligi — 4 Katmanlı Gerçekçi Simülasyon, Puan Tablosu ve Eleme Ağacı Motoru (sim.js · v27.6) */
 /* ---------- AŞAMA 1, 2 & 3: HAFTALIK SİMÜLASYON, ELEME AĞACI (BRACKET), GOL KRALLIĞI VE TURNUVA BİTİŞİ ---------- */
 const SIM_MODES=[[0,"Gerçekçi","Güç farkı ve gerçek futbol skorları (1-0, 2-1, 1-1 ağırlıklı)"],[1,"Dengeli","Standart güç ve günlük form dengesi"],[2,"Sürprizli","Yüksek şans faktörü, kupa sürprizlerine açık"]];
 
@@ -1161,7 +1161,9 @@ function koTreeHtml(s,ko,RDs){
         tmRow(p?p.t1:null,p?p.g1:null,w1,done&&!w1)+
         tmRow(p?p.t2:null,p?p.g2:null,w2,done&&!w2)+
         meta+`</div>`;
-      return `<div class="bkt-slot${isFirst?" fst":""}${isLast?" lst":""}${sideCls}${armCls}">${node}${!isLast&&!isStraight?`<i class="bkt-arm" aria-hidden="true"></i>`:""}</div>`;
+      const ckFin=isLast?((typeof activeCupOf==="function"?activeCupOf(s):"")||"cup"):"";
+      const slotInner=isLast&&typeof cupSvg==="function"?`<div class="bkt-finw"><div class="bkt-crown cup-${ckFin}" aria-hidden="true">${cupSvg(true,ckFin,"bkt")}</div>${node}</div>`:node;
+      return `<div class="bkt-slot${isFirst?" fst":""}${isLast?" lst":""}${sideCls}${armCls}">${slotInner}${!isLast&&!isStraight?`<i class="bkt-arm" aria-hidden="true"></i>`:""}</div>`;
     }).join("");
     const colDone=doneCnt>=expCnt&&expCnt>0;
     return `<div class="bkt-col${isLast?" fin":""}${colDone?" cdone":""}"><div class="bkt-chd"><span class="bkt-cpill">${isLast?uiIco("trophy"):""}${esc(rd)}<em>${doneCnt}/${expCnt}</em></span></div><div class="bkt-colb">${slots}</div></div>`;

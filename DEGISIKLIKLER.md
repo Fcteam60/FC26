@@ -1,3 +1,25 @@
+## v27.6 (2026-11-29) — LTS Final Mikro Düzeltmeler (25/25 Temiz Duman Testi)
+- **`tests/smoke.mjs` `setView()` Kapsamlı Kontrolü:** Eski `?activeCupOf(s)` metin araması `homeView(s)` içindeki turnuva filigranıyla çakışıyordu; kontrol doğrudan `setView()` gövdesine daraltılarak duman testi **25/25** yeşil duruma getirildi.
+- **`vitrinCard()` Savunmacı `T[x.my]` Koruması (`app.js`):** Şampiyonluk vitrini filtresine `&& T[x.my]` eklenerek elle düzenlenmiş veya bozuk yedeklerde sınır dışı takım indeksi koruması tamamlandı.
+- **Kısa Eleme Ağacı Final Kupa Boşluğu (`style.css`):** `.bkt-col.fin .bkt-colb` için `min-height: 256px` yapılarak 2–4 takımlı Direkt Eleme finallerinde `.bkt-crown` kupa silüetinin `Final` başlığıyla çakışması engellendi.
+
+## v27.5 (2026-11-29) — Sanat Yönetimi Finali (Turnuva İmzalı & Mikro Grenli Posterler, Final Zirvesi Kupası, Kulüp Konfetisi & Yatay Çim)
+- **Turnuva İmzalı & Mikro Grenli 1080px Posterler (`posters.js` `dkBg`, `posterGrain`, `totsCv`):**
+  - `kuraCv`, `karneCv`, `karneDnaCv`, `totsCv`, `koCv` ve `macCv` posterleri aktif kupaya özel yayın kimliği kazandı: **ŞL** (safir gece + geometrik yıldız halkası + platin şerit), **Avrupa Ligi** (obsidyen + kehribar ışık kırılması), **Konferans Ligi** (çam-zümrüt + dikey ışık sütunları).
+  - Tüm posterlere tek seferlik önbelleklenen `64×64` deterministik mat baskı mikro greni (`posterGrain`) eklenerek OLED ekranlardaki koyu gradyan şeritlenmesi giderildi.
+  - `totsCv` posterindeki saha şeritleri dikeyden yatay stadyum biçimine çevrildi ve saha çerçevesi aktif kupa rengine bağlandı.
+- **Eleme Ağacı Final Zirvesi & Şampiyonluk Koreografisi (`sim.js` `koTreeHtml`, `app.js` `confetti`/`homeView`, `style.css`):**
+  - Eleme ağacı Final kutusunun tam üzerine bağlantı çizgisi eksenini bozmayan (`position: absolute`, `0 px` kayma) aktif turnuvanın kupa silüeti (`.bkt-crown`) yerleştirildi.
+  - Şampiyonluk kutlama konfetisi (`confetti()`) artık sabit renkler yerine şampiyon kulübün forma renkleri (`c1`, `c2`) + kazanılan kupanın metaliyle şerit/kare karışımı ve yatay süzülme (`--dx`) ile yağar.
+  - Şampiyonluk sonrası altın `phero.gold` kartında kulüp armasının karşısına koyu obsidyen kupa madalyonu (`.ph-chcup`) eklendi.
+- **Yatay Çimli & Turnuva Uyumlu Saha (`style.css` `.tots-pitch`):** TOTS ve İlk 11 sahalarında çim şeritleri gerçek yayın kamera açısına uygun yatay (`180deg`) hâle getirildi, dış çerçeve ve üst stadyum ışığı `var(--ac)` ile turnuva temasına bağlandı.
+
+## v27.4 (2026-11-29) — LTS Final Görsel Kimlik Cilası (+0 KB Harici Görsel, 0 Veri/Mantık Riski)
+- **Kupa Dolabı — Müze Vitrini (`app.js` `cupSvg`/`vitrinCard`, `style.css`):** 4 özgün, çok katmanlı metalik kupa silüeti tasarlandı: **Şampiyonlar Ligi** (Platin Koca Kulaklı + safir ışık), **Avrupa Ligi** (kulpsuz gümüş-kehribar kadeh + amber ışık), **Konferans Ligi** (zümrüt çizgili uzun kupa + zümrüt ışık) ve **Puan Ligi / Klasik Kupa** (24K kraliyet altını). Her kupanın kaidesine şampiyon kulübün arması (`.cup-cr`), plaketine turnuva rozeti (`ŞL`/`AL`/`KL`/`LİG`) eklendi; kupaya dokununca o sezonun Karne posteri açılır.
+- **Ana Ekran Maç Günü Sahnesi (`app.js` `homeView`, `style.css`):** Maç günü hero kartının üst kenarına iki kulüp rengini birleştiren ince yayın ışığı şeridi (`.has-vs::after`), arka köşeye %6,5 saydam aktif turnuva filigranı (`.ph-wm`) ve `.ph-vs` karşılaşma sahnesine çift yönlü kulüp ışığı + dikey saha çizgisi eklendi.
+- **≤74 GEN "Challenger Obsidian-Bronze" Kartı (`app.js` `tcard`, `style.css`):** Mat beyaz-yeşil `t0` kartı yerine koyu dumanlı obsidyen-bronz metalik yüzey, fırçalanmış antik bronz çerçeve, hafif `.foil` ışık geçişi ve koyu armalar için parlak halo gölgesi uygulandı; ana ekrandaki `.tmini.t0` GEN rozetiyle bütünleştirildi.
+- **Armalı PWA Açılış & Saf CSS Stadyum Projektör Işığı (`index.html`, `style.css`):** Açılış iskeletine nefes alan armalı marka bloğu (`.boot-brand`) eklendi; Puan Ligi ve klasik turnuvalar için `:not([data-cup])` altında aktif renk paletine uyumlu çift açılı saf CSS stadyum projektör ışığı (koyu + açık tema destekli, `reduced-motion` uyumlu) tanımlandı.
+
 ## v27.3 (2026-11-28) — LTS (Uzun Ömür) Final Paketi: 5 Sessiz Uzun Vadeli Risk Kapatıldı
 - **Gerçek Eski Sezon Budaması (`sim.js` `pruneSimDetails`):** Sezon bitişinde (`finishTournament` ve manuel `fin`) yalnızca yeni biten sezon yerine son 6 biten sezonun dışına düşen tüm eski sezonlar otomatik taranır; henüz budanmamış olanların `sc`/`as`/`mom` özetleri güvenceye alınıp maç içi golcü dizileri temizlenerek 50–100 sezonluk depolama/yedek büyümesi kontrol altına alındı.
 - **`remap()` ŞL `t2: null` Koruması (`app.js` `remap`):** İleride kulüp havuzu güncellendiğinde Şampiyonlar Ligi Play-Off sürecinde rakibi henüz belli olmayan (`t2: null`) Son 16 eşleşmelerinin silinmesi engellendi; yalnızca yeni listede bulunamayan kulüp içeren eşleşmeler elenir.
