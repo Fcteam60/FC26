@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v28.2) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v28.3) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -14,8 +14,9 @@ async function kuraCv(s){
   if(typeof preloadLogos==="function"&&s&&s.G)await preloadLogos(s.G.flat());
   const G=s.G,gs=G[0].length,n=G.length,lg=isLg(s.cfg);
   const sim=ensureSim(s),hasTbl=(s.cfg.gs||lg||isUcl(s.cfg))&&(s._hasTbl!==undefined?!!s._hasTbl:((sim&&sim.w>0)||(s.mt||[]).some(m=>m.rd==="Grup")));
+  const pCup=typeof activeCupOf==="function"?activeCupOf(s):"";
   if(isUcl(s.cfg)){
-    const W=1080,P=40,gap=20,cb=s.my!=null&&T[s.my]?bspec(s.my):null,pCup=typeof activeCupOf==="function"?activeCupOf(s):"";
+    const W=1080,P=40,gap=20,cb=s.my!=null&&T[s.my]?bspec(s.my):null;
     if(hasTbl){
       // 2-column 36-team UCL Broadcast Standings (1-18 left, 19-36 right)
       const cw=(W-2*P-gap)/2,rh=52,hh=64,ch=hh+18*rh+22,HH=184,H=HH+ch+124;
@@ -2087,11 +2088,11 @@ async function matchdayCv(q){
     }
     return star?{n:star.n,sub:`${star.p} · ${star.o} GEN`}:{n:"—",sub:""};
   };
-  const kA=pickKeyPl(me),kB=pickKeyPl(opp),hh=h2h(opp);
+  const kA=pickKeyPl(me),kB=pickKeyPl(opp),h2hD=h2h(opp);
   const kh=Math.max(186,H-y-82);
   glassBox(c,44,y,992,kh,24,"rgba(240,194,75,.28)");
   tx(c,"KİLİT YILDIZLAR & REKABET",74,y+40,24,"#f0c24b","left",700);
-  const hhTxt=hh?`H2H: ${hh.o.w}G ${hh.o.d}B ${hh.o.l}M · SON ${hh.last.gf}–${hh.last.ga}`:"İLK KARŞILAŞMA";
+  const hhTxt=h2hD?`H2H: ${h2hD.o.w}G ${h2hD.o.d}B ${h2hD.o.l}M · SON ${h2hD.last.gf}–${h2hD.last.ga}`:"İLK KARŞILAŞMA";
   drawPill(c,hhTxt,660,y+21,346,34,"rgba(255,255,255,.08)",null,"rgba(240,194,75,.40)","#fbeaa8",17);
   c.font="700 34px "+NUMF;
   tx(c,"★ "+fit(c,kA.n,420),74,y+108,34,"#3ee6a8","left",700);

@@ -1,3 +1,8 @@
+## v28.3 (2026-11-29) — Acil Düzeltme: `posters.js` Sözdizimi & Kapsam Hatası Giderildi
+- **`matchdayCv()` Çift `const hh` Sözdizimi Hatası Giderildi (`posters.js`):** `matchdayCv` içinde hem hero yüksekliği hem H2H verisi için aynı blokta `const hh` tanımlanması Safari/WebKit’te `posters.js`’in yüklenmesini engelleyerek `Can't find variable: clrImg` (kapatma butonlarının kilitlenmesi) ve `Can't find variable: mkImg` (posterlerin açılmaması) hatasına yol açıyordu; ikinci değişken `h2hD` olarak düzeltildi.
+- **`kuraCv()` `pCup` Blok Kapsamı Düzeltildi (`posters.js`):** Yalnızca ŞL bloğu içinde tanımlı kalan `pCup` değişkeni fonksiyon üst kapsamına alınarak ŞL dışı kura/puan durumu posterlerindeki `ReferenceError` önlendi.
+- **Kapatma Butonu & `Escape` Koruması (`app.js`):** `data-a="no"` ve `Escape` kapatıcılarına `typeof clrImg === "function"` koruması eklendi; `Escape` artık önce üstteki modalı (`#dlg`), sonra maç girişini (`#qs`) kapatır.
+
 ## v28.2 (2026-11-29) — Ultimate LTS Final: 5 Kenar-Durum Kapatıldı (Sıfır Pürüz)
 - **Hafta Hafta Sıra Yarışı (`analytics.js` `rankRaceCard`):** Grafik sınırı yalnızca tüm takımların eşit maç oynadığı tamamlanmış haftalarla (`sim.w || 0`) sınırlandı; simülasyon öncesi yarım haftadaki yapay sıra sıçraması giderildi.
 - **iOS Poster Paylaşımı (`app.js` `a=="shimg"`):** `navigator.share({files:[f]})` çağrısından `title` alanı kaldırılarak iOS Dosyalara Kaydet akışında PNG yanına fazladan `.txt` dosyası üretilmesi önlendi.
