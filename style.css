@@ -5972,7 +5972,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --gsh-hi:0 14px 36px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.13);
 }
 :root[data-cup="ucl"]{
-  --cup-img:url("bg-ucl.jpg?v=28.3");
+  --cup-img:url("bg-ucl.jpg?v=28.6");
   --cup-scrim:linear-gradient(180deg,rgba(4,10,28,.50) 0%,rgba(5,13,34,.34) 34%,rgba(5,12,32,.36) 72%,rgba(3,8,22,.64) 100%);
   --bg:#050c20;--bg2:#050c20;
   --card:rgba(8,17,40,.78);--gcard:rgba(8,17,40,.78);
@@ -5986,7 +5986,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --hi:rgba(147,197,253,.09);--hi2:rgba(147,197,253,.045);
 }
 :root[data-cup="uel"]{
-  --cup-img:url("bg-uel.jpg?v=28.3");
+  --cup-img:url("bg-uel.jpg?v=28.6");
   --cup-scrim:linear-gradient(180deg,rgba(16,13,9,.52) 0%,rgba(19,15,10,.36) 36%,rgba(22,12,6,.36) 72%,rgba(12,6,3,.64) 100%);
   --bg:#130f0a;--bg2:#130f0a;
   --card:rgba(24,18,12,.79);--gcard:rgba(24,18,12,.79);
@@ -6000,7 +6000,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --hi:rgba(253,186,116,.085);--hi2:rgba(253,186,116,.04);
 }
 :root[data-cup="uecl"]{
-  --cup-img:url("bg-uecl.jpg?v=28.3");
+  --cup-img:url("bg-uecl.jpg?v=28.6");
   --cup-scrim:linear-gradient(180deg,rgba(4,12,9,.48) 0%,rgba(5,17,12,.34) 36%,rgba(5,19,14,.36) 72%,rgba(3,12,9,.62) 100%);
   --bg:#05110d;--bg2:#05110d;
   --card:rgba(7,21,16,.79);--gcard:rgba(7,21,16,.79);
@@ -6757,9 +6757,12 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
 
 /* 3) xG vs xGA Dağılım Matrisi (.sc-*) */
 .sc-pt{cursor:pointer;outline:none}
+.sc-bg{fill:rgba(2,8,16,.28)}
+:root[data-theme="light"] .sc-bg{fill:rgba(15,28,22,.045)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]):not([data-cup]) .sc-bg{fill:rgba(15,28,22,.045)}}
 .sc-qdef{fill:#38bdf8}
 :root[data-theme="light"] .sc-qdef{fill:#0284c7}
-@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) .sc-qdef{fill:#0284c7}}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]):not([data-cup]) .sc-qdef{fill:#0284c7}}
 .sc-read{margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--hi);border:1px solid color-mix(in srgb,var(--gbd) 70%,transparent);font-size:11.5px;text-align:center}
 .sc-read.act{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:left;color:var(--tx)}
 .sc-read.act b{font-family:var(--num);font-size:14.5px}
@@ -6884,3 +6887,203 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
 .sbst,.xr-pill,.mc-cell,.px-row,.mc-wrow{
   border-color:color-mix(in srgb,var(--gbd) 66%,transparent);
 }
+
+/* ==========================================================================
+   v28.5 (Flagship Broadcast Visual Polish — 5 Hedefli Yükseltme):
+   1) Collector's Foil Kulüp Kartları (t1 Altın-Obsidyen, t2 Platin-Titanyum, t3 Bakır-Obsidyen)
+   2) Ana Ekran Kariyer Kıyas 3-Sütunlu Telemetri Kartı (.pace-*)
+   3) Mevki Dağılımı 2-Sütunlu Broadcast İçgörü Kartları (.px-grid, .px-card)
+   4) xG vs. xGA Matrisi 4-Kadran Özeti & Zengin Maç Detay Kartı (.sc-qgrid, .sc-detail)
+   5) Düello Eşitlik Satırı Dengesi (.dl-trow.tie / .tie0)
+   ========================================================================== */
+
+/* 1) Collector's Foil Kulüp Kartları (.tcw .tc.t1/t2/t3 + yıldızlar + gömülü stat yuvaları) */
+.tcw{filter:drop-shadow(0 14px 26px rgba(0,0,0,.46))}
+.tcw .tc.t1{
+  background:linear-gradient(155deg,#fff3c4 0%,#d4a017 45%,#7c5705 78%,#f3d16c 100%);
+  color:#fff8dc;
+}
+.tcw .t1>.tcin{
+  background:
+    radial-gradient(ellipse 95% 50% at 50% 10%,rgba(248,214,104,.34),transparent 66%),
+    radial-gradient(ellipse 80% 45% at 80% 24%,color-mix(in srgb,var(--club1,#f0c24b) 20%,transparent),transparent 68%),
+    linear-gradient(164deg,#382908 0%,#1f1706 52%,#100c03 100%);
+}
+.tcw .tc.t2{
+  background:linear-gradient(155deg,#f1f5f9 0%,#94a3b8 46%,#475569 78%,#dbeafe 100%);
+  color:#f8fafc;
+}
+.tcw .t2>.tcin{
+  background:
+    radial-gradient(ellipse 95% 50% at 50% 10%,rgba(226,232,240,.24),transparent 66%),
+    radial-gradient(ellipse 85% 48% at 82% 24%,color-mix(in srgb,var(--club1,#38bdf8) 26%,transparent),transparent 68%),
+    linear-gradient(164deg,#263244 0%,#141c29 52%,#0b1019 100%);
+}
+.tcw .tc.t3{
+  background:linear-gradient(155deg,#f5cba7 0%,#b87338 46%,#5c3412 78%,#dfa06c 100%);
+  color:#fdf2e9;
+}
+.tcw .t3>.tcin{
+  background:
+    radial-gradient(ellipse 95% 50% at 50% 10%,rgba(235,168,108,.26),transparent 66%),
+    radial-gradient(ellipse 80% 46% at 80% 24%,color-mix(in srgb,var(--club1,#d97706) 20%,transparent),transparent 68%),
+    linear-gradient(164deg,#332114 0%,#1d130c 52%,#110b07 100%);
+}
+.tcw .t1>.tcin::before,.tcw .t2>.tcin::before,.tcw .t3>.tcin::before{
+  background:
+    radial-gradient(circle at 50% 46%,transparent 40px,rgba(255,255,255,.075) 41px,rgba(255,255,255,.075) 43px,transparent 44px),
+    linear-gradient(0deg,transparent calc(46% - 1px),rgba(255,255,255,.06) calc(46% - 1px),rgba(255,255,255,.06) calc(46% + 1px),transparent calc(46% + 1px));
+}
+.tcw .tc.t1 .ovr b{color:#fbeaa8;text-shadow:0 3px 14px rgba(240,194,75,.38)}
+.tcw .tc.t2 .ovr b{color:#f8fafc;text-shadow:0 3px 14px rgba(148,163,184,.34)}
+.tcw .tc.t3 .ovr b{color:#f5d3ae;text-shadow:0 3px 14px rgba(203,140,82,.34)}
+.tcw .tc.t1 .ovr span,.tcw .tc.t1 .tcc{color:#e6cb7a;opacity:.92}
+.tcw .tc.t2 .ovr span,.tcw .tc.t2 .tcc{color:#cbd5e1;opacity:.88}
+.tcw .tc.t3 .ovr span,.tcw .tc.t3 .tcc{color:#e2b890;opacity:.90}
+.tcw .tc .bd-img{filter:drop-shadow(0 0 12px rgba(255,255,255,.18)) drop-shadow(0 6px 14px rgba(0,0,0,.62))}
+.tcw .tc .tcn{text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.tcw .tc .st3{
+  border-top:1px solid rgba(255,255,255,.14);padding-top:9px;gap:6px;
+}
+.tcw .tc .st3>div{
+  border-left:0!important;padding:5px 2px 4px;border-radius:9px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);
+}
+.tcw .tc .st3 b{font-size:25px}
+.tcw .tc .st3 span{font-size:11px;opacity:.76}
+.tcw .tc .dif{
+  margin-top:8px;padding:3px 10px;border-radius:99px;
+  background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.12);
+  font-size:11.5px;gap:6px;
+}
+.tcw .tc .dif>span:first-child{opacity:.75}
+.dif .stars i{font-style:normal}
+.dif .stars i.on{color:#f0c24b;text-shadow:0 0 6px rgba(240,194,75,.45)}
+.dif .stars i.off{opacity:.35}
+.tcw .t1 .foil,.tcw .t2 .foil,.tcw .t3 .foil{opacity:.38}
+.tmini.ptmini.t2 .ptm-ovr{
+  background:linear-gradient(145deg,#334155,#0f172a);
+  border-color:rgba(203,213,225,.48);
+}
+.tmini.ptmini.t2 .ptm-ovr b{color:#f8fafc}
+.tmini.ptmini.t2 .ptm-ovr span{color:#cbd5e1}
+
+/* 2) Ana Ekran Kariyer Kıyas Telemetri Kartı (.pace-*) */
+.card.pglass.pace-strip{margin-top:10px;padding:12px 13px}
+.pace-hd{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.pace-ic{
+  width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+  color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,transparent);
+  border:1px solid color-mix(in srgb,var(--ac) 34%,transparent);
+}
+.pace-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pace-ht{flex:1;min-width:0}
+.pace-ht b{display:block;font-family:var(--num);font-size:18px;line-height:1.05;color:var(--tx)}
+.pace-ht small{display:block;font-size:11px;color:var(--mut);margin-top:1px}
+.pace-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:9px}
+.pace-k{
+  padding:8px 6px 7px;border-radius:12px;text-align:center;min-width:0;
+  background:var(--hi);border:1px solid color-mix(in srgb,var(--gbd) 72%,transparent);
+  border-top:2px solid var(--mut);
+}
+.pace-k.pos{border-top-color:var(--ok);background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 11%,transparent),var(--hi) 62%)}
+.pace-k.neg{border-top-color:var(--wr);background:linear-gradient(180deg,color-mix(in srgb,var(--wr) 10%,transparent),var(--hi) 62%)}
+.pace-k span{display:block;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--mut)}
+.pace-k b{display:block;font-family:var(--num);font-size:22px;line-height:1.1;margin:3px 0 3px;color:var(--tx)}
+.pace-d{
+  display:inline-block;font-style:normal;font-family:var(--num);font-size:11px;font-weight:700;
+  padding:1px 7px;border-radius:99px;background:rgba(148,163,184,.14);color:var(--mut);
+}
+.pace-d.pos{color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.pace-d.neg{color:var(--wr);background:color-mix(in srgb,var(--wr) 16%,transparent)}
+.pace-k small{display:block;font-size:10px;color:var(--mut);margin-top:3px;opacity:.82}
+.pace-msg{
+  font-size:12px;line-height:1.4;color:var(--tx);opacity:.9;
+  padding:7px 10px;border-radius:10px;background:color-mix(in srgb,var(--hi) 75%,transparent);
+  border:1px solid color-mix(in srgb,var(--gbd) 60%,transparent);
+}
+
+/* 3) Mevki Dağılımı 2-Sütunlu Broadcast İçgörü Kartları (.px-grid, .px-card) */
+.px-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  margin-top:12px;padding-top:11px;border-top:1px dashed var(--bd);
+}
+.px-grid.one{grid-template-columns:1fr}
+.px-card{
+  position:relative;display:flex;flex-direction:column;gap:5px;width:100%;min-width:0;
+  padding:10px 10px 9px;border-radius:13px;text-align:left;font:inherit;color:var(--tx);
+  background:var(--hi);border:1px solid color-mix(in srgb,var(--gbd) 76%,transparent);
+  border-top:2px solid var(--mut);
+}
+.px-card.pos{border-top-color:var(--ok);background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 11%,transparent),var(--hi) 58%)}
+.px-card.neg{border-top-color:var(--wr);background:linear-gradient(180deg,color-mix(in srgb,var(--wr) 11%,transparent),var(--hi) 58%)}
+.px-card.neu{border-top-color:var(--gold);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 10%,transparent),var(--hi) 58%)}
+.px-card.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .15s}
+.px-card.tap:active{transform:scale(.97)}
+.px-top{display:flex;align-items:center;gap:5px}
+.px-ic{width:15px;height:15px;display:inline-grid;place-items:center;color:var(--mut);flex:0 0 auto}
+.px-card.pos .px-ic{color:var(--ok)}.px-card.neg .px-ic{color:var(--wr)}.px-card.neu .px-ic{color:var(--gold)}
+.px-ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.px-top .px-lbl{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-arr{font-size:15px;font-weight:700;color:var(--mut);line-height:1}
+.px-main{display:flex;align-items:baseline;justify-content:space-between;gap:5px;min-width:0}
+.px-main b{font-family:var(--num);font-size:21px;line-height:1.05;color:var(--tx)}
+.px-main b.px-nm{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-main b.pos{color:var(--ok)}.px-main b.neg{color:var(--wr)}.px-main b.neu{color:var(--gold)}
+.px-tag{
+  flex:0 0 auto;font-size:10px;font-weight:700;padding:1.5px 6px;border-radius:99px;
+  background:rgba(148,163,184,.14);color:var(--mut);
+}
+.px-tag.pos{color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.px-tag.neg{color:var(--wr);background:color-mix(in srgb,var(--wr) 16%,transparent)}
+.px-tag.neu{color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.px-sub{font-size:11px;line-height:1.3;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 4) xG vs. xGA Matrisi 4-Kadran Özeti & Maç Detay Kartı (.sc-qgrid, .sc-detail) */
+.sc-qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.sc-qi{
+  padding:6px 8px;border-radius:10px;background:var(--hi);
+  border:1px solid color-mix(in srgb,var(--gbd) 66%,transparent);border-left:3px solid var(--mut);
+}
+.sc-qi.pos{border-left-color:var(--ok)}.sc-qi.sky{border-left-color:#38bdf8}.sc-qi.gld{border-left-color:var(--gold)}.sc-qi.neg{border-left-color:var(--wr)}
+.sc-qi b{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;color:var(--tx)}
+.sc-qi b em{font-style:normal;font-family:var(--num);font-size:12.5px;color:var(--mut)}
+.sc-qi.pos b em{color:var(--ok)}.sc-qi.sky b em{color:#38bdf8}.sc-qi.gld b em{color:var(--gold)}.sc-qi.neg b em{color:var(--wr)}
+.sc-qi span{display:block;font-size:10.5px;color:var(--mut);margin-top:1px}
+.sc-leg{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:3px;font-size:11px}
+.sc-read.note{display:flex;flex-direction:column;gap:2px}
+.sc-detail{
+  margin-top:9px;padding:10px 11px;border-radius:13px;
+  background:var(--hi);border:1px solid color-mix(in srgb,var(--ac) 34%,var(--gbd));
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+.sc-dtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sc-dmeta{font-size:11px;font-weight:700;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-dq{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:rgba(148,163,184,.16);color:var(--tx)}
+.sc-dq.pos{color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.sc-dq.sky{color:#38bdf8;background:rgba(56,189,248,.16)}
+.sc-dq.gld{color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.sc-dq.neg{color:var(--wr);background:color-mix(in srgb,var(--wr) 16%,transparent)}
+.sc-dvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-bottom:8px}
+.sc-dtm{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px}
+.sc-dtm.op{justify-content:flex-end;text-align:right}
+.sc-dtm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--tx)}
+.sc-dsc{
+  font-family:var(--num);font-size:17px;font-weight:700;padding:2px 10px;border-radius:9px;
+  background:rgba(148,163,184,.18);color:var(--tx);border:1px solid var(--gbd);white-space:nowrap;
+}
+.sc-dsc.w{background:color-mix(in srgb,var(--ok) 18%,transparent);border-color:color-mix(in srgb,var(--ok) 44%,transparent);color:var(--ok)}
+.sc-dsc.l{background:color-mix(in srgb,var(--wr) 18%,transparent);border-color:color-mix(in srgb,var(--wr) 44%,transparent);color:var(--wr)}
+.sc-dftr{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding-top:7px;border-top:1px dashed var(--bd);font-size:11.5px;color:var(--mut);
+}
+.sc-dftr b{font-family:var(--num);font-size:13px;color:var(--tx)}
+.sc-dftr em{font-style:normal;font-weight:700}.sc-dftr em.pos{color:var(--ok)}.sc-dftr em.neg{color:var(--wr)}
+.sc-go{min-height:26px;padding:2px 9px;font-size:11px;font-weight:700}
+
+/* 5) Düello Eşitlik Satırı Dengesi (.dl-trow.tie & .tie0) */
+.dl-trow.tie .dl-tv{color:var(--tx);opacity:.88}
+.dl-trow.tie .dl-tbL i{background:linear-gradient(90deg,rgba(16,185,129,.35),rgba(16,185,129,.65));box-shadow:none}
+.dl-trow.tie .dl-tbR i{background:linear-gradient(90deg,rgba(232,190,84,.65),rgba(217,119,6,.35));box-shadow:none}
+.dl-trow.tie0 .dl-tbL i,.dl-trow.tie0 .dl-tbR i{background:rgba(148,163,184,.36)!important;box-shadow:none}

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FC 27 Grup Ligi — Flagship Broadcast Menajer Düellosu (duel.js · v28.3)
+   FC 27 Grup Ligi — Flagship Broadcast Menajer Düellosu (duel.js · v28.6)
    - Obsidian Broadcast Arena, 4 sekmeli Düello Stüdyosu (Genel · Sezonlar · Takımlar · DNA & xG)
    - Sıfır harici SDK: Firebase Realtime Database REST API + çevrimdışı IndexedDB uyumu
    - Canlı Sezon İnceleme (Puan Durumu, Maçlar, Eleme, Sezon DNA) & Yedek Manuel Kıyas Kodu
@@ -112,9 +112,12 @@ function duelModeStats(mode){
   const xpAvgD=xpL.length?Math.round(xpTotD/xpL.length*100)/100:null;
   const xpUp=xpL.filter(o=>o.d>0).length;
 
+  const eloEntries=S.flatMap(x=>(x.mt||[]).map(m=>({m,x})));
+  const eloObj=typeof calcCareerElo==="function"?calcCareerElo(eloEntries):null;
+  const elo=eloObj&&eloObj.n>=1?eloObj.cur:null,peakElo=eloObj&&eloObj.n>=1?eloObj.peak:null;
   const actN=S.filter(x=>x.res||(x.mt&&x.mt.length)||(x.ts&&((x.ts.w||0)+(x.ts.d||0)+(x.ts.l||0)))).length;
   return{
-    car:{n:actN,finN:d.finN,ch:d.ch,chRate,fin:d.fin,pod:d.pod,w:d.t.w||0,d:d.t.d||0,l:d.t.l||0,gf,ga,gd,m:totM,wr,ppm,gpm,gapm,csPct,maxW:mtAll.length?maxW:null},
+    car:{n:actN,finN:d.finN,ch:d.ch,chRate,fin:d.fin,pod:d.pod,w:d.t.w||0,d:d.t.d||0,l:d.t.l||0,gf,ga,gd,m:totM,wr,ppm,gpm,gapm,csPct,maxW:mtAll.length?maxW:null,elo,peakElo},
     xp:{n:xpL.length,avgG:xpAvgG,totD:xpTotD,avgD:xpAvgD,up:xpUp},
     star:d.ga?{n:d.ga.n,v:d.ga.v,g:d.g?d.g.v:null,gn:d.g?d.g.n:""}:null
   };
@@ -397,7 +400,9 @@ function duelPickMode(p,mode){
     gpm:m>0?c.gpm:null,
     gapm:m>0?c.gapm:null,
     csPct:c.csPct!=null?c.csPct:null,
-    maxW:c.maxW!=null?c.maxW:null
+    maxW:c.maxW!=null?c.maxW:null,
+    elo:c.elo!=null?c.elo:null,
+    peakElo:c.peakElo!=null?c.peakElo:null
   });
   const x=p.xp||{n:0};
   const normXp={n:x.n||0,avgG:x.n?x.avgG:null,totD:x.totD||0,avgD:x.n?x.avgD:null,up:x.up||0};
@@ -592,14 +597,18 @@ function duelRadarSvg(me,opp){
 }
 
 // Negatif / null / 0-maç korumalı bar genişliği ve kazanan hesabı
-function duelBarCalc(v1,v2,lowerBetter){
+function duelBarCalc(v1,v2,lowerBetter,f1,f2){
   const h1=v1!=null&&Number.isFinite(+v1),h2=v2!=null&&Number.isFinite(+v2);
-  if(!h1&&!h2)return{p1:0,p2:0,w1:false,w2:false};
-  if(!h1)return{p1:0,p2:65,w1:false,w2:false};
-  if(!h2)return{p1:65,p2:0,w1:false,w2:false};
+  if(!h1&&!h2)return{p1:0,p2:0,w1:false,w2:false,tie:true};
+  if(!h1)return{p1:0,p2:65,w1:false,w2:false,tie:false};
+  if(!h2)return{p1:65,p2:0,w1:false,w2:false,tie:false};
   const n1=+v1,n2=+v2;
+  const dispTie=f1!=null&&f2!=null&&String(f1).trim()!=="—"&&String(f1).trim()===String(f2).trim();
+  if(n1===n2||dispTie){
+    const z=(n1===0&&n2===0);
+    return{p1:z?10:52,p2:z?10:52,w1:false,w2:false,tie:true,zero:z};
+  }
   const w1=lowerBetter?(n1<n2):(n1>n2),w2=lowerBetter?(n2<n1):(n2>n1);
-  if(n1===n2)return{p1:n1===0?14:55,p2:n2===0?14:55,w1:false,w2:false};
   if(n1<0||n2<0){
     const a=lowerBetter?-n1:n1,b=lowerBetter?-n2:n2;
     if(a>0&&b<=0)return{p1:100,p2:10,w1,w2};
@@ -621,9 +630,9 @@ function duelBarCalc(v1,v2,lowerBetter){
 
 // Flagship Telemetri Kıyaslama Satırı (neutral=true: bağlam bilgisi, kazanan puanı/vurgusu yok)
 function duelCompareRow(label,v1,v2,fmt1,fmt2,lowerBetter,neutral){
-  const b=duelBarCalc(v1,v2,lowerBetter);
+  const b=duelBarCalc(v1,v2,lowerBetter,fmt1,fmt2);
   const w1=!neutral&&b.w1,w2=!neutral&&b.w2;
-  return `<div class="dl-trow${neutral?" neu":(w1?" w1":w2?" w2":"")}">`+
+  return `<div class="dl-trow${neutral?" neu":(w1?" w1":w2?" w2":b.zero?" tie tie0":b.tie?" tie":"")}">`+
     `<div class="dl-ttop">`+
       `<span class="dl-tv me${w1?" win":""}">${w1?`<i class="dl-wdot me"></i>`:""}<b>${fmt1}</b></span>`+
       `<span class="dl-tlbl">${label}</span>`+
@@ -675,11 +684,12 @@ function duelCareerCriteria(me,opp,mode){
   const c1=m1.car,c2=m2.car;
   const pctF=v=>v==null?"—":"%"+Math.round(v);
   const fxF=v=>v==null?"—":fx(v);
-  const dFmt=v=>v==null?"—":(v>0?"+":"")+fx(v);
+  const dFmt=v=>v==null?"—":(Math.abs(+v)<0.05?"0,0":(+v>0?"+":"")+fx(v));
   const rows=[
     {grp:"cup",lbl:"Şampiyonluk",v1:c1.n?c1.ch:null,v2:c2.n?c2.ch:null,f1:c1.n?String(c1.ch):"—",f2:c2.n?String(c2.ch):"—",low:false,neu:false},
     {grp:"cup",lbl:"Kupa Oranı",v1:c1.chRate,v2:c2.chRate,f1:pctF(c1.chRate),f2:pctF(c2.chRate),low:false,neu:false},
     {grp:"cup",lbl:mode=="lg"?"İlk 2":"Final / İlk 2",v1:c1.n?c1.fin:null,v2:c2.n?c2.fin:null,f1:c1.n?String(c1.fin):"—",f2:c2.n?String(c2.fin):"—",low:false,neu:false},
+    {grp:"perf",lbl:"Menajer Elo Puanı",v1:c1.elo,v2:c2.elo,f1:c1.elo!=null?String(c1.elo):"—",f2:c2.elo!=null?String(c2.elo):"—",low:false,neu:false},
     {grp:"perf",lbl:"Galibiyet Oranı",v1:c1.wr,v2:c2.wr,f1:pctF(c1.wr),f2:pctF(c2.wr),low:false,neu:false},
     {grp:"perf",lbl:"Maç Başı Puan",v1:c1.ppm,v2:c2.ppm,f1:fxF(c1.ppm),f2:fxF(c2.ppm),low:false,neu:false},
     {grp:"perf",lbl:"Atılan Gol / Maç",v1:c1.gpm,v2:c2.gpm,f1:fxF(c1.gpm),f2:fxF(c2.gpm),low:false,neu:false},
@@ -692,7 +702,7 @@ function duelCareerCriteria(me,opp,mode){
   let s1=0,s2=0;
   rows.forEach(r=>{
     if(r.neu)return;
-    const b=duelBarCalc(r.v1,r.v2,r.low);
+    const b=duelBarCalc(r.v1,r.v2,r.low,r.f1,r.f2);
     if(b.w1)s1++;else if(b.w2)s2++;
   });
   return{rows,s1,s2,m1,m2,c1,c2};
@@ -702,7 +712,7 @@ function duelCareerCriteria(me,opp,mode){
 function duelSeasonCriteria(s1,s2){
   const pctF=v=>v==null?"—":"%"+Math.round(v);
   const fxF=v=>v==null?"—":fx(v);
-  const sgnF=v=>v==null?"—":(v>0?"+"+fx(v):v<0?"−"+fx(Math.abs(v)):fx(0));
+  const sgnF=v=>v==null?"—":(Math.abs(+v)<0.05?"0,0":(+v>0?"+"+fx(v):"−"+fx(Math.abs(v))));
   const gdpm1=s1.m?Math.round((s1.gf-s1.ga)/s1.m*100)/100:null;
   const gdpm2=s2.m?Math.round((s2.gf-s2.ga)/s2.m*100)/100:null;
   const rows=[
@@ -725,7 +735,7 @@ function duelSeasonCriteria(s1,s2){
   let sc1=0,sc2=0;
   rows.forEach(r=>{
     if(r.neu)return;
-    const b=duelBarCalc(r.v1,r.v2,r.low);
+    const b=duelBarCalc(r.v1,r.v2,r.low,r.f1,r.f2);
     if(b.w1)sc1++;else if(b.w2)sc2++;
   });
   return{rows,sc1,sc2};
@@ -829,7 +839,7 @@ function duelClubStudio(me,opp,mode){
   const m1=duelPickMode(me,mode),m2=duelPickMode(opp,mode);
   const ca=duelClubAnalytics(me,opp,mode);
   const modeLbl=mode=="cup"?"Kupa":mode=="lg"?"Lig":"Tüm Sezonlar";
-  const fxF=v=>v==null?"—":fx(v),pctF=v=>v==null?"—":"%"+Math.round(v),dFmt=v=>v==null?"—":(v>0?"+":"")+fx(v),sgnI=v=>v>0?"+"+v:v<0?"−"+Math.abs(v):"0";
+  const fxF=v=>v==null?"—":fx(v),pctF=v=>v==null?"—":"%"+Math.round(v),dFmt=v=>v==null?"—":(Math.abs(+v)<0.05?"0,0":(+v>0?"+":"")+fx(v)),sgnI=v=>v>0?"+"+v:v<0?"−"+Math.abs(v):"0";
 
   // 1. Adil Güç Endeksi
   let fairHtml="";
@@ -853,7 +863,7 @@ function duelClubStudio(me,opp,mode){
   let tierPanel="";
   if(ca.tiers.length){
     const cards=ca.tiers.map(t=>{
-      const b=duelBarCalc(t.a.ppm,t.b.ppm,false);
+      const b=duelBarCalc(t.a.ppm,t.b.ppm,false,t.a.m?fx(t.a.ppm):"—",t.b.m?fx(t.b.ppm):"—");
       const cell=(mgr,o,cls,win)=>o.n
         ? `<div class="dl-tcell ${cls}${win?" win":""}"><div class="dl-tcname">${esc(mgr)}</div><div class="dl-tcmain"><b>${o.m?fx(o.ppm):"—"}</b>${o.m?`<em>P/M</em>`:""}</div><div class="dl-tcsub">${o.n}S · ${o.ch} kupa · ${o.m?`%${Math.round(o.wr)}G`:"0 maç"}</div></div>`
         : `<div class="dl-tcell ${cls} empty"><div class="dl-tcname">${esc(mgr)}</div><div class="dl-tcmain"><b>—</b></div><div class="dl-tcsub">Bu kademede sezon yok</div></div>`;
@@ -871,7 +881,7 @@ function duelClubStudio(me,opp,mode){
   if(ca.shared.length){
     const rows=ca.shared.map(sh=>{
       const ti=IX[sh.tm]!=null?IX[sh.tm]:null;
-      const b=duelBarCalc(sh.a.ppm,sh.b.ppm,false);
+      const b=duelBarCalc(sh.a.ppm,sh.b.ppm,false,sh.a.m?fx(sh.a.ppm):"—",sh.b.m?fx(sh.b.ppm):"—");
       return `<div class="dl-shcard">`+
         `<div class="dl-shhd">${ti!=null?badge(ti,26):""}<b>${esc(sh.tm)}</b>${sh.g?`<span class="dl-gen">${sh.g} GEN</span>`:""}</div>`+
         `<div class="dl-tiervs">`+
@@ -899,9 +909,9 @@ function duelClubStudio(me,opp,mode){
     `</div>`;
 
     let cs1=0,cs2=0;
-    const cmpC=(a,b,low)=>{if(a==null||b==null||!Number.isFinite(+a)||!Number.isFinite(+b))return;if(low){if(+a<+b)cs1++;else if(+b<+a)cs2++}else{if(+a>+b)cs1++;else if(+b>+a)cs2++}};
-    cmpC(c1.ch,c2.ch,false);
-    if(c1.m>0&&c2.m>0){cmpC(c1.wr,c2.wr,false);cmpC(c1.ppm,c2.ppm,false);cmpC(c1.gpm,c2.gpm,false);cmpC(c1.gapm,c2.gapm,true);cmpC(c1.gdpm,c2.gdpm,false)}
+    const cmpC=(a,b,low,fa,fb)=>{const r=duelBarCalc(a,b,low,fa,fb);if(r.w1)cs1++;else if(r.w2)cs2++};
+    cmpC(c1.ch,c2.ch,false,String(c1.ch),String(c2.ch));
+    if(c1.m>0&&c2.m>0){cmpC(c1.wr,c2.wr,false,pctF(c1.wr),pctF(c2.wr));cmpC(c1.ppm,c2.ppm,false,fxF(c1.ppm),fxF(c2.ppm));cmpC(c1.gpm,c2.gpm,false,fxF(c1.gpm),fxF(c2.gpm));cmpC(c1.gapm,c2.gapm,true,fxF(c1.gapm),fxF(c2.gapm));cmpC(c1.gdpm,c2.gdpm,false,c1.gdpm!=null?dFmt(c1.gdpm):"—",c2.gdpm!=null?dFmt(c2.gdpm):"—")}
 
     const face=`<div class="dl-ministage">`+
       `<div class="dl-mside me"><div class="dl-mcrest me${ti1!=null?" has-b":""}">${ti1!=null?badge(ti1,38):`<span class="dl-av sm">${esc(c1.tm.slice(0,1).toLocaleUpperCase("tr"))}</span>`}</div><small class="dl-msnm">${esc(me.name)}</small><b class="dl-mtm">${esc(c1.tm)}${c1.g?` <em>${c1.g}</em>`:""}</b><span class="dl-mgbm">${c1.n} sezon · ${c1.m} maç</span></div>`+
@@ -1173,7 +1183,8 @@ function duelView(){
       const perfRows=crit.rows.filter(r=>r.grp==="perf").map(r=>duelCompareRow(r.lbl,r.v1,r.v2,r.f1,r.f2,r.low,r.neu)).join("");
       const carRows=`<div class="dl-grp">Kupalar & Dereceler</div>${cupRows}<div class="dl-grp">Maç Performansı & Adil Verim</div>${perfRows}`;
 
-      const carPanel=duelPanel("trophy","emr","Kariyer & Kupa Karnesi",`${modeLbl} · 10 kriter · ${c1.m} vs ${c2.m} maç`,`${sb.s1}–${sb.s2}`,`<div class="dl-tlist">${carRows}</div>`);
+      const critCnt=crit.rows.filter(r=>!r.neu).length;
+      const carPanel=duelPanel("trophy","emr","Kariyer & Kupa Karnesi",`${modeLbl} · ${critCnt} kriter · ${c1.m} vs ${c2.m} maç`,`${sb.s1}–${sb.s2}`,`<div class="dl-tlist">${carRows}</div>`);
 
       let starPanel="";
       if(me.star||opp.star){

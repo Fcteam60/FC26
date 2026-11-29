@@ -1,3 +1,20 @@
+## v28.6 (2026-11-30) — Derin Denetim Sonrası 4 Mikro Cila (Sıfır Hata LTS)
+- **Düello 1v1 Poster 12-Satır Boşluğu (`posters.js` `duelloCv`):** Elo satırıyla 12’ye çıkan kıyaslama kutusunda son satır çubuğunun alt kenarlığa değmesi `(bh-74)/(rows-1)` adımıyla giderilip `22 px` temiz alt boşluk sağlandı; `0–0` satırları posterde de nötr gri çizilir.
+- **GEN Kademeleri & Ortak Kulüpler Eşitlik Koruması (`duel.js` `duelClubView`):** Puan/Maç eşitliklerinde yuvarlanmış metin karşılaştırması eklenerek aynı görünen değerlerde (`1,4` vs `1,4`) haksız `.win` vurgusu kapatıldı.
+- **`-0,0` / `+0,0` İşaret Koruması (`duel.js`, `posters.js`):** `dFmt`, `sgnF` ve `gdF` yardımcılarına `Math.abs(+v) < 0.05 ? "0,0"` koruması eklendi.
+- **xG Matrisi Açık Tema Zemini (`analytics.js`, `style.css`):** Matris arka planı `.sc-bg` sınıfına taşınarak açık temada (`Taktik Tahtası`) koyu gri yerine ferah açık zemin (`rgba(15,28,22,.045)`) kullanması ve `:not([data-cup])` ile UEFA temalarının korunması sağlandı.
+
+## v28.5 (2026-11-30) — Flagship Broadcast Tasarım Cilası, Zengin xG Matrisi & Düello Elo + Eşitlik Düzeltmesi
+- **xG vs. xGA Matrisi Yenilendi (`analytics.js` `xgScatterCard`, `app.js` `statView`, `style.css`):** Grafiğe ara kılavuz çizgileri, eksen değerleri (`0`, orta, tavan), altın ortalama noktası (`◆ Ort.`) ve 4 kadranın kısa açıklamasını veren özet kartları (`.sc-qgrid`) eklendi. Herhangi bir maç noktasına dokunulduğunda artık **sezon adı, tur, iki kulübün arması, renkli skor kapsülü, kadran etiketi, xG farkı ve tek tık `Maç Kartı ›` butonu** açılır.
+- **Collector's Foil Kulüp Kartları (`app.js` `difHtml`, `style.css` `.tcw`):** `85+`, `80–84` (Platin-Titanyum) ve `75–79` (Bakır-Obsidyen) kulüp kartları mat düz gri görünümden çıkarılıp koyu metalik koleksiyon kartlarına dönüştürüldü; gömülü `HÜC`/`ORT`/`DEF` stat yuvaları, kulüp rengi ışığı ve altın zorluk yıldızları eklendi.
+- **Ana Ekran Kariyer Kıyas & Mevki Dağılımı Alt Kartları (`analytics.js`, `style.css`):** `Kariyer Kıyas` 3 sütunlu KPI telemetri kartına (`.pace-grid`), `Yıldız Bağımlılığı` ve `Kazandıran Oyuncu` ise ikonlu, rozetli 2 sütunlu broadcast içgörü kartlarına (`.px-grid`) yükseltildi.
+- **Düello Menajer Elo Puanı & Gerçek Eşitlik Düzeltmesi (`duel.js`, `posters.js`, `style.css`):**
+  - `duelModeStats` ve `duelCareerCriteria` içine **Menajer Elo Puanı** eklendi (Düello ekranı ve 1v1 PNG posteri dahil; 11 kriter).
+  - `duelBarCalc()` artık ekranda görünen yuvarlanmış değerler eşit olduğunda (`%24` vs `%24` veya `0,9` vs `0,9`) bir tarafa üstünlük noktası veya skor puanı vermez; iki tarafı dengeli eşitlik (`.dl-trow.tie`) olarak gösterir.
+
+## v28.4 (2026-11-30) — iOS Safari Açılır Liste (`<select>`) Tekrar Açılma Düzeltmesi
+- **Kök Neden Giderildi (`app.js` `render`, `change`):** `Sezon Karşılaştır` (`#ca`/`#cb`), üst sezon seçici (`#ss`) ve diğer `<select>` listelerinde seçim yapıldıktan hemen sonra `render()` fonksiyonu `focusEl.focus()` ile yeni oluşturulan `<select>` öğesine tekrar odaklandığı için iOS Safari yerel seçim menüsünü anında yeniden açıyordu. `render()` odak geri yüklemesi yalnızca metin girişi (`INPUT` metin/sayı/arama ve `TEXTAREA`) alanlarıyla sınırlandı ve `change` olayında `<select>` için güvenli `blur()` eklendi.
+
 ## v28.3 (2026-11-29) — Acil Düzeltme: `posters.js` Sözdizimi & Kapsam Hatası Giderildi
 - **`matchdayCv()` Çift `const hh` Sözdizimi Hatası Giderildi (`posters.js`):** `matchdayCv` içinde hem hero yüksekliği hem H2H verisi için aynı blokta `const hh` tanımlanması Safari/WebKit’te `posters.js`’in yüklenmesini engelleyerek `Can't find variable: clrImg` (kapatma butonlarının kilitlenmesi) ve `Can't find variable: mkImg` (posterlerin açılmaması) hatasına yol açıyordu; ikinci değişken `h2hD` olarak düzeltildi.
 - **`kuraCv()` `pCup` Blok Kapsamı Düzeltildi (`posters.js`):** Yalnızca ŞL bloğu içinde tanımlı kalan `pCup` değişkeni fonksiyon üst kapsamına alınarak ŞL dışı kura/puan durumu posterlerindeki `ReferenceError` önlendi.

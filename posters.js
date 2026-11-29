@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v28.3) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v28.6) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -1643,13 +1643,14 @@ async function duelloCv(x){
     tx(c,fit(c,opp.cur.team+(opp.cur.teamG?" · "+opp.cur.teamG+" GEN":""),255),W-176,hy+146,20,"#fbeaa8","right",700);
   }
 
-  // Comparison Bars Box — TEK KAYNAK (duelCareerCriteria: 10 puanlı kriter + 1 nötr GEN satırı)
+  // Comparison Bars Box — TEK KAYNAK (duelCareerCriteria: 11 puanlı kriter + 1 nötr GEN satırı)
   const by=396,bh=560;
   glassBox(c,44,by,992,bh,24,"rgba(255,255,255,.12)",null);
+  const rStep=crit.rows.length>1?Math.min(48.5,(bh-74)/(crit.rows.length-1)):48;
   crit.rows.forEach((r,idx)=>{
-    const ry=by+34+idx*48.5;
-    const b=duelBarCalc(r.v1,r.v2,r.low);
-    const w1=!r.neu&&b.w1,w2=!r.neu&&b.w2;
+    const ry=by+30+idx*rStep;
+    const b=duelBarCalc(r.v1,r.v2,r.low,r.f1,r.f2);
+    const w1=!r.neu&&b.w1,w2=!r.neu&&b.w2,isZ=!!b.zero;
     tx(c,String(r.f1).toLocaleUpperCase("tr"),82,ry,23,w1?"#2dd496":"#cbd5e1","left",700);
     tx(c,r.lbl.toLocaleUpperCase("tr"),W/2,ry,15.5,"#94a3b8","center",700);
     tx(c,String(r.f2).toLocaleUpperCase("tr"),W-82,ry,23,w2?"#e8be54":"#cbd5e1","right",700);
@@ -1657,8 +1658,8 @@ async function duelloCv(x){
     c.fillStyle="rgba(255,255,255,.07)";
     rr(c,82,ry+15,430,7,3.5);c.fill();
     rr(c,W-82-430,ry+15,430,7,3.5);c.fill();
-    if(bw1>0){c.fillStyle=r.neu?"rgba(148,163,184,.52)":(w1?"#2dd496":"rgba(45,212,150,.48)");rr(c,82+(430-bw1),ry+15,bw1,7,3.5);c.fill()}
-    if(bw2>0){c.fillStyle=r.neu?"rgba(148,163,184,.52)":(w2?"#e8be54":"rgba(232,190,84,.48)");rr(c,W-82-430,ry+15,bw2,7,3.5);c.fill()}
+    if(bw1>0){c.fillStyle=(r.neu||isZ)?"rgba(148,163,184,.46)":(w1?"#2dd496":"rgba(45,212,150,.48)");rr(c,82+(430-bw1),ry+15,bw1,7,3.5);c.fill()}
+    if(bw2>0){c.fillStyle=(r.neu||isZ)?"rgba(148,163,184,.46)":(w2?"#e8be54":"rgba(232,190,84,.48)");rr(c,W-82-430,ry+15,bw2,7,3.5);c.fill()}
   });
 
   if(hasDna){
@@ -1770,7 +1771,7 @@ async function duelloSezonCv(x){
   const step=sc.rows.length>1?Math.min(68,Math.floor((bh-64)/sc.rows.length)):60;
   sc.rows.forEach((r,idx)=>{
     const ry=by+42+idx*step;
-    const b=duelBarCalc(r.v1,r.v2,r.low);
+    const b=duelBarCalc(r.v1,r.v2,r.low,r.f1,r.f2);
     const w1=!r.neu&&b.w1,w2=!r.neu&&b.w2;
     tx(c,String(r.f1).toLocaleUpperCase("tr"),82,ry,25,w1?"#2dd496":"#cbd5e1","left",700);
     tx(c,r.lbl.toLocaleUpperCase("tr"),W/2,ry,16.5,"#94a3b8","center",700);
@@ -1804,11 +1805,13 @@ async function duelloKulupCv(x){
   tx(c,today(),W-48,66,24,"#94a3b8","right",600);
   drawPill(c,"FC 27 LİG · DÜELLO",W-48-210,92,210,32,"rgba(45,212,150,.16)",null,"rgba(45,212,150,.45)","#3ee6a8",17);
 
-  let sc1=0,sc2=0;
-  const cmp=(a,b,low)=>{if(a==null||b==null||!Number.isFinite(+a)||!Number.isFinite(+b))return;if(low){if(+a<+b)sc1++;else if(+b<+a)sc2++}else{if(+a>+b)sc1++;else if(+b>+a)sc2++}};
-  cmp(c1.ch,c2.ch,false);
+  const pctF0=v=>v==null?"—":"%"+Math.round(v),fxF0=v=>v==null?"—":fx(v);
   const gdpm1=c1.gdpm!=null?c1.gdpm:(c1.m?Math.round(c1.gd/c1.m*100)/100:null),gdpm2=c2.gdpm!=null?c2.gdpm:(c2.m?Math.round(c2.gd/c2.m*100)/100:null);
-  if(c1.m>0&&c2.m>0){cmp(c1.wr,c2.wr,false);cmp(c1.ppm,c2.ppm,false);cmp(c1.gpm,c2.gpm,false);cmp(c1.gapm,c2.gapm,true);cmp(gdpm1,gdpm2,false)}
+  const gdF=v=>v!=null?(Math.abs(+v)<0.05?"0,0":(+v>0?"+"+fx(v):fx(v))):"—";
+  let sc1=0,sc2=0;
+  const cmp=(a,b,low,fa,fb)=>{const r=duelBarCalc(a,b,low,fa,fb);if(r.w1)sc1++;else if(r.w2)sc2++};
+  cmp(c1.ch,c2.ch,false,String(c1.ch),String(c2.ch));
+  if(c1.m>0&&c2.m>0){cmp(c1.wr,c2.wr,false,pctF0(c1.wr),pctF0(c2.wr));cmp(c1.ppm,c2.ppm,false,fxF0(c1.ppm),fxF0(c2.ppm));cmp(c1.gpm,c2.gpm,false,fxF0(c1.gpm),fxF0(c2.gpm));cmp(c1.gapm,c2.gapm,true,fxF0(c1.gapm),fxF0(c2.gapm));cmp(gdpm1,gdpm2,false,gdF(gdpm1),gdF(gdpm2))}
 
   const hy=174,hh=210;
   glassBox(c,44,hy,992,hh,26,"rgba(240,194,75,.34)","#2dd496");
@@ -1855,7 +1858,7 @@ async function duelloKulupCv(x){
   ];
   rows.forEach(([lbl,v1,v2,f1,f2,low,neu],idx)=>{
     const ry=by+52+idx*74;
-    const b=duelBarCalc(v1,v2,low);
+    const b=duelBarCalc(v1,v2,low,f1,f2);
     const w1=!neu&&b.w1,w2=!neu&&b.w2;
     tx(c,f1,82,ry,28,w1?"#2dd496":"#cbd5e1","left",700);
     tx(c,lbl,W/2,ry,18,"#94a3b8","center",700);
@@ -1917,7 +1920,7 @@ async function coopHistCv(x){
   ];
   cmpRows.forEach(([lbl,v1,v2,f1,f2,low],idx)=>{
     const ry=by+80+idx*58;
-    const b=duelBarCalc(v1,v2,low);
+    const b=duelBarCalc(v1,v2,low,f1,f2);
     tx(c,f1,82,ry,26,b.w1?"#3ee6a8":"#cbd5e1","left",700);
     tx(c,lbl,W/2,ry,17,"#94a3b8","center",700);
     tx(c,f2,W-82,ry,26,b.w2?"#7dd3fc":"#cbd5e1","right",700);

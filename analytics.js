@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v28.3) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v28.6) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
 /* ---------- RAKİPLER ---------- */
 function oppData(){const M=nob();
@@ -189,7 +189,7 @@ function matchTab(){const A0=allM(),ds=new Set(A0.map(dOf)),fd=ds.has(st.sfd)?st
   const cl=Object.entries(CO).map(([c,L])=>({c:c,o:tally(L)})).sort((a,b)=>b.o.n-a.o.n),cm=cl[0]?cl[0].o.n:1;
   const bst=cl.filter(x=>x.o.n>=3).sort((a,b)=>b.o.w/b.o.n-a.o.w/a.o.n)[0];
   const c7=cl.length?psetCard("compass","emr","Rakip Ülkeler","Ülke bazlı karşılaşma geçmişi",`${cl.length} ülke`,(bst?`<div class="note" style="margin:0 0 8px">En başarılı olduğun ülke: <b>${CN[bst.c][0]}</b> (%${Math.round(bst.o.w/bst.o.n*100)} galibiyet)</div>`:"")+cl.slice(0,8).map(x=>`<div class="row"><span class="n" style="flex:0 0 116px">${fl(x.c)} ${CN[x.c][0]}</span><div class="bk"><i style="width:${x.o.n/cm*100}%"></i></div><b>${x.o.n}</b><span class="lb" style="min-width:38px;text-align:right">%${Math.round(x.o.w/x.o.n*100)}</span></div>`).join("")+`<div class="note" style="margin:8px 0 0">Sağdaki: o ülkeye karşı galibiyet oranı.</div>`):"";
-  return fb+eloCard(A)+tacticalDnaCard(null,{career:true,matches:ML,fd:fd})+xgSummaryCard(ML)+winLossSplitCard(ML)+xgScatterCard(ML,"car")+c1+formCard(ML)+c3+oppTierCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+oyDiff(A0)+c7}
+  return fb+eloCard(A)+tacticalDnaCard(null,{career:true,matches:ML,fd:fd})+xgSummaryCard(ML)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c1+formCard(ML)+c3+oppTierCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+oyDiff(A0)+c7}
 
 /* ---------- v18.43 (Paket 3): Derin Analitik Motoru (Rakip Katmanı, Yakın Maç/Clutch, Rövanş, Oyuncu Profili) ---------- */
 function oppTierCard(A){
@@ -463,13 +463,14 @@ function posDistCard(seasons){
     const bestW=winners[0];
     const rowsEx=[];
     if(topSc){
-      rowsEx.push(`<div class="px-row"><span class="px-lbl">Yıldız Bağımlılığı</span><span class="px-val"><b class="${depCls}">%${depPct}</b><small>${esc(topSc.n)} (${topSc.g}/${totG}G) · ${scList.length} golcü · ${depLbl}</small></span></div>`);
+      const depShort=depPct>=45?"Tek yıldız":depPct>=28?"Dengeli":"Kolektif";
+      rowsEx.push(`<div class="px-card ${depCls}"><div class="px-top"><span class="px-ic">${UICO.spark}</span><span class="px-lbl">Yıldız Bağımlılığı</span></div><div class="px-main"><b class="${depCls}">%${depPct}</b><span class="px-tag ${depCls}">${depShort}</span></div><div class="px-sub">${esc(topSc.n)} (${topSc.g}/${totG}G) · ${scList.length} golcü</div></div>`);
     }
     if(bestW){
       const wPct=Math.round(bestW.w/bestW.m*100);
-      rowsEx.push(`<button class="px-row tap" data-a="pinfo" data-n="${esc(bestW.n)}" aria-label="${esc(bestW.n)} profilini aç"><span class="px-lbl">Kazandıran Oyuncu</span><span class="px-val"><b class="pos">${esc(bestW.n)}</b><small>Gol attığı ${bestW.m} maçın ${bestW.w}’inde galibiyet (%${wPct})</small></span></button>`);
+      rowsEx.push(`<button class="px-card pos tap" data-a="pinfo" data-n="${esc(bestW.n)}" aria-label="${esc(bestW.n)} profilini aç"><div class="px-top"><span class="px-ic">${UICO.trophy}</span><span class="px-lbl">Kazandıran</span><span class="px-arr" aria-hidden="true">›</span></div><div class="px-main"><b class="pos px-nm">${esc(bestW.n)}</b><span class="px-tag pos">%${wPct}</span></div><div class="px-sub">Gol attığı ${bestW.w}/${bestW.m} maçta galibiyet</div></button>`);
     }
-    if(rowsEx.length)extra=`<div class="px-extra">${rowsEx.join("")}</div>`;
+    if(rowsEx.length)extra=`<div class="px-grid${rowsEx.length===1?" one":""}">${rowsEx.join("")}</div>`;
   }
   return `<div class="card pglass ppos"><h3>Mevki dağılımı<small>${totG}G${totA?` · ${totA}A`:""}</small></h3>${rows}${extra}<div class="note" style="margin:8px 0 0">Kadro ve FC 27 veritabanındaki mevkilere göre hesaplanır.</div></div>`}
 function duoStats(seasons){
@@ -1417,19 +1418,14 @@ function seasonPaceStrip(s){
   const c=calc(curM),p=calc(prevM);
   const pct=(a,b)=>b>0.05?Math.round((a-b)/b*100):null;
   const gPct=pct(c.gf,p.gf),aPct=pct(c.ga,p.ga),pDiff=Math.round((c.pts-p.pts)*100)/100;
-  const chips=[];
-  if(gPct!=null&&Math.abs(gPct)>=5){
-    chips.push(`<span class="pace-chip ${gPct>0?"pos":"neg"}">Gol/M ${gPct>0?"+":"−"}%${Math.abs(gPct)}</span>`);
-  }else{
-    chips.push(`<span class="pace-chip neu">Gol/M ${c.gf.toFixed(2).replace(".",",")}</span>`);
-  }
-  if(aPct!=null&&Math.abs(aPct)>=5){
-    chips.push(`<span class="pace-chip ${aPct<0?"pos":"neg"}">Yenen ${aPct>0?"+":"−"}%${Math.abs(aPct)}</span>`);
-  }else{
-    chips.push(`<span class="pace-chip neu">Yenen ${c.ga.toFixed(2).replace(".",",")}</span>`);
-  }
-  const pdCls=pDiff>=0.2?"pos":pDiff<=-0.2?"neg":"neu";
-  chips.push(`<span class="pace-chip ${pdCls}">Puan/M ${pDiff>0?"+":pDiff<0?"−":""}${Math.abs(pDiff).toFixed(2).replace(".",",")}</span>`);
+  const f2c=v=>v.toFixed(2).replace(".",",");
+  const gCls=gPct!=null&&Math.abs(gPct)>=5?(gPct>0?"pos":"neg"):"neu";
+  const gDlt=gPct!=null&&Math.abs(gPct)>=5?`${gPct>0?"+":"−"}%${Math.abs(gPct)}`:"Eşit";
+  const aCls=aPct!=null&&Math.abs(aPct)>=5?(aPct<0?"pos":"neg"):"neu";
+  const aDlt=aPct!=null&&Math.abs(aPct)>=5?`${aPct>0?"+":"−"}%${Math.abs(aPct)}`:"Eşit";
+  const pdCls=pDiff>=0.15?"pos":pDiff<=-0.15?"neg":"neu";
+  const pDlt=Math.abs(pDiff)>=0.05?`${pDiff>0?"+":"−"}${Math.abs(pDiff).toFixed(2).replace(".",",")}`:"Eşit";
+  const kTile=(lbl,val,dlt,cls,base)=>`<div class="pace-k ${cls}"><span>${lbl}</span><b>${val}</b><em class="pace-d ${cls}">${dlt}</em><small>ort. ${base}</small></div>`;
 
   const parts=[];
   if(gPct!=null&&Math.abs(gPct)>=10)parts.push(`%${Math.abs(gPct)} ${gPct>0?"daha golcü":"daha az golcü"}`);
@@ -1437,7 +1433,12 @@ function seasonPaceStrip(s){
   const leadTxt=parts.length?`Geçmiş ortalamana göre ${parts.join(", ")}.`:(pDiff>=0.25?`Kariyer ortalamanın +${pDiff.toFixed(2).replace(".",",")} puan/maç üstündesin.`:pDiff<=-0.25?`Kariyer ortalamanın ${pDiff.toFixed(2).replace(".",",")} puan/maç altındasın.`:"Geçmiş kariyer ortalamanla dengeli tempodasın.");
 
   return `<div class="card pglass pace-strip" role="region" aria-label="Sezon kıyas şeridi">`+
-    `<div class="pace-top"><span class="pace-ttl">Kariyer Kıyas (${prevM.length}M ort.)</span><div class="pace-chips">${chips.join("")}</div></div>`+
+    `<div class="pace-hd"><span class="pace-ic">${UICO.up}</span><div class="pace-ht"><b>Kariyer Kıyas</b><small>Bu sezon (${curM.length}M) vs. geçmiş ortalama</small></div><span class="xfpill">${prevM.length}M ort.</span></div>`+
+    `<div class="pace-grid">`+
+      kTile("Gol / Maç",f2c(c.gf),gDlt,gCls,f2c(p.gf))+
+      kTile("Yenen / Maç",f2c(c.ga),aDlt,aCls,f2c(p.ga))+
+      kTile("Puan / Maç",f2c(c.pts),pDlt,pdCls,f2c(p.pts))+
+    `</div>`+
     `<div class="pace-msg">${leadTxt}</div>`+
   `</div>`;
 }
@@ -1740,69 +1741,121 @@ function winLossSplitCard(ML){
   );
 }
 
-function xgScatterCard(ML,scopeKey){
-  const list=(ML||[]).filter(m=>m&&m.stats&&m.stats.myXg!=null&&m.stats.oppXg!=null);
+function xgScatterCard(entries,scopeKey,seasonRef){
+  const list=(entries||[]).map(it=>it&&it.m?{m:it.m,x:it.x||seasonRef||null}:{m:it,x:seasonRef||null})
+    .filter(e=>e.m&&e.m.stats&&e.m.stats.myXg!=null&&e.m.stats.oppXg!=null);
   if(list.length<3)return "";
   const sk=scopeKey||"cur";
-  const maxRaw=Math.max(2.4,...list.map(m=>Math.max(+m.stats.myXg||0,+m.stats.oppXg||0)));
-  const maxV=Math.min(6,Math.ceil(maxRaw*2)/2);
+  const maxRaw=Math.max(2.4,...list.map(e=>Math.max(+e.m.stats.myXg||0,+e.m.stats.oppXg||0)));
+  const maxV=Math.min(6,Math.max(2.5,Math.ceil(maxRaw*2)/2));
   const midV=maxV/2;
-  const W=320,H=226,pL=32,pR=14,pT=14,pB=26,pw=W-pL-pR,ph=H-pT-pB;
+  const W=324,H=238,pL=34,pR=14,pT=14,pB=32,pw=W-pL-pR,ph=H-pT-pB;
   const xOf=v=>pL+Math.min(1,Math.max(0,v/maxV))*pw;
-  const yOf=v=>pT+Math.min(1,Math.max(0,v/maxV))*ph; // Inverted: 0 xGA at TOP (better defense = higher!)
+  const yOf=v=>pT+Math.min(1,Math.max(0,v/maxV))*ph; // 0 xGA at TOP (better defense = higher)
+  const quadOf=(gx,ga)=>gx>=midV&&ga<=midV?"dom":gx<midV&&ga<=midV?"def":gx>=midV&&ga>midV?"cha":"out";
+  const QMETA={
+    dom:{t:"Dominant",sub:"Çok üret, az ver",cls:"pos"},
+    def:{t:"Katı Savunma",sub:"Dengeli & kapalı",cls:"sky"},
+    cha:{t:"Kaos",sub:"Açık gollü düello",cls:"gld"},
+    out:{t:"Ezilen",sub:"Rakip baskın",cls:"neg"}
+  };
   const qCnt={dom:0,def:0,cha:0,out:0};
-  list.forEach(m=>{
+  let sumXg=0,sumXga=0;
+  list.forEach(({m})=>{
     const gx=+m.stats.myXg||0,ga=+m.stats.oppXg||0;
-    if(gx>=midV&&ga<=midV)qCnt.dom++;
-    else if(gx<midV&&ga<=midV)qCnt.def++;
-    else if(gx>=midV&&ga>midV)qCnt.cha++;
-    else qCnt.out++;
+    sumXg+=gx;sumXga+=ga;
+    qCnt[quadOf(gx,ga)]++;
   });
+  const avgXg=sumXg/list.length,avgXga=sumXga/list.length;
+  const avgX=xOf(avgXg).toFixed(1),avgY=yOf(avgXga).toFixed(1);
   const selIdx=(st.scdot&&st.scdot.k===sk&&st.scdot.i>=0&&st.scdot.i<list.length)?st.scdot.i:-1;
   const mxX=xOf(midV),myY=yOf(midV);
-  const dots=list.map((m,idx)=>{
+  const fmtT=v=>(Math.round(v*10)/10).toFixed(v%1?1:0).replace(".",",");
+
+  const dots=list.map(({m,x},idx)=>{
     const gx=+m.stats.myXg||0,ga=+m.stats.oppXg||0,r=mres(m);
     const col=r==="w"?"#10b981":r==="l"?"#ef4444":"#94a3b8";
     const isSel=idx===selIdx;
     const cx=xOf(gx).toFixed(1),cy=yOf(ga).toFixed(1);
-    return `<g class="sc-pt${isSel?" on":""}" data-a="scdot" data-k="${sk}" data-i="${idx}" tabindex="0" role="button" aria-label="${esc(m.on)} ${m.gf}-${m.ga} (xG ${gx.toFixed(2)}-${ga.toFixed(2)})">`+
-      `<circle cx="${cx}" cy="${cy}" r="11" fill="transparent"/>`+
-      (isSel?`<circle cx="${cx}" cy="${cy}" r="7.5" fill="none" stroke="var(--tx)" stroke-width="1.6"/>`:"")+
-      `<circle cx="${cx}" cy="${cy}" r="${isSel?5:4.1}" fill="${col}" fill-opacity=".88" stroke="var(--card)" stroke-width="1.2"/>`+
+    const sLbl=x&&x.name?`${x.name} · `:"";
+    return `<g class="sc-pt${isSel?" on":""}" data-a="scdot" data-k="${sk}" data-i="${idx}" tabindex="0" role="button" aria-label="${esc(sLbl+m.on)} ${m.gf}-${m.ga} (xG ${gx.toFixed(2)}-${ga.toFixed(2)})">`+
+      `<circle cx="${cx}" cy="${cy}" r="12" fill="transparent"/>`+
+      (isSel?`<circle cx="${cx}" cy="${cy}" r="9" fill="${col}" fill-opacity=".22"/><circle cx="${cx}" cy="${cy}" r="7.5" fill="none" stroke="var(--tx)" stroke-width="1.6"/>`:"")+
+      `<circle cx="${cx}" cy="${cy}" r="${isSel?5.4:4.5}" fill="${col}" fill-opacity=".92" stroke="var(--card)" stroke-width="1.3"/>`+
     `</g>`;
   }).join("");
 
   const svg=`<svg class="sc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="xG ve xGA dörtlü dağılım matrisi (${list.length} maç)">`+
-    // Dominant quadrant subtle emerald tint (Top-Right)
-    `<rect x="${mxX.toFixed(1)}" y="${pT}" width="${(pL+pw-mxX).toFixed(1)}" height="${(myY-pT).toFixed(1)}" fill="rgba(16,185,129,.08)"/>`+
-    // Outplayed quadrant subtle red tint (Bottom-Left)
-    `<rect x="${pL}" y="${myY.toFixed(1)}" width="${(mxX-pL).toFixed(1)}" height="${(pT+ph-myY).toFixed(1)}" fill="rgba(239,68,68,.07)"/>`+
-    // Outer frame & quadrant crosshairs
-    `<rect x="${pL}" y="${pT}" width="${pw}" height="${ph}" rx="8" fill="none" stroke="var(--gbd)" stroke-width="1"/>`+
-    `<line x1="${mxX.toFixed(1)}" y1="${pT}" x2="${mxX.toFixed(1)}" y2="${pT+ph}" stroke="var(--mut)" stroke-opacity=".28" stroke-dasharray="3 3"/>`+
-    `<line x1="${pL}" y1="${myY.toFixed(1)}" x2="${pL+pw}" y2="${myY.toFixed(1)}" stroke="var(--mut)" stroke-opacity=".28" stroke-dasharray="3 3"/>`+
-    // Break-even diagonal (xG = xGA)
-    `<line x1="${pL}" y1="${pT}" x2="${pL+pw}" y2="${pT+ph}" stroke="var(--gold)" stroke-opacity=".35" stroke-dasharray="4 4" stroke-width="1.1"/>`+
+    `<defs>`+
+      `<linearGradient id="scDom_${sk}" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#10b981" stop-opacity=".02"/><stop offset="100%" stop-color="#10b981" stop-opacity=".16"/></linearGradient>`+
+      `<linearGradient id="scOut_${sk}" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef4444" stop-opacity=".02"/><stop offset="100%" stop-color="#ef4444" stop-opacity=".15"/></linearGradient>`+
+    `</defs>`+
+    `<rect class="sc-bg" x="${pL}" y="${pT}" width="${pw}" height="${ph}" rx="10" stroke="var(--gbd)" stroke-width="1"/>`+
+    `<rect x="${mxX.toFixed(1)}" y="${pT}" width="${(pL+pw-mxX).toFixed(1)}" height="${(myY-pT).toFixed(1)}" fill="url(#scDom_${sk})"/>`+
+    `<rect x="${pL}" y="${myY.toFixed(1)}" width="${(mxX-pL).toFixed(1)}" height="${(pT+ph-myY).toFixed(1)}" fill="url(#scOut_${sk})"/>`+
+    // 25% & 75% faint reference grid
+    `<line x1="${xOf(maxV*0.25).toFixed(1)}" y1="${pT}" x2="${xOf(maxV*0.25).toFixed(1)}" y2="${pT+ph}" stroke="var(--mut)" stroke-opacity=".11"/>`+
+    `<line x1="${xOf(maxV*0.75).toFixed(1)}" y1="${pT}" x2="${xOf(maxV*0.75).toFixed(1)}" y2="${pT+ph}" stroke="var(--mut)" stroke-opacity=".11"/>`+
+    `<line x1="${pL}" y1="${yOf(maxV*0.25).toFixed(1)}" x2="${pL+pw}" y2="${yOf(maxV*0.25).toFixed(1)}" stroke="var(--mut)" stroke-opacity=".11"/>`+
+    `<line x1="${pL}" y1="${yOf(maxV*0.75).toFixed(1)}" x2="${pL+pw}" y2="${yOf(maxV*0.75).toFixed(1)}" stroke="var(--mut)" stroke-opacity=".11"/>`+
+    // Mid crosshairs
+    `<line x1="${mxX.toFixed(1)}" y1="${pT}" x2="${mxX.toFixed(1)}" y2="${pT+ph}" stroke="var(--mut)" stroke-opacity=".34" stroke-dasharray="3 3"/>`+
+    `<line x1="${pL}" y1="${myY.toFixed(1)}" x2="${pL+pw}" y2="${myY.toFixed(1)}" stroke="var(--mut)" stroke-opacity=".34" stroke-dasharray="3 3"/>`+
+    // xG = xGA balance diagonal
+    `<line x1="${pL}" y1="${pT}" x2="${pL+pw}" y2="${pT+ph}" stroke="var(--gold)" stroke-opacity=".42" stroke-dasharray="4 4" stroke-width="1.2"/>`+
     // Quadrant Labels
-    `<text x="${pL+pw-6}" y="${pT+13}" font-size="9" font-weight="700" text-anchor="end" fill="var(--ok)" opacity=".85">DOMİNANT (${qCnt.dom})</text>`+
-    `<text class="sc-qdef" x="${pL+6}" y="${pT+13}" font-size="9" font-weight="700" text-anchor="start" opacity=".88">KATI SAVUNMA (${qCnt.def})</text>`+
-    `<text x="${pL+pw-6}" y="${pT+ph-6}" font-size="9" font-weight="700" text-anchor="end" fill="var(--gold)" opacity=".82">KAOS (${qCnt.cha})</text>`+
-    `<text x="${pL+6}" y="${pT+ph-6}" font-size="9" font-weight="700" text-anchor="start" fill="var(--wr)" opacity=".82">EZİLEN (${qCnt.out})</text>`+
-    // Axis ticks & labels
-    `<text x="${pL-5}" y="${pT+6}" font-size="9" text-anchor="end" fill="var(--mut)">0</text>`+
-    `<text x="${pL-5}" y="${pT+ph}" font-size="9" text-anchor="end" fill="var(--mut)">${maxV.toFixed(1)}</text>`+
-    `<text x="${pL+pw/2}" y="${H-5}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--mut)">Üretilen xG → (0 – ${maxV.toFixed(1)})</text>`+
-    `<text x="10" y="${pT+ph/2}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--mut)" transform="rotate(-90 10 ${pT+ph/2})">← Verilen xGA</text>`+
+    `<text x="${pL+pw-7}" y="${pT+14}" font-size="8.8" font-weight="800" text-anchor="end" fill="var(--ok)" opacity=".92">DOMİNANT (${qCnt.dom})</text>`+
+    `<text class="sc-qdef" x="${pL+7}" y="${pT+14}" font-size="8.8" font-weight="800" text-anchor="start" opacity=".92">KATI SAVUNMA (${qCnt.def})</text>`+
+    `<text x="${pL+pw-7}" y="${pT+ph-7}" font-size="8.8" font-weight="800" text-anchor="end" fill="var(--gold)" opacity=".90">KAOS (${qCnt.cha})</text>`+
+    `<text x="${pL+7}" y="${pT+ph-7}" font-size="8.8" font-weight="800" text-anchor="start" fill="var(--wr)" opacity=".90">EZİLEN (${qCnt.out})</text>`+
+    // Y axis ticks (0, mid, max)
+    `<text x="${pL-5}" y="${pT+6}" font-size="8.8" text-anchor="end" fill="var(--mut)">0</text>`+
+    `<text x="${pL-5}" y="${(myY+3).toFixed(1)}" font-size="8.8" text-anchor="end" fill="var(--mut)">${fmtT(midV)}</text>`+
+    `<text x="${pL-5}" y="${pT+ph}" font-size="8.8" text-anchor="end" fill="var(--mut)">${fmtT(maxV)}</text>`+
+    // X axis ticks (0, mid, max)
+    `<text x="${pL+3}" y="${pT+ph+11}" font-size="8.8" text-anchor="start" fill="var(--mut)">0</text>`+
+    `<text x="${mxX.toFixed(1)}" y="${pT+ph+11}" font-size="8.8" text-anchor="middle" fill="var(--mut)">${fmtT(midV)}</text>`+
+    `<text x="${pL+pw-2}" y="${pT+ph+11}" font-size="8.8" text-anchor="end" fill="var(--mut)">${fmtT(maxV)}</text>`+
+    // Axis titles
+    `<text x="${pL+pw/2}" y="${H-4}" font-size="9.2" font-weight="700" text-anchor="middle" fill="var(--mut)">Üretilen xG (İyi Hücum) →</text>`+
+    `<text x="10" y="${pT+ph/2}" font-size="9.2" font-weight="700" text-anchor="middle" fill="var(--mut)" transform="rotate(-90 10 ${pT+ph/2})">↑ İyi Savunma (Az xGA)</text>`+
+    // Average diamond marker (✦ Ort.)
+    `<polygon points="${avgX},${(+avgY-5.5).toFixed(1)} ${(+avgX+5.5).toFixed(1)},${avgY} ${avgX},${(+avgY+5.5).toFixed(1)} ${(+avgX-5.5).toFixed(1)},${avgY}" fill="var(--gold)" fill-opacity=".9" stroke="var(--card)" stroke-width="1.3"/>`+
     dots+
   `</svg>`;
 
-  let selHtml=`<div class="sc-read note">Detay için grafikteki herhangi bir maç noktasına dokun · <b style="color:var(--ok)">●G</b> <b style="color:var(--mut)">●B</b> <b style="color:var(--wr)">●M</b></div>`;
+  const qStrip=`<div class="sc-qgrid">`+
+    ["dom","def","cha","out"].map(k=>{
+      const q=QMETA[k];
+      return `<div class="sc-qi ${q.cls}"><b>${q.t} <em>${qCnt[k]}</em></b><span>${q.sub}</span></div>`;
+    }).join("")+
+  `</div>`;
+
+  let selHtml=`<div class="sc-read note"><span class="sc-leg"><b style="color:var(--ok)">● G</b><b style="color:var(--mut)">● B</b><b style="color:var(--wr)">● M</b><b style="color:var(--gold)">◆ Ort. ${avgXg.toFixed(2).replace(".",",")} / ${avgXga.toFixed(2).replace(".",",")}</b></span><span>Maç detayı için noktaya dokun · Çapraz çizgi üstü xG üstünlüğüdür.</span></div>`;
   if(selIdx>=0){
-    const sm=list[selIdx],sr=mres(sm),dXg=(+sm.stats.myXg||0)-(+sm.stats.oppXg||0);
-    const rCls=sr==="w"?"pos":sr==="l"?"neg":"neu";
-    selHtml=`<div class="sc-read act"><b class="${rCls}">${esc(sm.on)} · ${mscTxt(sm)}</b><span>xG ${(+sm.stats.myXg||0).toFixed(2).replace(".",",")} – ${(+sm.stats.oppXg||0).toFixed(2).replace(".",",")} (${dXg>0?"+":dXg<0?"−":""}${Math.abs(dXg).toFixed(2).replace(".",",")})</span></div>`;
+    const ent=list[selIdx],sm=ent.m,sx=ent.x;
+    const sr=mres(sm),gx=+sm.stats.myXg||0,ga=+sm.stats.oppXg||0,dXg=gx-ga;
+    const qk=quadOf(gx,ga),qm=QMETA[qk];
+    const myTi=sx&&sx.my!=null&&T[sx.my]?sx.my:null;
+    const myNm=myTi!=null?T[myTi].n:"Takımım";
+    const opTi=sm.opp!=null&&T[sm.opp]?sm.opp:ixOf(sm.on);
+    const rdTxt=sm.rd==="Grup"?(sx&&isUcl(sx.cfg)?"Lig Aşaması":sx&&isLg(sx.cfg)?"Lig":"Grup"):(sm.rd||"Maç");
+    const metaTxt=(sx&&sx.name?`${sx.name} · `:"")+rdTxt+(sm.lg?` · ${sm.lg}. Maç`:"");
+    const rCls=sr==="w"?"w":sr==="l"?"l":"d";
+    selHtml=`<div class="sc-detail">`+
+      `<div class="sc-dtop"><span class="sc-dmeta">${esc(metaTxt)}</span><span class="sc-dq ${qm.cls}">${qm.t}</span></div>`+
+      `<div class="sc-dvs">`+
+        `<span class="sc-dtm">${myTi!=null?badge(myTi,22):""}<b>${esc(myNm)}</b></span>`+
+        `<span class="sc-dsc ${rCls}">${mscTxt(sm)}</span>`+
+        `<span class="sc-dtm op"><b>${esc(sm.on)}</b>${opTi>=0&&T[opTi]?badge(opTi,22):""}</span>`+
+      `</div>`+
+      `<div class="sc-dftr">`+
+        `<span>xG <b>${gx.toFixed(2).replace(".",",")}</b> – <b>${ga.toFixed(2).replace(".",",")}</b> (<em class="${dXg>0?"pos":dXg<0?"neg":""}">${dXg>0?"+":dXg<0?"−":""}${Math.abs(dXg).toFixed(2).replace(".",",")}</em>)</span>`+
+        `<button class="chip sc-go" data-a="mkart" data-id="${sm.id}">Maç Kartı ›</button>`+
+      `</div>`+
+    `</div>`;
   }
-  return psetCard("chart","sky","xG vs. xGA Matrisi","Maçların 4 kadranlı oyun hakimiyeti dağılımı",`${list.length} maç`,svg+selHtml);
+  return psetCard("chart","sky","xG vs. xGA Matrisi","Üretilen xG ile verilen xGA dengesi (Üst-sağ = hakimiyet)",`${list.length} maç`,svg+qStrip+selHtml);
 }
 
 function rankRaceCard(s){

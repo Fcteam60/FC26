@@ -1,5 +1,5 @@
 /* ---------- SÜRÜM VE HATA GÜNLÜĞÜ ---------- */
-const VER="28.3",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
+const VER="28.6",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
 function elogGet(){try{const a=JSON.parse(localStorage.getItem(ELK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
 function elog(k,m,w){try{const a=elogGet();a.push({t:Date.now(),k:k,m:String(m||"").slice(0,300),w:String(w||"").slice(0,200)});localStorage.setItem(ELK,JSON.stringify(a.slice(-20)))}catch(e){}}
 addEventListener("error",e=>{elog("hata",e.message,String(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno)});
@@ -1441,7 +1441,7 @@ function statView(s){
     const xgH=xgSummaryCard(ms);
     body=tacticalDnaCard(s)+
       (xgH||`<div class="card pglass"><h3>xG, xPts & Verimlilik</h3>${emp("Maç kaydederken «Gelişmiş İstatistik Ekle» alanını doldurduğunda detaylı xG ve verimlilik analizi burada oluşur.")}</div>`)+
-      winLossSplitCard(ms)+xgScatterCard(ms,"cur")+oppTierCard(ms.map(m=>({m,x:s})))+marginCard(ms)+posDistCard([s]);
+      winLossSplitCard(ms)+xgScatterCard(ms.map(m=>({m,x:s})),"cur",s)+oppTierCard(ms.map(m=>({m,x:s})))+marginCard(ms)+posDistCard([s]);
   }else{
     body=awardsCard(s)||cd("Sezon ödülleri",emp("Maçlarda gol, asist veya maçın adamı (MOTM) kaydedildikçe MVP, Altın Ayakkabı ve diğer sezon ödülleri burada belirir."));
   }
@@ -2854,7 +2854,7 @@ addEventListener("keydown",e=>{
 /* ---------- ZORLUK YILDIZI VE RAKİP ANALİZİ ---------- */
 const DL=["Çok kolay","Kolay","Orta","Zor","Çok zor"];
 function diffOf(s){if(s.my==null||!s.P||s.P.length<2)return -1;const p=s.P.slice().sort((a,b)=>V(T[b])-V(T[a])),r=p.indexOf(s.my);return r<0?-1:Math.min(4,Math.floor(r/(p.length-1)*5))}
-function difHtml(s){const d=diffOf(s);if(d<0)return "";return `<div class="dif" role="img" aria-label="Zorluk: ${DL[d]}, 5 üzerinden ${d+1}"><span>Zorluk</span><span class="stars" aria-hidden="true">${"★".repeat(d+1)+"☆".repeat(4-d)}</span><b>${DL[d]}</b></div>`}
+function difHtml(s){const d=diffOf(s);if(d<0)return "";return `<div class="dif" role="img" aria-label="Zorluk: ${DL[d]}, 5 üzerinden ${d+1}"><span>Zorluk</span><span class="stars" aria-hidden="true"><i class="on">${"★".repeat(d+1)}</i><i class="off">${"☆".repeat(4-d)}</i></span><b>${DL[d]}</b></div>`}
 const DIM=[["g","Gen","Genel"],["a","Hüc","Hücum"],["o","Ort","Orta saha"],["d","Def","Defans"]];
 const sg=n=>n>0?"+"+n:""+n;
 const dcl=d=>d>0?"wr":d<0?"gd":"";
@@ -3110,7 +3110,7 @@ function render(){
   const qsEl=document.querySelector("#qs .sheet"),qsTop=qsEl?qsEl.scrollTop:0;
   const tiEl=document.querySelector("#dlg .tisheet"),tiTop=tiEl?tiEl.scrollTop:0;
   const ptEl=document.querySelector(".ptabs.htabs6"),ptLeft=ptEl?ptEl.scrollLeft:0;
-  const ae=document.activeElement,aeId=ae&&ae.id?ae.id:null,aeSel=ae&&typeof ae.selectionStart=="number"?ae.selectionStart:null;
+  const ae=document.activeElement,aeTag=ae?ae.tagName:"",aeKeep=!!(ae&&ae.id&&(aeTag==="TEXTAREA"||(aeTag==="INPUT"&&!/^(file|checkbox|radio|button|submit|reset)$/i.test(ae.type||"")))),aeId=aeKeep?ae.id:null,aeSel=aeKeep&&typeof ae.selectionStart=="number"?ae.selectionStart:null;
   const s0=cur();
   const de=document.documentElement;
   const soloCup=store.cupBg!==0?activeCupOf(s0):"";
@@ -3535,6 +3535,7 @@ document.addEventListener("click",async e=>{
   if(a=="next"){try{const e=document.querySelector(".card.hl");if(e&&e.scrollIntoView)e.scrollIntoView({block:"center",behavior:rm()?"auto":"smooth"})}catch(x){}}});
 document.addEventListener("change",e=>{
   if(st.staleTab){ntfReload("Başka bir sekmede değişiklik yapıldı, veri kaybı yaşamamak için sayfayı yenileyin.");return}
+  if(e.target&&e.target.tagName==="SELECT"&&typeof e.target.blur==="function")try{e.target.blur()}catch(_){}
   hideToast();
   const d=e.target.dataset,v=e.target.value;
   if(d.rs){const s0=cur();s0.rl[d.rs]=+v;if(d.rs=="gmin"&&s0.rl.gmax<s0.rl.gmin)s0.rl.gmax=99;if(d.rs=="gmax"&&s0.rl.gmin>s0.rl.gmax)s0.rl.gmin=0;syncCupTag(s0);save();render()}
