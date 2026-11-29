@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// FC 27 Grup Ligi — Otomatik Doğrulama & Duman Testi (v27.6, sıfır bağımlılık)
+// FC 27 Grup Ligi — Otomatik Doğrulama & Duman Testi (v28.2, sıfır bağımlılık)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +19,7 @@ function check(label, cond, detail = "") {
   }
 }
 
-console.log("FC 27 Grup Ligi · Otomatik Doğrulama (v27.6)\n");
+console.log("FC 27 Grup Ligi · Otomatik Doğrulama (v28.2)\n");
 
 // 1. JSON & Manifest
 for (const jf of ["package.json", "manifest.webmanifest"]) {
@@ -109,24 +109,31 @@ check("Yakınlaştırma kilidi aktif (native PWA viewport)", read("index.html").
 const setViewSrc = appSrc.slice(appSrc.indexOf("function setView("), appSrc.indexOf("function setView(") + 2500);
 check("Ayarlar ekranı setView() aktif sezon referansı güvenli", setViewSrc.includes("activeCupOf(cur())") && !setViewSrc.includes("activeCupOf(s)"));
 check("Koyu tema color-scheme:dark & koyu cam toast tanımlı", read("style.css").includes("color-scheme:dark") && read("style.css").includes(":root[data-cup] .toast{"));
-check("v27.6 Kadro Röntgeni, Kıyas Şeridi, Sürpriz Takımlar, .fwh cam & iOS yedek düzeltmesi", read("analytics.js").includes("function squadXrayCard") && read("analytics.js").includes("function seasonPaceStrip") && read("analytics.js").includes("function surpriseTeamsCard") && read("style.css").includes(":root[data-cup] .fwh{") && !appSrc.includes('title:"FC 27 Lig yedeği"'));
+check("v28.2 Kadro Röntgeni, Kıyas Şeridi, Sürpriz Takımlar, .fwh cam & iOS yedek düzeltmesi", read("analytics.js").includes("function squadXrayCard") && read("analytics.js").includes("function seasonPaceStrip") && read("analytics.js").includes("function surpriseTeamsCard") && read("style.css").includes(":root[data-cup] .fwh{") && !appSrc.includes('title:"FC 27 Lig yedeği"'));
 
-// 9. v27.6 Canlı Monte Carlo & "Ya Kazanırsam?" Motoru Kontrolü
+// 9. v28.2 Canlı Monte Carlo & "Ya Kazanırsam?" Motoru Kontrolü
 const simSrc = read("sim.js"), anaSrc = read("analytics.js");
-check("v27.6 Monte Carlo motoru (mcGet, mcGetWhatIf, mcQuickSync)", simSrc.includes("function mcGet(") && simSrc.includes("function mcGetWhatIf(") && simSrc.includes("function mcQuickSync("));
-check("v27.6 Canlı Olasılık Şeridi & Ya Kazanırsam arayüzü", anaSrc.includes("function mcLiveBar(") && anaSrc.includes("function mcWhatIfBox(") && appSrc.includes("mcLiveBar(s)") && appSrc.includes("mcWhatIfBox("));
+check("v28.2 Monte Carlo motoru (mcGet, mcGetWhatIf, mcQuickSync)", simSrc.includes("function mcGet(") && simSrc.includes("function mcGetWhatIf(") && simSrc.includes("function mcQuickSync("));
+check("v28.2 Canlı Olasılık Şeridi & Ya Kazanırsam arayüzü", anaSrc.includes("function mcLiveBar(") && anaSrc.includes("function mcWhatIfBox(") && appSrc.includes("mcLiveBar(s)") && appSrc.includes("mcWhatIfBox("));
 
-check("v27.6 MC 2. ayak rövanş, önbellek parmak izi & CSS özgüllük korumaları", simSrc.includes("presetLeg2") && simSrc.includes("const gSig=") && read("style.css").includes(".card.pglass.mc-bar{") && read("style.css").includes(".mc-grid.n2{"));
+check("v28.2 MC 2. ayak rövanş, önbellek parmak izi & CSS özgüllük korumaları", simSrc.includes("presetLeg2") && simSrc.includes("const gSig=") && read("style.css").includes(".card.pglass.mc-bar{") && read("style.css").includes(".mc-grid.n2{"));
 
-check("v27.6 Eleme curKoRd sonraki tur, Puan Ligi bitiş, _mcCache hızlandırma & Eleme Ağacı mcLiveBar", simSrc.includes("if(!curKoRd){") && simSrc.includes("const myRk=lg?") && simSrc.includes("function mcQuickSync(s,iters,cacheIt)") && appSrc.includes("mcLiveBar(s)+koHtml"));
+check("v28.2 Eleme curKoRd sonraki tur, Puan Ligi bitiş, _mcCache hızlandırma & Eleme Ağacı mcLiveBar", simSrc.includes("if(!curKoRd){") && simSrc.includes("const myRk=lg?") && simSrc.includes("function mcQuickSync(s,iters,cacheIt)") && appSrc.includes("mcLiveBar(s)+koHtml"));
 
-check("v27.6 LTS uzun-ömür korumaları (eski sezon budama, remap t2:null, SW OPT_ASSETS, mcGetWhatIf devam & vS pSnap/imp)", simSrc.includes("const keep=new Set(allFin.slice(-6)") && simSrc.includes("entry.ctx&&entry.accs&&entry.outs") && appSrc.includes("if((p.t1!=null&&t1==null)||(p.t2!=null&&t2==null))return null;") && appSrc.includes("if(s.pSnap!=null){") && read("sw.js").includes("const OPT_ASSETS = ["));
+check("v28.2 LTS uzun-ömür korumaları (eski sezon budama, remap t2:null, SW OPT_ASSETS, mcGetWhatIf devam & vS pSnap/imp)", simSrc.includes("const keep=new Set(allFin.slice(-6)") && simSrc.includes("entry.ctx&&entry.accs&&entry.outs") && appSrc.includes("if((p.t1!=null&&t1==null)||(p.t2!=null&&t2==null))return null;") && appSrc.includes("if(s.pSnap!=null){") && read("sw.js").includes("const OPT_ASSETS = ["));
 
-check("v27.6 LTS Görsel Final (4 kupa silüeti, .ph-wm, t0 obsidian-bronze, .boot-brand & stadyum ışığı)", appSrc.includes('if(k==="ucl")') && appSrc.includes('class="ph-wm"') && read("index.html").includes('class="boot-brand"') && read("style.css").includes(':root[data-theme="dark"]:not([data-cup]) body{'));
+check("v28.2 LTS Görsel Final (4 kupa silüeti, .ph-wm, t0 obsidian-bronze, .boot-brand & stadyum ışığı)", appSrc.includes('if(k==="ucl")') && appSrc.includes('class="ph-wm"') && read("index.html").includes('class="boot-brand"') && read("style.css").includes(':root[data-theme="dark"]:not([data-cup]) body{'));
 
-check("v27.6 Sanat Yönetimi Finali (turnuva imzalı & grenli posterler, final kupası, kulüp konfetisi, yatay çim)", read("posters.js").includes("function posterGrain(") && simSrc.includes("bkt-crown") && appSrc.includes("ph-chcup") && read("style.css").includes("repeating-linear-gradient(180deg,rgba(255,255,255,.034)"));
+check("v28.2 Sanat Yönetimi Finali (turnuva imzalı & grenli posterler, final kupası, kulüp konfetisi, yatay çim)", read("posters.js").includes("function posterGrain(") && simSrc.includes("bkt-crown") && appSrc.includes("ph-chcup") && read("style.css").includes("repeating-linear-gradient(180deg,rgba(255,255,255,.034)"));
 
-check("v27.6 Mikro Final (vitrinCard T[x.my] koruması & kısa final kupa boşluğu)", appSrc.includes("x.my!=null&&T[x.my]") && read("style.css").includes(".bkt-col.fin .bkt-colb{min-height:256px}"));
+check("v28.2 Mikro Final (vitrinCard T[x.my] koruması & kısa final kupa boşluğu)", appSrc.includes("x.my!=null&&T[x.my]") && read("style.css").includes(".bkt-col.fin .bkt-colb{min-height:256px}"));
+
+check("v28.2 Ultimate Analitik (Elo, Nasıl Kazanıyorsun, xG Matrisi, Sıra Yarışı, FDR)", anaSrc.includes("function eloCard(") && anaSrc.includes("function winLossSplitCard(") && anaSrc.includes("function xgScatterCard(") && anaSrc.includes("function rankRaceCard(") && anaSrc.includes("function fdrStrip("));
+check("v28.2 Ultimate UX & Görsel (Forma çipleri, Matchday afişi, koyu cam skor tabelası)", appSrc.includes("jchip") && read("posters.js").includes("async function matchdayCv(") && read("style.css").includes(".sbsc.w"));
+
+check("v28.2 5 pürüz cilası (Elo 1500 sağ etiket, wls .sig, sc-qdef açık tema, mdLg & scdot klavye)", anaSrc.includes("y1500Lbl") && anaSrc.includes("sc-qdef") && !anaSrc.includes('sig?" ·": ""') && appSrc.includes("const mdLg=") && appSrc.includes('e.target.dataset.a=="scdot"'));
+
+check("v28.2 LTS Final (rankRace sim.w sınırı, iOS shimg temiz paylaşım, scdot/glsel sıfırlama & temiz afiş adı)", anaSrc.includes("const maxW=Math.min(totWeeks(cfg),sim.w||0);") && !appSrc.includes("navigator.share({files:[f],title:") && appSrc.includes("st.glsel=null;st.scdot=null;") && appSrc.includes('else if(a=="sfd"){st.sfd=dv;st.scdot=null}') && !appSrc.includes("name:`matchday-"));
 
 console.log(`\nSonuç: ${pass} geçti, ${fail} başarısız.`);
 if (fail > 0) process.exit(1);

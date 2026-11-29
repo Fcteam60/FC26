@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v27.6) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v28.2) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
 /* ---------- RAKİPLER ---------- */
 function oppData(){const M=nob();
@@ -189,7 +189,7 @@ function matchTab(){const A0=allM(),ds=new Set(A0.map(dOf)),fd=ds.has(st.sfd)?st
   const cl=Object.entries(CO).map(([c,L])=>({c:c,o:tally(L)})).sort((a,b)=>b.o.n-a.o.n),cm=cl[0]?cl[0].o.n:1;
   const bst=cl.filter(x=>x.o.n>=3).sort((a,b)=>b.o.w/b.o.n-a.o.w/a.o.n)[0];
   const c7=cl.length?psetCard("compass","emr","Rakip Ülkeler","Ülke bazlı karşılaşma geçmişi",`${cl.length} ülke`,(bst?`<div class="note" style="margin:0 0 8px">En başarılı olduğun ülke: <b>${CN[bst.c][0]}</b> (%${Math.round(bst.o.w/bst.o.n*100)} galibiyet)</div>`:"")+cl.slice(0,8).map(x=>`<div class="row"><span class="n" style="flex:0 0 116px">${fl(x.c)} ${CN[x.c][0]}</span><div class="bk"><i style="width:${x.o.n/cm*100}%"></i></div><b>${x.o.n}</b><span class="lb" style="min-width:38px;text-align:right">%${Math.round(x.o.w/x.o.n*100)}</span></div>`).join("")+`<div class="note" style="margin:8px 0 0">Sağdaki: o ülkeye karşı galibiyet oranı.</div>`):"";
-  return fb+tacticalDnaCard(null,{career:true,matches:ML,fd:fd})+xgSummaryCard(ML)+c1+formCard(ML)+c3+oppTierCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+oyDiff(A0)+c7}
+  return fb+eloCard(A)+tacticalDnaCard(null,{career:true,matches:ML,fd:fd})+xgSummaryCard(ML)+winLossSplitCard(ML)+xgScatterCard(ML,"car")+c1+formCard(ML)+c3+oppTierCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+oyDiff(A0)+c7}
 
 /* ---------- v18.43 (Paket 3): Derin Analitik Motoru (Rakip Katmanı, Yakın Maç/Clutch, Rövanş, Oyuncu Profili) ---------- */
 function oppTierCard(A){
@@ -1594,4 +1594,377 @@ function mcWhatIfBox(s,opp,rd,lg){
   const wi=mcGetWhatIf(s,opp,rd,lg);if(!wi)return "";
   const wiKey=`${mcStateKey(s)}|${opp}|${rd}|${lg||0}`;
   return `<div id="mc_wi_box" class="mc-wi" data-k="${esc(wiKey)}">${mcWhatIfInner(wi)}</div>`;
+}
+
+
+/* ==========================================================================
+   v28.0 (Ultimate Analytics Suite):
+   1) Kariyer Menajer Elo Puanı & Eğrisi (calcCareerElo, eloCard)
+   2) Kazanma vs. Kaybetme Ayrımı ("Nasıl Kazanıyorsun?", winLossSplitCard)
+   3) xG vs. xGA Dörtlü Opta Dağılım Matrisi (xgScatterCard)
+   4) Hafta Hafta Sıra Yarışı Grafiği (rankRaceCard — Bump Chart)
+   5) Fikstür Zorluk Haritası (fdrStrip — FPL tarzı 5 katmanlı FDR)
+   ========================================================================== */
+
+function calcCareerElo(A){
+  const list=(A||[]).filter(e=>e&&e.m).slice().sort((a,b)=>(+a.m.id||0)-(+b.m.id||0));
+  if(!list.length)return null;
+  let elo=1500,peak=1500,low=1500,peakInfo=null;
+  const pts=[{elo:1500,r:"",s:"Başlangıç",on:"",gf:0,ga:0,delta:0}];
+  list.forEach(({m,x})=>{
+    const myG=x&&x.my!=null&&T[x.my]?RT(x,x.my).g:78;
+    const oi=m.opp!=null&&T[m.opp]?m.opp:ixOf(m.on);
+    const opG=oi>=0&&T[oi]?(x?RT(x,oi).g:T[oi].g):78;
+    const teamAdv=(myG-opG)*18;
+    const exp=1/(1+Math.pow(10,-((teamAdv+(elo-1500)*0.25)/400)));
+    const r=mres(m),act=r==="w"?1:r==="d"?0.5:0;
+    const gd=Math.abs((+m.gf||0)-(+m.ga||0));
+    const mult=gd>=3?1.35:gd===2?1.18:1.0;
+    const K=m.rd===RN[2]?42:m.rd!=="Grup"?34:28;
+    const delta=Math.round(K*mult*(act-exp));
+    elo=Math.max(1000,elo+delta);
+    const pt={elo,r,s:x?x.name:"",on:m.on||"",gf:+m.gf||0,ga:+m.ga||0,delta};
+    pts.push(pt);
+    if(elo>peak){peak=elo;peakInfo=pt}
+    if(elo<low)low=elo;
+  });
+  const last=pts[pts.length-1];
+  const prev5=pts[Math.max(0,pts.length-6)].elo;
+  const d5=elo-prev5;
+  const tier=elo>=1750?["Efsanevi","gold"]:elo>=1650?["Elit","emr"]:elo>=1575?["Usta","emr"]:elo>=1500?["Yükselen","sky"]:elo>=1425?["Dengeli","sky"]:["Gelişen","org"];
+  return{cur:elo,peak,low,peakInfo,lastDelta:last.delta,d5,n:list.length,pts,tier:tier[0],tone:tier[1]};
+}
+
+function eloCard(A){
+  const E=calcCareerElo(A);
+  if(!E||E.n<3)return "";
+  const pts=E.pts,W=320,H=118,pL=34,pR=14,pT=14,pB=20;
+  const vals=pts.map(p=>p.elo).concat([1500]);
+  const mn=Math.floor((Math.min(...vals)-25)/25)*25;
+  const mx=Math.ceil((Math.max(...vals)+25)/25)*25;
+  const span=Math.max(50,mx-mn);
+  const xOf=i=>pL+(i/(pts.length-1))*(W-pL-pR);
+  const yOf=v=>pT+(1-(v-mn)/span)*(H-pT-pB);
+  const y1500=yOf(1500),y1500Lbl=(y1500-pT<11?y1500+10:y1500-3).toFixed(1);
+  const pathD=pts.map((p,i)=>`${i?"L":"M"}${xOf(i).toFixed(1)},${yOf(p.elo).toFixed(1)}`).join(" ");
+  const areaD=`${pathD} L${xOf(pts.length-1).toFixed(1)},${(H-pB).toFixed(1)} L${pL},${(H-pB).toFixed(1)} Z`;
+  const peakIdx=pts.findIndex(p=>p.elo===E.peak);
+  const lastX=xOf(pts.length-1),lastY=yOf(E.cur);
+  const lineCol=E.cur>=1500?"var(--ok)":"#f97316";
+  const svg=`<svg class="elo-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Menajer Elo grafiği: şu an ${E.cur}, zirve ${E.peak}">`+
+    `<defs><linearGradient id="eloGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${lineCol}" stop-opacity=".28"/><stop offset="100%" stop-color="${lineCol}" stop-opacity="0"/></linearGradient></defs>`+
+    `<line x1="${pL}" y1="${y1500.toFixed(1)}" x2="${W-pR}" y2="${y1500.toFixed(1)}" stroke="var(--mut)" stroke-opacity=".35" stroke-dasharray="3 3" stroke-width="1"/>`+
+    `<text x="${W-pR}" y="${y1500Lbl}" font-size="9" font-weight="700" text-anchor="end" fill="var(--mut)" opacity=".78">1500</text>`+
+    `<text x="${pL-5}" y="${pT+4}" font-size="9.5" text-anchor="end" fill="var(--mut)">${mx}</text>`+
+    `<text x="${pL-5}" y="${H-pB+3}" font-size="9.5" text-anchor="end" fill="var(--mut)">${mn}</text>`+
+    `<path d="${areaD}" fill="url(#eloGr)"/>`+
+    `<path d="${pathD}" fill="none" stroke="${lineCol}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`+
+    (peakIdx>0&&peakIdx<pts.length-1?`<circle cx="${xOf(peakIdx).toFixed(1)}" cy="${yOf(E.peak).toFixed(1)}" r="3.4" fill="var(--gold)" stroke="var(--card)" stroke-width="1.4"/>`:"")+
+    `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="4.2" fill="${lineCol}" stroke="var(--card)" stroke-width="1.8"/>`+
+    `<text x="${pL}" y="${H-5}" font-size="9.5" fill="var(--mut)">1. Maç</text>`+
+    `<text x="${W-pR}" y="${H-5}" font-size="9.5" text-anchor="end" fill="var(--mut)">${E.n}. Maç</text>`+
+  `</svg>`;
+  const dStr=n=>n>0?`+${n}`:n<0?`−${Math.abs(n)}`:"0";
+  const dCls=n=>n>0?"pos":n<0?"neg":"neu";
+  const kpis=`<div class="elo-kpis">`+
+    `<div class="elo-k main"><span>Güncel Elo</span><b>${E.cur}</b><em class="${dCls(E.lastDelta)}">Son maç ${dStr(E.lastDelta)}</em></div>`+
+    `<div class="elo-k gold"><span>Zirve (Peak)</span><b>${E.peak}</b><em>${E.peakInfo?esc(E.peakInfo.s):"Başlangıç"}</em></div>`+
+    `<div class="elo-k"><span>Son 5 Maç</span><b class="${dCls(E.d5)}">${dStr(E.d5)}</b><em>${E.tier}</em></div>`+
+  `</div>`;
+  return psetCard("up",E.tone,"Menajer Elo Puanı","GEN farkına göre ağırlıklı gerçek güç eğrisi",`${E.cur} · ${E.tier}`,
+    kpis+svg+`<div class="note" style="margin:6px 0 0">1500 tabanından başlar; kendinden güçlü rakipleri yenmek daha fazla puan kazandırır.</div>`
+  );
+}
+
+function winLossSplitCard(ML){
+  const list=(ML||[]).filter(m=>m&&m.stats&&typeof m.stats==="object");
+  const W=list.filter(m=>mres(m)==="w"),L=list.filter(m=>mres(m)==="l");
+  if(W.length<2||L.length<2)return "";
+  const avg=(arr,k)=>{
+    const vs=arr.map(m=>m.stats[k]).filter(v=>v!=null&&Number.isFinite(+v)).map(Number);
+    return vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;
+  };
+  const rowsDef=[
+    {k:"myPos",lbl:"Topla Oynama",fmt:v=>"%"+Math.round(v),inv:false,max:100},
+    {k:"myPass",lbl:"Pas İsabeti",fmt:v=>"%"+Math.round(v),inv:false,max:100},
+    {k:"myShots",lbl:"Şut / Maç",fmt:v=>v.toFixed(1).replace(".",","),inv:false,max:18},
+    {k:"mySot",lbl:"İsabetli Şut",fmt:v=>v.toFixed(1).replace(".",","),inv:false,max:12},
+    {k:"myXg",lbl:"Üretilen xG",fmt:v=>v.toFixed(2).replace(".",","),inv:false,max:3.5},
+    {k:"oppXg",lbl:"Verilen xGA",fmt:v=>v.toFixed(2).replace(".",","),inv:true,max:3.5}
+  ];
+  const rows=rowsDef.map(d=>{
+    const wv=avg(W,d.k),lv=avg(L,d.k);
+    if(wv==null||lv==null)return "";
+    const topV=Math.max(wv,lv,d.max*0.35);
+    const wp=Math.max(10,Math.min(100,Math.round(wv/topV*100)));
+    const lp=Math.max(10,Math.min(100,Math.round(lv/topV*100)));
+    const diff=wv-lv,sig=Math.abs(diff)>(d.k.includes("Xg")?0.25:d.k==="myPos"||d.k==="myPass"?2.5:1.0);
+    return `<div class="wls-r">`+
+      `<div class="wls-hd"><b class="w">${d.fmt(wv)}</b><span${sig?` class="sig"`:""}>${d.lbl}</span><b class="l">${d.fmt(lv)}</b></div>`+
+      `<div class="wls-bars"><div class="wls-b w"><i style="width:${wp}%"></i></div><div class="wls-b l"><i style="width:${lp}%"></i></div></div>`+
+    `</div>`;
+  }).filter(Boolean);
+  if(!rows.length)return "";
+
+  // Automatic tactical insight (Possession split vs Defensive xGA vs Attacking xG)
+  let insight="";
+  const posAll=list.filter(m=>m.stats.myPos!=null);
+  if(posAll.length>=6){
+    const sortedP=posAll.map(m=>+m.stats.myPos).sort((a,b)=>a-b);
+    const med=Math.round(sortedP[Math.floor(sortedP.length/2)]);
+    const hi=posAll.filter(m=>+m.stats.myPos>=med),lo=posAll.filter(m=>+m.stats.myPos<med);
+    if(hi.length>=3&&lo.length>=3){
+      const hiWr=Math.round(hi.filter(m=>mres(m)==="w").length/hi.length*100);
+      const loWr=Math.round(lo.filter(m=>mres(m)==="w").length/lo.length*100);
+      if(loWr-hiWr>=16){
+        insight=`Topa <b>%${med}</b>’nin altında kaldığında galibiyet oranın <b>%${loWr}</b>, üstünde <b>%${hiWr}</b> — direkt ve hızlı geçiş oyununda çok daha tehlikelisin.`;
+      }else if(hiWr-loWr>=16){
+        insight=`Topa <b>%${med}+</b> sahip olduğunda galibiyet oranın <b>%${hiWr}</b>, altında <b>%${loWr}</b> — oyunun temposunu elinde tuttuğunda kazanıyorsun.`;
+      }
+    }
+  }
+  if(!insight){
+    const wXg=avg(W,"myXg"),lXg=avg(L,"myXg"),wXga=avg(W,"oppXg"),lXga=avg(L,"oppXg");
+    if(wXga!=null&&lXga!=null&&lXga-wXga>=0.75){
+      insight=`Kazandığın maçlarda rakibe ortalama <b>${wXga.toFixed(2).replace(".",",")} xGA</b> verirken mağlubiyetlerde bu <b>${lXga.toFixed(2).replace(".",",")}</b>’e fırlıyor — galibiyetin anahtarı savunma disiplini.`;
+    }else if(wXg!=null&&lXg!=null&&wXg-lXg>=0.65){
+      insight=`Galibiyetlerde maç başı <b>${wXg.toFixed(2).replace(".",",")} xG</b> üretirken yenilgilerde <b>${lXg.toFixed(2).replace(".",",")} xG</b>’de kalıyorsun — net pozisyon üretimi belirleyici.`;
+    }else{
+      insight=`<b>${W.length}</b> galibiyet ve <b>${L.length}</b> mağlubiyetin istatistik profili dengeli; skorları ince bitiricilik anları belirliyor.`;
+    }
+  }
+  return psetCard("radar","emr","Nasıl Kazanıyorsun?","Galibiyet vs. Mağlubiyet davranış ayrımı",`${W.length}G · ${L.length}M`,
+    `<div class="wls-leg"><span class="w">● Galibiyet Ort. (${W.length})</span><span class="l">Mağlubiyet Ort. (${L.length}) ●</span></div>`+
+    `<div class="wls-list">${rows.join("")}</div>`+
+    `<div class="pgmath info" style="margin:9px 0 0"><span>${insight}</span></div>`
+  );
+}
+
+function xgScatterCard(ML,scopeKey){
+  const list=(ML||[]).filter(m=>m&&m.stats&&m.stats.myXg!=null&&m.stats.oppXg!=null);
+  if(list.length<3)return "";
+  const sk=scopeKey||"cur";
+  const maxRaw=Math.max(2.4,...list.map(m=>Math.max(+m.stats.myXg||0,+m.stats.oppXg||0)));
+  const maxV=Math.min(6,Math.ceil(maxRaw*2)/2);
+  const midV=maxV/2;
+  const W=320,H=226,pL=32,pR=14,pT=14,pB=26,pw=W-pL-pR,ph=H-pT-pB;
+  const xOf=v=>pL+Math.min(1,Math.max(0,v/maxV))*pw;
+  const yOf=v=>pT+Math.min(1,Math.max(0,v/maxV))*ph; // Inverted: 0 xGA at TOP (better defense = higher!)
+  const qCnt={dom:0,def:0,cha:0,out:0};
+  list.forEach(m=>{
+    const gx=+m.stats.myXg||0,ga=+m.stats.oppXg||0;
+    if(gx>=midV&&ga<=midV)qCnt.dom++;
+    else if(gx<midV&&ga<=midV)qCnt.def++;
+    else if(gx>=midV&&ga>midV)qCnt.cha++;
+    else qCnt.out++;
+  });
+  const selIdx=(st.scdot&&st.scdot.k===sk&&st.scdot.i>=0&&st.scdot.i<list.length)?st.scdot.i:-1;
+  const mxX=xOf(midV),myY=yOf(midV);
+  const dots=list.map((m,idx)=>{
+    const gx=+m.stats.myXg||0,ga=+m.stats.oppXg||0,r=mres(m);
+    const col=r==="w"?"#10b981":r==="l"?"#ef4444":"#94a3b8";
+    const isSel=idx===selIdx;
+    const cx=xOf(gx).toFixed(1),cy=yOf(ga).toFixed(1);
+    return `<g class="sc-pt${isSel?" on":""}" data-a="scdot" data-k="${sk}" data-i="${idx}" tabindex="0" role="button" aria-label="${esc(m.on)} ${m.gf}-${m.ga} (xG ${gx.toFixed(2)}-${ga.toFixed(2)})">`+
+      `<circle cx="${cx}" cy="${cy}" r="11" fill="transparent"/>`+
+      (isSel?`<circle cx="${cx}" cy="${cy}" r="7.5" fill="none" stroke="var(--tx)" stroke-width="1.6"/>`:"")+
+      `<circle cx="${cx}" cy="${cy}" r="${isSel?5:4.1}" fill="${col}" fill-opacity=".88" stroke="var(--card)" stroke-width="1.2"/>`+
+    `</g>`;
+  }).join("");
+
+  const svg=`<svg class="sc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="xG ve xGA dörtlü dağılım matrisi (${list.length} maç)">`+
+    // Dominant quadrant subtle emerald tint (Top-Right)
+    `<rect x="${mxX.toFixed(1)}" y="${pT}" width="${(pL+pw-mxX).toFixed(1)}" height="${(myY-pT).toFixed(1)}" fill="rgba(16,185,129,.08)"/>`+
+    // Outplayed quadrant subtle red tint (Bottom-Left)
+    `<rect x="${pL}" y="${myY.toFixed(1)}" width="${(mxX-pL).toFixed(1)}" height="${(pT+ph-myY).toFixed(1)}" fill="rgba(239,68,68,.07)"/>`+
+    // Outer frame & quadrant crosshairs
+    `<rect x="${pL}" y="${pT}" width="${pw}" height="${ph}" rx="8" fill="none" stroke="var(--gbd)" stroke-width="1"/>`+
+    `<line x1="${mxX.toFixed(1)}" y1="${pT}" x2="${mxX.toFixed(1)}" y2="${pT+ph}" stroke="var(--mut)" stroke-opacity=".28" stroke-dasharray="3 3"/>`+
+    `<line x1="${pL}" y1="${myY.toFixed(1)}" x2="${pL+pw}" y2="${myY.toFixed(1)}" stroke="var(--mut)" stroke-opacity=".28" stroke-dasharray="3 3"/>`+
+    // Break-even diagonal (xG = xGA)
+    `<line x1="${pL}" y1="${pT}" x2="${pL+pw}" y2="${pT+ph}" stroke="var(--gold)" stroke-opacity=".35" stroke-dasharray="4 4" stroke-width="1.1"/>`+
+    // Quadrant Labels
+    `<text x="${pL+pw-6}" y="${pT+13}" font-size="9" font-weight="700" text-anchor="end" fill="var(--ok)" opacity=".85">DOMİNANT (${qCnt.dom})</text>`+
+    `<text class="sc-qdef" x="${pL+6}" y="${pT+13}" font-size="9" font-weight="700" text-anchor="start" opacity=".88">KATI SAVUNMA (${qCnt.def})</text>`+
+    `<text x="${pL+pw-6}" y="${pT+ph-6}" font-size="9" font-weight="700" text-anchor="end" fill="var(--gold)" opacity=".82">KAOS (${qCnt.cha})</text>`+
+    `<text x="${pL+6}" y="${pT+ph-6}" font-size="9" font-weight="700" text-anchor="start" fill="var(--wr)" opacity=".82">EZİLEN (${qCnt.out})</text>`+
+    // Axis ticks & labels
+    `<text x="${pL-5}" y="${pT+6}" font-size="9" text-anchor="end" fill="var(--mut)">0</text>`+
+    `<text x="${pL-5}" y="${pT+ph}" font-size="9" text-anchor="end" fill="var(--mut)">${maxV.toFixed(1)}</text>`+
+    `<text x="${pL+pw/2}" y="${H-5}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--mut)">Üretilen xG → (0 – ${maxV.toFixed(1)})</text>`+
+    `<text x="10" y="${pT+ph/2}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--mut)" transform="rotate(-90 10 ${pT+ph/2})">← Verilen xGA</text>`+
+    dots+
+  `</svg>`;
+
+  let selHtml=`<div class="sc-read note">Detay için grafikteki herhangi bir maç noktasına dokun · <b style="color:var(--ok)">●G</b> <b style="color:var(--mut)">●B</b> <b style="color:var(--wr)">●M</b></div>`;
+  if(selIdx>=0){
+    const sm=list[selIdx],sr=mres(sm),dXg=(+sm.stats.myXg||0)-(+sm.stats.oppXg||0);
+    const rCls=sr==="w"?"pos":sr==="l"?"neg":"neu";
+    selHtml=`<div class="sc-read act"><b class="${rCls}">${esc(sm.on)} · ${mscTxt(sm)}</b><span>xG ${(+sm.stats.myXg||0).toFixed(2).replace(".",",")} – ${(+sm.stats.oppXg||0).toFixed(2).replace(".",",")} (${dXg>0?"+":dXg<0?"−":""}${Math.abs(dXg).toFixed(2).replace(".",",")})</span></div>`;
+  }
+  return psetCard("chart","sky","xG vs. xGA Matrisi","Maçların 4 kadranlı oyun hakimiyeti dağılımı",`${list.length} maç`,svg+selHtml);
+}
+
+function rankRaceCard(s){
+  if(!s||!s.G||!s.G.length||s.my==null||!T[s.my])return "";
+  const cfg=s.cfg,ucl=isUcl(cfg),lg=isLg(cfg);
+  if(!cfg.gs&&!ucl&&!lg)return "";
+  const gi=s.G.findIndex(g=>g.includes(s.my));
+  if(gi<0)return "";
+  const g=s.G[gi],N=g.length;
+  if(N<3)return "";
+  const sim=ensureSim(s),myGm=(s.mt||[]).filter(m=>m.rd==="Grup");
+  const gSim=Array.isArray(sim.gm[gi])?sim.gm[gi]:[];
+  const maxW=Math.min(totWeeks(cfg),sim.w||0);
+  if(maxW<2)return "";
+
+  // Reconstruct week-by-week table ranks
+  const tbl=nob();
+  g.forEach(ti=>{tbl[ti]={ti,pts:0,gf:0,ga:0,w:0}});
+  const addM=(t1,t2,g1,g2)=>{
+    const r1=tbl[t1],r2=tbl[t2];
+    if(r1){r1.gf+=g1;r1.ga+=g2;if(g1>g2){r1.w++;r1.pts+=3}else if(g1===g2)r1.pts+=1}
+    if(r2){r2.gf+=g2;r2.ga+=g1;if(g2>g1){r2.w++;r2.pts+=3}else if(g1===g2)r2.pts+=1}
+  };
+  const uSched=ucl?uclMySchedule(s):null;
+  const hist=nob();
+  g.forEach(ti=>{hist[ti]=[]});
+  for(let w=1;w<=maxW;w++){
+    if(ucl&&uSched){
+      const uMe=uSched.find(x=>x.w===w);
+      if(uMe){
+        const um=myGm.find(m=>m.opp===uMe.opp);
+        if(um)addM(s.my,uMe.opp,+um.gf||0,+um.ga||0);
+      }
+    }else{
+      const um=myGm[w-1];
+      if(um&&um.opp!=null&&g.includes(um.opp))addM(s.my,um.opp,+um.gf||0,+um.ga||0);
+    }
+    const wkM=gSim[w-1];
+    if(Array.isArray(wkM))wkM.forEach(a=>{if(Array.isArray(a)&&a.length>=4)addM(a[0],a[1],+a[2]||0,+a[3]||0)});
+    const ord=g.map(ti=>tbl[ti]).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||(ucl?b.w-a.w:0)||V(RT(s,b.ti))-V(RT(s,a.ti)));
+    ord.forEach((r,idx)=>{hist[r.ti].push(idx+1)});
+  }
+
+  const myH=hist[s.my];
+  if(!myH||myH.length<2)return "";
+  const curRk=myH[myH.length-1],firstRk=myH[0],bestRk=Math.min(...myH);
+  const trDiff=firstRk-curRk;
+  const trPill=trDiff>0?`#${curRk} (↑${trDiff})`:trDiff<0?`#${curRk} (↓${Math.abs(trDiff)})`:`#${curRk} · En iyi #${bestRk}`;
+
+  const W=320,H=154,pL=28,pR=16,pT=14,pB=22,pw=W-pL-pR,ph=H-pT-pB;
+  const xOf=wIdx=>pL+(wIdx/(myH.length-1))*pw;
+  const yOf=rk=>pT+((rk-1)/Math.max(1,N-1))*ph;
+
+  let zoneLines="";
+  if(ucl){
+    const y8=yOf(8.5),y24=yOf(24.5);
+    zoneLines+=`<rect x="${pL}" y="${pT}" width="${pw}" height="${Math.max(0,y8-pT).toFixed(1)}" fill="rgba(16,185,129,.09)"/>`;
+    zoneLines+=`<line x1="${pL}" y1="${y8.toFixed(1)}" x2="${W-pR}" y2="${y8.toFixed(1)}" stroke="var(--ok)" stroke-opacity=".5" stroke-dasharray="3 3"/>`;
+    zoneLines+=`<text x="${W-pR-2}" y="${(y8-3).toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="end" fill="var(--ok)">İLK 8</text>`;
+    zoneLines+=`<line x1="${pL}" y1="${y24.toFixed(1)}" x2="${W-pR}" y2="${y24.toFixed(1)}" stroke="var(--gold)" stroke-opacity=".5" stroke-dasharray="3 3"/>`;
+    zoneLines+=`<text x="${W-pR-2}" y="${(y24-3).toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="end" fill="var(--gold)">İLK 24</text>`;
+  }else if(lg){
+    const y3=yOf(3.5);
+    zoneLines+=`<rect x="${pL}" y="${pT}" width="${pw}" height="${Math.max(0,y3-pT).toFixed(1)}" fill="rgba(240,194,75,.08)"/>`;
+    zoneLines+=`<line x1="${pL}" y1="${y3.toFixed(1)}" x2="${W-pR}" y2="${y3.toFixed(1)}" stroke="var(--gold)" stroke-opacity=".48" stroke-dasharray="3 3"/>`;
+  }else if(cfg.q&&cfg.q<N){
+    const yq=yOf(cfg.q+0.5);
+    zoneLines+=`<rect x="${pL}" y="${pT}" width="${pw}" height="${Math.max(0,yq-pT).toFixed(1)}" fill="rgba(16,185,129,.09)"/>`;
+    zoneLines+=`<line x1="${pL}" y1="${yq.toFixed(1)}" x2="${W-pR}" y2="${yq.toFixed(1)}" stroke="var(--ok)" stroke-opacity=".55" stroke-dasharray="3 3"/>`;
+    zoneLines+=`<text x="${W-pR-2}" y="${(yq-3).toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="end" fill="var(--ok)">TUR BARAJI (İLK ${cfg.q})</text>`;
+  }
+
+  // Rival ghost lines (top 3 other teams in standard group; top 2 in League)
+  let rivalPaths="";
+  if(!ucl){
+    const others=g.filter(ti=>ti!==s.my).sort((a,b)=>hist[a][hist[a].length-1]-hist[b][hist[b].length-1]).slice(0,lg?2:3);
+    others.forEach(ti=>{
+      const arr=hist[ti];
+      const d=arr.map((rk,wi)=>`${wi?"L":"M"}${xOf(wi).toFixed(1)},${yOf(rk).toFixed(1)}`).join(" ");
+      rivalPaths+=`<path d="${d}" fill="none" stroke="var(--mut)" stroke-opacity=".32" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+  }
+
+  const cb=bspec(s.my),myCol=cb&&cb.c1?cb.c1:"var(--ac)";
+  const myPath=myH.map((rk,wi)=>`${wi?"L":"M"}${xOf(wi).toFixed(1)},${yOf(rk).toFixed(1)}`).join(" ");
+  const myDots=myH.map((rk,wi)=>{
+    const cx=xOf(wi).toFixed(1),cy=yOf(rk).toFixed(1);
+    const lblY=rk<=2?(+cy+13):(+cy-7);
+    const showLbl=myH.length<=10||wi===0||wi===myH.length-1||rk===bestRk;
+    return `<circle cx="${cx}" cy="${cy}" r="${wi===myH.length-1?4.4:3.2}" fill="var(--ac)" stroke="var(--card)" stroke-width="1.4"/>`+
+      (showLbl?`<text x="${cx}" y="${lblY}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--tx)">#${rk}</text>`:"");
+  }).join("");
+  const xTicks=myH.map((_,wi)=>{
+    const ev=myH.length>12?Math.ceil(myH.length/6):1;
+    if(wi%ev!==0&&wi!==myH.length-1)return "";
+    return `<text x="${xOf(wi).toFixed(1)}" y="${H-5}" font-size="9" text-anchor="middle" fill="var(--mut)">H${wi+1}</text>`;
+  }).join("");
+
+  const svg=`<svg class="rr-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hafta hafta sıra yarışı: şu an ${curRk}. sıra, en iyi ${bestRk}. sıra">`+
+    zoneLines+
+    `<text x="${pL-5}" y="${pT+4}" font-size="9" text-anchor="end" fill="var(--mut)">#1</text>`+
+    `<text x="${pL-5}" y="${pT+ph+3}" font-size="9" text-anchor="end" fill="var(--mut)">#${N}</text>`+
+    rivalPaths+
+    `<path d="${myPath}" fill="none" stroke="${myCol}" stroke-opacity=".35" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`+
+    `<path d="${myPath}" fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`+
+    myDots+xTicks+
+  `</svg>`;
+
+  const open=!!(st.hm&&st.hm.rrace);
+  return `<div class="pfold sky${open?" open":""}" style="margin:0 0 10px">`+
+    `<button class="acbtn${open?" open":""}" data-a="hm" data-k="rrace" aria-expanded="${open}">`+
+      `<span class="aci">${UICO.up}</span>`+
+      `<span class="act"><b>Hafta Hafta Sıra Yarışı</b><small>${esc(T[s.my].n)} · ${maxW} haftalık sıralama grafiği</small></span>`+
+      `<span class="acr"><span class="xfpill">${trPill}</span><span class="acc" aria-hidden="true">${UICO.chev}</span></span>`+
+    `</button>`+
+    (open?`<div class="acbody">${svg}<div class="note" style="margin:6px 0 0">Kalın çizgi senin sıralamanı${!ucl?", soluk çizgiler üst sıradaki rakiplerini":""} gösterir.</div></div>`:"")+
+  `</div>`;
+}
+
+function fdrStrip(s){
+  if(!s||s.res||!s.G||!s.G.length||s.my==null||!T[s.my])return "";
+  const cfg=s.cfg,ucl=isUcl(cfg),lg=isLg(cfg);
+  if(!cfg.gs&&!ucl&&!lg)return "";
+  const myG=RT(s,s.my).g,ms=s.mt||[];
+  const rem=[];
+  if(ucl){
+    uclMySchedule(s).forEach(it=>{
+      if(it&&T[it.opp]&&!uclHasPlayedWeek(s,it.w)){
+        rem.push({opp:it.opp,tag:`H${it.w} · ${it.home?"EV":"DEP"}`});
+      }
+    });
+  }else{
+    const gi=s.G.findIndex(g=>g.includes(s.my));
+    if(gi<0)return "";
+    const riv=grpRivals(s,gi),gl=cfg.gl||1;
+    const played=nob();
+    ms.filter(m=>m.rd==="Grup"&&m.opp!=null).forEach(m=>{played[m.opp]=(played[m.opp]||0)+1});
+    for(let leg=0;leg<gl;leg++){
+      riv.forEach(op=>{
+        if((played[op]||0)<=leg&&T[op])rem.push({opp:op,tag:gl>1?`${leg+1}. Devre`:""});
+      });
+    }
+  }
+  if(!rem.length)return "";
+  const show=rem.slice(0,8);
+  const avgOpG=show.reduce((a,r)=>a+RT(s,r.opp).g,0)/show.length;
+  const avgGap=avgOpG-myG;
+  const sumLbl=avgGap>=3?"Ateş Hattı":avgGap>=1?"Zorlu Seri":avgGap<=-2.5?"Fırsat Serisi":"Dengeli Seri";
+  const sumCls=avgGap>=3?"neg":avgGap<=-2.5?"pos":"neu";
+  const pills=show.map(r=>{
+    const op=RT(s,r.opp),gap=op.g-myG;
+    const fdr=gap>=5?5:gap>=2?4:gap>=-1?3:gap>=-4?2:1;
+    const shortN=op.n.length>12?op.n.slice(0,11)+"…":op.n;
+    return `<button class="fdr-it d${fdr}" data-a="tinfo" data-i="${r.opp}" aria-label="${esc(op.n)} (${op.g} GEN)">`+
+      (r.tag?`<span class="fdr-w">${r.tag}</span>`:"")+
+      `<span class="fdr-cr">${badge(r.opp,22)}</span>`+
+      `<b class="fdr-n">${esc(shortN)}</b>`+
+      `<span class="fdr-g">${op.g} <em>(${gap>0?"+":gap<0?"−":""}${Math.abs(gap)})</em></span>`+
+    `</button>`;
+  }).join("");
+  return `<div class="card pglass fdr-card" role="region" aria-label="Kalan fikstür zorluk haritası">`+
+    `<div class="fdr-hd"><span class="fdr-ttl">${uiIco("cal")}<span>Kalan Fikstür Zorluğu (${rem.length} Maç)</span></span><span class="fdr-tag ${sumCls}">${sumLbl} · Ort. ${avgOpG.toFixed(1).replace(".",",")}</span></div>`+
+    `<div class="fdr-row">${pills}</div>`+
+  `</div>`;
 }

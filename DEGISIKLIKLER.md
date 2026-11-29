@@ -1,3 +1,26 @@
+## v28.2 (2026-11-29) — Ultimate LTS Final: 5 Kenar-Durum Kapatıldı (Sıfır Pürüz)
+- **Hafta Hafta Sıra Yarışı (`analytics.js` `rankRaceCard`):** Grafik sınırı yalnızca tüm takımların eşit maç oynadığı tamamlanmış haftalarla (`sim.w || 0`) sınırlandı; simülasyon öncesi yarım haftadaki yapay sıra sıçraması giderildi.
+- **iOS Poster Paylaşımı (`app.js` `a=="shimg"`):** `navigator.share({files:[f]})` çağrısından `title` alanı kaldırılarak iOS Dosyalara Kaydet akışında PNG yanına fazladan `.txt` dosyası üretilmesi önlendi.
+- **xG Matrisi & Kadro Seçici Durum Temizliği (`app.js` `sync`, `sfd`, `glasno`, `#trpl`):** Sezon geçişinde ve zorluk filtresi değişiminde `st.scdot` sıfırlandı; *"Asist yok ✓"* ve transfer seçiminden sonra `st.glsel` kapatılarak durum artığı bırakılmadı.
+- **Maç Günü Afişi Dosya Adı (`app.js` `a=="mdpos"`):** Çift `matchday-matchday-` ön-eki temizlenerek indirme adı `fc27-matchday-takim1-takim2.png` biçimine getirildi.
+
+## v28.1 (2026-11-29) — Ultimate Final: 5 Görsel & Erişim Pürüzü Kapatıldı
+- **Menajer Elo Grafiği `1500` Etiket Çakışması Giderildi (`analytics.js` `eloCard`):** `1500` taban etiketi sol eksendeki `mx`/`mn` değerleriyle çakışmayacak şekilde kesikli çizginin sağ ucuna (`y1500Lbl` konum korumasıyla) alındı.
+- **"Nasıl Kazanıyorsun?" Sarkan Nokta Temizlendi (`analytics.js` `winLossSplitCard`, `style.css`):** Anlamlı fark çıkan satır sonlarındaki `" ·"` kaldırılıp temiz `.sig` vurgu sınıfına geçirildi.
+- **xG Matrisi Açık Tema Kontrastı (`analytics.js` `xgScatterCard`, `style.css`):** Seçili nokta halkası `stroke="var(--tx)"`, `KATI SAVUNMA` etiketi açık/koyu tema duyarlı `.sc-qdef` (`#0284c7` / `#38bdf8`) yapıldı.
+- **Ana Ekran `Afiş` 2. Ayak & Final Etiketi (`app.js` `homeView`, `posters.js` `matchdayCv`):** `homeView`’deki `Afiş` butonu artık 2 ayaklı eleme turlarında `data-k="${mdLg}"` bilgisini aktarır; `matchdayCv` Final ve Yarı Finalde **`KUPA ŞANSI` / `FİNAL ŞANSI`** ve rövanşta **`2. MAÇ GAL.` / `2. MAÇ MAĞ.`** etiketlerini gösterir.
+- **Transfer Ekleme & Klavye Erişimi (`app.js` `tradd`, `keydown`):** `+ Transfer` sonrası açık kalan `st.glsel` sıfırlandı; xG matrisi noktaları klavyede `Enter` / `Space` ile de seçilebilir hâle getirildi.
+
+## v28.0 (2026-11-29) — Ultimate Edition: 5 İleri Analitik Motoru + 3 Stüdyo UX/Görsel Katmanı
+- **Kariyer Menajer Elo Puanı (`analytics.js` `calcCareerElo`, `eloCard`):** 1500 başlangıç puanıyla her maçı GEN farkı, gol farkı ve turnuva aşamasına göre ağırlıklandıran gerçek güç eğrisi; güncel Elo, zirve (Peak), son 5 maç değişimi ve SVG grafikle `Geçmiş › İstatistik` ekranına eklendi.
+- **Kazanma vs. Kaybetme Ayrımı — "Nasıl Kazanıyorsun?" (`analytics.js` `winLossSplitCard`):** Galibiyet ve mağlubiyetlerdeki Topla Oynama, Pas, Şut, İsabetli Şut, xG ve xGA ortalamalarını aynalı çubuklarla kıyaslar; medyan topla oynama eşiği ve xGA/xG sapmasına göre otomatik taktik teşhis üretir (`İstat. › Analiz` & `Geçmiş › İstatistik`).
+- **xG vs. xGA Dörtlü Dağılım Matrisi (`analytics.js` `xgScatterCard`):** Her maçı *Dominant · Katı Savunma · Kaos · Ezilen* 4 kadranına yerleştiren dokunmatik SVG Opta matrisi; herhangi bir noktaya dokunulduğunda maç skoru ve xG farkı anında okunur.
+- **Hafta Hafta Sıra Yarışı (`analytics.js` `rankRaceCard`, `app.js` `fixtureView`):** `Turnuva › Fikstür` içine katlanabilir bump-chart eklendi; gruplu turnuvalarda, ligde ve 36T ŞL’de baraj çizgileriyle (İlk 8 / İlk 24 / Tur Barajı) sıralama yolculuğunu çizer.
+- **Fikstür Zorluk Haritası — FDR (`analytics.js` `fdrStrip`, `app.js` `fixtureView`):** Kalan maçları GEN farkına göre 5 renk katmanında (*Ateş Hattı → Fırsat Serisi*) yatay kaydırılabilir kulüp kartlarıyla gösterir.
+- **Dokunmatik Forma Çipli Golcü, Asist & MOTM Girişi (`app.js` `scorerUI`, `motmUI`):** Mevki renkli ve forma numaralı dokunmatik çipler (`.jchip`) eklendi; yerel `<select>` açılır menüsü isteğe bağlı **Tüm Kadro ▾** butonunun arkasına alınarak mobil maç girişi hızlandırıldı ve koyu cam bütünlüğü korundu.
+- **Maç Günü (Matchday) Ön Afişi (`posters.js` `matchdayCv`):** `Sezon` hero üstünden veya `Maç Merkezi` başlığından tek dokunuşla 1080×1460 turnuva imzalı *Maç Günü* PNG afişi (iki kulüp arması, 3 hat kıyası, tahmin çubuğu, Monte Carlo tur etkisi, kilit yıldızlar ve H2H) üretilir.
+- **Koyu Cam Yayın Skor Tabelası & İç Çerçeve Sadeleştirmesi (`app.js` `sbRow`, `style.css`):** Koyu temada ve UEFA turnuvalarında `.sbsc` skor kapsülleri yarı saydam ışıklı cam diline geçirildi, maç kartlarına hafif çift kulüp tınısı verildi ve iç panel kenarlık sertliği yumuşatıldı.
+
 ## v27.6 (2026-11-29) — LTS Final Mikro Düzeltmeler (25/25 Temiz Duman Testi)
 - **`tests/smoke.mjs` `setView()` Kapsamlı Kontrolü:** Eski `?activeCupOf(s)` metin araması `homeView(s)` içindeki turnuva filigranıyla çakışıyordu; kontrol doğrudan `setView()` gövdesine daraltılarak duman testi **25/25** yeşil duruma getirildi.
 - **`vitrinCard()` Savunmacı `T[x.my]` Koruması (`app.js`):** Şampiyonluk vitrini filtresine `&& T[x.my]` eklenerek elle düzenlenmiş veya bozuk yedeklerde sınır dışı takım indeksi koruması tamamlandı.
