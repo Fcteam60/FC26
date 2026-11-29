@@ -1,10 +1,11 @@
 /* ==========================================================================
-   FC 27 Grup Ligi — Flagship Broadcast Menajer Düellosu (duel.js · v28.6)
+   FC 27 Grup Ligi — Flagship Broadcast Menajer Düellosu (duel.js · v28.7)
    - Obsidian Broadcast Arena, 4 sekmeli Düello Stüdyosu (Genel · Sezonlar · Takımlar · DNA & xG)
    - Sıfır harici SDK: Firebase Realtime Database REST API + çevrimdışı IndexedDB uyumu
    - Canlı Sezon İnceleme (Puan Durumu, Maçlar, Eleme, Sezon DNA) & Yedek Manuel Kıyas Kodu
    ========================================================================== */
 const DUEL_DEFAULT_URL="https://fc27ligvs-default-rtdb.europe-west1.firebasedatabase.app";
+const duelTi=n=>{if(!n)return null;const j=typeof ixOf==="function"?ixOf(n):IX[n];return j!=null?j:null};
 const DUEL_CFG_K="fc27lig_duel_cfg";
 const DUEL_CACHE_K="fc27lig_duel_cache";
 
@@ -797,7 +798,7 @@ function duelSeasonStudio(me,opp,mode){
   const sc=duelSeasonCriteria(s1,s2),sc1=sc.sc1,sc2=sc.sc2;
 
   const sideStage=(mgr,s,cls)=>{
-    const ti=s.tm&&IX[s.tm]!=null?IX[s.tm]:null;
+    const ti=duelTi(s.tm);
     const rCls=s.st==7?"gold":(s.fin&&s.st>=5?"emr":"");
     return `<div class="dl-mside ${cls}">`+
       `<div class="dl-mcrest ${cls}${ti!=null?" has-b":""}">${ti!=null?badge(ti,38):`<span class="dl-av sm">${esc((s.tm||mgr).slice(0,1).toLocaleUpperCase("tr"))}</span>`}</div>`+
@@ -880,7 +881,7 @@ function duelClubStudio(me,opp,mode){
   let sharedPanel="";
   if(ca.shared.length){
     const rows=ca.shared.map(sh=>{
-      const ti=IX[sh.tm]!=null?IX[sh.tm]:null;
+      const ti=duelTi(sh.tm);
       const b=duelBarCalc(sh.a.ppm,sh.b.ppm,false,sh.a.m?fx(sh.a.ppm):"—",sh.b.m?fx(sh.b.ppm):"—");
       return `<div class="dl-shcard">`+
         `<div class="dl-shhd">${ti!=null?badge(ti,26):""}<b>${esc(sh.tm)}</b>${sh.g?`<span class="dl-gen">${sh.g} GEN</span>`:""}</div>`+
@@ -900,7 +901,7 @@ function duelClubStudio(me,opp,mode){
     const c2=ca.clubs2.find(x=>x.tm===st.dlC2)||ca.clubs2[0];
     const optC1=ca.clubs1.map(x=>`<option value="${esc(x.tm)}" ${x.tm===c1.tm?"selected":""}>${esc(x.tm)}${x.g?" ("+x.g+")":""} · ${x.n}S</option>`).join("");
     const optC2=ca.clubs2.map(x=>`<option value="${esc(x.tm)}" ${x.tm===c2.tm?"selected":""}>${esc(x.tm)}${x.g?" ("+x.g+")":""} · ${x.n}S</option>`).join("");
-    const ti1=IX[c1.tm]!=null?IX[c1.tm]:null,ti2=IX[c2.tm]!=null?IX[c2.tm]:null;
+    const ti1=duelTi(c1.tm),ti2=duelTi(c2.tm);
 
     const selBar=`<div class="dl-seldock">`+
       `<div class="dl-selcol me"><label for="dl_c1">${esc(me.name)} Kulübü</label><select id="dl_c1" class="sel">${optC1}</select></div>`+
@@ -1111,8 +1112,8 @@ function duelView(){
     const m1=crit.m1,m2=crit.m2,c1=crit.c1,c2=crit.c2;
     const sb={s1:crit.s1,s2:crit.s2};
     const modeLbl=mode=="cup"?"Kupa":mode=="lg"?"Lig":"Tüm Sezonlar";
-    const tiMe=me.cur&&me.cur.team&&IX[me.cur.team]!=null?IX[me.cur.team]:null;
-    const tiOp=opp.cur&&opp.cur.team&&IX[opp.cur.team]!=null?IX[opp.cur.team]:null;
+    const tiMe=duelTi(me.cur&&me.cur.team);
+    const tiOp=duelTi(opp.cur&&opp.cur.team);
     const totPts=Math.max(1,sb.s1+sb.s2);
     const dom1=sb.s1+sb.s2>0?Math.round(sb.s1/totPts*100):50;
     const dom2=100-dom1;
@@ -1198,7 +1199,7 @@ function duelView(){
       const formDots=arr=>(arr&&arr.length)?`<div class="dl-form">${arr.map(r=>`<i class="${r}">${r=="w"?"G":r=="d"?"B":"M"}</i>`).join("")}</div>`:`<div class="dl-csm">Henüz maç yok</div>`;
       const curSide=(p,cls)=>{
         const c=p.cur;if(!c)return `<div class="dl-cs ${cls}"><small>${esc(p.name)}</small><b>Aktif sezon yok</b></div>`;
-        const ti=c.team&&IX[c.team]!=null?IX[c.team]:null;
+        const ti=duelTi(c.team);
         const gTag=c.teamG?`<span class="dl-gen">${c.teamG}</span>`:"";
         const gd=(c.gf||0)-(c.ga||0),gdS=(gd>0?"+"+gd:gd<0?"−"+Math.abs(gd):"0");
         return `<div class="dl-cs ${cls}"><div class="dl-csh">${ti!=null?badge(ti,26):""}<div style="min-width:0;flex:1"><small>${esc(p.name)}</small><b>${esc(c.team||"Takım seçilmedi")}</b></div>${gTag}</div><div class="dl-csm">${esc(duelShortRes(c.stage||""))} · ${c.w}G ${c.d}B ${c.l}M</div><div class="dl-csm">Gol ${c.gf||0}:${c.ga||0} · Av ${gdS}</div>${formDots(c.form)}</div>`;
@@ -1246,7 +1247,7 @@ function duelLiveDlg(){
   const c=p.cur||{},lv=p.live||null;
   const defTab=lv?(lv.tbl&&lv.tbl.length?"tbl":(lv.ko&&lv.ko.length?"ko":"mt")):"tbl";
   const tab=st.dlLive.tab||defTab;
-  const ti=c.team&&IX[c.team]!=null?IX[c.team]:null;
+  const ti=duelTi(c.team);
   const gd=(c.gf||0)-(c.ga||0),gdS=(gd>0?"+"+gd:gd<0?"−"+Math.abs(gd):"0");
 
   const whoSwitch=oppRef?`<div class="stabs seg2" style="margin:0 0 10px">`+
@@ -1272,7 +1273,7 @@ function duelLiveDlg(){
         const qCut=!lv.lg&&lv.q>0?lv.q:0;
         const rowsHtml=lv.tbl.map((r,idx)=>{
           const [nm,o,w,d,l,gf,ga,pts,mine]=r;
-          const rti=IX[nm]!=null?IX[nm]:null,av=gf-ga,avS=av>0?"+"+av:av<0?"−"+Math.abs(av):"0";
+          const rti=duelTi(nm),av=gf-ga,avS=av>0?"+"+av:av<0?"−"+Math.abs(av):"0";
           const isCut=isU?(idx===7||idx===23):(qCut>0&&idx===qCut-1&&idx<lv.tbl.length-1);
           const cutCls=isU&&idx===23?" qcut qcut-po":(isCut?" qcut":"");
           return `<tr class="${mine?"me":""}${cutCls}">`+
@@ -1289,13 +1290,13 @@ function duelLiveDlg(){
         content=`<div class="note">Bu sezonda henüz kura/puan tablosu oluşmamış (veya direkt eleme formatında).</div>`;
       }
     }else if(tab=="mt"){
-      const remHtml=(lv.rem&&lv.rem.length)?`<div class="dl-lvsec"><div class="dl-lvsh"><b>Kalan Grup / Lig Rakipleri</b><span class="xfpill sky">${lv.rem.reduce((a,x)=>a+x[1],0)} maç kaldı</span></div><div class="dl-remwrap">${lv.rem.map(([nm,cnt])=>{const rti=IX[nm]!=null?IX[nm]:null;return `<span class="dl-remchip">${rti!=null?badge(rti,16):""}<span>${esc(nm)}</span>${cnt>1?`<em>×${cnt}</em>`:""}</span>`}).join("")}</div></div>`:"";
+      const remHtml=(lv.rem&&lv.rem.length)?`<div class="dl-lvsec"><div class="dl-lvsh"><b>Kalan Grup / Lig Rakipleri</b><span class="xfpill sky">${lv.rem.reduce((a,x)=>a+x[1],0)} maç kaldı</span></div><div class="dl-remwrap">${lv.rem.map(([nm,cnt])=>{const rti=duelTi(nm);return `<span class="dl-remchip">${rti!=null?badge(rti,16):""}<span>${esc(nm)}</span>${cnt>1?`<em>×${cnt}</em>`:""}</span>`}).join("")}</div></div>`:"";
       if(lv.mt&&lv.mt.length){
         const mHtml=lv.mt.slice().reverse().map(m=>{
           const [on,gf,ga,rd,et,pf,pa,mx,ox]=m;
           const r=gf>ga?"w":gf<ga?"l":(pf!=null&&pa!=null&&pf!==pa?(pf>pa?"w":"l"):"d");
           const sc=`${gf}–${ga}${pf!=null&&pa!=null?` (P ${pf}–${pa})`:et?" (UZ)":""}`;
-          const rti=IX[on]!=null?IX[on]:null;
+          const rti=duelTi(on);
           const xgTag=(mx!=null&&ox!=null)?`<span class="dl-mxg">xG ${xgN2(mx)}–${xgN2(ox)}</span>`:"";
           return `<div class="dl-mrow ${r}">`+
             `<span class="dl-mres ${r}">${r=="w"?"G":r=="d"?"B":"M"}</span>`+

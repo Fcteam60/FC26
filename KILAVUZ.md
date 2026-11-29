@@ -1,4 +1,4 @@
-# FC 27 Grup Ligi — Kullanım Kılavuzu (v28.6 Ultimate Broadcast LTS)
+# FC 27 Grup Ligi — Kullanım Kılavuzu (v28.7 Ultimate Broadcast LTS)
 
 FC 27 Grup Ligi; 108 kulüplü güncel kadro veritabanı, çevrimdışı PWA desteği, 3 hazır Avrupa kupası atmosferi, 2 Kişilik Ortak Turnuva (2P) ve Canlı Menajer Düellosu (VS) sunan futbol turnuva takip uygulamasıdır.
 

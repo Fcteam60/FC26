@@ -1,5 +1,5 @@
 /* ---------- SÜRÜM VE HATA GÜNLÜĞÜ ---------- */
-const VER="28.6",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
+const VER="28.7",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
 function elogGet(){try{const a=JSON.parse(localStorage.getItem(ELK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
 function elog(k,m,w){try{const a=elogGet();a.push({t:Date.now(),k:k,m:String(m||"").slice(0,300),w:String(w||"").slice(0,200)});localStorage.setItem(ELK,JSON.stringify(a.slice(-20)))}catch(e){}}
 addEventListener("error",e=>{elog("hata",e.message,String(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno)});
@@ -2984,7 +2984,7 @@ function badge(i,w){
   if(u){
     const h=Math.round(w*53/46);
     const tall=w<=34&&T[i]&&NARROW_CRESTS.has(T[i].n)?" bd-tall":"";
-    return `<img class="bd bd-img${tall}" src="${u}" width="${w}" height="${h}" ${w<40?'alt="" aria-hidden="true"':`alt="${esc(T[i].n)} arması"`} loading="lazy" decoding="async" onerror="this.onerror=null;this.outerHTML=badgeSvg(${i},${w})">`;
+    return `<img class="bd bd-img${tall}" src="${u}" width="${w}" height="${h}" ${w<40?'alt="" aria-hidden="true"':`alt="${esc(T[i].n)} arması"`} decoding="sync" onerror="this.onerror=null;this.outerHTML=badgeSvg(${i},${w})">`;
   }
   return badgeSvg(i,w);
 }

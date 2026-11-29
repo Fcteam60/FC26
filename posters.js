@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v28.6) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v28.7) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -1588,8 +1588,8 @@ async function duelloCv(x){
   const me=x.me,opp=x.opp,mode=x.mode||"all",W=1080,hasDna=!!(me.dna||opp.dna),hasStar=!!(me.star||opp.star),H=hasDna?1520:(hasStar?1170:1030);
   const crit=duelCareerCriteria(me,opp,mode);
   const c1=crit.c1,c2=crit.c2;
-  const tiMe=me.cur&&me.cur.team&&IX[me.cur.team]!=null?IX[me.cur.team]:null;
-  const tiOp=opp.cur&&opp.cur.team&&IX[opp.cur.team]!=null?IX[opp.cur.team]:null;
+  const tiMe=duelTi(me.cur&&me.cur.team);
+  const tiOp=duelTi(opp.cur&&opp.cur.team);
   if(typeof preloadLogos==="function")await preloadLogos([tiMe,tiOp].filter(i=>i!=null));
   const modeLbl=mode=="cup"?"KUPA DÜELLOSU":mode=="lg"?"LİG DÜELLOSU":"MENAJER DÜELLOSU · 1V1";
   const cv=mkCv(W,H),c=cv.getContext("2d");
@@ -1721,7 +1721,7 @@ async function duelloCv(x){
 }
 async function duelloSezonCv(x){
   const me=x.me,opp=x.opp,s1=x.s1,s2=x.s2,W=1080,H=1320;
-  const ti1=s1.tm&&IX[s1.tm]!=null?IX[s1.tm]:null,ti2=s2.tm&&IX[s2.tm]!=null?IX[s2.tm]:null;
+  const ti1=duelTi(s1.tm),ti2=duelTi(s2.tm);
   if(typeof preloadLogos==="function")await preloadLogos([ti1,ti2].filter(i=>i!=null));
   const cv=mkCv(W,H),c=cv.getContext("2d");
   dkBg(c,W,H,"#2dd496","#e8be54",false);
@@ -1795,7 +1795,7 @@ async function duelloSezonCv(x){
 
 async function duelloKulupCv(x){
   const me=x.me,opp=x.opp,c1=x.c1,c2=x.c2,W=1080,H=1100;
-  const ti1=c1.tm&&IX[c1.tm]!=null?IX[c1.tm]:null,ti2=c2.tm&&IX[c2.tm]!=null?IX[c2.tm]:null;
+  const ti1=duelTi(c1.tm),ti2=duelTi(c2.tm);
   if(typeof preloadLogos==="function")await preloadLogos([ti1,ti2].filter(i=>i!=null));
   const cv=mkCv(W,H),c=cv.getContext("2d");
   dkBg(c,W,H,"#2dd496","#e8be54",false);

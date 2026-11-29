@@ -1,3 +1,8 @@
+## v28.7 (2026-11-30) — iOS Safari Düello & Modal Kulüp Logoları Görünmeme Düzeltmesi
+- **`badge()` iOS WebKit `loading="lazy"` Düzeltmesi (`app.js`):** Sabit konumlu (`position: fixed`) ve iç içe kaydırmalı (`.tisheet` + `.dl-tblwrap`) Düello Canlı Sezon penceresinde `loading="lazy" decoding="async"` nedeniyle iOS Safari’nin bazı satırlarda (ör. Bayern, Barcelona, Real Madrid, Leipzig) logo alanını boş bırakması giderildi; armalar `decoding="sync"` ve anında yükleme (`eager`) ile çizilir.
+- **Logo Önbelleği Saf Cache-First (`sw.js`):** 36 takımlı Şampiyonlar Ligi tablosu her açıldığında `LOGO_CACHE` içindeki tüm logolar için arka planda 36 paralel ağ isteği atılması kapatıldı; önbellekteki logolar sıfır gecikmeyle anında döner, ağ hatasında `Response.error()` ile yedek SVG kalkanı devreye girer.
+- **Düello Eski Kulüp Adı (`ALIAS`) Çözümlemesi (`duel.js`, `posters.js`):** Tüm Düello görünümleri ve posterlerindeki doğrudan `IX[...]` aramaları `duelTi()` (`ixOf`) yardımcısına bağlanarak eski yedeklerdeki kulüp adlarının da armalarının eksiksiz görünmesi sağlandı.
+
 ## v28.6 (2026-11-30) — Derin Denetim Sonrası 4 Mikro Cila (Sıfır Hata LTS)
 - **Düello 1v1 Poster 12-Satır Boşluğu (`posters.js` `duelloCv`):** Elo satırıyla 12’ye çıkan kıyaslama kutusunda son satır çubuğunun alt kenarlığa değmesi `(bh-74)/(rows-1)` adımıyla giderilip `22 px` temiz alt boşluk sağlandı; `0–0` satırları posterde de nötr gri çizilir.
 - **GEN Kademeleri & Ortak Kulüpler Eşitlik Koruması (`duel.js` `duelClubView`):** Puan/Maç eşitliklerinde yuvarlanmış metin karşılaştırması eklenerek aynı görünen değerlerde (`1,4` vs `1,4`) haksız `.win` vurgusu kapatıldı.

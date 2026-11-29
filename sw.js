@@ -1,26 +1,26 @@
-const CACHE = "fc27-lig-v28-6";
+const CACHE = "fc27-lig-v28-7";
 const LOGO_CACHE = "fc27-logos-v1";
 const OPT_ASSETS = [
-  "./bg-ucl.jpg?v=28.6",
-  "./bg-uel.jpg?v=28.6",
-  "./bg-uecl.jpg?v=28.6",
-  "./icon-192.png?v=28.6",
-  "./icon-512.png?v=28.6",
-  "./icon-maskable-512.png?v=28.6",
-  "./apple-touch-icon.png?v=28.6"
+  "./bg-ucl.jpg?v=28.7",
+  "./bg-uel.jpg?v=28.7",
+  "./bg-uecl.jpg?v=28.7",
+  "./icon-192.png?v=28.7",
+  "./icon-512.png?v=28.7",
+  "./icon-maskable-512.png?v=28.7",
+  "./apple-touch-icon.png?v=28.7"
 ];
 const FILES = [
   "./",
   "./index.html",
-  "./style.css?v=28.6",
-  "./data.js?v=28.6",
-  "./storage.js?v=28.6",
-  "./sim.js?v=28.6",
-  "./analytics.js?v=28.6",
-  "./duel.js?v=28.6",
-  "./posters.js?v=28.6",
-  "./coop.js?v=28.6",
-  "./app.js?v=28.6",
+  "./style.css?v=28.7",
+  "./data.js?v=28.7",
+  "./storage.js?v=28.7",
+  "./sim.js?v=28.7",
+  "./analytics.js?v=28.7",
+  "./duel.js?v=28.7",
+  "./posters.js?v=28.7",
+  "./coop.js?v=28.7",
+  "./app.js?v=28.7",
   "./manifest.webmanifest"
 ];
 
@@ -111,11 +111,13 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Logolar kalıcı LOGO_CACHE'te, diğer statik varlıklar sürüm önbelleğinde (Cache-First + arka planda güncelleme)
-  const targetCache = /\/logos\//i.test(url.pathname) ? LOGO_CACHE : CACHE;
+  // Logolar kalıcı LOGO_CACHE'te saf Cache-First (36'lı tabloda paralel ağ tıkanmasını önler)
+  const isLogo = /\/logos\//i.test(url.pathname);
+  const targetCache = isLogo ? LOGO_CACHE : CACHE;
   e.respondWith(
     caches.open(targetCache).then(c =>
       c.match(req, { ignoreSearch: true }).then(cached => {
+        if (cached && isLogo) return cached;
         const net = fetch(req)
           .then(r => {
             if (r && r.ok) {
@@ -124,7 +126,7 @@ self.addEventListener("fetch", e => {
             }
             return r;
           })
-          .catch(() => cached);
+          .catch(() => cached || Response.error());
         if (cached) {
           e.waitUntil(net);
           return cached;
