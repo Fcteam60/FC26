@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FC 27 Grup Ligi — Flagship Broadcast Menajer Düellosu (duel.js · v28.9)
+   FC 27 Grup Ligi — Flagship Broadcast Menajer Düellosu (duel.js · v29.2)
    - Obsidian Broadcast Arena, 4 sekmeli Düello Stüdyosu (Genel · Sezonlar · Takımlar · DNA & xG)
    - Sıfır harici SDK: Firebase Realtime Database REST API + çevrimdışı IndexedDB uyumu
    - Canlı Sezon İnceleme (Puan Durumu, Maçlar, Eleme, Sezon DNA) & Yedek Manuel Kıyas Kodu
@@ -1136,6 +1136,7 @@ function duelView(){
           `<b class="dl-fname">${esc(me.name)}</b>`+
           `<small class="dl-fsub">${c1.n} sezon · ${c1.m} maç</small>`+
           (me.cur&&me.cur.team?`<span class="dl-fclub me">${esc(me.cur.team)}${me.cur.teamG?" · "+me.cur.teamG:""}</span>`:"")+
+          (c1.elo!=null?`<span class="dl-felo me">ELO <b>${c1.elo}</b>${c1.peakElo?` <em>↑${c1.peakElo}</em>`:""}</span>`:"")+
         `</div>`+
         `<div class="dl-center">`+
           `<span class="dl-vsp">VS</span>`+
@@ -1147,6 +1148,7 @@ function duelView(){
           `<b class="dl-fname">${esc(opp.name)}</b>`+
           `<small class="dl-fsub">${c2.n} sezon · ${c2.m} maç</small>`+
           (opp.cur&&opp.cur.team?`<span class="dl-fclub op">${esc(opp.cur.team)}${opp.cur.teamG?" · "+opp.cur.teamG:""}</span>`:"")+
+          (c2.elo!=null?`<span class="dl-felo op">ELO <b>${c2.elo}</b>${c2.peakElo?` <em>↑${c2.peakElo}</em>`:""}</span>`:"")+
         `</div>`+
       `</div>`+
       `<div class="dl-dom">`+
@@ -1181,7 +1183,11 @@ function duelView(){
     let tabBody="";
     if(dtab=="ov"){
       const cupRows=crit.rows.filter(r=>r.grp==="cup").map(r=>duelCompareRow(r.lbl,r.v1,r.v2,r.f1,r.f2,r.low,r.neu)).join("");
-      const perfRows=crit.rows.filter(r=>r.grp==="perf").map(r=>duelCompareRow(r.lbl,r.v1,r.v2,r.f1,r.f2,r.low,r.neu)).join("");
+      const hasPeak=c1.peakElo!=null||c2.peakElo!=null;
+      const peakLead1=c1.peakElo!=null&&c2.peakElo!=null&&c1.peakElo>c2.peakElo;
+      const peakLead2=c1.peakElo!=null&&c2.peakElo!=null&&c2.peakElo>c1.peakElo;
+      const peakSub=hasPeak?`<div class="dl-elo-peak"><span class="me${peakLead1?" hi":""}">${c1.peakElo!=null?`Zirve <b>${c1.peakElo}</b>`:"—"}</span><em>Zirve (Peak) Elo</em><span class="op${peakLead2?" hi":""}">${c2.peakElo!=null?`Zirve <b>${c2.peakElo}</b>`:"—"}</span></div>`:"";
+      const perfRows=crit.rows.filter(r=>r.grp==="perf").map(r=>duelCompareRow(r.lbl,r.v1,r.v2,r.f1,r.f2,r.low,r.neu)+(r.lbl==="Menajer Elo Puanı"?peakSub:"")).join("");
       const carRows=`<div class="dl-grp">Kupalar & Dereceler</div>${cupRows}<div class="dl-grp">Maç Performansı & Adil Verim</div>${perfRows}`;
 
       const critCnt=crit.rows.filter(r=>!r.neu).length;

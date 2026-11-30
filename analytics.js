@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v28.9) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v29.2) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
 /* ---------- RAKİPLER ---------- */
 function oppData(){const M=nob();
@@ -117,26 +117,43 @@ function pathSvg(x){if(!x.res||!x.cfg)return "";const rk=resRanks(x.cfg),n=rk.le
   return `<svg class="spt" viewBox="0 0 ${W} 36" style="max-width:${n*56}px" role="img" aria-label="Sezon yolu: ${esc(stTxt(x.cfg,sv).trim())}">${ln}${nd}</svg>`}
 const SFR=[["all","Tümü"],["champ","Şampiyonluk"],["fin","Finalist / İlk 2"],["semi","Yarı final+ / İlk 3"],["grp","Grupta elendi"],["live","Devam eden"]];
 const SFM=[["all","Tümü"],["cup","Kupa"],["lg","Lig"]];
-function seasonsView(ss,card){const m=st.sfm||"all",r=st.sfr||"all",t=st.sft||"",c=st.sfc||"",v=st.sv||"l";
-  const my=ss.filter(x=>x.my!=null&&T[x.my]),tm=[...new Set(my.map(x=>x.my))].sort((a,b)=>TR_CMP(T[a].n,T[b].n)),cs=[...new Set(my.map(x=>String(T[x.my].c)))].sort((a,b)=>TR_CMP(CN[a][0],CN[b][0]));
-  const ok=x=>{const q=x.res?x.res.st:-1,lg=isLg(x.cfg);
+function seasonsFilter(ss){
+  const m=st.sfm||"all",r=st.sfr||"all",t=st.sft||"",c=st.sfc||"",qRaw=String(st.sfq||"").trim(),qn=qRaw?nz(qRaw):"";
+  return (ss||[]).filter(x=>{
+    const sv=x.res?x.res.st:-1,lg=isLg(x.cfg);
     if(m=="cup"&&lg)return false;if(m=="lg"&&!lg)return false;
-    if(r=="champ"&&q!=7)return false;if(r=="fin"&&q<6)return false;if(r=="semi"&&q<5)return false;if(r=="grp"&&!(x.res&&q==0&&!lg&&x.cfg&&x.cfg.gs))return false;if(r=="live"&&x.res)return false;
-    if(t!==""&&x.my!=+t)return false;if(c!==""&&!(x.my!=null&&T[x.my]&&String(T[x.my].c)==c))return false;return true};
-  const fs=ss.filter(ok),advCnt=(r!="all"?1:0)+(t!==""?1:0)+(c!==""?1:0),act=m!="all"||advCnt>0;
+    if(r=="champ"&&sv!=7)return false;if(r=="fin"&&sv<6)return false;if(r=="semi"&&sv<5)return false;if(r=="grp"&&!(x.res&&sv==0&&!lg&&x.cfg&&x.cfg.gs))return false;if(r=="live"&&x.res)return false;
+    if(t!==""&&x.my!=+t)return false;if(c!==""&&!(x.my!=null&&T[x.my]&&String(T[x.my].c)==c))return false;
+    if(qn){
+      const tm2=x.my!=null&&T[x.my]?T[x.my]:null;
+      const cupId=typeof activeCupOf==="function"?activeCupOf(x):"";
+      const cupNm=cupId==="ucl"?"şampiyonlar ligi ucl":cupId==="uel"?"avrupa ligi uel":cupId==="uecl"?"konferans ligi uecl":(lg?"puan ligi":"kupa");
+      const hay=nz([x.name,tm2?tm2.n:"",tm2&&CN[tm2.c]?CN[tm2.c][0]:"",cupNm,x.res&&x.res.note?x.res.note:"",x.date||""].join(" "));
+      if(!hay.includes(qn))return false;
+    }
+    return true;
+  });
+}
+function seasonsBodyHtml(fs,card){
+  const v=st.sv||"l",lim=10;
   const gal=x=>{const tm2=x.my!=null?T[x.my]:null,ch=x.res&&x.res.st==7,g=x.ts||{},lg=isLg(x.cfg),cb=tm2?bspec(x.my):null;
     const sty=cb&&!ch?` style="--sc1:${cb.c1};--sc2:${cb.c2}"`:"";
     return `<button class="gcd pgcd${ch?" gold":""}"${sty} data-a="karne" data-id="${x.id}" aria-label="${esc(x.name)} karnesini aç"><div class="gt">${tm2?badge(x.my,32):""}<div><b>${tm2?esc(tm2.n):"Takım yok"}</b><span class="gs">${esc(x.name)} · ${lg?"Lig":"Kupa"}</span></div></div><div class="gr">${x.res?esc(rlb(x.res,x.cfg,x.grk).split(" · ")[0].trim()):"Devam ediyor"}</div>${pathSvg(x)}${(g.w||g.d||g.l)?`<div class="gs">${g.w||0}G ${g.d||0}B ${g.l||0}M · ${g.gf||0}/${g.ga||0} gol</div>`:""}</button>`};
+  const showFs=(st.sall||fs.length<=lim)?fs:fs.slice(0,lim);
+  const moreS=fs.length>lim?`<button class="pfold-more${st.sall?" open":""}" data-a="sall" aria-expanded="${!!st.sall}"><span>${st.sall?`Son ${lim} sezona daralt`:`Tümünü göster (+${fs.length-lim} sezon)`}</span><span class="pfm-ic" aria-hidden="true">${UICO.chev}</span></button>`:"";
+  return !fs.length?`<div class="card pglass">${emp("Bu arama veya filtreye uyan sezon yok.")}</div>`:v=="g"?`<div class="sgl">${showFs.map(gal).join("")}</div>${moreS}<div class="note">Karneyi açmak için karta dokun. Düzenlemek veya silmek için Liste görünümünü kullan.</div>`:showFs.map(card).join("")+moreS;
+}
+function seasonsView(ss,card){const m=st.sfm||"all",r=st.sfr||"all",t=st.sft||"",c=st.sfc||"",v=st.sv||"l",qVal=st.sfq||"";
+  const my=ss.filter(x=>x.my!=null&&T[x.my]),tm=[...new Set(my.map(x=>x.my))].sort((a,b)=>TR_CMP(T[a].n,T[b].n)),cs=[...new Set(my.map(x=>String(T[x.my].c)))].sort((a,b)=>TR_CMP(CN[a][0],CN[b][0]));
+  const fs=seasonsFilter(ss),advCnt=(r!="all"?1:0)+(t!==""?1:0)+(c!==""?1:0),act=m!="all"||advCnt>0||!!String(qVal).trim();
   const opt=(val,lab,sel)=>`<option value="${val}" ${sel?"selected":""}>${esc(lab)}</option>`;
   const fOpen=!!st.sfopen;
+  const searchBar=ss.length>=4?`<div class="sf-search"><svg class="sf-sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="sfq" class="f" type="search" placeholder="Sezon, takım veya kupa ara…" value="${esc(qVal)}" autocomplete="off" aria-label="Sezon veya takım ara"><button id="sfqx" class="sf-qx" data-a="sfqclr" aria-label="Aramayı temizle"${qVal?"":" hidden"}>✕</button></div>`:"";
   const modeBar=`<div class="stabs seg3 sf-mode" role="tablist" aria-label="Turnuva türü">${SFM.map(([k,l])=>`<button class="chip ${m==k?"on":""}" data-a="sfm" data-v="${k}">${l}</button>`).join("")}</div>`;
-  const toolBar=`<div class="sf-tools"><div class="sf-tl"><span class="xfpill">${fs.length} / ${ss.length} sezon</span><button class="sf-fbtn${fOpen||advCnt?" on":""}" data-a="sfopen" aria-expanded="${fOpen}">${UICO.sliders}<span>Filtrele${advCnt?` (${advCnt})`:""}</span></button>${act?`<button class="sf-clr" data-a="sfx">Temizle</button>`:""}</div><div class="stabs seg2 sf-v" role="tablist" aria-label="Görünüm"><button class="chip ${v=="l"?"on":""}" data-a="sv" data-v="l">Liste</button><button class="chip ${v=="g"?"on":""}" data-a="sv" data-v="g">Galeri</button></div></div>`;
+  const toolBar=`<div class="sf-tools"><div class="sf-tl"><span id="sfCnt" class="xfpill">${fs.length} / ${ss.length} sezon</span><button class="sf-fbtn${fOpen||advCnt?" on":""}" data-a="sfopen" aria-expanded="${fOpen}">${UICO.sliders}<span>Filtrele${advCnt?` (${advCnt})`:""}</span></button>${act?`<button class="sf-clr" data-a="sfx">Temizle</button>`:""}</div><div class="stabs seg2 sf-v" role="tablist" aria-label="Görünüm"><button class="chip ${v=="l"?"on":""}" data-a="sv" data-v="l">Liste</button><button class="chip ${v=="g"?"on":""}" data-a="sv" data-v="g">Galeri</button></div></div>`;
   const drawer=fOpen?`<div class="sf-drw"><div class="pset-lbl">Sonuç Durumu</div><div class="sf-chips">${SFR.map(([k,l])=>`<button class="chip ${r==k?"on":""}" data-a="sfr" data-v="${k}">${l}</button>`).join("")}</div><div class="sf-sels"><select id="sft" class="sel" aria-label="Takıma göre filtre">${opt("","Tüm takımlar",t==="")}${tm.map(i=>opt(i,T[i].n,t!==""&&+t==i)).join("")}</select><select id="sfc" class="sel" aria-label="Ülkeye göre filtre">${opt("","Tüm ülkeler",c==="")}${cs.map(k=>opt(k,CN[k][0],c==k)).join("")}</select></div></div>`:"";
-  const head=`<div class="card pglass sf-box">${modeBar}${toolBar}${drawer}</div>`;
-  const lim=6,showFs=(st.sall||act||fs.length<=lim)?fs:fs.slice(0,lim);
-  const moreS=fs.length>lim&&!act?`<button class="pfold-more${st.sall?" open":""}" data-a="sall" aria-expanded="${!!st.sall}"><span>${st.sall?`İlk ${lim} sezona daralt`:`Tüm sezonları göster (+${fs.length-lim} sezon)`}</span><span class="pfm-ic" aria-hidden="true">${UICO.chev}</span></button>`:"";
-  const body=!fs.length?`<div class="card pglass">${emp("Bu filtreye uyan sezon yok.")}</div>`:v=="g"?`<div class="sgl">${showFs.map(gal).join("")}</div>${moreS}<div class="note">Karneyi açmak için karta dokun. Düzenlemek veya silmek için Liste görünümünü kullan.</div>`:showFs.map(card).join("")+moreS;
-  return head+body}
+  const head=`<div class="card pglass sf-box">${modeBar}${searchBar}${toolBar}${drawer}</div>`;
+  return head+`<div id="sfList">${seasonsBodyHtml(fs,card)}</div>`}
 /* ---------- MAÇ İSTATİSTİKLERİ ---------- */
 const allM=()=>store.seasons.flatMap(x=>(x.mt||[]).map(m=>({m,x})));
 const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—",f2=(a,b)=>b?(a/b).toFixed(2).replace(".",","):"—";
@@ -335,9 +352,31 @@ function plProfileData(name){
       if(isKO){clG+=mG;clA+=mA;if(m.mom&&nz(m.mom)===k)clMom++}
     });
   });
+  let totCs=0;
+  if(!seasons.length){
+    const scanSq=onlyS=>store.seasons.forEach(x=>{
+      if(!x||x.my==null||!T[x.my])return;
+      const ms=x.mt||[];if(!ms.length)return;
+      const hit=squadOf(x.my).find(q=>(!onlyS||q.t==="S")&&nz(q.n)===k);
+      if(!hit)return;
+      const cs0=ms.filter(m=>(+m.ga||0)===0).length;
+      totM+=ms.length;totCs+=cs0;
+      seasons.push({sName:x.name,tmIdx:x.my,g:0,a:0,m:ms.length,mom:0,cs:cs0});
+    });
+    scanSq(true);
+    if(!seasons.length)scanSq(false);
+  }else{
+    store.seasons.forEach(x=>{
+      if(!x||x.my==null||!T[x.my])return;
+      const ms=x.mt||[];if(!ms.length)return;
+      if(squadOf(x.my).some(q=>q.t==="S"&&(q.g==="K"||q.g==="D")&&nz(q.n)===k)){
+        totCs+=ms.filter(m=>(+m.ga||0)===0).length;
+      }
+    });
+  }
   const topOpps=Object.entries(oppMap).sort((a,b)=>b[1]-a[1]||TR_CMP(a[0],b[0])).slice(0,5);
   const partners=Object.values(partMap).sort((a,b)=>(b.from+b.to)-(a.from+a.to)||TR_CMP(a.n,b.n)).slice(0,5);
-  return{name:disp,db,totG,totA,totM,totMom,totGA:totG+totA,clG,clA,clMom,seasons:seasons.reverse(),topOpps,partners};
+  return{name:disp,db,totG,totA,totM,totMom,totCs,totGA:totG+totA,clG,clA,clMom,seasons:seasons.reverse(),topOpps,partners};
 }
 
 function plSeasonChartSvg(seasons){
@@ -374,15 +413,16 @@ function plDlg(){
     `<span class="dnam pos"><b>${d.totGA}</b><em>G+A</em></span>`+
     `<span class="dnam"><b>${gaPm}</b><em>G+A / Maç</em></span>`+
     `<span class="dnam"><b>${d.seasons.length}</b><em>Sezon</em></span>`+
+    (d.totCs&&db&&(db.p.g==="K"||db.p.g==="D")?`<span class="dnam pos"><b>${d.totCs}</b><em>Temiz Kasa</em></span>`:"")+
     (d.clG+d.clA+d.clMom?`<span class="dnam"><b>${d.clG}G ${d.clA}A</b><em>Eleme</em></span>`:"")+
     `</div>`;
-  const chartHtml=d.seasons.length>=2?plSeasonChartSvg(d.seasons):"";
+  const chartHtml=d.seasons.length>=2&&d.totGA>0?plSeasonChartSvg(d.seasons):"";
   const oppHtml=d.topOpps.length?`<div class="pl-sec"><div class="pset-lbl">En Çok Gol Attığı Rakipler</div>`+
     d.topOpps.map(([on,cnt])=>{const oi=ixOf(on);return `<div class="row">${oi!=null?badge(oi,20):""}<span class="n"><b>${esc(on)}</b></span><span class="g">${cnt} gol</span></div>`}).join("")+`</div>`:"";
   const partHtml=d.partners.length?`<div class="pl-sec"><div class="pset-lbl">En Uyumlu Asist Partnerleri</div>`+
     d.partners.map(p=>`<div class="row"><span class="n"><b>${esc(p.n)}</b><small class="pm"> ${p.from?`${p.from} asist aldı`:""}${p.from&&p.to?" · ":""}${p.to?`${p.to} asist verdi`:""}</small></span><span class="g">${p.from+p.to}</span></div>`).join("")+`</div>`:"";
   const snHtml=d.seasons.length?`<div class="pl-sec"><div class="pset-lbl">Sezon Bazlı Performans</div>`+
-    d.seasons.map(x=>`<div class="row">${x.tmIdx!=null&&T[x.tmIdx]?badge(x.tmIdx,20):""}<span class="n"><b>${esc(x.sName)}</b>${x.tmIdx!=null&&T[x.tmIdx]?` <small class="pm">${esc(T[x.tmIdx].n)}</small>`:""}</span><span class="sqst"><i class="sg">${x.g}G</i>${x.a?`<i class="sa">${x.a}A</i>`:""}${x.mom?`<i class="sm">${x.mom}★</i>`:""}</span></div>`).join("")+`</div>`:"";
+    d.seasons.map(x=>`<div class="row">${x.tmIdx!=null&&T[x.tmIdx]?badge(x.tmIdx,20):""}<span class="n"><b>${esc(x.sName)}</b>${x.tmIdx!=null&&T[x.tmIdx]?` <small class="pm">${esc(T[x.tmIdx].n)}</small>`:""}</span><span class="sqst">${x.g||x.a||x.mom?`<i class="sg">${x.g}G</i>${x.a?`<i class="sa">${x.a}A</i>`:""}${x.mom?`<i class="sm">${x.mom}★</i>`:""}`:`<i class="sg">${x.m}M</i>${x.cs?`<i class="sa">${x.cs} TK</i>`:""}`}</span></div>`).join("")+`</div>`:"";
   return `<div class="dlg ti"><button class="tibk" data-a="no" aria-label="Kapat"></button><div class="dbox tisheet plsheet"${sty} role="dialog" aria-modal="true" aria-label="${esc(d.name)} oyuncu profili">`+
     `<div class="tih">${ti!=null?badge(ti,46):`<span class="aci">${UICO.boot}</span>`}<div class="tim"><b>${esc(d.name)}</b><span>${sub}</span></div>${db?`<div class="tmo2"><b>${db.p.o}</b><i>GEN</i></div>`:""}</div>`+
     kpis+metaPills+chartHtml+oppHtml+partHtml+snHtml+
@@ -2021,4 +2061,231 @@ function fdrStrip(s){
     `<div class="fdr-hd"><span class="fdr-ttl">${uiIco("cal")}<span>Kalan Fikstür Zorluğu (${rem.length} Maç)</span></span><span class="fdr-tag ${sumCls}">${sumLbl} · Ort. ${avgOpG.toFixed(1).replace(".",",")}</span></div>`+
     `<div class="fdr-row">${pills}</div>`+
   `</div>`;
+}
+
+
+/* ==========================================================================
+   v29.0: KARİYER EFSANELERİ 11'İ (TÜM ZAMANLAR EN İYİ XI)
+   - Kullanıcının yönettiği tüm takımlardaki oyuncuların kümülatif G+A, MOTM,
+     temiz kasa, şampiyonluk ve maç katkısını gerçek mevkilerine göre 11'e dizer.
+   ========================================================================== */
+function careerLegendsXi(mode){
+  const S=(store.seasons||[]).filter(x=>{
+    if(!x||x.my==null||!T[x.my])return false;
+    if(mode==="cup"&&isLg(x.cfg))return false;
+    if(mode==="lg"&&!isLg(x.cfg))return false;
+    const ms=x.mt||[],pl=x.pl||[];
+    return ms.length>0||pl.some(p=>(p.g||0)+(p.a||0)+(p.mom||0)>0);
+  });
+  if(!S.length)return null;
+  let totMatches=0,nChamps=0;
+  const pool=nob();
+  const ensurePl=(name,ti,pos,grp,ovr)=>{
+    const k=nz(name);if(!k||isKK(name))return null;
+    let o=pool[k];
+    if(!o){
+      o=pool[k]={k,n:String(name).trim(),pos:pos||"CM",grp:grp||"M",ovr:ovr||76,g:0,a:0,mom:0,m:0,cs:0,ch:0,sCnt:0,wrSum:0,wrN:0,clubs:nob(),mine:true};
+    }else{
+      if(ovr&&ovr>o.ovr)o.ovr=ovr;
+      if((!o.pos||o.pos==="CM")&&pos){o.pos=pos;o.grp=grp||o.grp}
+    }
+    if(ti!=null&&T[ti])o.clubs[ti]=o.clubs[ti]||{ti,w:0};
+    return o;
+  };
+  S.forEach(s=>{
+    const ms=s.mt||[],mCnt=ms.length,isCh=!!(s.res&&s.res.st===7);
+    totMatches+=mCnt;
+    if(isCh)nChamps++;
+    const csCnt=ms.filter(m=>(+m.ga||0)===0).length;
+    const wCnt=ms.filter(m=>mres(m)==="w").length;
+    const wr=mCnt?wCnt/mCnt:0;
+    const sq=squadOf(s.my);
+    const seenInSeason=new Set();
+
+    // 1. Real recorded stats (s.pl + s.mt)
+    const mG=nob(),mA=nob(),mM=nob(),mMom=nob();
+    ms.forEach(m=>{
+      const touched=new Set();
+      Object.entries(m.sc||{}).forEach(([nm,v])=>{if(+v>0&&!isKK(nm)){const k=nz(nm);mG[k]=(mG[k]||0)+(+v);touched.add(k)}});
+      Object.entries(m.as||{}).forEach(([nm,v])=>{if(+v>0&&!isKK(nm)){const k=nz(nm);mA[k]=(mA[k]||0)+(+v);touched.add(k)}});
+      if(m.mom&&!isKK(m.mom)){const k=nz(m.mom);mMom[k]=(mMom[k]||0)+1;touched.add(k)}
+      touched.forEach(k=>{mM[k]=(mM[k]||0)+1});
+    });
+    const plNames=new Map();
+    (s.pl||[]).forEach(p=>{if(p&&p.n&&!isKK(p.n))plNames.set(nz(p.n),p)});
+    Object.keys(mG).concat(Object.keys(mA),Object.keys(mMom)).forEach(k=>{
+      if(!plNames.has(k)){
+        const sqHit=sq.find(p=>nz(p.n)===k);
+        plNames.set(k,{n:sqHit?sqHit.n:k,g:0,a:0,m:0,mom:0});
+      }
+    });
+    plNames.forEach((p,k)=>{
+      const g=Math.max(+p.g||0,mG[k]||0),a=Math.max(+p.a||0,mA[k]||0),mom=Math.max(+p.mom||0,mMom[k]||0);
+      const pm=Math.max(+p.m||0,mM[k]||0);
+      if(!(g||a||mom||pm))return;
+      const f=sqFind(s.my,p.n)||(sqFindAny(p.n)&&sqFindAny(p.n).p);
+      const pGrp=f?f.g:(posOfPlayer(s,p.n)==="U"?"F":posOfPlayer(s,p.n));
+      const pPos=f?f.p:(pGrp==="K"?"GK":pGrp==="D"?"CB":pGrp==="M"?"CM":"ST");
+      const o=ensurePl(f?f.n:p.n,s.my,pPos,pGrp,f?f.o:77);
+      if(!o)return;
+      seenInSeason.add(k);seenInSeason.add(o.k);
+      o.g+=g;o.a+=a;o.mom+=mom;o.m+=Math.max(pm,mCnt?Math.min(mCnt,pm||1):1);
+      o.sCnt++;o.cs+=csCnt;if(isCh)o.ch++;o.wrSum+=wr;o.wrN++;
+      o.clubs[s.my].w+=g*3+a*2+mom*2.5+pm*0.4+1;
+    });
+
+    // 2. Managed squad starters & key position backups (ensures authentic GK & 4 defenders across career)
+    if(mCnt>0&&sq.length){
+      const cands=[];
+      sq.filter(p=>p.t==="S").forEach(p=>cands.push(p));
+      ["K","D","M","F"].forEach(gc=>{
+        sq.filter(p=>p.g===gc&&p.t!=="S").sort((a,b)=>b.o-a.o).slice(0,gc==="K"?1:2).forEach(p=>cands.push(p));
+      });
+      cands.forEach(p=>{
+        const k=nz(p.n);
+        if(seenInSeason.has(k))return;
+        seenInSeason.add(k);
+        const o=ensurePl(p.n,s.my,p.p,p.g,p.o);
+        if(!o)return;
+        const stMult=p.t==="S"?1:0.35;
+        o.m+=Math.round(mCnt*stMult);
+        o.cs+=Math.round(csCnt*stMult);
+        o.sCnt+=stMult;
+        if(isCh&&p.t==="S")o.ch++;
+        o.wrSum+=wr*stMult;o.wrN+=stMult;
+        o.clubs[s.my].w+=(p.t==="S"?0.9:0.25)*(mCnt*0.2+csCnt*0.35+(isCh?2:0));
+      });
+    }
+  });
+  if(totMatches<1)return null;
+
+  const list=Object.values(pool).map(o=>{
+    const clubList=Object.values(o.clubs).sort((a,b)=>b.w-a.w);
+    const ti=clubList.length?clubList[0].ti:null;
+    if(ti==null||!T[ti])return null;
+    const avgWr=o.wrN?o.wrSum/o.wrN:0;
+    const ga=o.g+o.a;
+    let sc=0;
+    if(o.grp==="K")sc=o.mom*9.0+o.cs*4.6+o.g*6+o.a*4+o.sCnt*2.2+o.ch*4.0+avgWr*2.8+o.ovr*0.14;
+    else if(o.grp==="D")sc=o.g*6.4+o.a*4.5+o.mom*6.5+o.cs*3.2+o.sCnt*1.8+o.ch*3.2+avgWr*2.0+o.ovr*0.11;
+    else if(o.grp==="M")sc=o.g*4.6+o.a*3.9+o.mom*5.0+o.sCnt*1.5+o.ch*2.5+avgWr*1.4+o.ovr*0.09;
+    else sc=o.g*4.8+o.a*3.3+o.mom*5.0+o.sCnt*1.5+o.ch*2.5+avgWr*1.4+o.ovr*0.09;
+    // Strong boost for players with real recorded G/A/MOTM over zero-stat squad fillers
+    if(ga>0||o.mom>0)sc+=4.5;
+    return Object.assign({},o,{ti,ga,sc,mvp:o.g*3+o.a*2+o.mom*2.5,z:0});
+  }).filter(Boolean);
+
+  const keepers=list.filter(p=>p.grp==="K").sort((a,b)=>b.sc-a.sc||b.mom-a.mom||b.cs-a.cs||b.ovr-a.ovr||TR_CMP(a.n,b.n));
+  if(!keepers.length)return null;
+  ["D","M","F"].forEach(gc=>{
+    const arr=list.filter(p=>p.grp===gc).sort((a,b)=>b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
+    if(!arr.length)return;
+    const body=arr.length>=10?arr.slice(4):arr;
+    const mu=body.reduce((a,p)=>a+p.sc,0)/body.length;
+    const vr=body.reduce((a,p)=>a+(p.sc-mu)*(p.sc-mu),0)/body.length;
+    const sd=Math.max(2.5,Math.sqrt(vr));
+    arr.forEach(p=>{p.z=(p.sc-mu)/sd});
+  });
+  const outfield=list.filter(p=>p.grp!=="K").sort((a,b)=>b.z-a.z||b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
+
+  let best=null;
+  TOTS_FMTS.forEach(([fmtName,fSlots,mSlots,dSlots])=>{
+    const used=new Set(),reqs=[];
+    dSlots.forEach((pref,idx)=>reqs.push({line:"D",idx,pref,grp:"D"}));
+    mSlots.forEach((pref,idx)=>reqs.push({line:"M",idx,pref,grp:"M"}));
+    fSlots.forEach((pref,idx)=>reqs.push({line:"F",idx,pref,grp:"F"}));
+    reqs.sort((a,b)=>a.pref.length-b.pref.length||(a.line==="D"?0:a.line==="F"?1:2)-(b.line==="D"?0:b.line==="F"?1:2));
+    const res={F:new Array(fSlots.length),M:new Array(mSlots.length),D:new Array(dSlots.length)};
+    let pen=0,ok=true;
+    for(const rq of reqs){
+      let p=outfield.find(x=>!used.has(x.k)&&rq.pref.includes(x.pos));
+      if(!p){
+        const alts=TOTS_ALT[rq.pref[0]]||[];
+        p=outfield.find(x=>!used.has(x.k)&&alts.includes(x.pos));
+        if(p)pen+=0.6;
+      }
+      if(!p){
+        p=outfield.find(x=>!used.has(x.k)&&x.grp===rq.grp);
+        if(p)pen+=1.3;
+      }
+      if(!p){ok=false;break}
+      used.add(p.k);
+      res[rq.line][rq.idx]=p;
+    }
+    if(!ok)return;
+    if(res.M.length===3){
+      const cdmI=res.M.findIndex(p=>p.pos==="CDM");
+      if(cdmI===0||cdmI===2){const tmp=res.M[1];res.M[1]=res.M[cdmI];res.M[cdmI]=tmp}
+    }
+    const prefBonus=fmtName==="4-3-3"?0.12:fmtName==="4-5-1"?0.08:0;
+    const zSum=[...res.F,...res.M,...res.D].reduce((a,p)=>a+p.z,0)-pen+prefBonus;
+    if(!best||zSum>best.zSum)best={fmt:fmtName,zSum,F:res.F,M:res.M,D:res.D,K:[keepers[0]]};
+  });
+  if(!best)return null;
+  const all11=[...best.F,...best.M,...best.D,...best.K];
+  const mvp=totsFindMvp(best)||all11[0];
+  const dispFmt=best.fmt==="4-5-1"?"4-2-3-1":best.fmt;
+  return{
+    F:best.F,M:best.M,D:best.D,K:best.K,fmt:best.fmt,dispFmt,
+    mode:mode||"all",nSeasons:S.length,nMatches:totMatches,nChamps,
+    totG:all11.reduce((a,p)=>a+(p.g||0),0),
+    totA:all11.reduce((a,p)=>a+(p.a||0),0),
+    totMom:all11.reduce((a,p)=>a+(p.mom||0),0),
+    totGA:all11.reduce((a,p)=>a+(p.g||0)+(p.a||0),0),
+    mvp
+  };
+}
+
+function careerLegendsCard(mode){
+  const xi=careerLegendsXi(mode||"all");
+  if(!xi)return "";
+  const mvpP=xi.mvp;
+  const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
+  const bSz=n=>n===4?34:n===5?35:38;
+  const node=(p,cols)=>{
+    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
+    const parts=[];
+    if(p.g)parts.push(`${p.g}G`);
+    if(p.a)parts.push(`${p.a}A`);
+    if(p.mom)parts.push(`${p.mom}<i class="tots-star">★</i>`);
+    if(!parts.length)parts.push(p.cs?`${p.cs} TK`:`${p.ovr} GEN`);
+    const sep=cols>=4?`<i class="tots-dot">·</i>`:` <i class="tots-dot">·</i> `;
+    const nmTxt=totsDispName(p.n,cols);
+    return `<button class="tots-pl leg-pl${isMvp?" mvp":""}" data-a="pinfo" data-n="${esc(p.n)}" aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) kariyer profili">`+
+      (isMvp?`<span class="tots-mvp">EFSANE</span>`:"")+
+      `<span class="tots-bdg">${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(p.pos)}</i></span>`+
+      `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
+      `<span class="tots-st">${parts.join(sep)}</span>`+
+    `</button>`;
+  };
+  const pitch=`<div class="tots-pitch leg-pitch" role="region" aria-label="Kariyer Efsaneleri 11'i ${esc(xi.dispFmt)} dizilişi">`+
+    `<svg class="tots-lines" viewBox="0 0 360 470" preserveAspectRatio="none" aria-hidden="true">`+
+      `<polygon points="50,16 310,16 350,454 10,454"/>`+
+      `<polygon points="112,16 248,16 258,74 102,74"/>`+
+      `<polygon points="145,16 215,16 219,39 141,39"/>`+
+      `<path d="M154,74 Q180,92 206,74"/>`+
+      `<line x1="33" y1="214" x2="327" y2="214"/>`+
+      `<ellipse cx="180" cy="214" rx="54" ry="37"/>`+
+      `<circle cx="180" cy="214" r="3" fill="currentColor"/>`+
+      `<polygon points="92,370 268,370 286,454 74,454"/>`+
+      `<polygon points="133,416 227,416 233,454 127,454"/>`+
+      `<path d="M148,370 Q180,350 212,370"/>`+
+    `</svg>`+
+    `<div class="tots-rows">`+
+      `<div class="tots-row r${F.length} frow">${F.map(p=>node(p,F.length)).join("")}</div>`+
+      `<div class="tots-row r${M.length} mrow">${M.map(p=>node(p,M.length)).join("")}</div>`+
+      `<div class="tots-row r${D.length} drow">${D.map(p=>node(p,D.length)).join("")}</div>`+
+      `<div class="tots-row r1 krow">${K.map(p=>node(p,1)).join("")}</div>`+
+    `</div>`+
+  `</div>`;
+  const kpis=`<div class="leg-kpi">`+
+    `<div><b>${xi.totGA}</b><span>11 Toplam G+A</span></div>`+
+    `<div><b>${xi.totG}G · ${xi.totA}A</b><span>Gol & Asist</span></div>`+
+    `<div><b>${xi.totMom}★</b><span>MOTM</span></div>`+
+  `</div>`;
+  const shareBtn=`<button class="btn p pset-pri leg-btn" data-a="efsaneler" data-v="${esc(xi.mode)}">${UICO.trophy}<span>Efsaneler 11’i Posterini Paylaş (PNG)</span></button>`;
+  const modeSub=mode==="cup"?"Kupa kariyerin":mode==="lg"?"Lig kariyerin":"Tüm zamanlar";
+  return psetCard("trophy","gold","Kariyer Efsaneleri 11’i",`${modeSub} · ${xi.nSeasons} sezon · ${xi.nMatches} maç`,`${xi.dispFmt}`,
+    kpis+pitch+`<div class="note" style="margin:8px 0 10px">Yönettiğin takımlardaki en yüksek kariyer katkısına göre seçilir. Profil için oyuncuya dokun.</div>`+shareBtn
+  );
 }

@@ -5972,7 +5972,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --gsh-hi:0 14px 36px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.13);
 }
 :root[data-cup="ucl"]{
-  --cup-img:url("bg-ucl.jpg?v=28.9");
+  --cup-img:url("bg-ucl.jpg?v=29.2");
   --cup-scrim:linear-gradient(180deg,rgba(4,10,28,.50) 0%,rgba(5,13,34,.34) 34%,rgba(5,12,32,.36) 72%,rgba(3,8,22,.64) 100%);
   --bg:#050c20;--bg2:#050c20;
   --card:rgba(8,17,40,.78);--gcard:rgba(8,17,40,.78);
@@ -5986,7 +5986,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --hi:rgba(147,197,253,.09);--hi2:rgba(147,197,253,.045);
 }
 :root[data-cup="uel"]{
-  --cup-img:url("bg-uel.jpg?v=28.9");
+  --cup-img:url("bg-uel.jpg?v=29.2");
   --cup-scrim:linear-gradient(180deg,rgba(16,13,9,.52) 0%,rgba(19,15,10,.36) 36%,rgba(22,12,6,.36) 72%,rgba(12,6,3,.64) 100%);
   --bg:#130f0a;--bg2:#130f0a;
   --card:rgba(24,18,12,.79);--gcard:rgba(24,18,12,.79);
@@ -6000,7 +6000,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --hi:rgba(253,186,116,.085);--hi2:rgba(253,186,116,.04);
 }
 :root[data-cup="uecl"]{
-  --cup-img:url("bg-uecl.jpg?v=28.9");
+  --cup-img:url("bg-uecl.jpg?v=29.2");
   --cup-scrim:linear-gradient(180deg,rgba(4,12,9,.48) 0%,rgba(5,17,12,.34) 36%,rgba(5,19,14,.36) 72%,rgba(3,12,9,.62) 100%);
   --bg:#05110d;--bg2:#05110d;
   --card:rgba(7,21,16,.79);--gcard:rgba(7,21,16,.79);
@@ -7148,3 +7148,177 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
 .dnaradar svg{max-width:320px}
 .ph-acts .btn{white-space:nowrap}
 .hof-nm small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ==========================================================================
+   v29.0 (Ultimate Broadcast LTS Final):
+   1) Kariyer Efsaneleri 11'i (.leg-*)
+   2) Kutu-İçi-Kutu Yorgunluğunu Kırmak (FotMob / Apple Sports Saç Kılı Ayırıcılar + tabular-nums)
+   3) Düello Zirve (Peak) Elo Rozetleri (.dl-felo, .dl-elo-peak)
+   4) Turnuva › Gruplar İlk Ekran Ferahlığı (.grp-wrap)
+   5) Arşiv Ölçeklemesi Arama Çubuğu (.sf-search)
+   ========================================================================== */
+
+/* 1) Kariyer Efsaneleri 11'i (.leg-*) */
+.leg-kpi{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+  margin:0 0 11px;padding:8px 0;
+  border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
+}
+.leg-kpi>div{text-align:center;padding:0 6px;min-width:0}
+.leg-kpi>div+div{border-left:1px solid var(--hair)}
+.leg-kpi b{display:block;font-family:var(--num);font-size:20px;line-height:1.1;color:var(--tx);font-variant-numeric:tabular-nums}
+.leg-kpi>div:first-child b{color:var(--gold)}
+.leg-kpi span{display:block;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);margin-top:2px}
+.tots-pitch.leg-pitch{
+  border-color:rgba(240,194,75,.36);
+  box-shadow:inset 0 0 36px rgba(240,194,75,.07),0 10px 24px rgba(0,0,0,.24);
+}
+.leg-pl .tots-nm{color:#fff7d6}
+.leg-btn{width:100%;min-height:42px;font-size:14.5px;border-radius:12px}
+
+/* 2) Kutu-İçi-Kutu Yorgunluğunu Kırmak — Negatif Boşluk, Saç Kılı Ayırıcılar & tabular-nums */
+:root{
+  --hair:rgba(15,23,20,.085);
+  --sub-bg:rgba(15,23,20,.028);
+}
+:root[data-theme="dark"],:root[data-cup]{
+  --hair:rgba(255,255,255,.075);
+  --sub-bg:rgba(255,255,255,.032);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --hair:rgba(255,255,255,.075);
+    --sub-bg:rgba(255,255,255,.032);
+  }
+}
+
+/* Küresel hizalı yayın rakamları */
+.pk2 b,.rkpi b,.hk b,.ck b,.xt b,.elo-k b,.pace-k b,.mc-cell b,.px-main b,.wls-hd b,
+.sbsc,.fsc,.dl-tv b,.dl-score,.dl-felo b,.dl-elo-peak b,.ptbl,.dl-ptbl{
+  font-variant-numeric:tabular-nums;
+}
+
+/* İç KPI & telemetri kutuları: sert iç çerçeve yerine sakin yüzey + saç kılı sınır */
+.pk2,.rkpi,.hk,.ck,.xt,.dhkc,.elo-k,.mc-cell,.xr-pill,.rec-tile,.awd:not(.mvp){
+  background:var(--sub-bg);
+  border-color:var(--hair);
+  box-shadow:none;
+}
+.elo-k.main{border-color:color-mix(in srgb,var(--ac) 26%,var(--hair))}
+.elo-k.gold{border-color:color-mix(in srgb,var(--gold) 28%,var(--hair))}
+.pace-k{
+  background:var(--sub-bg);
+  border-color:var(--hair);
+  border-top-width:2px;
+}
+.px-card{
+  background:var(--sub-bg);
+  border-color:var(--hair);
+  border-top-width:2px;
+}
+.sc-qi{
+  background:var(--sub-bg);
+  border-color:var(--hair);
+  border-left-width:2.5px;
+}
+.dnam{
+  background:var(--sub-bg);
+  border-color:var(--hair);
+}
+.sbst{
+  background:var(--sub-bg);
+  border-color:var(--hair);
+  padding:11px 12px;
+}
+.pace-msg,.sc-read.note{
+  background:transparent;
+  border:0;
+  border-top:1px solid var(--hair);
+  border-radius:0;
+  padding:9px 2px 0;
+  margin-top:8px;
+}
+/* Kesikli gürültülü ayırıcılar yerine 1px saç kılı çizgiler */
+.px-grid,.sbchips,.sc-dftr{
+  border-top:1px solid var(--hair);
+}
+.hof-sec{
+  background:var(--sub-bg);
+  border-color:var(--hair);
+}
+.wls-list{gap:0}
+.wls-r{padding:7px 0}
+.wls-r+.wls-r{border-top:1px solid var(--hair)}
+.tier-list,.pxp-list{gap:0}
+.tier-r,.pxp-r{
+  background:transparent;
+  border:0;
+  border-radius:0;
+  padding:9px 2px;
+}
+.pxp-r{padding:10px 2px 10px 12px}
+.tier-r+.tier-r,.pxp-r+.pxp-r{border-top:1px solid var(--hair)}
+.dl-tlist{gap:0}
+.dl-trow{padding:8px 0}
+.dl-trow+.dl-trow,.dl-elo-peak+.dl-trow{border-top:1px solid var(--hair)}
+.dl-grp:not(:first-child){border-top:1px solid var(--hair)}
+.pace-k.pos{background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 10%,transparent),var(--sub-bg) 62%)}
+.pace-k.neg{background:linear-gradient(180deg,color-mix(in srgb,var(--wr) 9%,transparent),var(--sub-bg) 62%)}
+.px-card.pos{background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 10%,transparent),var(--sub-bg) 58%)}
+.px-card.neg{background:linear-gradient(180deg,color-mix(in srgb,var(--wr) 10%,transparent),var(--sub-bg) 58%)}
+.px-card.neu{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 9%,transparent),var(--sub-bg) 58%)}
+
+/* 3) Düello Zirve (Peak) Elo Gösterimi (.dl-felo, .dl-elo-peak) */
+.dl-felo{
+  margin-top:4px;display:inline-flex;align-items:center;gap:4px;
+  padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);
+  color:rgba(226,232,240,.88);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dl-felo b{font-family:var(--num);font-size:12px;color:#fff}
+.dl-felo.me b{color:#5eead4}
+.dl-felo.op b{color:#fbeaa8}
+.dl-felo em{font-style:normal;font-size:10px;color:rgba(148,163,184,.92)}
+.dl-elo-peak{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;
+  padding:4px 0 8px;margin-top:-2px;
+  font-size:11px;color:var(--mut);
+}
+.dl-elo-peak span.me{text-align:left}
+.dl-elo-peak span.op{text-align:right}
+.dl-elo-peak em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.76;text-align:center}
+.dl-elo-peak b{font-family:var(--num);font-size:12.5px;color:var(--tx)}
+.dl-elo-peak span.me.hi b{color:var(--ok)}
+.dl-elo-peak span.op.hi b{color:var(--gold)}
+
+/* 4) Turnuva › Gruplar İlk Ekran Ferahlığı (.grp-wrap) */
+.grp-wrap .card.pglass.simbar{padding:8px 11px!important;margin:0 0 7px!important}
+.grp-wrap .card.pglass.simbar .pset-h{margin-bottom:6px;padding-bottom:6px}
+.grp-wrap .card.pglass.simbar .stabs{margin:0 0 7px!important}
+.grp-wrap .card.pglass.mc-bar{padding:8px 11px;margin:0 0 7px}
+.grp-wrap .mc-hd{margin-bottom:6px}
+.grp-wrap .card.wbul{padding:9px 11px!important;margin:0 0 7px!important}
+.grp-wrap .wb-hd{margin-bottom:6px;padding-bottom:5px}
+.grp-wrap .grp-share{margin:10px 0 8px}
+.grp-wrap .grp-share .btn{min-height:40px;font-size:13.5px}
+.grp-wrap .grp-rules{margin:8px 2px 4px;font-size:11.5px;opacity:.78;line-height:1.45}
+
+/* 5) Geçmiş › Sezonlar Hızlı Arama Çubuğu (.sf-search) */
+.sf-search{position:relative;margin:0 0 8px}
+.sf-search input.f{
+  margin:0;padding:8px 32px 8px 32px;min-height:38px;
+  border-radius:11px;font-size:13.5px;
+  background:var(--sub-bg);border:1px solid var(--hair);
+}
+.sf-sic{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  width:15px;height:15px;color:var(--mut);pointer-events:none;
+  fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+}
+.sf-qx[hidden]{display:none}
+.sf-qx{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;min-height:26px;padding:0;border:0;border-radius:99px;
+  background:rgba(148,163,184,.18);color:var(--tx);font-size:12px;font-weight:700;
+  display:grid;place-items:center;cursor:pointer;
+}

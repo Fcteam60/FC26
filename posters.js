@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v28.9) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v29.2) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -1199,7 +1199,7 @@ async function mkImg(kind,x){
   await new Promise(r=>{if(typeof requestAnimationFrame=="function")requestAnimationFrame(()=>setTimeout(r,16));else setTimeout(r,16)});
   try{
     try{if(document.fonts&&(!document.fonts.check||!document.fonts.check('700 30px "FC Sayi"')))await document.fonts.load('700 30px "FC Sayi"')}catch(e){}
-    const cv=kind=="kura"?await kuraCv(x):kind=="tots"?await totsCv(x):kind=="ko"?await koCv(x):kind=="kariyer"?await kariyerCv():kind=="mac"?await macCv(x):kind=="matchday"?await matchdayCv(x):kind=="duello"?await duelloCv(x):kind=="duello-sezon"?await duelloSezonCv(x):kind=="duello-kulup"?await duelloKulupCv(x):kind=="coop-hist"?await coopHistCv(x):await karneCv(x);
+    const cv=kind=="kura"?await kuraCv(x):kind=="tots"?await totsCv(x):kind=="ko"?await koCv(x):kind=="kariyer"?await kariyerCv():kind=="mac"?await macCv(x):kind=="matchday"?await matchdayCv(x):kind=="efsaneler"?await efsanelerCv(x):kind=="duello"?await duelloCv(x):kind=="duello-sezon"?await duelloSezonCv(x):kind=="duello-kulup"?await duelloKulupCv(x):kind=="coop-hist"?await coopHistCv(x):await karneCv(x);
     const toImgObj=async(canvas,ttl,fn)=>{
       const w=canvas.width,h=canvas.height;
       const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));
@@ -1209,7 +1209,7 @@ async function mkImg(kind,x){
     };
     const baseSlug=x.name.replace(/[^\wÀ-ɏ]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase();
     const kuraLive=kind=="kura"&&x&&(x._hasTbl!==undefined?!!x._hasTbl:((x.sim&&x.sim.w>0)||(x.mt||[]).some(m=>m.rd==="Grup")));
-    const mainTitle=kind=="kariyer"?"Kariyer özeti":kind=="mac"?"Maç kartı":kind=="matchday"?"Maç Günü Afişi":kind=="duello"?"Menajer Düellosu (1v1)":kind=="duello-sezon"?"Sezon vs. Sezon Posteri":kind=="duello-kulup"?"Kulüp vs. Kulüp Posteri":kind=="coop-hist"?"Ortak Kupa Geçmişi Posteri":kind=="tots"?x.name+" · En İyi 11 (TOTS)":kind=="ko"?x.name+" · Eleme Ağacı":x.name+(kind=="kura"?(kuraLive?(isUcl(x.cfg)?" ŞL puan durumu":isLg(x.cfg)?" lig puan durumu":" puan durumu"):(isUcl(x.cfg)?" ŞL kurası":" kurası")):" karnesi");
+    const mainTitle=kind=="kariyer"?"Kariyer özeti":kind=="mac"?"Maç kartı":kind=="matchday"?"Maç Günü Afişi":kind=="efsaneler"?"Kariyer Efsaneleri 11'i":kind=="duello"?"Menajer Düellosu (1v1)":kind=="duello-sezon"?"Sezon vs. Sezon Posteri":kind=="duello-kulup"?"Kulüp vs. Kulüp Posteri":kind=="coop-hist"?"Ortak Kupa Geçmişi Posteri":kind=="tots"?x.name+" · En İyi 11 (TOTS)":kind=="ko"?x.name+" · Eleme Ağacı":x.name+(kind=="kura"?(kuraLive?(isUcl(x.cfg)?" ŞL puan durumu":isLg(x.cfg)?" lig puan durumu":" puan durumu"):(isUcl(x.cfg)?" ŞL kurası":" kurası")):" karnesi");
     const mainName="fc27-"+kind+"-"+baseSlug+".png";
     const p1Task=toImgObj(cv,mainTitle,mainName);
     let p2Task=null;
@@ -1626,7 +1626,10 @@ async function duelloCv(x){
   tx(c,`${c1.n} SEZON · ${c1.m} MAÇ`,176,hy+112,20,"#94a3b8","left",600);
   if(me.cur&&me.cur.team){
     c.font="700 20px "+NUMF;
-    tx(c,fit(c,me.cur.team+(me.cur.teamG?" · "+me.cur.teamG+" GEN":""),255),176,hy+146,20,"#3ee6a8","left",700);
+    tx(c,fit(c,me.cur.team+(me.cur.teamG?" · "+me.cur.teamG+" GEN":""),255),176,hy+144,20,"#3ee6a8","left",700);
+  }
+  if(c1.elo!=null){
+    tx(c,`ELO ${c1.elo}${c1.peakElo?" · ZİRVE "+c1.peakElo:""}`,176,hy+(me.cur&&me.cur.team?174:146),17,"#94a3b8","left",700);
   }
   // Center VS & Score
   drawPill(c,"VS",W/2-38,hy+30,76,34,"rgba(255,255,255,.10)",null,"rgba(255,255,255,.22)","#e2e8f0",18);
@@ -1640,7 +1643,10 @@ async function duelloCv(x){
   tx(c,`${c2.n} SEZON · ${c2.m} MAÇ`,W-176,hy+112,20,"#94a3b8","right",600);
   if(opp.cur&&opp.cur.team){
     c.font="700 20px "+NUMF;
-    tx(c,fit(c,opp.cur.team+(opp.cur.teamG?" · "+opp.cur.teamG+" GEN":""),255),W-176,hy+146,20,"#fbeaa8","right",700);
+    tx(c,fit(c,opp.cur.team+(opp.cur.teamG?" · "+opp.cur.teamG+" GEN":""),255),W-176,hy+144,20,"#fbeaa8","right",700);
+  }
+  if(c2.elo!=null){
+    tx(c,`ELO ${c2.elo}${c2.peakElo?" · ZİRVE "+c2.peakElo:""}`,W-176,hy+(opp.cur&&opp.cur.team?174:146),17,"#94a3b8","right",700);
   }
 
   // Comparison Bars Box — TEK KAYNAK (duelCareerCriteria: 11 puanlı kriter + 1 nötr GEN satırı)
@@ -2104,5 +2110,129 @@ async function matchdayCv(q){
   tx(c,kB.sub,1006,y+148,22,"#94a3b8","right",600);
 
   drawPosterFooter(c,W,H,`${a.n.toLocaleUpperCase("tr")} vs ${b.n.toLocaleUpperCase("tr")} · ${stgTxt}`);
+  return cv;
+}
+
+
+/* ---------- v29.0: KARİYER EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
+async function efsanelerCv(x){
+  const mode=(x&&x.mode)||"all";
+  const xi=typeof careerLegendsXi==="function"?careerLegendsXi(mode):null;
+  if(!xi)throw new Error("Efsaneler 11'i için yeterli kariyer verisi yok");
+  if(typeof preloadLogos==="function")await preloadLogos([].concat(xi.F||[],xi.M||[],xi.D||[],xi.K||[]).map(p=>p.ti));
+  const W=1080,H=1460,cv=mkCv(W,H),c=cv.getContext("2d");
+  try{await document.fonts.load('700 30px "FC Sayi"')}catch(e){}
+  dkBg(c,W,H,"#f0c24b","#3ee6a8",xi.nChamps>0);
+
+  // Header
+  const modeTag=mode==="cup"?"KUPA EFSANELERİ":mode==="lg"?"LİG EFSANELERİ":"TÜM ZAMANLAR";
+  drawPill(c,"KARİYER EFSANELERİ · "+modeTag,48,40,362,38,"rgba(240,194,75,.20)","rgba(240,194,75,.07)","rgba(240,194,75,.56)","#fbeaa8",19);
+  const ownerPref=store.owner?store.owner.toLocaleUpperCase("tr")+" · ":"";
+  c.font="700 50px "+NUMF;
+  tx(c,fit(c,ownerPref+"EFSANELER 11'İ",760),48,114,50,"#f8fafc","left",700);
+  tx(c,`${xi.nSeasons} SEZON · ${xi.nMatches} MAÇ`,W-48,66,24,"#cbd5e1","right",700);
+  drawPill(c,xi.dispFmt+" DİZİLİŞ",W-220,92,172,34,"rgba(62,230,168,.16)",null,"rgba(62,230,168,.44)","#3ee6a8",19);
+
+  // Perspective Broadcast Green Pitch
+  const px=44,py=176,pw=992,ph=1178;
+  c.save();
+  rr(c,px,py,pw,ph,28);c.clip();
+  const pg=c.createLinearGradient(0,py,0,py+ph);
+  pg.addColorStop(0,"#062a1b");pg.addColorStop(.5,"#0d462d");pg.addColorStop(1,"#06291a");
+  c.fillStyle=pg;c.fillRect(px,py,pw,ph);
+  for(let sy=py;sy<py+ph;sy+=118){
+    c.fillStyle="rgba(255,255,255,.026)";
+    c.fillRect(px,sy,pw,59);
+  }
+  const vig=c.createRadialGradient(px+pw/2,py+ph*.44,120,px+pw/2,py+ph*.5,pw*.74);
+  vig.addColorStop(0,"rgba(240,194,75,.09)");vig.addColorStop(1,"rgba(2,10,7,.54)");
+  c.fillStyle=vig;c.fillRect(px,py,pw,ph);
+
+  const mapX=u=>px+u/360*pw,mapY=v=>py+v/470*ph;
+  const poly=pts=>{c.beginPath();pts.forEach(([u,v],k)=>{if(k)c.lineTo(mapX(u),mapY(v));else c.moveTo(mapX(u),mapY(v))});c.closePath();c.stroke()};
+  c.strokeStyle="rgba(255,255,255,.17)";c.lineWidth=3.2;
+  poly([[54,18],[306,18],[348,452],[12,452]]);
+  poly([[114,18],[246,18],[256,74],[104,74]]);
+  poly([[146,18],[214,18],[218,40],[142,40]]);
+  c.beginPath();c.moveTo(mapX(154),mapY(74));c.quadraticCurveTo(mapX(180),mapY(92),mapX(206),mapY(74));c.stroke();
+  c.beginPath();c.moveTo(mapX(35),mapY(214));c.lineTo(mapX(325),mapY(214));c.stroke();
+  c.beginPath();c.ellipse(mapX(180),mapY(214),54/360*pw,37/470*ph,0,0,Math.PI*2);c.stroke();
+  c.fillStyle="rgba(255,255,255,.24)";c.beginPath();c.arc(mapX(180),mapY(214),6,0,Math.PI*2);c.fill();
+  poly([[94,370],[266,370],[284,452],[76,452]]);
+  poly([[134,416],[226,416],[232,452],[128,452]]);
+  c.beginPath();c.moveTo(mapX(148),mapY(370));c.quadraticCurveTo(mapX(180),mapY(350),mapX(212),mapY(370));c.stroke();
+  c.restore();
+
+  c.save();c.lineWidth=2.2;c.strokeStyle="rgba(240,194,75,.48)";rr(c,px,py,pw,ph,28);c.stroke();c.restore();
+
+  const mvpP=xi.mvp;
+  const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
+  const posCol={K:"#d97706",D:"#4f46e5",M:"#0284c7",F:"#059669"};
+
+  const drawLegend=(p,cx,cy,cw)=>{
+    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
+    const parts=[];
+    if(p.g)parts.push(`${p.g}G`);
+    if(p.a)parts.push(`${p.a}A`);
+    if(p.mom)parts.push(`${p.mom}★`);
+    const statStr=parts.length?parts.join(" · "):(p.cs?`${p.cs} TK`:`${p.ovr} GEN`);
+    const dispNm=totsDispName(p.n,cw<=220?4:3);
+    c.save();
+    if(isMvp){
+      const ch=244,x0=Math.round(cx-cw/2),y0=Math.round(cy-ch/2);
+      c.save();
+      c.shadowColor="rgba(240,194,75,.42)";c.shadowBlur=32;
+      const mg=c.createLinearGradient(x0,y0,x0+cw,y0+ch);
+      mg.addColorStop(0,"rgba(240,194,75,.34)");mg.addColorStop(.55,"rgba(168,128,32,.22)");mg.addColorStop(1,"rgba(18,26,20,.90)");
+      c.fillStyle=mg;rr(c,x0,y0,cw,ch,22);c.fill();
+      c.restore();
+      c.lineWidth=2.6;c.strokeStyle="#f0c24b";rr(c,x0,y0,cw,ch,22);c.stroke();
+      c.save();rr(c,x0,y0,cw,ch,22);c.clip();
+      const tw=96,th=32;
+      c.fillStyle=grad(c,x0+cw-tw,x0+cw,"#fbeaa8","#d4a017");
+      c.beginPath();c.moveTo(x0+cw-tw,y0);c.lineTo(x0+cw,y0);c.lineTo(x0+cw,y0+th);c.lineTo(x0+cw-tw+12,y0+th);c.quadraticCurveTo(x0+cw-tw,y0+th,x0+cw-tw,y0+th-12);c.closePath();c.fill();
+      tx(c,"EFSANE",x0+cw-tw/2+2,y0+th/2+1,16,"#2b2000","center",700);
+      c.restore();
+      c.save();c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=16;c.shadowOffsetY=6;
+      drawBadge(c,p.ti,cx-38,y0+24,76);
+      c.restore();
+      drawPill(c,p.pos,cx+16,y0+76,58,28,posCol[p.grp]||"#3b4ec8",null,"rgba(255,255,255,.35)","#fff",16);
+      c.font="700 30px "+NUMF;
+      tx(c,fit(c,dispNm,cw-24),cx,y0+144,30,"#fff7d6","center",700);
+      drawPill(c,statStr,x0+20,y0+182,cw-40,38,"rgba(34,26,8,.72)",null,"rgba(240,194,75,.74)","#fbeaa8",21);
+    }else{
+      c.save();c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=18;c.shadowOffsetY=7;
+      drawBadge(c,p.ti,cx-38,cy-98,76);
+      c.restore();
+      drawPill(c,p.pos,cx+16,cy-46,56,26,posCol[p.grp]||"#3b4ec8",null,"rgba(255,255,255,.32)","#fff",15);
+      const nw=cw-12,nx=Math.round(cx-nw/2),ny=cy-6;
+      c.save();c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=12;c.shadowOffsetY=4;
+      c.fillStyle="rgba(10,28,22,.88)";rr(c,nx,ny,nw,48,14);c.fill();
+      c.restore();
+      c.lineWidth=1.8;c.strokeStyle="rgba(240,194,75,.48)";rr(c,nx,ny,nw,48,14);c.stroke();
+      c.font="700 28px "+NUMF;
+      tx(c,fit(c,dispNm,nw-20),cx,ny+25,28,"#fff7d6","center",700);
+      const sw=Math.min(nw-16,Math.max(106,statStr.length*15+36));
+      drawPill(c,statStr,Math.round(cx-sw/2),ny+54,sw,34,"rgba(8,24,18,.90)",null,"rgba(62,230,168,.46)","#5eead4",20);
+    }
+    c.restore();
+  };
+
+  const CV_LAY={
+    "4-3-3":{F:[[250,368,242],[540,336,242],[830,368,242]],M:[[246,642,246],[540,676,246],[834,642,246]],D:[[174,904,218],[418,954,218],[662,954,218],[906,904,218]],K:[[540,1208,242]]},
+    "4-4-2":{F:[[365,344,242],[715,344,242]],M:[[182,622,218],[422,666,218],[658,666,218],[898,622,218]],D:[[174,908,218],[418,956,218],[662,956,218],[906,908,218]],K:[[540,1210,242]]},
+    "4-5-1":{F:[[540,304,242]],M:[[206,506,214],[390,694,214],[540,498,214],[690,694,214],[874,506,214]],D:[[174,926,218],[418,970,218],[662,970,218],[906,926,218]],K:[[540,1218,242]]},
+    "3-5-2":{F:[[365,308,242],[715,308,242]],M:[[206,512,214],[390,700,214],[540,504,214],[690,700,214],[874,512,214]],D:[[250,960,240],[540,980,240],[830,960,240]],K:[[540,1220,242]]},
+    "3-4-3":{F:[[250,366,242],[540,332,242],[830,366,242]],M:[[182,628,218],[422,672,218],[658,672,218],[898,628,218]],D:[[250,944,240],[540,964,240],[830,944,240]],K:[[540,1210,242]]},
+    "5-3-2":{F:[[365,318,242],[715,318,242]],M:[[248,566,240],[540,596,240],[832,566,240]],D:[[164,798,204],[328,996,204],[540,1010,204],[752,996,204],[916,798,204]],K:[[540,1224,242]]},
+    "5-4-1":{F:[[540,304,242]],M:[[182,542,216],[422,582,216],[658,582,216],[898,542,216]],D:[[164,798,204],[328,996,204],[540,1010,204],[752,996,204],[916,798,204]],K:[[540,1224,242]]}
+  };
+  const lay=CV_LAY[xi.fmt]||CV_LAY["4-3-3"];
+  F.forEach((p,i)=>{const q=lay.F[i]||[540,350,240];drawLegend(p,q[0],q[1],q[2])});
+  M.forEach((p,i)=>{const q=lay.M[i]||[540,650,220];drawLegend(p,q[0],q[1],q[2])});
+  D.forEach((p,i)=>{const q=lay.D[i]||[540,950,210];drawLegend(p,q[0],q[1],q[2])});
+  K.forEach((p,i)=>{const q=lay.K[i]||[540,1212,242];drawLegend(p,q[0],q[1],q[2])});
+
+  drawPosterFooter(c,W,H,`KARİYER EFSANELERİ 11'İ (${xi.dispFmt}) · ${xi.totGA} G+A · ${xi.nChamps} KUPA`);
   return cv;
 }
