@@ -1,3 +1,21 @@
+## v28.9 (2026-11-30) — Derin Yazılım & Grafik Denetimi Finali (5 Hassas Cila)
+- **`.bd-img.bd-dk` CSS Özgüllük Düzeltmesi (`style.css`):** Beyaz porselen zeminli Düello arma çerçeveleri (`.dl-fcrest.has-b`, `.dl-mcrest.has-b`, `.dl-lvcrest`) ve altın şampiyonluk kartları yüksek özgüllüklü `:is(...)` kuralıyla koyu-mod halesinden hariç tutuldu; Collector’s Foil kulüp kartındaki koyu armalarda ise temiz kenar parıltısı korundu.
+- **Taktiksel DNA Radarı 2 Satırlı Etiket Mimarisi (`analytics.js` `radarSvg`, `style.css`):** `320×222` (`cx=160, R=60`) sahnesinde eksen başlığı ve kalın skor iki satırlı `<tspan>` yapısına alındı; `BİTİRİCİLİK` / `99` ve `KONTROL` / `99` etiketleri dar ekranlarda `.dnacard` kenarından kesinlikle kırpılmaz.
+- **12 PNG Posterinde Koyu Arma Netliği (`app.js` `drawBadge`):** `DARK_CRESTS` listesi Canvas `drawBadge()` motoruna da bağlandı; 20–24 px’lik Puan Durumu (`kuraCv`) ve Eleme Ağacı (`koCv`) posterleri dahil tüm 12 posterde koyu/monokrom armalar net görünür.
+- **xG Matrisi Açık Tema Kontrastı (`style.css`):** Açık temada (`Taktik Tahtası`) `.sc-qi.sky` ve `.sc-dq.sky` öğeleri parlak `#38bdf8` yerine yüksek kontrastlı `#0284c7` tonuna bağlandı.
+- **Mini Kulüp Kartı 4 Kademe Bütünlüğü (`style.css`):** Ana ekrandaki `.tmini.ptmini` `t1` (Obsidyen-Altın) ve `t3` (Obsidyen-Bakır) GEN rozetleri `t0`/`t2` ile aynı koyu metalik Collector’s Foil diline hizalandı.
+
+## v28.8 (2026-11-30) — 9 Ekran Kaydı Denetimi Sonrası 4 Kritik Düzeltme + 4 Okunurluk Cilası
+- **Deplasman Fikstür Renk & Golcü Tersliği Giderildi (`app.js` `fixtureView`, `sim.js` `fxUserDet`):** Şampiyonlar Ligi deplasman maçlarında (`t2 === s.my`) galibiyet/mağlubiyet rengi artık ev sahibi yerine senin skoruna (`myG` vs `opG`) göre boyanır ve `fxUserDet(s, m, away)` golcü/asist sütunlarını ev–deplasman sırasına göre doğru tarafa yerleştirir.
+- **Kulüp Kartı Zorluk Yıldızı Mavi Kutu Hatası Giderildi (`app.js` `difHtml`, `style.css`):** Genel `.on` sınıfıyla çakışan `<i class="on">★</i>` etiketi `.lit` / `.dim` sınıflarına taşınarak dolu yıldızların saf altın renkte parlaması sağlandı.
+- **2P Lobi Tema Tutarlılığı (`app.js` `render`):** UEFA kupa temasındayken 2P Lobisi açıldığında veya ortak odadan çıkıldığında `data-cup` aniden kalkıp ekranın beyaza patlaması engellendi; aktif 2P odası yokken mevcut turnuva teması korunur.
+- **Koyu & Monokrom Kulüp Armaları Kontrastı (`app.js` `DARK_CRESTS`, `style.css` `.bd-img.bd-dk`):** `Juventus`, `Tottenham`, `Liverpool`, `Beşiktaş`, `Newcastle`, `Freiburg` vb. 27 koyu/monokrom arma için koyu temada belirgin buzlu hale ve ince beyaz dış ışıldama eklendi.
+- **4 Okunurluk Cilası (`analytics.js`, `app.js`, `style.css`):**
+  - **xG vs. xGA Matrisi:** Grafik içi yoğun noktaları kapatan tekrarlı kadran sayaçları kaldırılıp arka planda hafif köşe filigranına (`opacity: 0.42`) indirildi.
+  - **Mevki Dağılımı › Kazandıran:** Alt metin `"Gol attığı X/Y maç: G"` olarak kısaltılıp dar ekranlarda kesilmesi önlendi.
+  - **Poster Üretim Butonu:** `st.isGenerating` metni `"⏳ Bekle…"` yapılıp `.ph-acts .btn` tek satırda sabitlendi; `vit-btn` kupa vitrini butonlarının içeriği korunur.
+  - **Taktiksel DNA Radarı & TOTS Efsaneleri:** `radarSvg` `310×210` (`cx=155, R=64`) boyutuna genişletilerek `BİTİRİCİLİK (99)` / `KONTROL (99)` etiketlerine ferah boşluk açıldı; `.hof-nm small` tek satıra sabitlendi.
+
 ## v28.7 (2026-11-30) — iOS Safari Düello & Modal Kulüp Logoları Görünmeme Düzeltmesi
 - **`badge()` iOS WebKit `loading="lazy"` Düzeltmesi (`app.js`):** Sabit konumlu (`position: fixed`) ve iç içe kaydırmalı (`.tisheet` + `.dl-tblwrap`) Düello Canlı Sezon penceresinde `loading="lazy" decoding="async"` nedeniyle iOS Safari’nin bazı satırlarda (ör. Bayern, Barcelona, Real Madrid, Leipzig) logo alanını boş bırakması giderildi; armalar `decoding="sync"` ve anında yükleme (`eager`) ile çizilir.
 - **Logo Önbelleği Saf Cache-First (`sw.js`):** 36 takımlı Şampiyonlar Ligi tablosu her açıldığında `LOGO_CACHE` içindeki tüm logolar için arka planda 36 paralel ağ isteği atılması kapatıldı; önbellekteki logolar sıfır gecikmeyle anında döner, ağ hatasında `Response.error()` ile yedek SVG kalkanı devreye girer.

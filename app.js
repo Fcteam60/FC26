@@ -1,5 +1,5 @@
 /* ---------- SÜRÜM VE HATA GÜNLÜĞÜ ---------- */
-const VER="28.7",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
+const VER="28.9",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
 function elogGet(){try{const a=JSON.parse(localStorage.getItem(ELK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
 function elog(k,m,w){try{const a=elogGet();a.push({t:Date.now(),k:k,m:String(m||"").slice(0,300),w:String(w||"").slice(0,200)});localStorage.setItem(ELK,JSON.stringify(a.slice(-20)))}catch(e){}}
 addEventListener("error",e=>{elog("hata",e.message,String(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno)});
@@ -2057,7 +2057,7 @@ function fixtureView(s){
   const selW=(st.fxw===999||(st.fxw>=1&&st.fxw<=totW))?st.fxw:(maxW||1);
   const fxSide=(i,cls,st2)=>`<button class="ftm ${cls}${st2?" "+st2:""}" data-a="tinfo" data-i="${i}" aria-label="${esc(T[i].n)} kadrosunu incele">${badge(i,34)}<span class="nm">${esc(T[i].n)}</span></button>`;
   const row=(t1,t2,done,g1,g2,mine,det)=>{
-    const w1=done&&g1>g2,w2=done&&g2>g1,res=mine&&done?(g1>g2?" w":g1<g2?" l":" d"):"";
+    const w1=done&&g1>g2,w2=done&&g2>g1,myHome=t1===s.my,myG=myHome?g1:g2,opG=myHome?g2:g1,res=mine&&done?(myG>opG?" w":myG<opG?" l":" d"):"";
     const sc=done
       ?`<div class="fsc" role="img" aria-label="${esc(T[t1].n)} ${g1}, ${esc(T[t2].n)} ${g2}"><span${w2?' class="lose"':""}>${g1}</span><i></i><span${w1?' class="lose"':""}>${g2}</span></div>`
       :`<div class="fsc vs"><span>vs</span></div>`;
@@ -2084,7 +2084,7 @@ function fixtureView(s){
         const m=myGm.find(x=>x.opp===uMe.opp)||myGm[w-1];
         if(m&&m.opp===uMe.opp){
           played++;
-          its.push(uMe.home?row(s.my,uMe.opp,true,m.gf,m.ga,true,fxUserDet(s,m)):row(uMe.opp,s.my,true,m.ga,m.gf,true,fxUserDet(s,m)));
+          its.push(uMe.home?row(s.my,uMe.opp,true,m.gf,m.ga,true,fxUserDet(s,m,false)):row(uMe.opp,s.my,true,m.ga,m.gf,true,fxUserDet(s,m,true)));
         }else{
           its.push(uMe.home?row(s.my,uMe.opp,false,0,0,true,""):row(uMe.opp,s.my,false,0,0,true,""));
         }
@@ -2854,7 +2854,7 @@ addEventListener("keydown",e=>{
 /* ---------- ZORLUK YILDIZI VE RAKİP ANALİZİ ---------- */
 const DL=["Çok kolay","Kolay","Orta","Zor","Çok zor"];
 function diffOf(s){if(s.my==null||!s.P||s.P.length<2)return -1;const p=s.P.slice().sort((a,b)=>V(T[b])-V(T[a])),r=p.indexOf(s.my);return r<0?-1:Math.min(4,Math.floor(r/(p.length-1)*5))}
-function difHtml(s){const d=diffOf(s);if(d<0)return "";return `<div class="dif" role="img" aria-label="Zorluk: ${DL[d]}, 5 üzerinden ${d+1}"><span>Zorluk</span><span class="stars" aria-hidden="true"><i class="on">${"★".repeat(d+1)}</i><i class="off">${"☆".repeat(4-d)}</i></span><b>${DL[d]}</b></div>`}
+function difHtml(s){const d=diffOf(s);if(d<0)return "";return `<div class="dif" role="img" aria-label="Zorluk: ${DL[d]}, 5 üzerinden ${d+1}"><span>Zorluk</span><span class="stars" aria-hidden="true"><i class="lit">${"★".repeat(d+1)}</i><i class="dim">${"☆".repeat(4-d)}</i></span><b>${DL[d]}</b></div>`}
 const DIM=[["g","Gen","Genel"],["a","Hüc","Hücum"],["o","Ort","Orta saha"],["d","Def","Defans"]];
 const sg=n=>n>0?"+"+n:""+n;
 const dcl=d=>d>0?"wr":d<0?"gd":"";
@@ -2979,12 +2979,14 @@ function preloadLogos(idxs){
 function badgeSvg(i,w){const b=bspec(i),fs=b.ini.length>2?14:b.ini.length==2?17:21;
   return `<svg class="bd" viewBox="0 0 46 53" width="${w}" height="${Math.round(w*53/46)}" ${w<40?'aria-hidden="true"':`role="img" aria-label="${esc(T[i].n)} arması"`}><g clip-path="url(#shd-clip)"><rect width="46" height="53" fill="${b.c1}"/><path d="${b.p}" fill="${b.c2}"/></g><path d="${SHD}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="2"/><text x="23" y="29" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="#fff" style="font-family:var(--num);paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:2.6px;stroke-linejoin:round">${esc(b.ini)}</text></svg>`}
 const NARROW_CRESTS=new Set(["Estudiantes","PAOK","Sporting","Club Brugge","Freiburg","Juventus","Braga","Alavés","Hamburger SV","Union Berlin"]);
+const DARK_CRESTS=new Set(["Juventus","Tottenham","Liverpool","Beşiktaş","Newcastle","Fulham","Freiburg","PAOK","Nottingham Forest","Estudiantes","Club Brugge","M'gladbach","Sunderland","Al Ittihad","Udinese","Torino","Rennes","Nice","Lille","Strasbourg","Wolverhampton","Frankfurt","Celta Vigo","Osasuna","Alavés","Bergamo Calcio","Lombardia FC"]);
 function badge(i,w){
   const u=logoUrl(i);
   if(u){
     const h=Math.round(w*53/46);
     const tall=w<=34&&T[i]&&NARROW_CRESTS.has(T[i].n)?" bd-tall":"";
-    return `<img class="bd bd-img${tall}" src="${u}" width="${w}" height="${h}" ${w<40?'alt="" aria-hidden="true"':`alt="${esc(T[i].n)} arması"`} decoding="sync" onerror="this.onerror=null;this.outerHTML=badgeSvg(${i},${w})">`;
+    const dk=T[i]&&DARK_CRESTS.has(T[i].n)?" bd-dk":"";
+    return `<img class="bd bd-img${tall}${dk}" src="${u}" width="${w}" height="${h}" ${w<40?'alt="" aria-hidden="true"':`alt="${esc(T[i].n)} arması"`} decoding="sync" onerror="this.onerror=null;this.outerHTML=badgeSvg(${i},${w})">`;
   }
   return badgeSvg(i,w);
 }
@@ -2993,12 +2995,19 @@ function drawBadge(c,i,x,y,w){
   if(im&&im.complete&&im.naturalWidth>0){
     const h=Math.round(w*53/46),sc=Math.min(w/im.naturalWidth,h/im.naturalHeight);
     const dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;
-    if(w>=32){
-      const cx=x+w/2,cy=y+h/2,rad=Math.max(dw,dh)*0.56;
+    const isDk=!!(t&&DARK_CRESTS.has(t.n));
+    if(w>=32||(isDk&&w>=16)){
+      const cx=x+w/2,cy=y+h/2,rad=Math.max(dw,dh)*(isDk?0.60:0.56);
       const g=c.createRadialGradient(cx,cy,rad*0.1,cx,cy,rad);
-      g.addColorStop(0,"rgba(255,255,255,.16)");
-      g.addColorStop(0.68,"rgba(255,255,255,.06)");
-      g.addColorStop(1,"rgba(255,255,255,0)");
+      if(isDk){
+        g.addColorStop(0,"rgba(248,250,252,.52)");
+        g.addColorStop(0.64,"rgba(226,232,240,.24)");
+        g.addColorStop(1,"rgba(255,255,255,0)");
+      }else{
+        g.addColorStop(0,"rgba(255,255,255,.16)");
+        g.addColorStop(0.68,"rgba(255,255,255,.06)");
+        g.addColorStop(1,"rgba(255,255,255,0)");
+      }
       c.save();c.shadowColor="transparent";c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;c.fillStyle=g;c.beginPath();c.arc(cx,cy,rad,0,Math.PI*2);c.fill();c.restore();
     }
     c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
@@ -3116,7 +3125,7 @@ function render(){
   const soloCup=store.cupBg!==0?activeCupOf(s0):"";
   let activeCup=soloCup;
   if(store.cupBg!==0&&st.coopMode&&typeof coopState==="function"){
-    try{const cs=coopState();activeCup=cs&&cs.t?activeCupOf(cs.t):""}catch(e){activeCup=""}
+    try{const cs=coopState();activeCup=cs&&cs.t?activeCupOf(cs.t):soloCup}catch(e){activeCup=soloCup}
   }
   if(activeCup){de.setAttribute("data-cup",activeCup);de.setAttribute("data-theme","dark")}
   else{de.removeAttribute("data-cup");if(store.theme)de.setAttribute("data-theme",store.theme);else de.removeAttribute("data-theme")}
@@ -3159,7 +3168,7 @@ function render(){
       btn.disabled=true;
       const bid=btn.dataset.id!=null?+btn.dataset.id:null;
       if(btn.dataset.a===targetAct&&(st.genId==null||bid==null||bid===st.genId)){
-        if(!btn.classList.contains("gcd"))btn.textContent=btn.dataset.a==="mkart"?"⏳":"⏳ Hazırlanıyor…";
+        if(!btn.classList.contains("gcd")&&!btn.classList.contains("vit-btn"))btn.textContent=btn.dataset.a==="mkart"?"⏳":"⏳ Bekle…";
       }
     });
   }

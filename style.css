@@ -5972,7 +5972,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --gsh-hi:0 14px 36px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.13);
 }
 :root[data-cup="ucl"]{
-  --cup-img:url("bg-ucl.jpg?v=28.7");
+  --cup-img:url("bg-ucl.jpg?v=28.9");
   --cup-scrim:linear-gradient(180deg,rgba(4,10,28,.50) 0%,rgba(5,13,34,.34) 34%,rgba(5,12,32,.36) 72%,rgba(3,8,22,.64) 100%);
   --bg:#050c20;--bg2:#050c20;
   --card:rgba(8,17,40,.78);--gcard:rgba(8,17,40,.78);
@@ -5986,7 +5986,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --hi:rgba(147,197,253,.09);--hi2:rgba(147,197,253,.045);
 }
 :root[data-cup="uel"]{
-  --cup-img:url("bg-uel.jpg?v=28.7");
+  --cup-img:url("bg-uel.jpg?v=28.9");
   --cup-scrim:linear-gradient(180deg,rgba(16,13,9,.52) 0%,rgba(19,15,10,.36) 36%,rgba(22,12,6,.36) 72%,rgba(12,6,3,.64) 100%);
   --bg:#130f0a;--bg2:#130f0a;
   --card:rgba(24,18,12,.79);--gcard:rgba(24,18,12,.79);
@@ -6000,7 +6000,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --hi:rgba(253,186,116,.085);--hi2:rgba(253,186,116,.04);
 }
 :root[data-cup="uecl"]{
-  --cup-img:url("bg-uecl.jpg?v=28.7");
+  --cup-img:url("bg-uecl.jpg?v=28.9");
   --cup-scrim:linear-gradient(180deg,rgba(4,12,9,.48) 0%,rgba(5,17,12,.34) 36%,rgba(5,19,14,.36) 72%,rgba(3,12,9,.62) 100%);
   --bg:#05110d;--bg2:#05110d;
   --card:rgba(7,21,16,.79);--gcard:rgba(7,21,16,.79);
@@ -6957,9 +6957,9 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   font-size:11.5px;gap:6px;
 }
 .tcw .tc .dif>span:first-child{opacity:.75}
-.dif .stars i{font-style:normal}
-.dif .stars i.on{color:#f0c24b;text-shadow:0 0 6px rgba(240,194,75,.45)}
-.dif .stars i.off{opacity:.35}
+.dif .stars i{font-style:normal;background:none;border:0;padding:0}
+.dif .stars i.lit{color:#f0c24b;text-shadow:0 0 7px rgba(240,194,75,.52)}
+.dif .stars i.dim{color:rgba(255,255,255,.32)}
 .tcw .t1 .foil,.tcw .t2 .foil,.tcw .t3 .foil{opacity:.38}
 .tmini.ptmini.t2 .ptm-ovr{
   background:linear-gradient(145deg,#334155,#0f172a);
@@ -7087,3 +7087,64 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
 .dl-trow.tie .dl-tbL i{background:linear-gradient(90deg,rgba(16,185,129,.35),rgba(16,185,129,.65));box-shadow:none}
 .dl-trow.tie .dl-tbR i{background:linear-gradient(90deg,rgba(232,190,84,.65),rgba(217,119,6,.35));box-shadow:none}
 .dl-trow.tie0 .dl-tbL i,.dl-trow.tie0 .dl-tbR i{background:rgba(148,163,184,.36)!important;box-shadow:none}
+
+/* ==========================================================================
+   v28.8 (Görsel & Okunurluk Cilası):
+   - Koyu/monokrom armalara net koyu-mod halesi (.bd-img.bd-dk)
+   - Taktiksel DNA radar genişliği (.dnaradar svg 310px)
+   - Tek satır buton/liste kararlılığı (.ph-acts .btn, .hof-nm small)
+   ========================================================================== */
+:root[data-theme="dark"] .bd-img,:root[data-cup] .bd-img{
+  background:radial-gradient(circle,rgba(255,255,255,.20) 0%,rgba(255,255,255,.08) 64%,transparent 75%);
+}
+:root[data-theme="dark"] .bd-img.bd-dk,:root[data-cup] .bd-img.bd-dk{
+  background:radial-gradient(circle,rgba(248,250,252,.58) 0%,rgba(226,232,240,.30) 58%,transparent 75%);
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.52)) drop-shadow(0 2px 4px rgba(0,0,0,.52));
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .bd-img{
+    background:radial-gradient(circle,rgba(255,255,255,.20) 0%,rgba(255,255,255,.08) 64%,transparent 75%);
+  }
+  :root:not([data-theme="light"]) .bd-img.bd-dk{
+    background:radial-gradient(circle,rgba(248,250,252,.58) 0%,rgba(226,232,240,.30) 58%,transparent 75%);
+    filter:drop-shadow(0 0 2px rgba(255,255,255,.52)) drop-shadow(0 2px 4px rgba(0,0,0,.52));
+  }
+}
+:root[data-theme="dark"] :is(.tc,.hero.gold,.lead,.gcd.gold,.dl-fcrest.has-b,.dl-mcrest.has-b,.dl-lvcrest) .bd-img.bd-dk,
+:root[data-cup] :is(.tc,.hero.gold,.lead,.gcd.gold,.dl-fcrest.has-b,.dl-mcrest.has-b,.dl-lvcrest) .bd-img.bd-dk{
+  background:none;
+  filter:drop-shadow(0 2px 4px rgba(15,23,42,.28));
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) :is(.tc,.hero.gold,.lead,.gcd.gold,.dl-fcrest.has-b,.dl-mcrest.has-b,.dl-lvcrest) .bd-img.bd-dk{
+    background:none;
+    filter:drop-shadow(0 2px 4px rgba(15,23,42,.28));
+  }
+}
+:root[data-theme="dark"] .tcw .tc .bd-img.bd-dk,
+:root[data-cup] .tcw .tc .bd-img.bd-dk{
+  filter:drop-shadow(0 0 12px rgba(255,255,255,.32)) drop-shadow(0 6px 14px rgba(0,0,0,.62));
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .tcw .tc .bd-img.bd-dk{
+    filter:drop-shadow(0 0 12px rgba(255,255,255,.32)) drop-shadow(0 6px 14px rgba(0,0,0,.62));
+  }
+}
+/* v28.9: xG Matrisi açık tema sky kontrastı + Mini Kart Collector's Foil uyumu (t1 & t3) */
+:root[data-theme="light"] .sc-qi.sky{border-left-color:#0284c7}
+:root[data-theme="light"] .sc-qi.sky b em{color:#0284c7}
+:root[data-theme="light"] .sc-dq.sky{color:#0284c7;background:rgba(2,132,199,.13)}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="dark"]):not([data-cup]) .sc-qi.sky{border-left-color:#0284c7}
+  :root:not([data-theme="dark"]):not([data-cup]) .sc-qi.sky b em{color:#0284c7}
+  :root:not([data-theme="dark"]):not([data-cup]) .sc-dq.sky{color:#0284c7;background:rgba(2,132,199,.13)}
+}
+.tmini.ptmini.t1 .ptm-ovr{background:linear-gradient(145deg,#3b2b08,#140f04);border-color:rgba(240,194,75,.56)}
+.tmini.ptmini.t1 .ptm-ovr b{color:#fbeaa8}
+.tmini.ptmini.t1 .ptm-ovr span{color:#e6cb7a}
+.tmini.ptmini.t3 .ptm-ovr{background:linear-gradient(145deg,#352214,#150d08);border-color:rgba(203,140,82,.52)}
+.tmini.ptmini.t3 .ptm-ovr b{color:#f5d3ae}
+.tmini.ptmini.t3 .ptm-ovr span{color:#e2b890}
+.dnaradar svg{max-width:320px}
+.ph-acts .btn{white-space:nowrap}
+.hof-nm small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v28.7) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v28.9) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
 /* ---------- RAKİPLER ---------- */
 function oppData(){const M=nob();
@@ -468,7 +468,7 @@ function posDistCard(seasons){
     }
     if(bestW){
       const wPct=Math.round(bestW.w/bestW.m*100);
-      rowsEx.push(`<button class="px-card pos tap" data-a="pinfo" data-n="${esc(bestW.n)}" aria-label="${esc(bestW.n)} profilini aç"><div class="px-top"><span class="px-ic">${UICO.trophy}</span><span class="px-lbl">Kazandıran</span><span class="px-arr" aria-hidden="true">›</span></div><div class="px-main"><b class="pos px-nm">${esc(bestW.n)}</b><span class="px-tag pos">%${wPct}</span></div><div class="px-sub">Gol attığı ${bestW.w}/${bestW.m} maçta galibiyet</div></button>`);
+      rowsEx.push(`<button class="px-card pos tap" data-a="pinfo" data-n="${esc(bestW.n)}" aria-label="${esc(bestW.n)} profilini aç"><div class="px-top"><span class="px-ic">${UICO.trophy}</span><span class="px-lbl">Kazandıran</span><span class="px-arr" aria-hidden="true">›</span></div><div class="px-main"><b class="pos px-nm">${esc(bestW.n)}</b><span class="px-tag pos">%${wPct}</span></div><div class="px-sub">Gol attığı ${bestW.w}/${bestW.m} maç: G</div></button>`);
     }
     if(rowsEx.length)extra=`<div class="px-grid${rowsEx.length===1?" one":""}">${rowsEx.join("")}</div>`;
   }
@@ -842,7 +842,7 @@ function calcTacticalDNA(s,opt){
   return{n,scope:scopeLbl,isCareer,atk,ctrl,aggr,eff,title,subTag,desc,icon,mPos,mPass,mShots,mSot,mXg,oShots,oXg,mGf,mGa,oSot,conv,gxRatio,finPm,miss,cov:covd,xgDiff,xgPairCnt,fairCnt,unluckyCnt,stealCnt,deservedCnt};
 }
 function radarSvg(dna){
-  const W=240,H=220,cx=120,cy=110,R=72;
+  const W=320,H=222,cx=160,cy=111,R=60;
   const pts=[[0,-1,"HÜCUM",dna.atk],[1,0,"KONTROL",dna.ctrl],[0,1,"DİRENÇ",dna.aggr],[-1,0,"BİTİRİCİLİK",dna.eff]];
   const rings=[0.25,0.5,0.75,1].map(k=>{
     const r=R*k;
@@ -851,11 +851,12 @@ function radarSvg(dna){
   const axes=`<line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" stroke="var(--bd)" stroke-width="1"/><line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="var(--bd)" stroke-width="1"/>`;
   const poly=pts.map(([dx,dy,,v])=>{const r=R*(v/100);return `${(cx+dx*r).toFixed(1)},${(cy+dy*r).toFixed(1)}`}).join(" ");
   const dots=pts.map(([dx,dy,,v])=>{const r=R*(v/100);return `<circle cx="${(cx+dx*r).toFixed(1)}" cy="${(cy+dy*r).toFixed(1)}" r="4.5" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>`}).join("");
+  const lx=cx-R-12,rx=cx+R+12;
   const labels=`
-    <text x="${cx}" y="${cy-R-18}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--mut)">HÜCUM (${dna.atk})</text>
-    <text x="${cx+R+8}" y="${cy+4}" text-anchor="start" font-size="10" font-weight="700" fill="var(--mut)">KONTROL (${dna.ctrl})</text>
-    <text x="${cx}" y="${cy+R+22}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--mut)">DİRENÇ (${dna.aggr})</text>
-    <text x="${cx-R-8}" y="${cy+4}" text-anchor="end" font-size="10" font-weight="700" fill="var(--mut)">BİTİRİCİLİK (${dna.eff})</text>`;
+    <text x="${cx}" y="${cy-R-24}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--mut)">HÜCUM<tspan x="${cx}" dy="12" font-size="11.5" font-weight="800" fill="var(--tx)">${dna.atk}</tspan></text>
+    <text x="${rx}" y="${cy-2}" text-anchor="start" font-size="9.5" font-weight="700" fill="var(--mut)">KONTROL<tspan x="${rx}" dy="12.5" font-size="11.5" font-weight="800" fill="var(--tx)">${dna.ctrl}</tspan></text>
+    <text x="${cx}" y="${cy+R+17}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--mut)">DİRENÇ<tspan x="${cx}" dy="12" font-size="11.5" font-weight="800" fill="var(--tx)">${dna.aggr}</tspan></text>
+    <text x="${lx}" y="${cy-2}" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--mut)">BİTİRİCİLİK<tspan x="${lx}" dy="12.5" font-size="11.5" font-weight="800" fill="var(--tx)">${dna.eff}</tspan></text>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Taktiksel DNA Radar Grafiği">${rings}${axes}<polygon points="${poly}" fill="var(--ac)" fill-opacity=".24" stroke="var(--ac)" stroke-width="2.5"/>${dots}${labels}</svg>`;
 }
 /* ---------- v18.25: AÇIKLAYICI İSTATİSTİK KARTLARI (Oyun Tarzın + xG/xPts Analizi) ---------- */
@@ -1803,11 +1804,11 @@ function xgScatterCard(entries,scopeKey,seasonRef){
     `<line x1="${pL}" y1="${myY.toFixed(1)}" x2="${pL+pw}" y2="${myY.toFixed(1)}" stroke="var(--mut)" stroke-opacity=".34" stroke-dasharray="3 3"/>`+
     // xG = xGA balance diagonal
     `<line x1="${pL}" y1="${pT}" x2="${pL+pw}" y2="${pT+ph}" stroke="var(--gold)" stroke-opacity=".42" stroke-dasharray="4 4" stroke-width="1.2"/>`+
-    // Quadrant Labels
-    `<text x="${pL+pw-7}" y="${pT+14}" font-size="8.8" font-weight="800" text-anchor="end" fill="var(--ok)" opacity=".92">DOMİNANT (${qCnt.dom})</text>`+
-    `<text class="sc-qdef" x="${pL+7}" y="${pT+14}" font-size="8.8" font-weight="800" text-anchor="start" opacity=".92">KATI SAVUNMA (${qCnt.def})</text>`+
-    `<text x="${pL+pw-7}" y="${pT+ph-7}" font-size="8.8" font-weight="800" text-anchor="end" fill="var(--gold)" opacity=".90">KAOS (${qCnt.cha})</text>`+
-    `<text x="${pL+7}" y="${pT+ph-7}" font-size="8.8" font-weight="800" text-anchor="start" fill="var(--wr)" opacity=".90">EZİLEN (${qCnt.out})</text>`+
+    // Subtle corner watermarks (counts live in 4-card strip below so dense dots stay 100% unobstructed)
+    `<text x="${pL+pw-7}" y="${pT+12}" font-size="7.8" font-weight="800" letter-spacing=".4" text-anchor="end" fill="var(--ok)" opacity=".42">DOMİNANT</text>`+
+    `<text class="sc-qdef" x="${pL+7}" y="${pT+12}" font-size="7.8" font-weight="800" letter-spacing=".4" text-anchor="start" opacity=".42">SAVUNMA</text>`+
+    `<text x="${pL+pw-7}" y="${pT+ph-6}" font-size="7.8" font-weight="800" letter-spacing=".4" text-anchor="end" fill="var(--gold)" opacity=".42">KAOS</text>`+
+    `<text x="${pL+7}" y="${pT+ph-6}" font-size="7.8" font-weight="800" letter-spacing=".4" text-anchor="start" fill="var(--wr)" opacity=".42">EZİLEN</text>`+
     // Y axis ticks (0, mid, max)
     `<text x="${pL-5}" y="${pT+6}" font-size="8.8" text-anchor="end" fill="var(--mut)">0</text>`+
     `<text x="${pL-5}" y="${(myY+3).toFixed(1)}" font-size="8.8" text-anchor="end" fill="var(--mut)">${fmtT(midV)}</text>`+
