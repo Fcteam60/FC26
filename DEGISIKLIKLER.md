@@ -1,3 +1,8 @@
+## v29.3 (2026-11-30) — Nihai Sıfır-Pürüz Cilası (3 Mikro Düzeltme)
+- **Sezon Arama Kutusu Çift `✕` Engeli (`style.css`):** `.sf-search input[type="search"]::-webkit-search-cancel-button` gizlenerek iOS Safari ve Android Chrome’da yerel temizle butonu ile özel `#sfqx` (`✕`) butonunun üst üste binmesi giderildi.
+- **Efsaneler 11’i Poster Başlık & Alt Bilgi (`posters.js` `efsanelerCv`):** Kupa/Lig filtresindeki tekrarlı `"KARİYER EFSANELERİ · KUPA EFSANELERİ"` ifadesi `"KARİYER EFSANELERİ · KUPA"` / `"LİG"` olarak sadeleştirildi; henüz şampiyonluk yoksa alt bilgide `"0 KUPA"` yerine sezon sayısı gösterilir.
+- **Arama Durumu Sıfırlama (`app.js` `sync`):** Sezon değiştirme, yedek geri yükleme ve tam sıfırlamada `st.sfq = ""` temizlenerek eski arama metninin takılı kalması önlendi.
+
 ## v29.2 (2026-11-30) — Son Profesyonel Denetim Cilası (4 Hassas Düzeltme · LTS Mühür)
 - **Beklenene Göre Performans Çubuk Çakışması Giderildi (`style.css`):** `.pxp-r` sol iç boşluğu `12 px` yapılarak soldaki `3 px` renkli durum çubuğunun (`.pxp-r::before`) kulüp armasına değmesi engellendi; `.tier-list` ve `.pxp-list` için `gap: 0` tanımlanarak saç kılı ayırıcılar arası dikey ritim eşitlendi.
 - **Kariyer Yıldızları İç Kart Çerçeve Bütünlüğü (`style.css`):** `.hof-sec` yalnızca üst kenarlığı incelten kuraldan çıkarılıp dört kenarı eşit saç kılı çerçeve (`border-color: var(--hair); background: var(--sub-bg)`) hâline getirildi.

@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v29.2) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v29.3) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -2125,7 +2125,7 @@ async function efsanelerCv(x){
   dkBg(c,W,H,"#f0c24b","#3ee6a8",xi.nChamps>0);
 
   // Header
-  const modeTag=mode==="cup"?"KUPA EFSANELERİ":mode==="lg"?"LİG EFSANELERİ":"TÜM ZAMANLAR";
+  const modeTag=mode==="cup"?"KUPA":mode==="lg"?"LİG":"TÜM ZAMANLAR";
   drawPill(c,"KARİYER EFSANELERİ · "+modeTag,48,40,362,38,"rgba(240,194,75,.20)","rgba(240,194,75,.07)","rgba(240,194,75,.56)","#fbeaa8",19);
   const ownerPref=store.owner?store.owner.toLocaleUpperCase("tr")+" · ":"";
   c.font="700 50px "+NUMF;
@@ -2233,6 +2233,6 @@ async function efsanelerCv(x){
   D.forEach((p,i)=>{const q=lay.D[i]||[540,950,210];drawLegend(p,q[0],q[1],q[2])});
   K.forEach((p,i)=>{const q=lay.K[i]||[540,1212,242];drawLegend(p,q[0],q[1],q[2])});
 
-  drawPosterFooter(c,W,H,`KARİYER EFSANELERİ 11'İ (${xi.dispFmt}) · ${xi.totGA} G+A · ${xi.nChamps} KUPA`);
+  drawPosterFooter(c,W,H,`KARİYER EFSANELERİ 11'İ (${xi.dispFmt}) · ${xi.totGA} G+A · ${xi.nChamps?xi.nChamps+" KUPA":xi.nSeasons+" SEZON"}`);
   return cv;
 }

@@ -1,26 +1,26 @@
-const CACHE = "fc27-lig-v29-2";
+const CACHE = "fc27-lig-v29-3";
 const LOGO_CACHE = "fc27-logos-v1";
 const OPT_ASSETS = [
-  "./bg-ucl.jpg?v=29.2",
-  "./bg-uel.jpg?v=29.2",
-  "./bg-uecl.jpg?v=29.2",
-  "./icon-192.png?v=29.2",
-  "./icon-512.png?v=29.2",
-  "./icon-maskable-512.png?v=29.2",
-  "./apple-touch-icon.png?v=29.2"
+  "./bg-ucl.jpg?v=29.3",
+  "./bg-uel.jpg?v=29.3",
+  "./bg-uecl.jpg?v=29.3",
+  "./icon-192.png?v=29.3",
+  "./icon-512.png?v=29.3",
+  "./icon-maskable-512.png?v=29.3",
+  "./apple-touch-icon.png?v=29.3"
 ];
 const FILES = [
   "./",
   "./index.html",
-  "./style.css?v=29.2",
-  "./data.js?v=29.2",
-  "./storage.js?v=29.2",
-  "./sim.js?v=29.2",
-  "./analytics.js?v=29.2",
-  "./duel.js?v=29.2",
-  "./posters.js?v=29.2",
-  "./coop.js?v=29.2",
-  "./app.js?v=29.2",
+  "./style.css?v=29.3",
+  "./data.js?v=29.3",
+  "./storage.js?v=29.3",
+  "./sim.js?v=29.3",
+  "./analytics.js?v=29.3",
+  "./duel.js?v=29.3",
+  "./posters.js?v=29.3",
+  "./coop.js?v=29.3",
+  "./app.js?v=29.3",
   "./manifest.webmanifest"
 ];
 
