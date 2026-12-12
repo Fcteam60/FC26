@@ -3761,7 +3761,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("message",e=>{if(had&&e.data&&e.data.type==="SW_UPDATED"&&!st.upd){st.upd=true;render()}});
   addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{SWR=r;r.update().catch(()=>{})}).catch(e=>elog("sw",e&&e.message))});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(SWR)SWR.update().catch(()=>{});if(typeof coopAutoPullOnVisible==="function")coopAutoPullOnVisible()}})}
-safeCall(()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(ok=>{st.pers=!!ok;if(!ok)render()}).catch(()=>{})})
+safeCall(()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(ok=>{st.pers=!!ok;if(!ok)render()}).catch(()=>{})});
 // --- Mobil yakınlaştırma (iki parmak / pinch-zoom) koruması (v19.3) ---
 (function(){
   const noPinch=e=>{if(e.cancelable)e.preventDefault()};
