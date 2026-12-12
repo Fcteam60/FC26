@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.0) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.1) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
 /* ---------- RAKİPLER ---------- */
 function oppData(){const M=nob();
@@ -1211,7 +1211,69 @@ function xgSummaryCard(ML){
 
 
 /* ---------- v21.2: TURNUVA EVRENİ TARİHİ (Tüm Sezonlar — Kupa/Lig Filtreli) ---------- */
-function universeLegendsXi(mode){
+let _UV_ALIAS_MAP=null;
+function canonUniversePlayer(ti,name){
+  const raw=String(name||"").trim();
+  if(!raw||isKK(raw))return null;
+  if(ti!=null&&T[ti]){
+    const exactTi=sqFind(ti,raw);
+    if(exactTi)return{n:exactTi.n,ti,pos:exactTi.p,grp:exactTi.g,ovr:exactTi.o};
+  }
+  const exactAny=sqFindAny(raw);
+  if(exactAny)return{n:exactAny.p.n,ti:ti!=null&&T[ti]?ti:exactAny.i,pos:exactAny.p.p,grp:exactAny.p.g,ovr:exactAny.p.o};
+  const k=nz(raw).replace(/\./g," ").replace(/\s+/g," ").trim();
+  const parts=k.split(" ").filter(Boolean);
+  if(!parts.length)return null;
+  const last=parts[parts.length-1];
+  const init=parts.length>=2?parts[0][0]:"";
+  const matchSq=(sq)=>{
+    if(!sq||!sq.length)return null;
+    const hits=sq.filter(p=>{
+      const pk=nz(p.n).replace(/\./g," ").replace(/\s+/g," ").trim();
+      const pp=pk.split(" ").filter(Boolean);
+      if(!pp.length)return false;
+      const pLast=pp[pp.length-1];
+      if(pLast!==last)return false;
+      if(init&&pp.length>=2&&pp[0][0]!==init)return false;
+      return true;
+    });
+    return hits.length===1?hits[0]:null;
+  };
+  if(ti!=null&&T[ti]){
+    const hitTi=matchSq(squadOf(ti));
+    if(hitTi)return{n:hitTi.n,ti,pos:hitTi.p,grp:hitTi.g,ovr:hitTi.o};
+  }
+  if(!_UV_ALIAS_MAP){
+    _UV_ALIAS_MAP=new Map();
+    const byLast=new Map();
+    for(let i=0;i<T.length;i++){
+      squadOf(i).forEach(p=>{
+        const pk=nz(p.n).replace(/\./g," ").replace(/\s+/g," ").trim();
+        const pp=pk.split(" ").filter(Boolean);
+        if(!pp.length)return;
+        const pLast=pp[pp.length-1];
+        if(!byLast.has(pLast))byLast.set(pLast,[]);
+        byLast.get(pLast).push({p,i,init:pp.length>=2?pp[0][0]:""});
+      });
+    }
+    byLast.forEach((arr,lKey)=>{
+      if(arr.length===1)_UV_ALIAS_MAP.set(lKey,arr[0]);
+      const byInit=new Map();
+      arr.forEach(item=>{
+        if(!item.init)return;
+        const ik=item.init+" "+lKey;
+        if(!byInit.has(ik))byInit.set(ik,[]);
+        byInit.get(ik).push(item);
+      });
+      byInit.forEach((iArr,ik)=>{if(iArr.length===1)_UV_ALIAS_MAP.set(ik,iArr[0])});
+    });
+  }
+  const hitGlob=(init&&_UV_ALIAS_MAP.get(init+" "+last))||_UV_ALIAS_MAP.get(last)||null;
+  if(hitGlob)return{n:hitGlob.p.n,ti:ti!=null&&T[ti]?ti:hitGlob.i,pos:hitGlob.p.p,grp:hitGlob.p.g,ovr:hitGlob.p.o};
+  return null;
+}
+
+function collectUniversePlayers(mode){
   const S=(store.seasons||[]).filter(x=>{
     if(!x)return false;
     if(mode==="cup"&&isLg(x.cfg))return false;
@@ -1228,7 +1290,7 @@ function universeLegendsXi(mode){
     const k=nz(name);if(!k||isKK(name))return null;
     let o=pool[k];
     if(!o){
-      o=pool[k]={k,n:String(name).trim(),pos:pos||"CM",grp:grp||"M",ovr:ovr||76,g:0,a:0,mom:0,cs:0,m:0,totsCnt:0,topGCnt:0,mvpCnt:0,ch:0,ru:0,sCnt:0,wrSum:0,wrN:0,dpSum:0,dpN:0,clubs:nob(),mineCnt:0};
+      o=pool[k]={k,n:String(name).trim(),pos:pos||"CM",grp:grp||"M",ovr:ovr||76,g:0,a:0,mom:0,cs:0,m:0,totsCnt:0,topGCnt:0,mvpCnt:0,ch:0,ru:0,sCnt:0,wrSum:0,wrN:0,dpSum:0,dpN:0,clubs:nob(),seasons:[]};
     }else{
       if(ovr&&ovr>o.ovr)o.ovr=ovr;
       if((!o.pos||o.pos==="CM")&&pos){o.pos=pos;o.grp=grp||o.grp}
@@ -1265,17 +1327,18 @@ function universeLegendsXi(mode){
     const seasonPl=nob();
     const putS=(name,ti,pos,grp,ovr,patch)=>{
       if(!name||isKK(name)||ti==null||!T[ti])return;
-      const sk=nz(name)+"|"+ti;
-      const f=sqFind(ti,name)||(sqFindAny(name)&&sqFindAny(name).p);
+      const canon=canonUniversePlayer(ti,name);
+      const dispName=canon?canon.n:String(name).trim();
+      const sk=nz(dispName)+"|"+ti;
       let cur=seasonPl[sk];
       if(!cur){
         const baseCs=ti===s.my?myCs:(tmMap[ti]?tmMap[ti].cs:0);
         const baseM=ti===s.my?myMatches:(tmMap[ti]?tmMap[ti].o:0);
         cur=seasonPl[sk]={
-          n:f?f.n:String(name).trim(),ti,
-          pos:pos||(f?f.p:"CM"),grp:grp||(f?f.g:"M"),ovr:ovr||(f?f.o:76),
+          n:dispName,ti,
+          pos:pos||(canon?canon.pos:"CM"),grp:grp||(canon?canon.grp:"M"),ovr:ovr||(canon?canon.ovr:76),
           g:0,a:0,mom:0,cs:baseCs,m:baseM,
-          totsCnt:0,topGCnt:0,mvpCnt:0,mine:ti===s.my
+          totsCnt:0,topGCnt:0,mvpCnt:0
         };
       }
       if(pos){cur.pos=pos;if(grp)cur.grp=grp}
@@ -1342,15 +1405,15 @@ function universeLegendsXi(mode){
     if(r.topG&&r.topG.n){hasAnyData=true;putS(r.topG.n,r.topG.ti,null,null,null,{g:r.topG.g,topGCnt:1})}
     if(r.mvp&&r.mvp.n){hasAnyData=true;putS(r.mvp.n,r.mvp.ti,null,null,null,{g:r.mvp.g,a:r.mvp.a,mom:r.mvp.mom,mvpCnt:1})}
 
-    // 4. Starting XI fallback across all active clubs (ensures full 11-player coverage)
-    const activeTis=new Set(Object.keys(tmMap).map(Number));
-    if(s.my!=null&&T[s.my]&&((s.mt||[]).length>0||r.st!=null))activeTis.add(s.my);
+    // 4. Starting GK & Defenders only (so clean-sheet keepers/backs are available; attackers/mids require real contributions)
+    const activeTis=new Set(Object.keys(tmMap).filter(k=>tmMap[k]&&tmMap[k].o>0).map(Number));
+    if(s.my!=null&&T[s.my]&&(s.mt||[]).length>0)activeTis.add(s.my);
     if(chTi!=null)activeTis.add(chTi);
     if(ruTi!=null)activeTis.add(ruTi);
     if(activeTis.size>0)hasAnyData=true;
     activeTis.forEach(ti=>{
       const sq=squadOf(ti);if(!sq.length)return;
-      sq.filter(p=>p.t==="S").forEach(p=>putS(p.n,ti,p.p,p.g,p.o,null));
+      sq.filter(p=>p.t==="S"&&(p.g==="K"||p.g==="D")).forEach(p=>putS(p.n,ti,p.p,p.g,p.o,null));
     });
 
     Object.values(seasonPl).forEach(sp=>{
@@ -1362,16 +1425,23 @@ function universeLegendsXi(mode){
       o.totsCnt+=sp.totsCnt;o.topGCnt+=sp.topGCnt;o.mvpCnt+=sp.mvpCnt;
       if(isCh)o.ch++;
       if(isRu)o.ru++;
-      if(sp.mine)o.mineCnt++;
       o.sCnt++;o.wrSum+=wr;o.wrN++;o.dpSum+=dp;o.dpN++;
       const w=sp.totsCnt*6+sp.mvpCnt*5+sp.topGCnt*4+sp.g*2.5+sp.a*1.8+sp.mom*2.2+(isCh?3:0)+dp*0.5+0.5;
       const cb=o.clubs[sp.ti];
       cb.w+=w;
       if(w>cb.bestW){cb.bestW=w;cb.sid=s.id}
+      o.seasons.push({id:s.id,sName:s.name,ti:sp.ti,g:sp.g,a:sp.a,mom:sp.mom,cs:sp.cs,m:sp.m,tots:!!sp.totsCnt,ch:isCh});
     });
   });
 
   if(!hasAnyData)return null;
+  return{S,pool,clubSet};
+}
+
+function universeLegendsXi(mode){
+  const col=collectUniversePlayers(mode);
+  if(!col)return null;
+  const {S,pool,clubSet}=col;
 
   const list=Object.values(pool).map(o=>{
     const clubList=Object.values(o.clubs).sort((a,b)=>b.w-a.w);
@@ -1379,27 +1449,46 @@ function universeLegendsXi(mode){
     if(!topC||!T[topC.ti])return null;
     const avgWr=o.wrN?o.wrSum/o.wrN:0,avgDp=o.dpN?o.dpSum/o.dpN:0;
     const csRate=o.m?o.cs/o.m:0,longevity=Math.min(o.sCnt,6)*0.9,ga=o.g+o.a;
+    const hasContrib=ga>0||o.mom>0||o.totsCnt>0||o.topGCnt>0||o.mvpCnt>0;
     let sc=0;
     if(o.grp==="K")sc=o.totsCnt*14.0+o.mvpCnt*10.0+o.mom*8.0+o.cs*2.1+csRate*8.5+o.ch*6.0+o.ru*2.8+longevity+avgWr*2.5+avgDp*1.8+o.ovr*0.14;
-    else if(o.grp==="D")sc=o.totsCnt*12.0+o.mvpCnt*9.0+o.g*6.0+o.a*4.4+o.mom*6.2+o.cs*1.5+csRate*5.5+o.ch*5.0+o.ru*2.2+longevity+avgWr*2.0+avgDp*1.4+o.ovr*0.11;
-    else if(o.grp==="M")sc=o.totsCnt*11.0+o.mvpCnt*9.5+o.topGCnt*7.0+o.g*4.2+o.a*3.7+o.mom*4.8+o.ch*4.0+o.ru*1.8+longevity+avgWr*1.5+avgDp*1.0+o.ovr*0.09;
-    else sc=o.totsCnt*11.0+o.mvpCnt*9.5+o.topGCnt*7.5+o.g*4.5+o.a*3.1+o.mom*4.8+o.ch*4.0+o.ru*1.8+longevity+avgWr*1.5+avgDp*1.0+o.ovr*0.09;
-    if(ga>0||o.mom>0||o.totsCnt>0)sc+=3.5;
-    return Object.assign({},o,{ti:topC.ti,sid:topC.sid,ga,sc,mvp:o.g*3+o.a*2+o.mom*2.5+o.totsCnt*3,z:0});
+    else if(o.grp==="D")sc=o.totsCnt*12.0+o.mvpCnt*9.0+o.g*6.0+o.a*4.4+o.mom*6.2+o.cs*1.5+csRate*5.5+o.ch*5.0+o.ru*2.2+longevity+avgWr*2.0+avgDp*1.4+o.ovr*0.11+(hasContrib?3.5:-4.0);
+    else if(o.grp==="M")sc=o.totsCnt*11.0+o.mvpCnt*9.5+o.topGCnt*7.0+o.g*4.2+o.a*3.7+o.mom*4.8+o.ch*4.0+o.ru*1.8+longevity+avgWr*1.5+avgDp*1.0+o.ovr*0.09+(hasContrib?3.5:-25.0);
+    else sc=o.totsCnt*11.0+o.mvpCnt*9.5+o.topGCnt*7.5+o.g*4.5+o.a*3.1+o.mom*4.8+o.ch*4.0+o.ru*1.8+longevity+avgWr*1.5+avgDp*1.0+o.ovr*0.09+(hasContrib?3.5:-25.0);
+    return Object.assign({},o,{ti:topC.ti,sid:topC.sid,ga,hasContrib,sc,mvp:o.g*3+o.a*2+o.mom*2.5+o.totsCnt*3,z:0});
   }).filter(Boolean);
+
+  // If an ultra-early season has too few contributing M/F players, top up from active starters with heavy penalty
+  const mContrib=list.filter(p=>p.grp==="M"&&p.hasContrib).length;
+  const fContrib=list.filter(p=>p.grp==="F"&&p.hasContrib).length;
+  if(mContrib<5||fContrib<3){
+    const seenK=new Set(list.map(p=>p.k));
+    S.slice(-2).forEach(s=>{
+      const tis=[s.my,...Object.keys((s.sim&&s.sim.gm)||{}).slice(0,1)].filter(x=>x!=null&&T[x]);
+      if(s.G)s.G.flat().slice(0,12).forEach(ti=>{if(T[ti])tis.push(ti)});
+      [...new Set(tis)].forEach(ti=>{
+        squadOf(ti).filter(p=>p.t==="S"&&(p.g==="M"||p.g==="F")).forEach(p=>{
+          const k=nz(p.n);if(seenK.has(k))return;seenK.add(k);
+          list.push({k,n:p.n,pos:p.p,grp:p.g,ovr:p.o,ti,sid:s.id,g:0,a:0,mom:0,cs:0,m:0,totsCnt:0,topGCnt:0,mvpCnt:0,ch:0,ru:0,sCnt:1,ga:0,hasContrib:false,sc:-25+p.o*0.05,mvp:0,z:-4});
+        });
+      });
+    });
+  }
 
   const keepers=list.filter(p=>p.grp==="K").sort((a,b)=>b.sc-a.sc||b.totsCnt-a.totsCnt||b.cs-a.cs||b.ovr-a.ovr||TR_CMP(a.n,b.n));
   if(!keepers.length)return null;
   ["D","M","F"].forEach(gc=>{
     const arr=list.filter(p=>p.grp===gc).sort((a,b)=>b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
     if(!arr.length)return;
-    const body=arr.length>=12?arr.slice(5):arr;
+    const activeArr=arr.filter(p=>p.hasContrib);
+    const src=activeArr.length>=4?activeArr:arr;
+    const body=src.length>=12?src.slice(5):src;
     const mu=body.reduce((a,p)=>a+p.sc,0)/body.length;
     const vr=body.reduce((a,p)=>a+(p.sc-mu)*(p.sc-mu),0)/body.length;
     const sd=Math.max(2.5,Math.sqrt(vr));
-    arr.forEach(p=>{p.z=(p.sc-mu)/sd});
+    arr.forEach(p=>{p.z=p.hasContrib?(p.sc-mu)/sd:(-4+(p.ovr-75)*0.02)});
   });
-  const outfield=list.filter(p=>p.grp!=="K").sort((a,b)=>b.z-a.z||b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
+  const outfield=list.filter(p=>p.grp!=="K").sort((a,b)=>(b.hasContrib?1:0)-(a.hasContrib?1:0)||b.z-a.z||b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
 
   let best=null;
   TOTS_FMTS.forEach(([fmtName,fSlots,mSlots,dSlots])=>{
@@ -1439,6 +1528,44 @@ function universeLegendsXi(mode){
   };
 }
 
+function uvPlayerDlg(){
+  const q=st.uvpi;if(!q||!q.n)return "";
+  const mode=q.mode||st.umod||"all";
+  const col=collectUniversePlayers(mode);
+  const canon=canonUniversePlayer(q.ti,q.n);
+  const k=nz(canon?canon.n:q.n);
+  const o=col&&col.pool?col.pool[k]:null;
+  const ti=o?(Object.values(o.clubs).sort((a,b)=>b.w-a.w)[0]?.ti??q.ti):q.ti;
+  const cb=ti!=null&&T[ti]?bspec(ti):null;
+  const sty=cb?` style="--pc1:${cb.c1};--pc2:${cb.c2}"`:"";
+  const pos=o?o.pos:(canon?canon.pos:"CM"),grp=o?o.grp:(canon?canon.grp:"M"),ovr=o?o.ovr:(canon?canon.ovr:76);
+  const g=o?o.g:0,a=o?o.a:0,mom=o?o.mom:0,ga=g+a,totsCnt=o?o.totsCnt:0,ch=o?o.ch:0;
+  const seasons=o?o.seasons.slice().reverse():[];
+  const clubNames=o?[...new Set(o.seasons.map(x=>T[x.ti]&&T[x.ti].n).filter(Boolean))]:(ti!=null&&T[ti]?[T[ti].n]:[]);
+  const sub=`<span class="sqp p-${grp}" style="display:inline-flex;margin-right:5px">${esc(pos)}</span>${esc(clubNames.slice(0,3).join(" · ")||"Evren Oyuncusu")}`;
+  const kpis=`<div class="pset-kpi" style="margin-top:10px">`+
+    `<div class="pk2 emr"><b>${g}</b><span>Gol</span></div>`+
+    `<div class="pk2 sky"><b>${a}</b><span>Asist</span></div>`+
+    `<div class="pk2 gold"><b>${mom}</b><span>MOTM</span></div>`+
+  `</div>`;
+  const metaPills=`<div class="dnamets" style="margin:0 0 10px">`+
+    `<span class="dnam pos"><b>${ga}</b><em>Toplam G+A</em></span>`+
+    `<span class="dnam"><b>${seasons.length}</b><em>Sezon</em></span>`+
+    (totsCnt?`<span class="dnam pos"><b>${totsCnt}×</b><em>TOTS</em></span>`:"")+
+    (ch?`<span class="dnam pos"><b>${ch}🏆</b><em>Şampiyonluk</em></span>`:"")+
+  `</div>`;
+  const snHtml=seasons.length?`<div class="pl-sec"><div class="pset-lbl">Evren Sezon Geçmişi</div>`+
+    seasons.map(x=>`<div class="row">${x.ti!=null&&T[x.ti]?badge(x.ti,20):""}<span class="n"><b>${esc(x.sName)}</b>${x.ti!=null&&T[x.ti]?` <small class="pm">${esc(T[x.ti].n)}</small>`:""}</span><span class="sqst">${x.g||x.a||x.mom?`<i class="sg">${x.g}G</i>${x.a?`<i class="sa">${x.a}A</i>`:""}${x.mom?`<i class="sm">${x.mom}★</i>`:""}`:`<i class="sg">${x.m}M</i>${x.cs?`<i class="sa">${x.cs} TK</i>`:""}`}</span></div>`).join("")+`</div>`:"";
+  return `<div class="dlg ti"><button class="tibk" data-a="uvpclose" aria-label="Kapat"></button><div class="dbox tisheet plsheet"${sty} role="dialog" aria-modal="true" aria-label="${esc(o?o.n:q.n)} evren profili">`+
+    `<div class="tih">${ti!=null&&T[ti]?badge(ti,46):`<span class="aci">${UICO.boot}</span>`}<div class="tim"><b>${esc(o?o.n:q.n)}</b><span>${sub}</span></div><div class="tmo2"><b>${ovr}</b><i>GEN</i></div></div>`+
+    kpis+metaPills+snHtml+
+    `<div style="display:flex;gap:8px;margin-top:12px">`+
+      (ti!=null&&T[ti]?`<button class="btn" data-a="tinfo" data-i="${ti}" style="flex:1">Kulüp Kadrosu</button>`:"")+
+      `<button class="btn p pset-pri" data-a="uvpclose" style="flex:1">Kapat</button>`+
+    `</div>`+
+  `</div></div>`;
+}
+
 function universeLegendsCard(mode){
   const xi=universeLegendsXi(mode||"all");
   if(!xi)return "";
@@ -1447,7 +1574,6 @@ function universeLegendsCard(mode){
   const bSz=n=>n===4?34:n===5?35:38;
   const node=(p,cols)=>{
     const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
-    const isMine=p.mineCnt>0;
     const parts=[];
     if(p.g)parts.push(`${p.g}G`);
     if(p.a)parts.push(`${p.a}A`);
@@ -1458,11 +1584,10 @@ function universeLegendsCard(mode){
     if(!parts.length)parts.push(p.cs?`${p.cs} TK`:`${p.ovr} GEN`);
     const sep=cols>=4?`<i class="tots-dot">·</i>`:` <i class="tots-dot">·</i> `;
     const nmTxt=totsDispName(p.n,cols);
-    const minePip=isMine&&!isMvp?`<i class="tots-mine-pip" aria-hidden="true">★</i>`:"";
-    const tap=isMine?`data-a="pinfo" data-n="${esc(p.n)}"`:`data-a="tpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-s="${p.sid||""}"`;
-    return `<button class="tots-pl leg-pl${isMvp?" mvp":""}${isMine?" mine":""}" ${tap} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) evren profili">`+
+    const tap=`data-a="uvpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-v="${esc(xi.mode)}"`;
+    return `<button class="tots-pl leg-pl${isMvp?" mvp":""}" ${tap} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) evren profili">`+
       (isMvp?`<span class="tots-mvp">EVREN MVP</span>`:"")+
-      `<span class="tots-bdg">${minePip}${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(p.pos)}</i></span>`+
+      `<span class="tots-bdg">${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(p.pos)}</i></span>`+
       `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
       `<span class="tots-st">${parts.join(sep)}</span>`+
     `</button>`;
@@ -1497,7 +1622,7 @@ function universeLegendsCard(mode){
       `<div><b>${kpi3Val}</b><span>${kpi3Lbl}</span></div>`+
     `</div>`+
     pitch+
-    `<div class="note" style="margin:8px 0 10px">Tüm kulüplerin sezon performanslarına göre seçilir (★ senin oyuncuların). Profil için oyuncuya dokun.</div>`+
+    `<div class="note" style="margin:8px 0 10px">Tüm sezonlarda en yüksek performansı sergileyen oyunculardan seçilir. Evren profili için oyuncuya dokun.</div>`+
     shareBtn;
   return psetCard("compass","gold","Evren Efsaneleri 11’i",`${subScope} · ${xi.nSeasons} sezon · ${xi.nClubs} kulüp`,xi.dispFmt,body);
 }

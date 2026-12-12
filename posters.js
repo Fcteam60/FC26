@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v30.0) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v30.1) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -2239,7 +2239,7 @@ async function efsanelerCv(x){
   return cv;
 }
 
-/* ---------- v30.0: EVREN EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
+/* ---------- v30.1: EVREN EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
 async function evrenEfsanelerCv(x){
   const mode=(x&&x.mode)||"all";
   const xi=typeof universeLegendsXi==="function"?universeLegendsXi(mode):null;
@@ -2285,7 +2285,6 @@ async function evrenEfsanelerCv(x){
   const posCol={K:"#d97706",D:"#4f46e5",M:"#0284c7",F:"#059669"};
   const drawLegend=(p,cx,cy,cw,cols)=>{
     const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
-    const isMine=p.mineCnt>0;
     const parts=[];
     if(p.g)parts.push(`${p.g}G`);
     if(p.a)parts.push(`${p.a}A`);
@@ -2312,14 +2311,10 @@ async function evrenEfsanelerCv(x){
       drawPill(c,statStr,x0+20,y0+182,cw-40,38,"rgba(34,26,8,.72)",null,"rgba(240,194,75,.74)","#fbeaa8",20);
     }else{
       drawBadge(c,p.ti,cx-38,cy-98,76);
-      if(isMine){
-        c.fillStyle="#f0c24b";c.beginPath();c.arc(cx-36,cy-90,13,0,Math.PI*2);c.fill();
-        tx(c,"★",cx-36,cy-89,16,"#1b1400","center",700);
-      }
       drawPill(c,p.pos,cx+16,cy-46,56,26,posCol[p.grp]||"#3b4ec8",null,"rgba(255,255,255,.32)","#fff",15);
       const nw=cw-12,nx=Math.round(cx-nw/2),ny=cy-6;
       c.fillStyle="rgba(10,28,22,.88)";rr(c,nx,ny,nw,48,14);c.fill();
-      c.lineWidth=1.8;c.strokeStyle=isMine?"rgba(240,194,75,.80)":"rgba(56,189,248,.48)";rr(c,nx,ny,nw,48,14);c.stroke();
+      c.lineWidth=1.8;c.strokeStyle="rgba(56,189,248,.48)";rr(c,nx,ny,nw,48,14);c.stroke();
       c.font="700 28px "+NUMF;tx(c,fit(c,dispNm,nw-20),cx,ny+25,28,"#fff7d6","center",700);
       const sw=Math.min(nw-16,Math.max(106,statStr.length*15+36));
       drawPill(c,statStr,Math.round(cx-sw/2),ny+54,sw,34,"rgba(8,24,18,.90)",null,"rgba(62,230,168,.46)","#5eead4",20);
