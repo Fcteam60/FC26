@@ -958,10 +958,42 @@ main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .psbox.fm .fm{justify-content:flex-start}
 .psbox.fm .fd:first-child{margin-left:0}
 
-/* 4) İstatistik Alt Sekmeleri (.stabs) & Katlanabilir Paneller (.sbtog, details.xfold) */
-.stabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 12px;padding:4px;border-radius:15px;background:rgba(127,150,140,.11);border:1px solid var(--gbd)}
-.stabs .chip{min-height:38px;margin:0;padding:7px 4px;border-radius:11px;border:1px solid transparent;background:transparent;color:var(--mut);font-size:12.5px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stabs .chip.on{background:var(--card)!important;color:var(--ac)!important;border-color:color-mix(in srgb,var(--ac) 36%,var(--gbd))!important;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+/* 4) Birleşik Segmentli Sekme Çubuğu (.stabs) & Katlanabilir Paneller (.sbtog, details.xfold) */
+.stabs{
+  --st-on-bg:var(--card);
+  --st-on-fg:var(--ac);
+  --st-on-bd:color-mix(in srgb,var(--ac) 34%,var(--gbd));
+  --st-on-sh:0 2px 6px rgba(15,35,28,.10);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:3px;
+  margin:0 0 12px;padding:3px;border-radius:12px;
+  background:color-mix(in srgb,var(--tx) 5%,transparent);
+  border:1px solid var(--gbd);
+}
+.stabs .chip{
+  min-height:31px;margin:0;padding:5px 4px;border-radius:9px;
+  border:1px solid transparent;background:transparent;color:var(--mut);
+  font-size:12px;font-weight:700;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.stabs .chip.on{
+  background:var(--st-on-bg)!important;
+  color:var(--st-on-fg)!important;
+  border-color:var(--st-on-bd)!important;
+  box-shadow:var(--st-on-sh)!important;
+}
+.stabs.seg2{grid-template-columns:repeat(2,1fr);margin:0}
+.stabs.seg3{grid-template-columns:repeat(3,1fr);margin:0}
+.stabs.dl-lvtbs{grid-template-columns:repeat(4,1fr);margin:0 0 10px}
+.stabs.dl-lvtbs .chip{font-size:11.5px;padding:7px 2px}
+.stabs.htabs{grid-template-columns:repeat(5,1fr);margin:12px 0}
+.stabs.htabs .chip{font-size:12px;padding:7px 2px}
+.stabs.htabs.htabs6{grid-template-columns:repeat(3,1fr);gap:4px}
+@media(min-width:520px){.stabs.htabs.htabs6{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:359px){
+  .stabs .chip{font-size:11.5px;padding:5px 2px}
+  .stabs.htabs .chip{font-size:11px}
+}
 .sbtog{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:8px 11px;min-height:38px;border-radius:12px;cursor:pointer;border:1px solid var(--gbd);background:rgba(127,150,140,.08);color:var(--tx);font:600 12.5px inherit;text-align:left;-webkit-tap-highlight-color:transparent}
 .sbtog small{color:var(--mut);font-weight:500}
 .sbtog i{font-style:normal;color:var(--mut);font-size:13px;flex:none}
@@ -973,7 +1005,7 @@ details.xfold>summary.xsh::-webkit-details-marker{display:none}
 details.xfold .xfc{color:var(--mut);font-size:14px;flex:none;transition:transform .16s ease}
 details.xfold[open] .xfc{transform:rotate(180deg)}
 details.xfold .xfb{margin-top:10px}
-@media(max-width:359px){.psbot{grid-template-columns:1fr}.stabs .chip{font-size:11.5px;padding:6px 2px}.ptm-nm{font-size:20px}}
+@media(max-width:359px){.psbot{grid-template-columns:1fr}.ptm-nm{font-size:20px}}
 /* ===== v18.32: Premium Oyun Tarzın (Taktiksel DNA) & Hak Ediş Dashboard ===== */
 .dnalist{display:grid;gap:10px}
 .dnaitem{
@@ -1246,10 +1278,6 @@ details.xfold[open]{border-color:color-mix(in srgb,var(--ac) 40%,var(--gbd))}
 details.xfold[open] .xfc{transform:rotate(180deg);color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent);border-color:color-mix(in srgb,var(--ac) 38%,transparent)}
 details.xfold .xfb{margin-top:12px;padding-top:10px;border-top:1px dashed var(--bd)}
 
-/* 2) Geçmiş 5'li Segmentli Sekme Çubuğu (.stabs.htabs) */
-.stabs.htabs{grid-template-columns:repeat(5,1fr);margin:12px 0 12px}
-.stabs.htabs .chip{font-size:12px;padding:7px 2px}
-
 /* 3) Ortak Premium Cam Kart Yüzeyi (.card.pglass) */
 .card.pglass{
   margin-top:10px;padding:14px;border-radius:18px;
@@ -1384,7 +1412,7 @@ details.xfold .xfb{margin-top:12px;padding-top:10px;border-top:1px dashed var(--
 .ptms-r .n{display:flex;flex-direction:column}
 .ptms-r .n b{font-size:14.5px;line-height:1.15}
 .ptms-r .n small{margin-top:2px}
-@media(max-width:359px){.stabs.htabs .chip{font-size:11px}.xsht b{font-size:16px}.xfpill{font-size:12px;padding:2px 7px}.rec-sc{font-size:18px;padding:5px 8px}}
+@media(max-width:359px){.xsht b{font-size:16px}.xfpill{font-size:12px;padding:2px 7px}.rec-sc{font-size:18px;padding:5px 8px}}
 /* ===== v18.35 (Aşama 1): Premium Akordeonlar (.pfold), Sezon Ödülleri (.paw) & Ayarlar (.pset) ===== */
 /* 1) Premium Akordeonlar (.pfold / .acbtn) — Neon Yeşil .on Çakışması Giderildi */
 .pfold{--fc:var(--ac);margin-top:10px}
@@ -1491,8 +1519,6 @@ details.xfold .xfb{margin-top:12px;padding-top:10px;border-top:1px dashed var(--
 .xfpill.sky{color:#38bdf8;border-color:rgba(56,189,248,.36);background:rgba(56,189,248,.13)}
 .xfpill.org{color:#f97316;border-color:rgba(249,115,22,.36);background:rgba(249,115,22,.13)}
 .pset-lbl{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
-.stabs.seg3{grid-template-columns:repeat(3,1fr);margin:0}
-.stabs.seg2{grid-template-columns:repeat(2,1fr);margin:0}
 .pset-stat{padding:10px 12px;border-radius:12px;background:rgba(127,150,140,.08);border:1px solid var(--gbd);font-size:12.5px;line-height:1.45;color:var(--mut);margin-bottom:10px}
 .pset-stat.warn{border-color:color-mix(in srgb,var(--gold) 36%,var(--gbd));background:rgba(240,194,75,.07)}
 .pset-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -2139,7 +2165,6 @@ html[data-club] .ptbl .gtbl.row.tb.pt-r.myrow::after{display:none}
 .mtl b{font-size:28px;color:var(--tx)}
 .card.pglass.simbar{background:var(--gcard)!important;border-radius:18px!important;padding:13px 14px!important}
 .card.pglass.simbar .pset-h{margin-bottom:10px;padding-bottom:9px}
-@media(max-width:359px){.stabs.ttabs .chip{font-size:11.5px;padding:6px 2px}}
 /* ===== v18.42 (Paket 2): Hızlı Skor Paneli (Kompakt Goller & Steppers) + Canlı Kadro Rozetleri ===== */
 /* 1) Kompakt tamamlanan gol şeridi (.glbox.compact) */
 .glbox.compact{
@@ -3709,7 +3734,6 @@ main{padding:14px 13px calc(104px + env(safe-area-inset-bottom,0px))}
   background:var(--gcard);
   border-color:color-mix(in srgb,var(--fc,var(--ac)) 34%,var(--gbd));
 }
-.stabs .chip{transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
 
 /* 2) Modern SVG Grafik Sahnesi (.svgbox) */
 .svgbox{
@@ -3747,12 +3771,6 @@ main{padding:14px 13px calc(104px + env(safe-area-inset-bottom,0px))}
 /* ===== v20.29: Son 4 Görsel Cila (sbtog.open, Poster Boyut Sabitleme, Grup Başlığı & Segment Eşitleme) ===== */
 .kgm{white-space:nowrap}
 .pimgdlg .shimg{width:100%;height:auto;max-height:62vh}
-.stabs .chip.on{
-  background:var(--card)!important;
-  color:var(--ac)!important;
-  border-color:color-mix(in srgb,var(--ac) 38%,var(--gbd))!important;
-  box-shadow:0 2px 8px rgba(0,0,0,.16)!important;
-}
 /* ===== v20.30 (Final Cila): Ödül Başlıklarında Sıfır Kesilme & Gelişmiş İstatistik Şeridi ===== */
 .awd:not(.mvp):not(.wide) .awtop{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 6px;min-width:0;
@@ -3803,9 +3821,6 @@ details.su-limfold > summary::-webkit-details-marker{display:none}
 }
 .dnasub b{color:var(--tx);font-weight:700}
 /* ===== v20.41: Flagship Broadcast Menajer Düellosu (Obsidian & Champagne Gold) ===== */
-.stabs.htabs.htabs6{grid-template-columns:repeat(3,1fr);gap:4px}
-@media(min-width:520px){.stabs.htabs.htabs6{grid-template-columns:repeat(6,1fr)}}
-
 @keyframes dlBeacon{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(.8)}}
 @keyframes dlSpin{to{transform:rotate(360deg)}}
 
@@ -4315,9 +4330,6 @@ details.su-limfold > summary::-webkit-details-marker{display:none}
 .dl-lvkpi em{font-style:normal;font-size:10.5px;color:rgba(148,163,184,.78)}
 .dl-lvfmt{margin-top:7px;font-size:11px;color:rgba(148,163,184,.78)}
 
-.stabs.dl-lvtbs{grid-template-columns:repeat(4,1fr);margin:0 0 10px}
-.stabs.dl-lvtbs .chip{font-size:11.5px;padding:7px 2px}
-
 .dl-lvsec{margin-bottom:12px}
 .dl-lvsec:last-child{margin-bottom:0}
 .dl-lvsh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
@@ -4620,29 +4632,12 @@ details.su-limfold > summary::-webkit-details-marker{display:none}
 }
 
 /* --- KATMAN 3: İNCE SAYFA İÇİ FİLTRE ÇİPLERİ & DÜELLO STÜDYO AYRIMI --- */
-.stabs{
-  padding:3px;border-radius:12px;gap:3px;
-  background:color-mix(in srgb,var(--tx) 5%,transparent);
-  border:1px solid var(--gbd);
-}
-.stabs .chip{
-  min-height:31px;padding:5px 4px;border-radius:9px;
-  font-size:12px;font-weight:700;
-}
-.stabs .chip.on{
-  background:var(--card)!important;
-  color:var(--ac)!important;
-  border:1px solid color-mix(in srgb,var(--ac) 34%,var(--gbd))!important;
-  box-shadow:0 2px 6px rgba(15,35,28,.10)!important;
-}
-[data-theme="dark"] .stabs .chip.on{
-  background:rgba(46,229,157,.14)!important;color:#3ee6a8!important;
-  border-color:rgba(46,229,157,.34)!important;box-shadow:none!important;
+[data-theme="dark"] .stabs{
+  --st-on-bg:rgba(46,229,157,.14);--st-on-fg:#3ee6a8;--st-on-bd:rgba(46,229,157,.34);--st-on-sh:none;
 }
 @media(prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .stabs .chip.on{
-    background:rgba(46,229,157,.14)!important;color:#3ee6a8!important;
-    border-color:rgba(46,229,157,.34)!important;box-shadow:none!important;
+  :root:not([data-theme="light"]) .stabs{
+    --st-on-bg:rgba(46,229,157,.14);--st-on-fg:#3ee6a8;--st-on-bd:rgba(46,229,157,.34);--st-on-sh:none;
   }
 }
 
@@ -4966,16 +4961,12 @@ details.su-limfold > summary::-webkit-details-marker{display:none}
   :root:not([data-theme="light"])[data-pal] body{
     background:radial-gradient(ellipse 85% 240px at 50% -110px,color-mix(in srgb,var(--ac) 11%,transparent),transparent) no-repeat,var(--bg)!important;
   }
-  :root:not([data-theme="light"])[data-pal] .stabs .chip.on{
-    background:color-mix(in srgb,var(--ac) 15%,transparent)!important;
-    color:var(--ac)!important;
-    border-color:color-mix(in srgb,var(--ac) 36%,transparent)!important;
+  :root:not([data-theme="light"])[data-pal] .stabs{
+    --st-on-bg:color-mix(in srgb,var(--ac) 15%,transparent);--st-on-fg:var(--ac);--st-on-bd:color-mix(in srgb,var(--ac) 36%,transparent);
   }
 }
-:root[data-theme="dark"][data-pal] .stabs .chip.on{
-  background:color-mix(in srgb,var(--ac) 15%,transparent)!important;
-  color:var(--ac)!important;
-  border-color:color-mix(in srgb,var(--ac) 36%,transparent)!important;
+:root[data-theme="dark"][data-pal] .stabs{
+  --st-on-bg:color-mix(in srgb,var(--ac) 15%,transparent);--st-on-fg:var(--ac);--st-on-bd:color-mix(in srgb,var(--ac) 36%,transparent);
 }
 
 /* 3) Takım Seçimi Sonrası "Kuraya Geç" CTA Butonu (.tm-go) */
@@ -5973,7 +5964,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --gsh-hi:0 14px 36px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.13);
 }
 :root[data-cup="ucl"]{
-  --cup-img:url("bg-ucl.jpg?v=30.5");
+  --cup-img:url("bg-ucl.jpg?v=30.6");
   --cup-scrim:linear-gradient(180deg,rgba(4,10,28,.50) 0%,rgba(5,13,34,.34) 34%,rgba(5,12,32,.36) 72%,rgba(3,8,22,.64) 100%);
   --bg:#050c20;--bg2:#050c20;
   --card:rgba(8,17,40,.78);--gcard:rgba(8,17,40,.78);
@@ -5987,7 +5978,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --hi:rgba(147,197,253,.09);--hi2:rgba(147,197,253,.045);
 }
 :root[data-cup="uel"]{
-  --cup-img:url("bg-uel.jpg?v=30.5");
+  --cup-img:url("bg-uel.jpg?v=30.6");
   --cup-scrim:linear-gradient(180deg,rgba(16,13,9,.52) 0%,rgba(19,15,10,.36) 36%,rgba(22,12,6,.36) 72%,rgba(12,6,3,.64) 100%);
   --bg:#130f0a;--bg2:#130f0a;
   --card:rgba(24,18,12,.79);--gcard:rgba(24,18,12,.79);
@@ -6001,7 +5992,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   --hi:rgba(253,186,116,.085);--hi2:rgba(253,186,116,.04);
 }
 :root[data-cup="uecl"]{
-  --cup-img:url("bg-uecl.jpg?v=30.5");
+  --cup-img:url("bg-uecl.jpg?v=30.6");
   --cup-scrim:linear-gradient(180deg,rgba(4,12,9,.48) 0%,rgba(5,17,12,.34) 36%,rgba(5,19,14,.36) 72%,rgba(3,12,9,.62) 100%);
   --bg:#05110d;--bg2:#05110d;
   --card:rgba(7,21,16,.79);--gcard:rgba(7,21,16,.79);
@@ -6087,10 +6078,8 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   border-color:color-mix(in srgb,var(--cpc) 72%,transparent);
 }
 :root[data-cup] .ptabs .chip.on{color:var(--ac)!important}
-:root[data-cup] .stabs .chip.on{
-  background:color-mix(in srgb,var(--ac) 20%,rgba(255,255,255,.06))!important;
-  color:var(--tx)!important;
-  border-color:color-mix(in srgb,var(--ac) 48%,var(--gbd))!important;
+:root[data-cup] .stabs{
+  --st-on-bg:color-mix(in srgb,var(--ac) 20%,rgba(255,255,255,.06));--st-on-fg:var(--tx);--st-on-bd:color-mix(in srgb,var(--ac) 48%,var(--gbd));
 }
 :root[data-cup] .ptabs-wrap::after{
   background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg) 92%,transparent) 88%);
@@ -7328,7 +7317,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   display:grid;place-items:center;cursor:pointer;
 }
 
-/* ===== v30.5: Evren Kupa Dolabı (ŞL · AL · KL · Lig) & Kulüp Kupa Rozetleri ===== */
+/* ===== v30.6: Evren Kupa Dolabı (ŞL · AL · KL · Lig) & Kulüp Kupa Rozetleri ===== */
 .uv-cab-hd{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   margin:11px 0 6px;padding-top:9px;border-top:1px solid var(--hair);
