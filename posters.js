@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v30.3) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v30.5) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -529,8 +529,8 @@ async function karneCv(x,p,targetCv){p=p==null?1:p;const cu=n=>Math.round(n*p);
 
   // Row 1 KPI: G / B / M with percentage pills
   const ky1=614,wV=v("w"),dV=v("d"),lV=v("l"),totM=wV+dV+lV;
-  const pctOf=n=>totM?`%${Math.round(n/totM*100)}`:"";
-  [[cu(wV),"GALİBİYET","#3ee6a8",pctOf(wV)],[cu(dV),"BERABERLİK","#94a3b8",pctOf(dV)],[cu(lV),"MAĞLUBİYET","#ff6b6b",pctOf(lV)]].forEach(([val,lbl,col,sub],i)=>{
+  const [wP,dP,lP]=totM?(typeof roundPctParts==="function"?roundPctParts([wV,dV,lV]):[Math.round(wV/totM*100),Math.round(dV/totM*100),Math.max(0,100-Math.round(wV/totM*100)-Math.round(dV/totM*100))]):[0,0,0];
+  [[cu(wV),"GALİBİYET","#3ee6a8",totM?`%${wP}`:""],[cu(dV),"BERABERLİK","#94a3b8",totM?`%${dP}`:""],[cu(lV),"MAĞLUBİYET","#ff6b6b",totM?`%${lP}`:""]].forEach(([val,lbl,col,sub],i)=>{
     const bx=44+i*338;
     glassBox(c,bx,ky1,316,174,22,"rgba(255,255,255,.11)",col);
     c.fillStyle=col;rr(c,bx+24,ky1+1,268,4,2);c.fill();
@@ -1313,8 +1313,8 @@ async function kariyerCv(){const mode=st.hmod||"all",d=careerData(mode),isL=mode
 
   // Row 1 KPI: G / B / M with individual percentages
   const ky1=470;
-  const pctOf=n=>totM?`%${Math.round(n/totM*100)}`:"";
-  [[d.t.w,"GALİBİYET","#3ee6a8",pctOf(d.t.w)],[d.t.d,"BERABERLİK","#94a3b8",pctOf(d.t.d)],[d.t.l,"MAĞLUBİYET","#ff6b6b",pctOf(d.t.l)]].forEach(([val,lbl,col,sub],i)=>{
+  const [wP,dP,lP]=totM?(typeof roundPctParts==="function"?roundPctParts([d.t.w,d.t.d,d.t.l]):[Math.round(d.t.w/totM*100),Math.round(d.t.d/totM*100),Math.max(0,100-Math.round(d.t.w/totM*100)-Math.round(d.t.d/totM*100))]):[0,0,0];
+  [[d.t.w,"GALİBİYET","#3ee6a8",totM?`%${wP}`:""],[d.t.d,"BERABERLİK","#94a3b8",totM?`%${dP}`:""],[d.t.l,"MAĞLUBİYET","#ff6b6b",totM?`%${lP}`:""]].forEach(([val,lbl,col,sub],i)=>{
     const bx=44+i*338;
     glassBox(c,bx,ky1,316,174,22,"rgba(255,255,255,.11)",col);
     c.fillStyle=col;rr(c,bx+24,ky1+1,268,4,2);c.fill();
@@ -2239,7 +2239,7 @@ async function efsanelerCv(x){
   return cv;
 }
 
-/* ---------- v30.3: EVREN EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
+/* ---------- v30.5: EVREN EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
 async function evrenEfsanelerCv(x){
   const mode=(x&&x.mode)||"all";
   const xi=typeof universeLegendsXi==="function"?universeLegendsXi(mode):null;

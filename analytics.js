@@ -1,5 +1,32 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.3) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.5) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
+function roundPctParts(vals){
+  const arr=(Array.isArray(vals)?vals:[]).map(v=>Math.max(0,+v||0));
+  const tot=arr.reduce((a,b)=>a+b,0);
+  if(!tot)return arr.map(()=>0);
+  const exact=arr.map(v=>v/tot*100);
+  const flr=exact.map(x=>Math.floor(x));
+  let rem=100-flr.reduce((a,b)=>a+b,0);
+  const order=exact.map((x,i)=>({i,r:x-flr[i]})).sort((a,b)=>b.r-a.r||a.i-b.i);
+  for(let k=0;k<rem&&k<order.length;k++)flr[order[k].i]++;
+  return flr;
+}
+function trPctSuf(n){
+  const v=Math.abs(Math.round(+n||0));
+  const d=v%10;
+  if(d===1||d===5||d===8)return "’i";
+  if(d===2||d===7)return "’si";
+  if(d===3||d===4)return "’ü";
+  if(d===6)return "’sı";
+  if(d===9)return "’u";
+  if(v===100)return "’ü";
+  const t=v%100;
+  if(t===10||t===30)return "’u";
+  if(t===20||t===50)return "’si";
+  if(t===70||t===80)return "’i";
+  return "’ı";
+}
+
 /* ---------- RAKİPLER ---------- */
 function oppData(){const M=nob();
   store.seasons.forEach(x=>(x.mt||[]).forEach(m=>{const k=m.on;if(!k)return;const o=M[k]=M[k]||{n:k,m:[],w:0,d:0,l:0,gf:0,ga:0};o.m.push({m,s:x.name});o[mres(m)]++;o.gf+=m.gf;o.ga+=m.ga}));
@@ -472,8 +499,9 @@ function posDistCard(seasons){
     Object.entries(mA).forEach(([k,a])=>{if(!seen.has(k)){const pos=posOfPlayer(x,k);G[pos].a+=a;totA+=a}})});
   if(!totG&&!totA)return "";
   const keys=["F","M","D","K","U"].filter(k=>G[k].g>0||G[k].a>0);
-  const rows=keys.map(k=>{
-    const o=G[k],gp=totG?Math.round(o.g/totG*100):0;
+  const gPcts=totG?roundPctParts(keys.map(k=>G[k].g)):keys.map(()=>0);
+  const rows=keys.map((k,ki)=>{
+    const o=G[k],gp=gPcts[ki];
     return `<div class="ppos-r p-${k}"><div class="ppos-top"><span class="ppos-tag">${o.s}</span><span class="ppos-nm">${o.l}</span><span class="ppos-vals"><b>${o.g}G</b>${totA?`<em class="ppos-a">${o.a}A</em>`:""}<span class="ppos-pct">%${gp}</span></span></div><div class="ppos-bar"><i style="width:${Math.max(o.g?6:0,gp)}%"></i></div></div>`}).join("");
   let extra="";
   if(totG>=5){
@@ -1335,15 +1363,25 @@ function legScopeLabel(mode,kind){
   if(mode==="lg")return kind==="career"?"Lig kariyerin":"Lig evreni";
   return "Tüm turnuvalar";
 }
+const COMP_WEIGHTS={ucl:4,lg:3,uel:2.5,cup:2,uecl:1.5};
+function compMeta(k){
+  const uSvg=typeof CUP_SVGS!=="undefined"?CUP_SVGS:null;
+  if(k==="ucl")return{k:"ucl",short:"ŞL",name:"Şampiyonlar Ligi",w:4,cls:"ucl",svg:uSvg?uSvg.ucl:UICO.trophy};
+  if(k==="uel")return{k:"uel",short:"AL",name:"Avrupa Ligi",w:2.5,cls:"uel",svg:uSvg?uSvg.uel:UICO.trophy};
+  if(k==="uecl")return{k:"uecl",short:"KL",name:"Konferans Ligi",w:1.5,cls:"uecl",svg:uSvg?uSvg.uecl:UICO.trophy};
+  if(k==="lg")return{k:"lg",short:"Lig",name:"Puan Ligi",w:3,cls:"lg",svg:UICO.trophy};
+  return{k:"cup",short:"Kupa",name:"Özel Kupa",w:2,cls:"cup",svg:UICO.trophy};
+}
+function fmtCupPts(v){
+  const r=Math.round((+v||0)*10)/10;
+  return Number.isInteger(r)?String(r):r.toFixed(1).replace(".",",");
+}
 function legFilterBar(act,curMode,seasons,ariaLbl){
   const list=Array.isArray(seasons)?seasons:[];
-  const cnt={all:list.length,ucl:0,uel:0,uecl:0,lg:0};
+  const cnt={all:list.length,ucl:0,uel:0,uecl:0,lg:0,cup:0};
   list.forEach(s=>{
     const c=seasonLegComp(s);
-    if(c==="ucl")cnt.ucl++;
-    else if(c==="uel")cnt.uel++;
-    else if(c==="uecl")cnt.uecl++;
-    else if(c==="lg")cnt.lg++;
+    if(c in cnt)cnt[c]++;
   });
   const tabs=[
     ["all","Tümü",cnt.all],
@@ -1352,6 +1390,7 @@ function legFilterBar(act,curMode,seasons,ariaLbl){
   ];
   if(cnt.uecl>0||curMode==="uecl")tabs.push(["uecl","KL",cnt.uecl]);
   if(cnt.lg>0||curMode==="lg")tabs.push(["lg","Lig",cnt.lg]);
+  if(cnt.cup>0||curMode==="cup")tabs.push(["cup","Kupa",cnt.cup]);
   return `<div class="stabs leg-flt${tabs.length>=5?" c5":""}" role="tablist" aria-label="${esc(ariaLbl)}">`+
     tabs.map(([k,lbl,n])=>{
       const txt=n>0?`${lbl} (${n})`:lbl;
@@ -1730,24 +1769,50 @@ function universeLegendsCard(forcedMode){
   return psetCard("compass","gold","Evren Efsaneleri 11’i",`${subScope} · ${xi.nSeasons} sezon · ${xi.nClubs} kulüp`,xi.dispFmt,body);
 }
 
-function universeData(mode){
+function universeData(mode,sortMode){
   const allFin=store.seasons.filter(x=>x&&x.res);
-  const fin=allFin.filter(x=>!mode||mode=="all"||(mode=="lg"?isLg(x.cfg):!isLg(x.cfg)));
+  const fin=allFin.filter(x=>matchLegFilter(x,mode));
+  const mkCompMap=()=>({ucl:{tot:0,me:0,ai:0},uel:{tot:0,me:0,ai:0},uecl:{tot:0,me:0,ai:0},lg:{tot:0,me:0,ai:0},cup:{tot:0,me:0,ai:0}});
+  const allByComp=mkCompMap(),byComp=mkCompMap();
+  allFin.forEach(x=>{
+    const r=x.res||{},ck=seasonLegComp(x)||"cup";
+    const chTi=(r.ch!=null&&T[r.ch])?r.ch:(r.st===7&&x.my!=null&&T[x.my]?x.my:null);
+    if(chTi!=null&&allByComp[ck]){
+      const chIsMe=chTi===x.my&&r.st===7;
+      allByComp[ck].tot++;
+      if(chIsMe)allByComp[ck].me++;else allByComp[ck].ai++;
+    }
+  });
   const clubs=nob(),totsM=nob(),scorers=nob(),mvps=nob(),timeline=[];
   const ensClub=ti=>{
     if(ti==null||!T[ti])return null;
-    return clubs[ti]=clubs[ti]||{ti,n:T[ti].n,ch:0,chMe:0,chAi:0,ru:0,ruMe:0,ruAi:0};
+    return clubs[ti]=clubs[ti]||{
+      ti,n:T[ti].n,ch:0,chMe:0,chAi:0,ru:0,ruMe:0,ruAi:0,pts:0,
+      byComp:{ucl:0,uel:0,uecl:0,lg:0,cup:0},
+      byCompMe:{ucl:0,uel:0,uecl:0,lg:0,cup:0}
+    };
   };
   let myCh=0,aiCh=0;
   fin.forEach(x=>{
-    const r=x.res||{},lg=isLg(x.cfg);
+    const r=x.res||{},lg=isLg(x.cfg),ck=seasonLegComp(x)||"cup";
+    const wVal=COMP_WEIGHTS[ck]||2;
     const chTi=(r.ch!=null&&T[r.ch])?r.ch:(r.st===7&&x.my!=null&&T[x.my]?x.my:null);
     const ruTi=(r.ru!=null&&T[r.ru])?r.ru:(r.st===6&&x.my!=null&&T[x.my]?x.my:null);
     const chIsMe=chTi!=null&&chTi===x.my&&r.st===7;
     const ruIsMe=ruTi!=null&&ruTi===x.my&&r.st===6;
     if(chTi!=null){
       const c=ensClub(chTi);
-      if(c){c.ch++;if(chIsMe){c.chMe++;myCh++}else{c.chAi++;aiCh++}}
+      if(c){
+        c.ch++;
+        c.pts=Math.round((c.pts+wVal)*10)/10;
+        if(ck in c.byComp)c.byComp[ck]++;
+        if(chIsMe){c.chMe++;myCh++;if(ck in c.byCompMe)c.byCompMe[ck]++}
+        else{c.chAi++;aiCh++}
+      }
+      if(byComp[ck]){
+        byComp[ck].tot++;
+        if(chIsMe)byComp[ck].me++;else byComp[ck].ai++;
+      }
     }
     if(ruTi!=null){
       const c=ensClub(ruTi);
@@ -1775,49 +1840,108 @@ function universeData(mode){
         });
       });
     }
-    timeline.push({id:x.id,name:x.name,date:x.date,lg,chTi,ruTi,chIsMe,myTi:x.my,mySt:r.st,topG:r.topG,mvp:r.mvp,hasTots:!!r.tots});
+    timeline.push({id:x.id,name:x.name,date:x.date,lg,comp:ck,chTi,ruTi,chIsMe,myTi:x.my,mySt:r.st,topG:r.topG,mvp:r.mvp,hasTots:!!r.tots});
   });
   const clubList=Object.values(clubs);
-  const champs=clubList.filter(c=>c.ch>0).sort((a,b)=>b.ch-a.ch||b.ru-a.ru||TR_CMP(a.n,b.n));
-  const cursed=clubList.filter(c=>c.ru>0).sort((a,b)=>b.ru-a.ru||a.ch-b.ch||TR_CMP(a.n,b.n));
+  const byCnt=(a,b)=>b.ch-a.ch||b.pts-a.pts||b.byComp.ucl-a.byComp.ucl||b.ru-a.ru||TR_CMP(a.n,b.n);
+  const byPts=(a,b)=>b.pts-a.pts||b.byComp.ucl-a.byComp.ucl||b.ch-a.ch||b.ru-a.ru||TR_CMP(a.n,b.n);
+  const champs=clubList.filter(c=>c.ch>0).sort(sortMode==="cnt"?byCnt:byPts);
+  const cursed=clubList.filter(c=>c.ru>0).sort((a,b)=>b.ru-a.ru||a.pts-b.pts||TR_CMP(a.n,b.n));
   const totsLegends=Object.values(totsM).map(o=>Object.assign({},o,{clubList:[...o.clubs]})).sort((a,b)=>b.cnt-a.cnt||(b.g+b.a)-(a.g+a.a)||b.g-a.g||TR_CMP(a.n,b.n));
   const topScorers=Object.values(scorers).sort((a,b)=>b.cnt-a.cnt||b.totG-a.totG||TR_CMP(a.n,b.n));
   const topMvps=Object.values(mvps).sort((a,b)=>b.cnt-a.cnt||(b.g+b.a)-(a.g+a.a)||TR_CMP(a.n,b.n));
-  return{allFinCnt:allFin.length,cupFinCnt:allFin.filter(x=>!isLg(x.cfg)).length,lgFinCnt:allFin.filter(x=>isLg(x.cfg)).length,finCnt:fin.length,myCh,aiCh,champs,cursed,totsLegends,topScorers,topMvps,timeline:timeline.reverse()};
+  return{
+    allFin,allFinCnt:allFin.length,
+    cupFinCnt:allFin.filter(x=>!isLg(x.cfg)).length,
+    lgFinCnt:allFin.filter(x=>isLg(x.cfg)).length,
+    finCnt:fin.length,myCh,aiCh,allByComp,byComp,
+    champs,cursed,totsLegends,topScorers,topMvps,
+    timeline:timeline.reverse()
+  };
 }
 function universeView(){
-  const umod=st.umod||"all",u=universeData(umod),hm=st.hm||{};
-  const modBar=u.allFinCnt?`<div class="stabs seg3" style="margin:0 0 10px" role="tablist" aria-label="Evren turnuva filtresi">${[["all",`Tümü (${u.allFinCnt})`],["cup",`Kupa (${u.cupFinCnt})`],["lg",`Lig (${u.lgFinCnt})`]].map(([k,l])=>`<button class="chip ${umod==k?"on":""}" role="tab" aria-selected="${umod==k}" data-a="umod" data-v="${k}">${l}</button>`).join("")}</div>`:"";
+  const umod=st.umod||"all",uvsort=st.uvsort||"pts",u=universeData(umod,uvsort),hm=st.hm||{};
+  const modBar=u.allFinCnt?legFilterBar("umod",umod,u.allFin,"Evren turnuva filtresi"):"";
   const uvLegCard=universeLegendsCard();
   if(!u.finCnt){
-    const emptyTxt=u.allFinCnt?(umod=="lg"?"Henüz tamamlanan puan usulü lig sezonu bulunmuyor.":"Henüz tamamlanan kupa sezonu bulunmuyor."):"Sezonları tamamladıkça (elensen bile Turnuvayı Sonlandır dediğinde) tüm FC 27 evreninin şampiyonluk tarihi, lanetli finalistleri ve TOTS efsaneleri burada birikir.";
+    const emptyTxt=u.allFinCnt?`${legScopeLabel(umod,"universe")} kategorisinde henüz tamamlanan sezon bulunmuyor.`:"Sezonları tamamladıkça (elensen bile Turnuvayı Sonlandır dediğinde) tüm FC 27 evreninin şampiyonluk tarihi, lanetli finalistleri ve TOTS efsaneleri burada birikir.";
     return modBar+uvLegCard+psetCard("trophy","gold","Turnuva Evreni Tarihi","Tüm sezonların şampiyonları, TOTS efsaneleri ve tarihi",null,emp(emptyTxt));
   }
   const totCh=u.myCh+u.aiCh;
-  const subLbl=umod=="lg"?"Puan usulü liglerin ortak tarihi":umod=="cup"?"Kupa turnuvalarının ortak tarihi":"Sen ve yapay zekâ kulüplerinin ortak tarihi";
+  const subLbl=umod==="all"?"ŞL · AL · KL · Lig kupa dolabı ve ortak tarih":`${legScopeLabel(umod,"universe")} şampiyonluk tarihi`;
+
+  // Kupa Dolabı kırılımı (ŞL · AL · KL · Lig) — hem kişisel hem evren toplamı + tek dokunuşla filtre
+  const cabKeys=["ucl","uel","uecl","lg"];
+  if(u.allByComp.cup.tot>0||umod==="cup")cabKeys.push("cup");
+  const cabGrid=`<div class="uv-cab-hd"><span>Kupa Dolabı · ŞL · AL · KL · Lig</span><small>Sen / Toplam</small></div>`+
+    `<div class="uv-cab${cabKeys.length>=5?" c5":""}" role="group" aria-label="Turnuva bazlı kupa dolabı">`+
+      cabKeys.map(k=>{
+        const m=compMeta(k),stC=u.allByComp[k]||{tot:0,me:0,ai:0};
+        const isOn=umod===k,nextV=isOn?"all":k;
+        return `<button class="uv-cab-it cup-${m.cls}${isOn?" on":""}${stC.tot===0?" z":""}" data-a="umod" data-v="${nextV}" aria-pressed="${isOn}" title="${esc(m.name)} (${m.w}p ağırlık)">`+
+          `<span class="uv-cab-top"><i class="uv-cab-ic">${m.svg}</i><b>${m.short}</b></span>`+
+          `<strong class="uv-cab-tot">${stC.tot}</strong>`+
+          `<span class="uv-cab-sub"><em class="me${stC.me?" has":""}">Sen ${stC.me}</em><em class="ai">YZ ${stC.ai}</em></span>`+
+        `</button>`;
+      }).join("")+
+    `</div>`;
+
+  const myTierSummary=cabKeys.map(k=>{
+    const m=compMeta(k),cnt=(u.byComp[k]&&u.byComp[k].me)||0;
+    return cnt>0?`${cnt} ${m.short}`:"";
+  }).filter(Boolean).join(" · ");
+
+  const sumNote=totCh?(()=>{
+    const [myPct,aiPct]=roundPctParts([u.myCh,u.aiCh]);
+    const myExtra=(umod==="all"&&myTierSummary)?` <span class="uv-my-brk">(Senin kupaların: <b>${myTierSummary}</b>)</span>`:"";
+    return `<div class="note" style="margin:9px 0 0">Kayıtlı ${totCh} şampiyonluktan <b>%${myPct}</b>${trPctSuf(myPct)} senin, <b>%${aiPct}</b>${trPctSuf(aiPct)} yapay zekâ kulüplerinin oldu.${myExtra}</div>`;
+  })():"";
+
   const sumCard=psetCard("trophy","gold","Evren Özeti",subLbl,`${u.finCnt} sezon`,
     `<div class="car-kpi" style="margin-bottom:0">`+
       `<div class="ck gold"><b>${u.champs.length}</b><span>Farklı Şampiyon</span></div>`+
       `<div class="ck emr${u.myCh?"":" z"}"><b>${u.myCh}</b><span>Senin Kupan</span></div>`+
       `<div class="ck sky${u.aiCh?"":" z"}"><b>${u.aiCh}</b><span>YZ Şampiyonluğu</span></div>`+
     `</div>`+
-    (totCh?`<div class="note" style="margin:9px 0 0">Kayıtlı ${totCh} şampiyonluktan <b>%${Math.round(u.myCh/totCh*100)}</b>’i senin, <b>%${Math.round(u.aiCh/totCh*100)}</b>’i yapay zekâ kulüplerinin oldu.</div>`:"")
+    cabGrid+
+    sumNote
   );
-  // 1) En çok şampiyon olan kulüpler (ilk 5, katlanabilir)
+
+  // 1) En çok şampiyon olan kulüpler (kupa ağırlığı + ŞL/AL/KL/Lig rozetleri)
+  const isSingleTier=umod==="ucl"||umod==="uel"||umod==="uecl"||umod==="lg"||umod==="cup";
+  const sortBar=(!isSingleTier&&u.champs.length>1)
+    ? `<div class="stabs seg2 uv-sortbar" role="tablist" aria-label="Kulüp sıralama ölçütü">`+
+        `<button class="chip ${uvsort!=="cnt"?"on":""}" role="tab" aria-selected="${uvsort!=="cnt"}" data-a="uvsort" data-v="pts">Kupa Ağırlığı (Prestij)</button>`+
+        `<button class="chip ${uvsort==="cnt"?"on":""}" role="tab" aria-selected="${uvsort==="cnt"}" data-a="uvsort" data-v="cnt">Toplam Kupa (${totCh})</button>`+
+      `</div>`
+    : "";
   const chOpen=!!hm.uv_ch,chAll=u.champs.slice(0,20),chShow=chOpen?chAll:chAll.slice(0,5);
+  const badgeOrder=["ucl","lg","uel","uecl","cup"];
   const champRows=chShow.map((c,i)=>{
     const subParts=[];
     if(c.chMe)subParts.push(`Sen: ${c.chMe}`);
     if(c.chAi)subParts.push(`YZ: ${c.chAi}`);
     if(c.ru)subParts.push(`${c.ru} ikincilik`);
+    const tierBadges=badgeOrder.filter(k=>(c.byComp[k]||0)>0).map(k=>{
+      const m=compMeta(k),cnt=c.byComp[k],meC=c.byCompMe[k]||0;
+      return `<span class="uv-cb cup-${m.cls}" title="${esc(m.name)}${meC?` (${meC} senin)`:""}">${m.short} <b>${cnt}</b>${meC?`<i>★</i>`:""}</span>`;
+    }).join("");
+    const rightCol=isSingleTier
+      ? `<span class="hof-v">${c.ch} 🏆</span>`
+      : `<span class="hof-v stacked"><b>${c.ch} 🏆</b><small>${fmtCupPts(c.pts)}p</small></span>`;
     return `<button class="hof-r tap${i===0?" r1":""}" data-a="tinfo" data-i="${c.ti}" aria-label="${esc(c.n)} kadrosunu incele">`+
       `${i<3?`<span class="mdl m${i+1}">${i+1}</span>`:`<span class="hof-rk">${i+1}</span>`}`+
       `${badge(c.ti,26)}`+
-      `<span class="hof-nm"><b>${esc(c.n)}</b><small>${esc(subParts.join(" · "))}</small></span>`+
-      `<span class="hof-v">${c.ch} 🏆</span>`+
+      `<span class="hof-nm"><b>${esc(c.n)}</b><small>${esc(subParts.join(" · "))}</small>${tierBadges?`<span class="uv-cbadges">${tierBadges}</span>`:""}</span>`+
+      rightCol+
     `</button>`;
   }).join("");
-  const champCard=u.champs.length?psetCard("shield","gold","Evrenin Devleri","En çok şampiyon olan kulüpler",`${u.champs.length} kulüp`,champRows+foldMoreBtn("uv_ch",chOpen,5,chAll.length,"kulüp")):"";
+  const weightNote=(!isSingleTier&&u.champs.length)
+    ? `<div class="note" style="margin:8px 0 0">Kupa ağırlığı: <b>ŞL 4p</b> · <b>Lig 3p</b> · <b>AL 2,5p</b> · <b>KL 1,5p</b>. <b>★</b> işareti senin kazandırdığın kupaları gösterir.</div>`
+    : "";
+  const champSub=isSingleTier?`${legScopeLabel(umod,"universe")} şampiyonları`:"Kupa ağırlığı ve ŞL · AL · KL · Lig dağılımı";
+  const champCard=u.champs.length?psetCard("shield","gold","Evrenin Devleri",champSub,`${u.champs.length} kulüp`,sortBar+champRows+foldMoreBtn("uv_ch",chOpen,5,chAll.length,"kulüp")+weightNote):"";
+
   // 2) En çok final kaybeden / 2. olan "lanetli" takımlar (ilk 4, katlanabilir)
   const cuOpen=!!hm.uv_cu,cuAll=u.cursed.slice(0,16),cuShow=cuOpen?cuAll:cuAll.slice(0,4);
   const cursedRows=cuShow.map((c,i)=>{
@@ -1830,6 +1954,7 @@ function universeView(){
     `</button>`;
   }).join("");
   const cursedCard=u.cursed.length?psetCard("flame","org","Lanetli Finalistler","En çok finalde kaybeden veya 2. olan kulüpler",`${u.cursed.length} kulüp`,cursedRows+foldMoreBtn("uv_cu",cuOpen,4,cuAll.length,"kulüp")):"";
+
   // 3) TOTS Efsaneleri (ilk 5, katlanabilir)
   const tsOpen=!!hm.uv_tots,tsAll=u.totsLegends.slice(0,24),tsShow=tsOpen?tsAll:tsAll.slice(0,5);
   const totsRows=tsShow.map((p,i)=>{
@@ -1844,6 +1969,7 @@ function universeView(){
     return btnAttrs?`<button class="hof-r tap${i===0?" r1":""}" ${btnAttrs}>${inner}</button>`:`<div class="hof-r${i===0?" r1":""}">${inner}</div>`;
   }).join("");
   const totsCard=u.totsLegends.length?psetCard("spark","emr","TOTS Efsaneleri","Turnuvanın En İyi 11’ine en çok seçilen oyuncular",`${u.totsLegends.length} oyuncu`,totsRows+foldMoreBtn("uv_tots",tsOpen,5,tsAll.length,"oyuncu")):"";
+
   // 4) Gol Krallığı & MVP Onur Listesi (2'li sekme + ilk 5 katlanabilir)
   const honRow=(o,i,val,sub)=>{
     const bdg=o.ti!=null&&T[o.ti]?badge(o.ti,22):"";
@@ -1864,17 +1990,19 @@ function universeView(){
       : hShow.map((o,i)=>honRow(o,i,`${o.cnt}×`,`${o.g}G ${o.a}A${o.mom?` ${o.mom}★`:""} · ${o.seasons.slice(-2).join(", ")}`)).join("");
     honorHtml=psetCard("boot","sky","Gol Krallığı & MVP Onur Listesi","Tüm sezonların turnuva ödülü sahipleri",uh==="sc"?`${u.topScorers.length} gol kralı`:`${u.topMvps.length} MVP`,tabs+hRows+foldMoreBtn(hKey,hOpen,5,hSrc.length,"oyuncu"));
   }
-  // 5) Sezon Sezon Şampiyonluk Kronolojisi (son 3 sezon, katlanabilir + yapılandırılmış ödül rozetleri)
+
+  // 5) Sezon Sezon Şampiyonluk Kronolojisi
   const tlOpen=!!hm.uv_tl,tlShow=tlOpen?u.timeline:u.timeline.slice(0,3);
   const tlRows=tlShow.map(it=>{
     const chNm=it.chTi!=null&&T[it.chTi]?T[it.chTi].n:"Kayıt yok";
     const ruNm=it.ruTi!=null&&T[it.ruTi]?T[it.ruTi].n:"";
+    const cm=compMeta(it.comp||"cup");
     const tags=[];
     if(ruNm)tags.push(`<span class="uv-tag"><b>2.</b> ${esc(ruNm)}</span>`);
     if(it.topG)tags.push(`<span class="uv-tag"><b>Gol</b> ${esc(it.topG.n)} (${it.topG.g}G)</span>`);
     if(it.mvp)tags.push(`<span class="uv-tag mvp"><b>MVP</b> ${esc(it.mvp.n)}</span>`);
     return `<div class="uv-row${it.chIsMe?" mine":""}">`+
-      `<div class="uv-top"><span class="uv-sn"><b>${esc(it.name)}</b><span class="xfpill ${it.lg?"sky":"gold"}">${it.lg?"Lig":"Kupa"}</span></span>${it.hasTots?`<button class="chip uv-tots" data-a="totsv" data-id="${it.id}">En İyi 11</button>`:""}</div>`+
+      `<div class="uv-top"><span class="uv-sn"><b>${esc(it.name)}</b><span class="xfpill ${cm.cls}">${cm.short}</span></span>${it.hasTots?`<button class="chip uv-tots" data-a="totsv" data-id="${it.id}">En İyi 11</button>`:""}</div>`+
       `<div class="uv-ch">${it.chTi!=null&&T[it.chTi]?badge(it.chTi,30):`<span class="aci" style="width:30px;height:30px">${UICO.trophy}</span>`}<div class="uv-chm"><span class="uv-chlbl">${it.chIsMe?"★ SENİN ŞAMPİYONLUĞUN":"ŞAMPİYON"}</span><b>${esc(chNm)}</b></div></div>`+
       (tags.length?`<div class="uv-tags">${tags.join("")}</div>`:"")+
     `</div>`;

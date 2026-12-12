@@ -1,5 +1,5 @@
 /* ---------- SÜRÜM VE HATA GÜNLÜĞÜ ---------- */
-const VER="30.3",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
+const VER="30.5",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
 function elogGet(){try{const a=JSON.parse(localStorage.getItem(ELK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
 function elog(k,m,w){try{const a=elogGet();a.push({t:Date.now(),k:k,m:String(m||"").slice(0,300),w:String(w||"").slice(0,200)});localStorage.setItem(ELK,JSON.stringify(a.slice(-20)))}catch(e){}}
 addEventListener("error",e=>{elog("hata",e.message,String(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno)});
@@ -1650,13 +1650,13 @@ function cupPresetsHtml(c,r,act){
 const crs=(i,w)=>`<div style="display:flex;justify-content:center;margin-bottom:2px">${badge(i,w||36)}</div>`;
 const PITCH='<svg viewBox="0 0 96 64" aria-hidden="true"><rect x="4" y="4" width="88" height="56" rx="3"/><path d="M48 4v56"/><circle cx="48" cy="32" r="9"/><rect x="4" y="20" width="12" height="24"/><rect x="80" y="20" width="12" height="24"/></svg>';
 const TOTS_FMTS=[
-  ["4-3-3",[["LW","LF","LM"],["ST","CF"],["RW","RF","RM"]],[["CDM","CM","CAM"],["CDM","CM","CAM"],["CDM","CM","CAM"]],[["LB","LWB"],["CB"],["CB"],["RB","RWB"]]],
-  ["4-4-2",[["ST","CF"],["ST","CF"]],[["LM","LW","LF"],["CDM","CM","CAM"],["CDM","CM","CAM"],["RM","RW","RF"]],[["LB","LWB"],["CB"],["CB"],["RB","RWB"]]],
+  ["4-3-3",[["LW","LF","LM"],["ST","CF"],["RW","RF","RM"]],[["CDM","CM"],["CM","CAM"],["CDM","CM"]],[["LB","LWB"],["CB"],["CB"],["RB","RWB"]]],
+  ["4-4-2",[["ST","CF"],["ST","CF"]],[["LM","LW","LF"],["CDM","CM"],["CM","CAM"],["RM","RW","RF"]],[["LB","LWB"],["CB"],["CB"],["RB","RWB"]]],
   ["4-5-1",[["ST","CF"]],[["LM","LW","LF"],["CDM","CM"],["CAM","CM"],["CDM","CM"],["RM","RW","RF"]],[["LB","LWB"],["CB"],["CB"],["RB","RWB"]]],
   ["3-5-2",[["ST","CF"],["ST","CF"]],[["LM","LW","LF"],["CDM","CM"],["CAM","CM"],["CDM","CM"],["RM","RW","RF"]],[["CB"],["CB"],["CB"]]],
-  ["3-4-3",[["LW","LF","LM"],["ST","CF"],["RW","RF","RM"]],[["LM","LW","LF"],["CDM","CM","CAM"],["CDM","CM","CAM"],["RM","RW","RF"]],[["CB"],["CB"],["CB"]]],
-  ["5-3-2",[["ST","CF"],["ST","CF"]],[["CDM","CM","CAM"],["CDM","CM","CAM"],["CDM","CM","CAM"]],[["LWB","LB"],["CB"],["CB"],["CB"],["RWB","RB"]]],
-  ["5-4-1",[["ST","CF"]],[["LM","LW","LF"],["CDM","CM","CAM"],["CDM","CM","CAM"],["RM","RW","RF"]],[["LWB","LB"],["CB"],["CB"],["CB"],["RWB","RB"]]]
+  ["3-4-3",[["LW","LF","LM"],["ST","CF"],["RW","RF","RM"]],[["LM","LW","LF"],["CDM","CM"],["CM","CAM"],["RM","RW","RF"]],[["CB"],["CB"],["CB"]]],
+  ["5-3-2",[["ST","CF"],["ST","CF"]],[["CDM","CM"],["CM","CAM"],["CDM","CM"]],[["LWB","LB"],["CB"],["CB"],["CB"],["RWB","RB"]]],
+  ["5-4-1",[["ST","CF"]],[["LM","LW","LF"],["CDM","CM"],["CM","CAM"],["RM","RW","RF"]],[["LWB","LB"],["CB"],["CB"],["CB"],["RWB","RB"]]]
 ];
 const TOTS_ALT={
   LB:["LWB","RB","RWB","CB"],LWB:["LB","RWB","RB","CB"],
@@ -3179,7 +3179,7 @@ function render(){
   const focusEl=aeId?$(aeId):null;
   if(focusEl&&document.activeElement!==focusEl){focusEl.focus();if(aeSel!=null&&typeof focusEl.setSelectionRange=="function")try{focusEl.setSelectionRange(aeSel,aeSel)}catch(e){}}}
 
-const UI_ONLY=new Set(["stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","fined","ptdet","umod","uvleg","caleg","uhon","bulx","sfopen","hm","tropen","trclose","bkadv","madv","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","tpinfo","tpclose","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
+const UI_ONLY=new Set(["stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","fined","ptdet","umod","uvsort","uvleg","caleg","uhon","bulx","sfopen","hm","tropen","trclose","bkadv","madv","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","tpinfo","tpclose","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button,[data-a]");if(!b)return;
   if(b.dataset.t!==undefined){hideToast();st.coopMode=false;st.cpM=null;st.cpRoomDlg=false;st.tab=+b.dataset.t;if(st.tab==6)refreshQuota(true);render();scrollTo(0,0);return}
@@ -3205,6 +3205,7 @@ document.addEventListener("click",async e=>{
   else if(a=="bksnooze"){store.bksn=Date.now()+7*864e5;un="Yedek hatırlatması 7 gün ertelendi"}
   else if(a=="hm"){st.hm=st.hm||nob();st.hm[dk]=!st.hm[dk]}
   else if(a=="umod"){st.umod=dv||"all"}
+  else if(a=="uvsort"){st.uvsort=dv||"pts"}
   else if(a=="uvleg"){st.uvleg=dv||"all"}
   else if(a=="caleg"){st.caleg=dv||"all"}
   else if(a=="uhon"){st.uhon=dv||"sc"}
