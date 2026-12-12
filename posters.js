@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v30.2) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v30.3) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -2127,8 +2127,8 @@ async function efsanelerCv(x){
   dkBg(c,W,H,"#f0c24b","#3ee6a8",xi.nChamps>0);
 
   // Header
-  const modeTag=mode==="cup"?"KUPA":mode==="lg"?"LİG":"TÜM ZAMANLAR";
-  drawPill(c,"KARİYER EFSANELERİ · "+modeTag,48,40,362,38,"rgba(240,194,75,.20)","rgba(240,194,75,.07)","rgba(240,194,75,.56)","#fbeaa8",19);
+  const modeTag=mode==="ucl"?"ŞAMPİYONLAR LİGİ":mode==="uel"?"AVRUPA LİGİ":mode==="uecl"?"KONFERANS LİGİ":mode==="cup"?"KUPA":mode==="lg"?"LİG":"TÜM ZAMANLAR";
+  drawPill(c,"KARİYER EFSANELERİ · "+modeTag,48,40,476,38,"rgba(240,194,75,.20)","rgba(240,194,75,.07)","rgba(240,194,75,.56)","#fbeaa8",18);
   const ownerPref=store.owner?store.owner.toLocaleUpperCase("tr")+" · ":"";
   c.font="700 50px "+NUMF;
   tx(c,fit(c,ownerPref+"EFSANELER 11'İ",760),48,114,50,"#f8fafc","left",700);
@@ -2239,7 +2239,7 @@ async function efsanelerCv(x){
   return cv;
 }
 
-/* ---------- v30.2: EVREN EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
+/* ---------- v30.3: EVREN EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
 async function evrenEfsanelerCv(x){
   const mode=(x&&x.mode)||"all";
   const xi=typeof universeLegendsXi==="function"?universeLegendsXi(mode):null;
@@ -2249,8 +2249,8 @@ async function evrenEfsanelerCv(x){
   try{await document.fonts.load('700 30px "FC Sayi"')}catch(e){}
   dkBg(c,W,H,"#f0c24b","#38bdf8",true);
 
-  const modeTag=mode==="cup"?"KUPA":mode==="lg"?"LİG":"TÜM ZAMANLAR";
-  drawPill(c,"EVREN EFSANELERİ · "+modeTag,48,40,362,38,"rgba(240,194,75,.20)","rgba(240,194,75,.07)","rgba(240,194,75,.56)","#fbeaa8",19);
+  const modeTag=mode==="ucl"?"ŞAMPİYONLAR LİGİ":mode==="uel"?"AVRUPA LİGİ":mode==="uecl"?"KONFERANS LİGİ":mode==="cup"?"KUPA":mode==="lg"?"LİG":"TÜM ZAMANLAR";
+  drawPill(c,"EVREN EFSANELERİ · "+modeTag,48,40,476,38,"rgba(240,194,75,.20)","rgba(240,194,75,.07)","rgba(240,194,75,.56)","#fbeaa8",18);
   c.font="700 50px "+NUMF;
   tx(c,fit(c,"EVREN EFSANELERİ 11'İ",760),48,114,50,"#f8fafc","left",700);
   tx(c,`${xi.nSeasons} SEZON · ${xi.nClubs} KULÜP`,W-48,66,24,"#cbd5e1","right",700);

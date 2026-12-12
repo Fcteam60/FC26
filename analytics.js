@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.2) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.3) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
 /* ---------- RAKİPLER ---------- */
 function oppData(){const M=nob();
@@ -1301,16 +1301,74 @@ function canonUniversePlayer(ti,name,hintGrp){
   return null;
 }
 
+function seasonLegComp(s){
+  if(!s||!s.cfg)return "";
+  if(s.cup&&/^(ucl|uel|uecl)$/.test(s.cup))return s.cup;
+  if(typeof activeCupOf==="function"){
+    const ac=activeCupOf(s);
+    if(ac)return ac;
+  }
+  if(isLg(s.cfg))return "lg";
+  if(isUcl(s.cfg))return "ucl";
+  const nm=nz(s.name||"");
+  if(/\b(ucl|sl|sampiyonlar ligi|champions)\b/.test(nm))return "ucl";
+  if(/\b(uecl|kl|konferans ligi|conference)\b/.test(nm))return "uecl";
+  if(/\b(uel|al|avrupa ligi|europa)\b/.test(nm))return "uel";
+  if(s.cfg.N===32&&s.cfg.gs===8&&s.rl){
+    if((+s.rl.gmin||0)>=75)return "uel";
+    if(s.rl.gmax!=null&&+s.rl.gmax<=76)return "uecl";
+  }
+  return "cup";
+}
+function matchLegFilter(s,mode){
+  if(!s)return false;
+  if(!mode||mode==="all")return true;
+  if(mode==="cup")return !isLg(s.cfg);
+  if(mode==="lg")return isLg(s.cfg);
+  return seasonLegComp(s)===mode;
+}
+function legScopeLabel(mode,kind){
+  if(mode==="ucl")return "Şampiyonlar Ligi";
+  if(mode==="uel")return "Avrupa Ligi";
+  if(mode==="uecl")return "Konferans Ligi";
+  if(mode==="cup")return kind==="career"?"Kupa kariyerin":"Kupa evreni";
+  if(mode==="lg")return kind==="career"?"Lig kariyerin":"Lig evreni";
+  return "Tüm turnuvalar";
+}
+function legFilterBar(act,curMode,seasons,ariaLbl){
+  const list=Array.isArray(seasons)?seasons:[];
+  const cnt={all:list.length,ucl:0,uel:0,uecl:0,lg:0};
+  list.forEach(s=>{
+    const c=seasonLegComp(s);
+    if(c==="ucl")cnt.ucl++;
+    else if(c==="uel")cnt.uel++;
+    else if(c==="uecl")cnt.uecl++;
+    else if(c==="lg")cnt.lg++;
+  });
+  const tabs=[
+    ["all","Tümü",cnt.all],
+    ["ucl","ŞL",cnt.ucl],
+    ["uel","AL",cnt.uel]
+  ];
+  if(cnt.uecl>0||curMode==="uecl")tabs.push(["uecl","KL",cnt.uecl]);
+  if(cnt.lg>0||curMode==="lg")tabs.push(["lg","Lig",cnt.lg]);
+  return `<div class="stabs leg-flt${tabs.length>=5?" c5":""}" role="tablist" aria-label="${esc(ariaLbl)}">`+
+    tabs.map(([k,lbl,n])=>{
+      const txt=n>0?`${lbl} (${n})`:lbl;
+      return `<button class="chip ${curMode===k?"on":""}" role="tab" aria-selected="${curMode===k}" data-a="${act}" data-v="${k}">${txt}</button>`;
+    }).join("")+
+  `</div>`;
+}
+
 function collectUniversePlayers(mode){
-  const S=(store.seasons||[]).filter(x=>{
+  const eligibleUniverseSeasons=()=>((store.seasons||[]).filter(x=>{
     if(!x)return false;
-    if(mode==="cup"&&isLg(x.cfg))return false;
-    if(mode==="lg"&&!isLg(x.cfg))return false;
     if(x.res)return true;
     const ms=x.mt||[],pl=x.pl||[];
     const hasSim=x.sim&&((x.sim.w||0)>0||Object.keys(x.sim.sc||{}).length>0||Object.values(x.sim.ko||{}).some(arr=>Array.isArray(arr)&&arr.some(p=>p&&p.w!=null)));
     return ms.length>0||hasSim||pl.some(p=>(p.g||0)+(p.a||0)+(p.mom||0)>0);
-  });
+  }));
+  const S=eligibleUniverseSeasons().filter(x=>matchLegFilter(x,mode));
   if(!S.length)return null;
   const pool=nob(),clubSet=new Set();
   let hasAnyData=false;
@@ -1558,7 +1616,7 @@ function universeLegendsXi(mode){
 
 function uvPlayerDlg(){
   const q=st.uvpi;if(!q||!q.n)return "";
-  const mode=q.mode||st.umod||"all";
+  const mode=q.mode||st.uvleg||"all";
   const col=collectUniversePlayers(mode);
   const canon=canonUniversePlayer(q.ti,q.n);
   const uid=q.uid||(canon?canon.uid:`${nz(q.n)}@${q.ti}`);
@@ -1577,6 +1635,7 @@ function uvPlayerDlg(){
     `<div class="pk2 gold"><b>${mom}</b><span>MOTM</span></div>`+
   `</div>`;
   const metaPills=`<div class="dnamets" style="margin:0 0 10px">`+
+    (mode!=="all"?`<span class="dnam pos"><b>${esc(legScopeLabel(mode,"universe"))}</b><em>Turnuva</em></span>`:"")+
     `<span class="dnam pos"><b>${ga}</b><em>Toplam G+A</em></span>`+
     `<span class="dnam"><b>${seasons.length}</b><em>Sezon</em></span>`+
     (totsCnt?`<span class="dnam pos"><b>${totsCnt}×</b><em>TOTS</em></span>`:"")+
@@ -1594,9 +1653,24 @@ function uvPlayerDlg(){
   `</div></div>`;
 }
 
-function universeLegendsCard(mode){
-  const xi=universeLegendsXi(mode||"all");
-  if(!xi)return "";
+function universeLegendsCard(forcedMode){
+  const allS=(store.seasons||[]).filter(x=>{
+    if(!x)return false;
+    if(x.res)return true;
+    const ms=x.mt||[],pl=x.pl||[];
+    const hasSim=x.sim&&((x.sim.w||0)>0||Object.keys(x.sim.sc||{}).length>0||Object.values(x.sim.ko||{}).some(arr=>Array.isArray(arr)&&arr.some(p=>p&&p.w!=null)));
+    return ms.length>0||hasSim||pl.some(p=>(p.g||0)+(p.a||0)+(p.mom||0)>0);
+  });
+  if(!allS.length)return "";
+  const mode=forcedMode||st.uvleg||"all";
+  const fltBar=legFilterBar("uvleg",mode,allS,"Evren Efsaneleri turnuva filtresi");
+  const xi=universeLegendsXi(mode);
+  if(!xi){
+    if(mode==="all")return "";
+    return psetCard("compass","gold","Evren Efsaneleri 11’i",`${legScopeLabel(mode,"universe")} · 0 sezon`,"—",
+      fltBar+emp("Bu turnuva kategorisinde henüz kayıtlı sezon verisi bulunmuyor.")
+    );
+  }
   const mvpP=xi.mvp;
   const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
   const bSz=n=>n===4?34:n===5?35:38;
@@ -1641,17 +1715,17 @@ function universeLegendsCard(mode){
       `<div class="tots-row r1 krow">${K.map(p=>node(p,1)).join("")}</div>`+
     `</div>`+
   `</div>`;
-  const subScope=mode==="cup"?"Kupa evreni":mode==="lg"?"Lig evreni":"Tüm kulüpler";
+  const subScope=legScopeLabel(mode,"universe");
   const kpi3Val=xi.totTots>0?`${xi.totTots}×`:`${xi.totMom}★`;
   const kpi3Lbl=xi.totTots>0?"TOTS SEÇİMİ":"MOTM";
   const shareBtn=`<button class="btn p pset-pri leg-btn" data-a="uvefsaneler" data-v="${esc(xi.mode)}">${UICO.trophy}<span>Evren Efsaneleri 11’i Posterini Paylaş (PNG)</span></button>`;
-  const body=`<div class="leg-kpi">`+
+  const body=fltBar+`<div class="leg-kpi">`+
       `<div><b>${xi.totGA}</b><span>11 TOPLAM G+A</span></div>`+
       `<div><b>${xi.totG}G · ${xi.totA}A</b><span>GOL &amp; ASİST</span></div>`+
       `<div><b>${kpi3Val}</b><span>${kpi3Lbl}</span></div>`+
     `</div>`+
     pitch+
-    `<div class="note" style="margin:8px 0 10px">Tüm sezonlarda en yüksek performansı sergileyen oyunculardan seçilir. Evren profili için oyuncuya dokun.</div>`+
+    `<div class="note" style="margin:8px 0 10px">Seçili turnuvada en yüksek performansı sergileyen oyunculardan oluşur. Evren profili için oyuncuya dokun.</div>`+
     shareBtn;
   return psetCard("compass","gold","Evren Efsaneleri 11’i",`${subScope} · ${xi.nSeasons} sezon · ${xi.nClubs} kulüp`,xi.dispFmt,body);
 }
@@ -1714,7 +1788,7 @@ function universeData(mode){
 function universeView(){
   const umod=st.umod||"all",u=universeData(umod),hm=st.hm||{};
   const modBar=u.allFinCnt?`<div class="stabs seg3" style="margin:0 0 10px" role="tablist" aria-label="Evren turnuva filtresi">${[["all",`Tümü (${u.allFinCnt})`],["cup",`Kupa (${u.cupFinCnt})`],["lg",`Lig (${u.lgFinCnt})`]].map(([k,l])=>`<button class="chip ${umod==k?"on":""}" role="tab" aria-selected="${umod==k}" data-a="umod" data-v="${k}">${l}</button>`).join("")}</div>`:"";
-  const uvLegCard=universeLegendsCard(umod);
+  const uvLegCard=universeLegendsCard();
   if(!u.finCnt){
     const emptyTxt=u.allFinCnt?(umod=="lg"?"Henüz tamamlanan puan usulü lig sezonu bulunmuyor.":"Henüz tamamlanan kupa sezonu bulunmuyor."):"Sezonları tamamladıkça (elensen bile Turnuvayı Sonlandır dediğinde) tüm FC 27 evreninin şampiyonluk tarihi, lanetli finalistleri ve TOTS efsaneleri burada birikir.";
     return modBar+uvLegCard+psetCard("trophy","gold","Turnuva Evreni Tarihi","Tüm sezonların şampiyonları, TOTS efsaneleri ve tarihi",null,emp(emptyTxt));
@@ -2518,8 +2592,7 @@ function fdrStrip(s){
 function careerLegendsXi(mode){
   const S=(store.seasons||[]).filter(x=>{
     if(!x||x.my==null||!T[x.my])return false;
-    if(mode==="cup"&&isLg(x.cfg))return false;
-    if(mode==="lg"&&!isLg(x.cfg))return false;
+    if(!matchLegFilter(x,mode))return false;
     const ms=x.mt||[],pl=x.pl||[];
     return ms.length>0||pl.some(p=>(p.g||0)+(p.a||0)+(p.mom||0)>0);
   });
@@ -2682,9 +2755,22 @@ function careerLegendsXi(mode){
   };
 }
 
-function careerLegendsCard(mode){
-  const xi=careerLegendsXi(mode||"all");
-  if(!xi)return "";
+function careerLegendsCard(forcedMode){
+  const allS=(store.seasons||[]).filter(x=>{
+    if(!x||x.my==null||!T[x.my])return false;
+    const ms=x.mt||[],pl=x.pl||[];
+    return ms.length>0||pl.some(p=>(p.g||0)+(p.a||0)+(p.mom||0)>0);
+  });
+  if(!allS.length)return "";
+  const mode=forcedMode||st.caleg||"all";
+  const fltBar=legFilterBar("caleg",mode,allS,"Kariyer Efsaneleri turnuva filtresi");
+  const xi=careerLegendsXi(mode);
+  if(!xi){
+    if(mode==="all")return "";
+    return psetCard("trophy","gold","Kariyer Efsaneleri 11’i",`${legScopeLabel(mode,"career")} · 0 sezon`,"—",
+      fltBar+emp("Bu turnuva kategorisinde henüz yönettiğin takım maçı bulunmuyor.")
+    );
+  }
   const mvpP=xi.mvp;
   const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
   const bSz=n=>n===4?34:n===5?35:38;
@@ -2730,8 +2816,8 @@ function careerLegendsCard(mode){
     `<div><b>${xi.totMom}★</b><span>MOTM</span></div>`+
   `</div>`;
   const shareBtn=`<button class="btn p pset-pri leg-btn" data-a="efsaneler" data-v="${esc(xi.mode)}">${UICO.trophy}<span>Efsaneler 11’i Posterini Paylaş (PNG)</span></button>`;
-  const modeSub=mode==="cup"?"Kupa kariyerin":mode==="lg"?"Lig kariyerin":"Tüm zamanlar";
+  const modeSub=legScopeLabel(mode,"career");
   return psetCard("trophy","gold","Kariyer Efsaneleri 11’i",`${modeSub} · ${xi.nSeasons} sezon · ${xi.nMatches} maç`,`${xi.dispFmt}`,
-    kpis+pitch+`<div class="note" style="margin:8px 0 10px">Yönettiğin takımlardaki en yüksek kariyer katkısına göre seçilir. Profil için oyuncuya dokun.</div>`+shareBtn
+    fltBar+kpis+pitch+`<div class="note" style="margin:8px 0 10px">Yönettiğin takımlardaki en yüksek kariyer katkısına göre seçilir. Profil için oyuncuya dokun.</div>`+shareBtn
   );
 }
