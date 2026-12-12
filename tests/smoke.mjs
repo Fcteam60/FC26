@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// FC 27 Grup Ligi — Otomatik Doğrulama & Duman Testi (v30.6.1, sıfır bağımlılık)
+// FC 27 Grup Ligi — Otomatik Doğrulama & Duman Testi (v30.10, sıfır bağımlılık)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +19,7 @@ function check(label, cond, detail = "") {
   }
 }
 
-console.log("FC 27 Grup Ligi · Otomatik Doğrulama (v30.6.1)\n");
+console.log("FC 27 Grup Ligi · Otomatik Doğrulama (v30.10)\n");
 
 // 1. JSON & Manifest
 for (const jf of ["package.json", "manifest.webmanifest"]) {
@@ -29,7 +29,8 @@ for (const jf of ["package.json", "manifest.webmanifest"]) {
 }
 
 // 2. JS Sözdizimi (Node vm.Script derleme kontrolü)
-const JS_FILES = ["data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", "app.js", "sw.js"];
+const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "main.js"];
+const JS_FILES = ["data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES, "sw.js"];
 for (const fn of JS_FILES) {
   let ok = false, err = "";
   try { new vm.Script(read(fn), { filename: fn }); ok = true; } catch (e) { err = e.message; }
@@ -84,7 +85,7 @@ for (const bg of ["bg-ucl.jpg", "bg-uel.jpg", "bg-uecl.jpg"]) {
 }
 
 // 6. data-a Aksiyon Kapsamı
-const appSrc = read("app.js"), duelSrc = read("duel.js"), coopSrc = read("coop.js");
+const appSrc = APP_MODULES.map(read).join("\n"), posSrc = read("posters.js"), duelSrc = read("duel.js"), coopSrc = read("coop.js");
 const allUiJs = [appSrc, read("sim.js"), read("analytics.js"), duelSrc, read("posters.js"), coopSrc].join("\n");
 const usedA = new Set([...allUiJs.matchAll(/data-a="([a-z0-9_]+)"/g)].map(m => m[1]));
 const handledA = new Set([
@@ -97,7 +98,7 @@ check(`Tüm data-a aksiyonları karşılıklı (${usedA.size} aksiyon)`, unhandl
 
 // 7. Sürüm Tutarlılığı
 const pkgVer = JSON.parse(read("package.json")).version.replace(/\.0$/, "");
-const appVer = (appSrc.match(/const VER="([^"]+)"/) || [])[1];
+const appVer = (read("core.js").match(/const VER="([^"]+)"/) || [])[1];
 const swCache = (read("sw.js").match(/const CACHE = "([^"]+)"/) || [])[1];
 check(`Sürüm tutarlılığı (v${pkgVer})`, pkgVer === appVer && swCache === `fc27-lig-v${pkgVer.replace(/\./g, "-")}`, `pkg=${pkgVer}, app=${appVer}, sw=${swCache}`);
 
@@ -145,7 +146,7 @@ check("v29.3 Mikro Cila (duelloCv 12-satır boşluğu, GEN/Ortak Kulüp eşitlik
 
 check("v29.3 iOS Safari Düello logo görünmeme düzeltmesi (eager badge, LOGO_CACHE saf Cache-First & duelTi alias)", !appSrc.includes('loading="lazy"') && read("sw.js").includes("if (cached && isLogo) return cached;") && read("duel.js").includes("const duelTi="));
 
-check("v29.3 Video Denetimi Final (deplasman fikstür renk/golcü, .lit yıldız, 2P lobi teması, koyu arma halesi, xG/radar/buton cilası)", appSrc.includes("myHome=t1===s.my") && simSrc.includes("function fxUserDet(s,m,away)") && appSrc.includes('class="lit"') && appSrc.includes("DARK_CRESTS") && appSrc.includes("activeCup=cs&&cs.t?activeCupOf(cs.t):soloCup") && anaSrc.includes("const W=310,H=210,cx=155,cy=105,R=64;"));
+check("v29.3 Video Denetimi Final (deplasman fikstür renk/golcü, .lit yıldız, 2P lobi teması, koyu arma halesi, xG/radar/buton cilası)", appSrc.includes("myHome=t1===s.my") && simSrc.includes("function fxUserDet(s,m,away)") && appSrc.includes('class="lit"') && appSrc.includes("DARK_CRESTS") && appSrc.includes("activeCup=cs&&cs.t?activeCupOf(cs.t):soloCup") && anaSrc.includes("const W=320,H=222,cx=160,cy=111,R=60;"));
 
 check("v29.3 Grafik & Özgüllük Finali (bd-dk :is() koruması, drawBadge poster halesi, 2 satırlı DNA radarı, açık tema .sc-qi.sky & t1/t3 mini foil)", read("style.css").includes(".dl-lvcrest) .bd-img.bd-dk") && appSrc.includes("const isDk=!!(t&&DARK_CRESTS.has(t.n));") && anaSrc.includes("const W=320,H=222,cx=160,cy=111,R=60;") && read("style.css").includes(':root[data-theme="light"] .sc-qi.sky{border-left-color:#0284c7}') && read("style.css").includes(".tmini.ptmini.t1 .ptm-ovr{background:linear-gradient(145deg,#3b2b08,#140f04)"));
 
@@ -178,5 +179,25 @@ check("v30.4 Yüzde Paylaştırma & Orta Saha CM/CDM Dengesi", anaSrc.includes("
 check("v30.5 Evren Kupa Dolabı (ŞL/AL/KL/Lig) & Kulüp Prestij Ağırlığı", anaSrc.includes("COMP_WEIGHTS") && anaSrc.includes("uv-cab") && anaSrc.includes("uv-cbadges") && appSrc.includes('"uvsort"'));
 
 check("v30.6 Kod Sağlığı (0 boş catch bloğu, birleşik .stabs & sürüm arşivi)", !/catch\s*\([^)]*\)\s*\{\s*\}/.test(appSrc) && appSrc.includes("const safeCall=") && read("style.css").includes("--st-on-bg:") && fs.existsSync(path.join(ROOT, "arsiv", "DEGISIKLIKLER-ARSIV.md")));
+
+// 9. Yükleme Sırası, Önbellek Listesi ve Ortak Global Kapsam (modüller tek global kapsamı paylaşır)
+const idxHtml = read("index.html");
+const loadOrder = [...idxHtml.matchAll(/<script src="([^"?]+)\?v=[^"]+" defer>/g)].map(m => m[1]);
+const swFiles = [...read("sw.js").matchAll(/"\.\/([^"?]+)(?:\?v=[^"]+)?"/g)].map(m => m[1]);
+check("index.html betik sırası beklenen sırada", loadOrder.join() === ["data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES].join(), loadOrder.join());
+check("Tüm betikler sw.js önbellek listesinde ve diskte mevcut", loadOrder.every(f => swFiles.includes(f) && fs.existsSync(path.join(ROOT, f))), loadOrder.filter(f => !swFiles.includes(f) || !fs.existsSync(path.join(ROOT, f))).join(", "));
+check("Eski app.js kalıntısı yok", !fs.existsSync(path.join(ROOT, "app.js")) && !idxHtml.includes("app.js") && !read("sw.js").includes("app.js"));
+{
+  const ctx = vm.createContext({ console });
+  let ok = true, err = "";
+  for (const f of loadOrder) {
+    try { new vm.Script(read(f), { filename: f }).runInContext(ctx, { timeout: 5000 }); }
+    catch (e) {
+      if (e instanceof SyntaxError || /already been declared|Identifier/.test(e.message)) { ok = false; err = f + ": " + e.message; break; }
+    }
+  }
+  check("Betikler tek global kapsamda çakışmasız yüklenir (0 yeniden bildirim)", ok, err);
+}
+
 console.log(`\nSonuç: ${pass} geçti, ${fail} başarısız.`);
 if (fail > 0) process.exit(1);

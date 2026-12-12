@@ -1,4 +1,4 @@
-# FC 27 Grup Ligi & Turnuva Takip (PWA · v30.6 (Ultimate Broadcast LTS))
+# FC 27 Grup Ligi & Turnuva Takip (PWA · v30.10 (Ultimate Broadcast LTS))
 
 Arkadaş grupları ve bireysel kariyerler için tasarlanmış, sıfır bağımlılıklı, çevrimdışı çalışabilen Progressive Web App (PWA) futbol turnuva ve menajerlik takip uygulaması.
 
@@ -8,7 +8,7 @@ Ana turnuva verileri tamamen cihazında (**IndexedDB**) saklanır; yalnızca ist
 
 ## Dosya Yapısı (Sıfır Bağımlılık & Doğal Modülerlik)
 
-Proje derleyici veya harici SDK gerektirmez; doğrudan statik dosya olarak çalışır. Betik yükleme sırası önemlidir (`data → storage → sim → analytics → duel → posters → coop → app`).
+Proje derleyici veya harici SDK gerektirmez; doğrudan statik dosya olarak çalışır. Betik yükleme sırası önemlidir (`data → storage → sim → analytics → duel → posters → coop → core → draw → store → backup → ui-setup → ui-home → ui-squad → ui-fx → ui-records → main`).
 
 | Dosya | Görev |
 |---|---|
@@ -21,7 +21,16 @@ Proje derleyici veya harici SDK gerektirmez; doğrudan statik dosya olarak çal�
 | `duel.js` | Firebase REST tabanlı Canlı Menajer Düellosu (VS), radar kıyas ve canlı sezon takibi |
 | `posters.js` | Canvas 2D tabanlı 11 farklı 1080px+ Broadcast PNG poster üreticisi (1P + 2P) |
 | `coop.js` | 2 Kişilik Ortak Turnuva (2P) — ortak oda, CSPRNG oda kodu, Son Odalar geçmişi, sezon adı düzenleme ve 2P posterleri |
-| `app.js` | Ana uygulama durumu, 5 sekmeli navigasyon, kurulum/kura/maç girişi, oyuncu/kadro profilleri ve yedekleme |
+| `core.js` | Sürüm, hata günlüğü (`elog`/`safeCall`) ve ortak yardımcılar |
+| `draw.js` | Kura üretimi (`genDraw`) |
+| `store.js` | Uygulama verisi (`store`), sezon şeması, doğrulama ve `freshStore()` |
+| `backup.js` | Yedek, içe aktarma/birleştirme, çöp kutusu ve sıfırlama |
+| `ui-setup.js` | Kurulum, takım ve kura kilidi arayüzü |
+| `ui-home.js` | Sezon ana ekranı, 5'li gezinme, hızlı skor paneli |
+| `ui-squad.js` | Kadro inceleme, oyuncu ekleme, gol atanlar |
+| `ui-fx.js` | Zorluk yıldızı ve rakip analizi |
+| `ui-records.js` | Rekorlar |
+| `main.js` | `render()`, olay yönlendirme (`data-a`) ve uygulama başlatma |
 | `sw.js` | Çevrimdışı Service Worker önbelleği (`fc27-lig-v30-6`), kalıcı arma önbelleği ve 3 turnuva arka planı ön-önbelleği |
 | `bg-ucl.jpg` / `bg-uel.jpg` / `bg-uecl.jpg` | Şampiyonlar Ligi, Avrupa Ligi ve Konferans Ligi için optimize edilmiş 9:16 dikey arka plan görselleri |
 | `tests/smoke.mjs` | Sıfır bağımlılıklı Node otomatik doğrulama betiği (`npm test`) |

@@ -1,26 +1,35 @@
-const CACHE = "fc27-lig-v30-6-1";
+const CACHE = "fc27-lig-v30-10";
 const LOGO_CACHE = "fc27-logos-v1";
 const OPT_ASSETS = [
-  "./bg-ucl.jpg?v=30.6.1",
-  "./bg-uel.jpg?v=30.6.1",
-  "./bg-uecl.jpg?v=30.6.1",
-  "./icon-192.png?v=30.6.1",
-  "./icon-512.png?v=30.6.1",
-  "./icon-maskable-512.png?v=30.6.1",
-  "./apple-touch-icon.png?v=30.6.1"
+  "./bg-ucl.jpg?v=30.10",
+  "./bg-uel.jpg?v=30.10",
+  "./bg-uecl.jpg?v=30.10",
+  "./icon-192.png?v=30.10",
+  "./icon-512.png?v=30.10",
+  "./icon-maskable-512.png?v=30.10",
+  "./apple-touch-icon.png?v=30.10"
 ];
 const FILES = [
   "./",
   "./index.html",
-  "./style.css?v=30.6.1",
-  "./data.js?v=30.6.1",
-  "./storage.js?v=30.6.1",
-  "./sim.js?v=30.6.1",
-  "./analytics.js?v=30.6.1",
-  "./duel.js?v=30.6.1",
-  "./posters.js?v=30.6.1",
-  "./coop.js?v=30.6.1",
-  "./app.js?v=30.6.1",
+  "./style.css?v=30.10",
+  "./data.js?v=30.10",
+  "./storage.js?v=30.10",
+  "./sim.js?v=30.10",
+  "./analytics.js?v=30.10",
+  "./duel.js?v=30.10",
+  "./posters.js?v=30.10",
+  "./coop.js?v=30.10",
+  "./core.js?v=30.10",
+  "./draw.js?v=30.10",
+  "./store.js?v=30.10",
+  "./backup.js?v=30.10",
+  "./ui-setup.js?v=30.10",
+  "./ui-home.js?v=30.10",
+  "./ui-squad.js?v=30.10",
+  "./ui-fx.js?v=30.10",
+  "./ui-records.js?v=30.10",
+  "./main.js?v=30.10",
   "./manifest.webmanifest"
 ];
 

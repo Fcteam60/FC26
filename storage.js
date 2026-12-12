@@ -13,6 +13,8 @@
         (legacyLsInfo, clearLegacyLs).
    ========================================================================== */
 
+const _stTry = fn => { try { return fn(); } catch (_) { return undefined; } };
+const _logIdb = (e, where) => { if (typeof elog === "function") elog("idb", e && e.message, where); };
 const IDB_NAME = "fc26lig4";
 const IDB_STORE = "kv";
 const IDB_MAIN = "main";
@@ -48,7 +50,7 @@ try {
       const d = e && e.data;
       if (d && d.type === "STORE_UPDATED" && d.tabId && d.tabId !== TAB_ID) {
         if (typeof onRemoteChangeCb === "function") {
-          try { onRemoteChangeCb(d); } catch (err) {}
+          try { onRemoteChangeCb(d); } catch (err) { _logIdb(err, "bc"); }
         }
       }
     };
@@ -65,7 +67,7 @@ function notifyOtherTabs() {
   if (bcChan) {
     try {
       bcChan.postMessage({ type: "STORE_UPDATED", tabId: TAB_ID, t: Date.now() });
-    } catch (e) {}
+    } catch (e) { _logIdb(e, "bcPost"); }
   }
 }
 
@@ -115,7 +117,7 @@ function openIdb() {
       req.onsuccess = () => {
         const db = req.result;
         db.onversionchange = () => {
-          try { db.close(); } catch (e) {}
+          _stTry(() => db.close());
           if (idbConn === db) idbConn = null;
         };
         db.onclose = () => {
@@ -194,7 +196,7 @@ async function withIdbRetry(fn) {
     const nm = e && e.name ? String(e.name) : "";
     const msg = e && e.message ? String(e.message) : "";
     if (nm === "InvalidStateError" || nm === "TransactionInactiveError" || /closing|closed/i.test(msg)) {
-      try { if (db) db.close(); } catch (_) {}
+      _stTry(() => { if (db) db.close(); });
       idbConn = null;
       db = await ensureIdbConn();
       return await fn(db);
@@ -296,9 +298,12 @@ const kv = {
       } catch (e) {
         // Okuma HATASI "kayıt yok" ile karıştırılmasın: ana kayıtta bayrak koy (v18.3)
         if (k === "fc26lig4") mainReadFailed = true;
+        _logIdb(e, "get:" + k);
         return null;
       }
     }
+    // Asıl kayıt IndexedDB'de: açılamıyorsa localStorage'daki boş/eski kopyayı kullanma, yazmayı kapat
+    if (k === "fc26lig4" && lsGet(IDB_FLAG) === "1") { mainReadFailed = true; return null; }
     const v = lsGet(k);
     if (v !== null && k === "fc26lig4") lastMainLen = v.length;
     return v;
@@ -320,6 +325,7 @@ const kv = {
         return false;
       }
     }
+    if (k === "fc26lig4" && mainReadFailed) return false;
     const ok = lsSet(k, s);
     if (ok) {
       if (k === "fc26lig4") {
@@ -377,7 +383,7 @@ function processWriteQueue() {
         }
         lastOk = ok;
         if (typeof qStatusCb === "function") {
-          try { qStatusCb(ok); } catch (e) {}
+          try { qStatusCb(ok); } catch (e) { _logIdb(e, "qStatus"); }
         }
         waitersBatch.forEach(r => r(ok));
       }
@@ -491,7 +497,7 @@ async function estimateStorage() {
         if (Number.isFinite(est.quota) && est.quota > 0) quota = est.quota;
       }
     }
-  } catch (e) {}
+  } catch (e) { _logIdb(e, "legacyInfo"); }
   return {
     mode: idbMode,
     appBytes,

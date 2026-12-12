@@ -2,6 +2,13 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.10 — Modüler Yapı & Veri Bütünlüğü Düzeltmeleri
+- **`app.js` modüllere bölündü:** `core.js`, `draw.js`, `store.js`, `backup.js`, `ui-setup.js`, `ui-home.js`, `ui-squad.js`, `ui-fx.js`, `ui-records.js`, `main.js`. Tüm betikler tek global kapsamı paylaşır; `index.html` ve `sw.js` yükleme/önbellek listeleri güncellendi.
+- **Benzersiz yeni sezon kimliği (`freshStore`):** Temiz kurulum artık her cihazda `id=1` ile başlamaz; farklı cihazlardaki ilk sezonların birleştirmede çakışması önlenir.
+- **Silinen sezon anahtarları (`delK`, `sKey`):** Eski `id<1e9` kimlikli sezonlar `id|tarih|ad` anahtarıyla izlenir; silinmiş sezonlar içe aktarmada geri gelmez.
+- **Sıkılaştırılmış doğrulama:** Sezon/maç kimlikleri güvenli tamsayıya zorlanır, kural sayıları (`cap`, `gcap`, `gmin`…) ve `sn` kayıtları temizlenir.
+- **Test:** `tests/smoke.mjs` yeni modül yapısına uyarlandı, `posSrc` tanımsızlığı ve eski radar ölçü kontrolü düzeltildi; yükleme sırası, önbellek listesi ve global kapsam çakışma denetimleri eklendi.
+
 ## v30.6 — Kod Sağlığı, Kural Sadeleştirme & Sürüm Notu Arşivi
 - **Sürüm Notu Arşivi (`DEGISIKLIKLER.md`, `arsiv/DEGISIKLIKLER-ARSIV.md`):** `v17.0 – v29.4` arasındaki 182 eski sürüm kaydı `arsiv/DEGISIKLIKLER-ARSIV.md` dosyasına taşınarak ana değişiklik günlüğü yalnızca `v30.x` ailesini içerecek şekilde sadeleştirildi.
 - **`.stabs` Stil Konsolidasyonu (`style.css`):** Dosya genelinde tekrarlı `.stabs`, `.stabs .chip` ve `!important` tema/palet/kupa kuralları CSS özel değişkenleri (`--st-on-bg`, `--st-on-fg`, `--st-on-bd`, `--st-on-sh`) kullanan tek merkezi sistem altında birleştirildi.
