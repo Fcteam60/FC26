@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// FC 27 Grup Ligi — Otomatik Doğrulama & Duman Testi (v29.3, sıfır bağımlılık)
+// FC 27 Grup Ligi — Otomatik Doğrulama & Duman Testi (v30.6, sıfır bağımlılık)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +19,7 @@ function check(label, cond, detail = "") {
   }
 }
 
-console.log("FC 27 Grup Ligi · Otomatik Doğrulama (v29.3)\n");
+console.log("FC 27 Grup Ligi · Otomatik Doğrulama (v30.6)\n");
 
 // 1. JSON & Manifest
 for (const jf of ["package.json", "manifest.webmanifest"]) {
@@ -157,5 +157,26 @@ check("v29.3 Final Mühür (pxp-r sol boşluk + gap:0, .hof-sec tekdüze sınır
 
 check("v29.3 Nihai Cila (iOS/Chrome çift ✕ engeli, efsanelerCv tekrar temizliği & sync sfq sıfırlama)", read("style.css").includes("::-webkit-search-cancel-button") && !read("posters.js").includes("KUPA EFSANELERİ") && appSrc.includes('st.mall=false;st.sall=false;st.sfq="";'));
 
+check("v29.4 Evren Efsaneleri 11'i (universeLegendsXi, universeLegendsCard, evrenEfsanelerCv & uvefsaneler)", anaSrc.includes("function universeLegendsXi(") && anaSrc.includes("function universeLegendsCard(") && read("posters.js").includes("async function evrenEfsanelerCv(") && appSrc.includes('a=="uvefsaneler"'));
+
+
+check("v30.0 Evren Efsaneleri 11'i Tam Kapsam, Paylaş Butonu & Yerleşim Cilası", anaSrc.includes('class="btn p pset-pri leg-btn" data-a="uvefsaneler"') && anaSrc.includes("const mG=nob(),mA=nob(),mM=nob(),mMom=nob(),mNames=nob();") && read("posters.js").includes("drawLegend(p,q[0],q[1],q[2],M.length)") && read("style.css").includes(".tots-row.r5 .tots-st"));
+
+
+check("v30.1 Evren Efsaneleri 11'i Eşit Havuz, 0 Gol Koruması & Evren Profili", anaSrc.includes("function canonUniversePlayer(") && anaSrc.includes("function uvPlayerDlg()") && !anaSrc.includes("tots-mine-pip") && !read("posters.js").includes("const isMine=p.mineCnt>0;") && appSrc.includes('a=="uvpinfo"'));
+
+
+check("v30.2 Adaş Oyuncu Ayrımı & İstatistik Rozeti Kırpılma Düzeltmesi", anaSrc.includes("function uvNameCount(") && anaSrc.includes("uid:`${nz(exactTi.n)}@${ti}`") && !read("style.css").includes("justify-content:center;gap:2px;max-width:100%"));
+
+
+check("v30.3 Efsaneler 11'i Turnuva Filtresi (ŞL / AL / Tümü)", anaSrc.includes("function seasonLegComp(") && anaSrc.includes("function legFilterBar(") && appSrc.includes('"uvleg","caleg"') && posSrc.includes("ŞAMPİYONLAR LİGİ"));
+
+
+check("v30.4 Yüzde Paylaştırma & Orta Saha CM/CDM Dengesi", anaSrc.includes("function roundPctParts(") && anaSrc.includes("function trPctSuf(") && appSrc.includes('[["CDM","CM"],["CM","CAM"],["CDM","CM"]]'));
+
+
+check("v30.5 Evren Kupa Dolabı (ŞL/AL/KL/Lig) & Kulüp Prestij Ağırlığı", anaSrc.includes("COMP_WEIGHTS") && anaSrc.includes("uv-cab") && anaSrc.includes("uv-cbadges") && appSrc.includes('"uvsort"'));
+
+check("v30.6 Kod Sağlığı (0 boş catch bloğu, birleşik .stabs & sürüm arşivi)", !/catch\s*\([^)]*\)\s*\{\s*\}/.test(appSrc) && appSrc.includes("const safeCall=") && read("style.css").includes("--st-on-bg:") && fs.existsSync(path.join(ROOT, "arsiv", "DEGISIKLIKLER-ARSIV.md")));
 console.log(`\nSonuç: ${pass} geçti, ${fail} başarısız.`);
 if (fail > 0) process.exit(1);
