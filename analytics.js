@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.1) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.2) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
 /* ---------- RAKİPLER ---------- */
 function oppData(){const M=nob();
@@ -1211,16 +1211,43 @@ function xgSummaryCard(ML){
 
 
 /* ---------- v21.2: TURNUVA EVRENİ TARİHİ (Tüm Sezonlar — Kupa/Lig Filtreli) ---------- */
-let _UV_ALIAS_MAP=null;
-function canonUniversePlayer(ti,name){
+let _UV_ALIAS_MAP=null,_UV_NAME_CNT=null;
+function uvNameCount(k){
+  if(!_UV_NAME_CNT){
+    _UV_NAME_CNT=new Map();
+    for(let i=0;i<T.length;i++){
+      squadOf(i).forEach(p=>{
+        const pk=nz(p.n);
+        if(pk)_UV_NAME_CNT.set(pk,(_UV_NAME_CNT.get(pk)||0)+1);
+      });
+    }
+  }
+  return _UV_NAME_CNT.get(k)||0;
+}
+
+function canonUniversePlayer(ti,name,hintGrp){
   const raw=String(name||"").trim();
   if(!raw||isKK(raw))return null;
+  // 1. Exact club + name match -> guarantees distinct uid per real-world player (e.g. R. Veiga CB Villarreal vs R. Veiga CAM Club América)
   if(ti!=null&&T[ti]){
     const exactTi=sqFind(ti,raw);
-    if(exactTi)return{n:exactTi.n,ti,pos:exactTi.p,grp:exactTi.g,ovr:exactTi.o};
+    if(exactTi)return{uid:`${nz(exactTi.n)}@${ti}`,n:exactTi.n,ti,pos:exactTi.p,grp:exactTi.g,ovr:exactTi.o};
   }
+  // 2. Global exact name match ONLY if the player name is unique across all clubs in data.js (safe for transferred unique players like C. Ronaldo)
   const exactAny=sqFindAny(raw);
-  if(exactAny)return{n:exactAny.p.n,ti:ti!=null&&T[ti]?ti:exactAny.i,pos:exactAny.p.p,grp:exactAny.p.g,ovr:exactAny.p.o};
+  if(exactAny){
+    const cnt=uvNameCount(nz(exactAny.p.n));
+    if(cnt===1)return{uid:`${nz(exactAny.p.n)}@${exactAny.i}`,n:exactAny.p.n,ti:ti!=null&&T[ti]?ti:exactAny.i,pos:exactAny.p.p,grp:exactAny.p.g,ovr:exactAny.p.o};
+    if(hintGrp){
+      const sameGrp=[];
+      for(let i=0;i<T.length;i++){
+        const hit=sqFind(i,raw);
+        if(hit&&hit.g===hintGrp)sameGrp.push({p:hit,i});
+      }
+      if(sameGrp.length===1)return{uid:`${nz(sameGrp[0].p.n)}@${sameGrp[0].i}`,n:sameGrp[0].p.n,ti:ti!=null&&T[ti]?ti:sameGrp[0].i,pos:sameGrp[0].p.p,grp:sameGrp[0].p.g,ovr:sameGrp[0].p.o};
+    }
+  }
+  // 3. Initial / surname alias resolution within the given club first
   const k=nz(raw).replace(/\./g," ").replace(/\s+/g," ").trim();
   const parts=k.split(" ").filter(Boolean);
   if(!parts.length)return null;
@@ -1241,8 +1268,9 @@ function canonUniversePlayer(ti,name){
   };
   if(ti!=null&&T[ti]){
     const hitTi=matchSq(squadOf(ti));
-    if(hitTi)return{n:hitTi.n,ti,pos:hitTi.p,grp:hitTi.g,ovr:hitTi.o};
+    if(hitTi)return{uid:`${nz(hitTi.n)}@${ti}`,n:hitTi.n,ti,pos:hitTi.p,grp:hitTi.g,ovr:hitTi.o};
   }
+  // 4. Global unambiguous alias map (only resolves when surname / initial+surname is globally unique across all squads)
   if(!_UV_ALIAS_MAP){
     _UV_ALIAS_MAP=new Map();
     const byLast=new Map();
@@ -1269,7 +1297,7 @@ function canonUniversePlayer(ti,name){
     });
   }
   const hitGlob=(init&&_UV_ALIAS_MAP.get(init+" "+last))||_UV_ALIAS_MAP.get(last)||null;
-  if(hitGlob)return{n:hitGlob.p.n,ti:ti!=null&&T[ti]?ti:hitGlob.i,pos:hitGlob.p.p,grp:hitGlob.p.g,ovr:hitGlob.p.o};
+  if(hitGlob)return{uid:`${nz(hitGlob.p.n)}@${hitGlob.i}`,n:hitGlob.p.n,ti:ti!=null&&T[ti]?ti:hitGlob.i,pos:hitGlob.p.p,grp:hitGlob.p.g,ovr:hitGlob.p.o};
   return null;
 }
 
@@ -1286,11 +1314,11 @@ function collectUniversePlayers(mode){
   if(!S.length)return null;
   const pool=nob(),clubSet=new Set();
   let hasAnyData=false;
-  const ensurePl=(name,ti,pos,grp,ovr)=>{
-    const k=nz(name);if(!k||isKK(name))return null;
+  const ensurePl=(uid,name,ti,pos,grp,ovr)=>{
+    const k=uid||nz(name);if(!k||isKK(name))return null;
     let o=pool[k];
     if(!o){
-      o=pool[k]={k,n:String(name).trim(),pos:pos||"CM",grp:grp||"M",ovr:ovr||76,g:0,a:0,mom:0,cs:0,m:0,totsCnt:0,topGCnt:0,mvpCnt:0,ch:0,ru:0,sCnt:0,wrSum:0,wrN:0,dpSum:0,dpN:0,clubs:nob(),seasons:[]};
+      o=pool[k]={uid:k,k,n:String(name).trim(),pos:pos||"CM",grp:grp||"M",ovr:ovr||76,g:0,a:0,mom:0,cs:0,m:0,totsCnt:0,topGCnt:0,mvpCnt:0,ch:0,ru:0,sCnt:0,wrSum:0,wrN:0,dpSum:0,dpN:0,clubs:nob(),seasons:[]};
     }else{
       if(ovr&&ovr>o.ovr)o.ovr=ovr;
       if((!o.pos||o.pos==="CM")&&pos){o.pos=pos;o.grp=grp||o.grp}
@@ -1327,15 +1355,16 @@ function collectUniversePlayers(mode){
     const seasonPl=nob();
     const putS=(name,ti,pos,grp,ovr,patch)=>{
       if(!name||isKK(name)||ti==null||!T[ti])return;
-      const canon=canonUniversePlayer(ti,name);
+      const canon=canonUniversePlayer(ti,name,grp);
       const dispName=canon?canon.n:String(name).trim();
-      const sk=nz(dispName)+"|"+ti;
+      const uid=canon?canon.uid:`${nz(dispName)}@${ti}`;
+      const sk=uid+"|"+ti;
       let cur=seasonPl[sk];
       if(!cur){
         const baseCs=ti===s.my?myCs:(tmMap[ti]?tmMap[ti].cs:0);
         const baseM=ti===s.my?myMatches:(tmMap[ti]?tmMap[ti].o:0);
         cur=seasonPl[sk]={
-          n:dispName,ti,
+          uid,n:dispName,ti,
           pos:pos||(canon?canon.pos:"CM"),grp:grp||(canon?canon.grp:"M"),ovr:ovr||(canon?canon.ovr:76),
           g:0,a:0,mom:0,cs:baseCs,m:baseM,
           totsCnt:0,topGCnt:0,mvpCnt:0
@@ -1405,7 +1434,7 @@ function collectUniversePlayers(mode){
     if(r.topG&&r.topG.n){hasAnyData=true;putS(r.topG.n,r.topG.ti,null,null,null,{g:r.topG.g,topGCnt:1})}
     if(r.mvp&&r.mvp.n){hasAnyData=true;putS(r.mvp.n,r.mvp.ti,null,null,null,{g:r.mvp.g,a:r.mvp.a,mom:r.mvp.mom,mvpCnt:1})}
 
-    // 4. Starting GK & Defenders only (so clean-sheet keepers/backs are available; attackers/mids require real contributions)
+    // 4. Starting GK & Defenders only (clean-sheet candidates; attackers/mids require real contributions)
     const activeTis=new Set(Object.keys(tmMap).filter(k=>tmMap[k]&&tmMap[k].o>0).map(Number));
     if(s.my!=null&&T[s.my]&&(s.mt||[]).length>0)activeTis.add(s.my);
     if(chTi!=null)activeTis.add(chTi);
@@ -1417,7 +1446,7 @@ function collectUniversePlayers(mode){
     });
 
     Object.values(seasonPl).forEach(sp=>{
-      const o=ensurePl(sp.n,sp.ti,sp.pos,sp.grp,sp.ovr);
+      const o=ensurePl(sp.uid,sp.n,sp.ti,sp.pos,sp.grp,sp.ovr);
       if(!o)return;
       const tm=tmMap[sp.ti],wr=tm&&tm.o?tm.w/tm.o:0,dp=koDepth[sp.ti]||0;
       const isCh=sp.ti===chTi,isRu=sp.ti===ruTi;
@@ -1458,18 +1487,17 @@ function universeLegendsXi(mode){
     return Object.assign({},o,{ti:topC.ti,sid:topC.sid,ga,hasContrib,sc,mvp:o.g*3+o.a*2+o.mom*2.5+o.totsCnt*3,z:0});
   }).filter(Boolean);
 
-  // If an ultra-early season has too few contributing M/F players, top up from active starters with heavy penalty
   const mContrib=list.filter(p=>p.grp==="M"&&p.hasContrib).length;
   const fContrib=list.filter(p=>p.grp==="F"&&p.hasContrib).length;
   if(mContrib<5||fContrib<3){
-    const seenK=new Set(list.map(p=>p.k));
+    const seenU=new Set(list.map(p=>p.uid));
     S.slice(-2).forEach(s=>{
       const tis=[s.my,...Object.keys((s.sim&&s.sim.gm)||{}).slice(0,1)].filter(x=>x!=null&&T[x]);
       if(s.G)s.G.flat().slice(0,12).forEach(ti=>{if(T[ti])tis.push(ti)});
       [...new Set(tis)].forEach(ti=>{
         squadOf(ti).filter(p=>p.t==="S"&&(p.g==="M"||p.g==="F")).forEach(p=>{
-          const k=nz(p.n);if(seenK.has(k))return;seenK.add(k);
-          list.push({k,n:p.n,pos:p.p,grp:p.g,ovr:p.o,ti,sid:s.id,g:0,a:0,mom:0,cs:0,m:0,totsCnt:0,topGCnt:0,mvpCnt:0,ch:0,ru:0,sCnt:1,ga:0,hasContrib:false,sc:-25+p.o*0.05,mvp:0,z:-4});
+          const uid=`${nz(p.n)}@${ti}`;if(seenU.has(uid))return;seenU.add(uid);
+          list.push({uid,k:uid,n:p.n,pos:p.p,grp:p.g,ovr:p.o,ti,sid:s.id,g:0,a:0,mom:0,cs:0,m:0,totsCnt:0,topGCnt:0,mvpCnt:0,ch:0,ru:0,sCnt:1,ga:0,hasContrib:false,sc:-25+p.o*0.05,mvp:0,z:-4});
         });
       });
     });
@@ -1496,15 +1524,15 @@ function universeLegendsXi(mode){
     dSlots.forEach((pref,idx)=>reqs.push({line:"D",idx,pref,grp:"D"}));
     mSlots.forEach((pref,idx)=>reqs.push({line:"M",idx,pref,grp:"M"}));
     fSlots.forEach((pref,idx)=>reqs.push({line:"F",idx,pref,grp:"F"}));
-    reqs.sort((a,b)=>a.pref.length-b.pref.length||(a.line==="D"?0:a.line==="F"?1:2)-(b.line==="D"?0:b.line==="F"?1:2));
+    reqs.sort((a,b)=>a.pref.length-b.pref.length||(a.line==="D"?0:a.line==="F"?1:2)-(b.line==="D"?0:a.line==="F"?1:2));
     const res={F:new Array(fSlots.length),M:new Array(mSlots.length),D:new Array(dSlots.length)};
     let pen=0,ok=true;
     for(const rq of reqs){
-      let p=outfield.find(x=>!used.has(x.k)&&rq.pref.includes(x.pos));
-      if(!p){const alts=TOTS_ALT[rq.pref[0]]||[];p=outfield.find(x=>!used.has(x.k)&&alts.includes(x.pos));if(p)pen+=0.6}
-      if(!p){p=outfield.find(x=>!used.has(x.k)&&x.grp===rq.grp);if(p)pen+=1.3}
+      let p=outfield.find(x=>!used.has(x.uid)&&rq.pref.includes(x.pos));
+      if(!p){const alts=TOTS_ALT[rq.pref[0]]||[];p=outfield.find(x=>!used.has(x.uid)&&alts.includes(x.pos));if(p)pen+=0.6}
+      if(!p){p=outfield.find(x=>!used.has(x.uid)&&x.grp===rq.grp);if(p)pen+=1.3}
       if(!p){ok=false;break}
-      used.add(p.k);res[rq.line][rq.idx]=p;
+      used.add(p.uid);res[rq.line][rq.idx]=p;
     }
     if(!ok)return;
     if(res.M.length===3){const cdmI=res.M.findIndex(p=>p.pos==="CDM");if(cdmI===0||cdmI===2){const tmp=res.M[1];res.M[1]=res.M[cdmI];res.M[cdmI]=tmp}}
@@ -1533,8 +1561,8 @@ function uvPlayerDlg(){
   const mode=q.mode||st.umod||"all";
   const col=collectUniversePlayers(mode);
   const canon=canonUniversePlayer(q.ti,q.n);
-  const k=nz(canon?canon.n:q.n);
-  const o=col&&col.pool?col.pool[k]:null;
+  const uid=q.uid||(canon?canon.uid:`${nz(q.n)}@${q.ti}`);
+  const o=col&&col.pool?(col.pool[uid]||Object.values(col.pool).find(x=>nz(x.n)===nz(q.n)&&x.ti===q.ti)||col.pool[nz(canon?canon.n:q.n)]):null;
   const ti=o?(Object.values(o.clubs).sort((a,b)=>b.w-a.w)[0]?.ti??q.ti):q.ti;
   const cb=ti!=null&&T[ti]?bspec(ti):null;
   const sty=cb?` style="--pc1:${cb.c1};--pc2:${cb.c2}"`:"";
@@ -1573,18 +1601,19 @@ function universeLegendsCard(mode){
   const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
   const bSz=n=>n===4?34:n===5?35:38;
   const node=(p,cols)=>{
-    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
-    const parts=[];
-    if(p.g)parts.push(`${p.g}G`);
-    if(p.a)parts.push(`${p.a}A`);
+    const isMvp=mvpP&&(p.uid?p.uid===mvpP.uid:(p.n===mvpP.n&&p.ti===mvpP.ti));
+    const parts=[],rawParts=[];
+    if(p.g){parts.push(`${p.g}G`);rawParts.push(`${p.g}G`)}
+    if(p.a){parts.push(`${p.a}A`);rawParts.push(`${p.a}A`)}
     if(cols<4||parts.length<2){
-      if(p.totsCnt>=2)parts.push(`${p.totsCnt}×TOTS`);
-      else if(p.mom)parts.push(`${p.mom}<i class="tots-star">★</i>`);
+      if(p.totsCnt>=2){parts.push(`${p.totsCnt}×TOTS`);rawParts.push(`${p.totsCnt}×TOTS`)}
+      else if(p.mom){parts.push(`${p.mom}<i class="tots-star">★</i>`);rawParts.push(`${p.mom}★`)}
     }
-    if(!parts.length)parts.push(p.cs?`${p.cs} TK`:`${p.ovr} GEN`);
-    const sep=cols>=4?`<i class="tots-dot">·</i>`:` <i class="tots-dot">·</i> `;
+    if(!parts.length){const fb=p.cs?`${p.cs} TK`:`${p.ovr} GEN`;parts.push(fb);rawParts.push(fb)}
+    const compact=cols>=4||rawParts.join(" · ").length>=14;
+    const sep=compact?`<i class="tots-dot">·</i>`:` <i class="tots-dot">·</i> `;
     const nmTxt=totsDispName(p.n,cols);
-    const tap=`data-a="uvpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-v="${esc(xi.mode)}"`;
+    const tap=`data-a="uvpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-u="${esc(p.uid||"")}" data-v="${esc(xi.mode)}"`;
     return `<button class="tots-pl leg-pl${isMvp?" mvp":""}" ${tap} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) evren profili">`+
       (isMvp?`<span class="tots-mvp">EVREN MVP</span>`:"")+
       `<span class="tots-bdg">${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(p.pos)}</i></span>`+

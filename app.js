@@ -1,5 +1,5 @@
 /* ---------- SÜRÜM VE HATA GÜNLÜĞÜ ---------- */
-const VER="30.1",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
+const VER="30.2",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
 function elogGet(){try{const a=JSON.parse(localStorage.getItem(ELK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
 function elog(k,m,w){try{const a=elogGet();a.push({t:Date.now(),k:k,m:String(m||"").slice(0,300),w:String(w||"").slice(0,200)});localStorage.setItem(ELK,JSON.stringify(a.slice(-20)))}catch(e){}}
 addEventListener("error",e=>{elog("hata",e.message,String(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno)});
@@ -3508,7 +3508,7 @@ document.addEventListener("click",async e=>{
   else if(a=="yes"){const f=st.ask&&st.ask.fn,isCoopAsk=!!(st.ask&&st.ask.coop);st.ask=null;if(isCoopAsk)render();if(f){const r=await f();if(typeof r=="string")un=r}if(isCoopAsk){render();if(un)ntf(un);return}}
   else if(a=="no"){st.ask=null;if(typeof clrImg==="function")clrImg();else st.img=null;st.ren=null;st.imp=null;st.ti=null;st.pi=null;st.tpi=null;st.uvpi=null;st.totsv=null;st.dlLive=null;st.cpRoomDlg=false;st.guide=false;st.gs=false;st.tiq=""}
   else if(a=="uvpclose"){st.uvpi=null}
-  else if(a=="uvpinfo"){st.uvpi={n:b.dataset.n||"",ti:i,mode:dv||st.umod||"all"}}
+  else if(a=="uvpinfo"){st.uvpi={n:b.dataset.n||"",ti:i,uid:b.dataset.u||"",mode:dv||st.umod||"all"}}
   else if(a=="tpclose"){st.tpi=null}
   else if(a=="tpinfo"){st.tpi={n:b.dataset.n||"",ti:i,sid:b.dataset.s?+b.dataset.s:cur().id}}
   else if(a=="pinfo"){st.tpi=null;st.uvpi=null;st.pi=b.dataset.n||null}

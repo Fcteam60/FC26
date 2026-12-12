@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v30.1) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v30.2) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -2239,7 +2239,7 @@ async function efsanelerCv(x){
   return cv;
 }
 
-/* ---------- v30.1: EVREN EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
+/* ---------- v30.2: EVREN EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
 async function evrenEfsanelerCv(x){
   const mode=(x&&x.mode)||"all";
   const xi=typeof universeLegendsXi==="function"?universeLegendsXi(mode):null;
@@ -2284,7 +2284,7 @@ async function evrenEfsanelerCv(x){
   const mvpP=xi.mvp,F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
   const posCol={K:"#d97706",D:"#4f46e5",M:"#0284c7",F:"#059669"};
   const drawLegend=(p,cx,cy,cw,cols)=>{
-    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
+    const isMvp=mvpP&&(p.uid?p.uid===mvpP.uid:(p.n===mvpP.n&&p.ti===mvpP.ti));
     const parts=[];
     if(p.g)parts.push(`${p.g}G`);
     if(p.a)parts.push(`${p.a}A`);
@@ -2293,7 +2293,8 @@ async function evrenEfsanelerCv(x){
       else if(p.mom)parts.push(`${p.mom}★`);
     }
     if(!parts.length)parts.push(p.cs?`${p.cs} TK`:`${p.ovr} GEN`);
-    const statStr=parts.join((cols||3)>=4?"·":" · "),dispNm=totsDispName(p.n,cols||3);
+    const compact=(cols||3)>=4||parts.join(" · ").length>=15;
+    const statStr=parts.join(compact?"·":" · "),dispNm=totsDispName(p.n,cols||3);
     c.save();
     if(isMvp){
       const ch=244,x0=Math.round(cx-cw/2),y0=Math.round(cy-122);
