@@ -1,5 +1,5 @@
 /* ---------- SÜRÜM VE HATA GÜNLÜĞÜ ---------- */
-const VER="29.3",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
+const VER="29.4",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
 function elogGet(){try{const a=JSON.parse(localStorage.getItem(ELK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
 function elog(k,m,w){try{const a=elogGet();a.push({t:Date.now(),k:k,m:String(m||"").slice(0,300),w:String(w||"").slice(0,200)});localStorage.setItem(ELK,JSON.stringify(a.slice(-20)))}catch(e){}}
 addEventListener("error",e=>{elog("hata",e.message,String(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno)});
@@ -3167,8 +3167,8 @@ function render(){
   const tiAfter=document.querySelector("#dlg .tisheet");if(tiAfter&&tiTop)tiAfter.scrollTop=tiTop;
   const ptAfter=document.querySelector(".ptabs.htabs6");if(ptAfter){if(ptLeft)ptAfter.scrollLeft=ptLeft;const ptOn=ptAfter.querySelector(".chip.on");if(ptOn){const rP=ptAfter.getBoundingClientRect(),rO=ptOn.getBoundingClientRect();if(rO.left<rP.left||rO.right>rP.right)ptOn.scrollIntoView({inline:"nearest",block:"nearest"})}}
   if(st.isGenerating){
-    const actMap={kura:"kurag",karne:"karne",mac:"mkart",kariyer:"kariyer",efsaneler:"efsaneler",tots:"totsg",ko:"kog",duello:"dlposter","duello-sezon":"dlsposter","duello-kulup":"dlcposter"},targetAct=actMap[st.isGenerating];
-    document.querySelectorAll('[data-a="kurag"],[data-a="karne"],[data-a="mkart"],[data-a="kariyer"],[data-a="efsaneler"],[data-a="totsg"],[data-a="kog"],[data-a="dlposter"],[data-a="dlsposter"],[data-a="dlcposter"]').forEach(btn=>{
+    const actMap={kura:"kurag",karne:"karne",mac:"mkart",kariyer:"kariyer",efsaneler:"efsaneler",uvefsaneler:"uvefsaneler",tots:"totsg",ko:"kog",duello:"dlposter","duello-sezon":"dlsposter","duello-kulup":"dlcposter"},targetAct=actMap[st.isGenerating];
+    document.querySelectorAll('[data-a="kurag"],[data-a="karne"],[data-a="mkart"],[data-a="kariyer"],[data-a="efsaneler"],[data-a="uvefsaneler"],[data-a="totsg"],[data-a="kog"],[data-a="dlposter"],[data-a="dlsposter"],[data-a="dlcposter"]').forEach(btn=>{
       btn.disabled=true;
       const bid=btn.dataset.id!=null?+btn.dataset.id:null;
       if(btn.dataset.a===targetAct&&(st.genId==null||bid==null||bid===st.genId)){
@@ -3466,6 +3466,7 @@ document.addEventListener("click",async e=>{
   else if(a=="mkart"){const q=findM(id);if(!q)return;mkImg("mac",q);return}
   else if(a=="kariyer"){mkImg("kariyer",{name:"ozet"});return}
   else if(a=="efsaneler"){const em=dv||st.hmod||"all";mkImg("efsaneler",{mode:em,name:em==="cup"?"kupa-11":em==="lg"?"lig-11":"kariyer-11"});return}
+  else if(a=="uvefsaneler"){const em=dv||st.umod||"all";mkImg("uvefsaneler",{mode:em,name:em==="cup"?"evren-kupa-11":em==="lg"?"evren-lig-11":"evren-11"});return}
   else if(a=="imgpg"){if(st.img&&Array.isArray(st.img.pages)&&st.img.pages[+dv]){st.img.pg=+dv;st.img.anim=false;st.img.msg=""}}
   else if(a=="shimg"){const im=st.img;if(!im)return;
     const curP=(Array.isArray(im.pages)&&im.pages[im.pg||0])||im;

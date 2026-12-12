@@ -1,3 +1,8 @@
+## v29.4 (2026-12-12) — Turnuva Evreni Gelmiş Geçmiş En İyi 11 & Poster
+- **Evren Efsaneleri 11’i (`analytics.js` `universeLegendsXi` & `universeLegendsCard`):** *Geçmiş › Evren* sekmesinde *Evren Özeti* kartının hemen altına, hem senin yönettiğin kulüplerden hem de yapay zekâ kulüplerinden (108 kulüp havuzu) oluşan tüm zamanların en iyi 11’ini kuran yeşil taktik saha kartı eklendi.
+- **Değişken 7 Diziliş & Kategori Filtresi:** TOTS seçimleri, Gol Kralı/MVP ödülleri, toplam G+A/MOTM üretimi, temiz kasa oranı, şampiyonluklar ve eleme derinliği mevki gruplarına (`GK / DEF / ORT / FOR`) göre normalize edilerek `4-3-3`, `4-4-2`, `4-2-3-1`, `3-5-2`, `3-4-3`, `5-3-2`, `5-4-1` arasından en uyumlu diziliş otomatik seçilir; üstteki *Tümü / Kupa / Lig* filtresiyle anında güncellenir.
+- **Etkileşimli Oyuncu Profilleri & `1080×1460` PNG Posteri (`posters.js` `evrenEfsanelerCv`):** Sahada senin kulüplerinden yetişen oyuncular altın yıldız (`★`) vurgusuyla ayrılır; dokunulduğunda senin oyuncunsa *Kariyer Oyuncu Profili*, YZ oyuncusuysa zirve sezonuna ait *Turnuva Oyuncu Profili* açılır ve alttaki butonla **Evren Efsaneleri 11’i** posteri üretilir.
+
 ## v29.3 (2026-11-30) — Nihai Sıfır-Pürüz Cilası (3 Mikro Düzeltme)
 - **Sezon Arama Kutusu Çift `✕` Engeli (`style.css`):** `.sf-search input[type="search"]::-webkit-search-cancel-button` gizlenerek iOS Safari ve Android Chrome’da yerel temizle butonu ile özel `#sfqx` (`✕`) butonunun üst üste binmesi giderildi.
 - **Efsaneler 11’i Poster Başlık & Alt Bilgi (`posters.js` `efsanelerCv`):** Kupa/Lig filtresindeki tekrarlı `"KARİYER EFSANELERİ · KUPA EFSANELERİ"` ifadesi `"KARİYER EFSANELERİ · KUPA"` / `"LİG"` olarak sadeleştirildi; henüz şampiyonluk yoksa alt bilgide `"0 KUPA"` yerine sezon sayısı gösterilir.

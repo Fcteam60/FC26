@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v29.3) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v29.4) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
 /* ---------- RAKİPLER ---------- */
 function oppData(){const M=nob();
@@ -1211,6 +1211,249 @@ function xgSummaryCard(ML){
 
 
 /* ---------- v21.2: TURNUVA EVRENİ TARİHİ (Tüm Sezonlar — Kupa/Lig Filtreli) ---------- */
+function universeLegendsXi(mode){
+  const S=(store.seasons||[]).filter(x=>{
+    if(!x||!x.res)return false;
+    if(mode==="cup"&&isLg(x.cfg))return false;
+    if(mode==="lg"&&!isLg(x.cfg))return false;
+    return true;
+  });
+  if(!S.length)return null;
+  const pool=nob(),clubSet=new Set();
+  let hasAnyData=false;
+  const ensurePl=(name,ti,pos,grp,ovr)=>{
+    const k=nz(name);if(!k||isKK(name))return null;
+    let o=pool[k];
+    if(!o){
+      o=pool[k]={k,n:String(name).trim(),pos:pos||"CM",grp:grp||"M",ovr:ovr||76,g:0,a:0,mom:0,cs:0,m:0,totsCnt:0,topGCnt:0,mvpCnt:0,ch:0,ru:0,sCnt:0,wrSum:0,wrN:0,dpSum:0,dpN:0,clubs:nob(),mineCnt:0};
+    }else{
+      if(ovr&&ovr>o.ovr)o.ovr=ovr;
+      if((!o.pos||o.pos==="CM")&&pos){o.pos=pos;o.grp=grp||o.grp}
+    }
+    if(ti!=null&&T[ti]){
+      clubSet.add(ti);
+      o.clubs[ti]=o.clubs[ti]||{ti,w:0,sid:null,bestW:-1};
+    }
+    return o;
+  };
+
+  S.forEach(s=>{
+    const r=s.res||{},st2=tourneyStats(s);
+    const tmMap=nob();(st2.teams||[]).forEach(t=>{if(t&&t.ti!=null&&T[t.ti])tmMap[t.ti]=t});
+    const chTi=(r.ch!=null&&T[r.ch])?r.ch:(r.st===7&&s.my!=null&&T[s.my]?s.my:null);
+    const ruTi=(r.ru!=null&&T[r.ru])?r.ru:(r.st===6&&s.my!=null&&T[s.my]?s.my:null);
+    const koDepth=nob();
+    if(chTi!=null)koDepth[chTi]=3.5;
+    if(ruTi!=null)koDepth[ruTi]=Math.max(koDepth[ruTi]||0,2.2);
+    if(s.sim&&s.sim.ko){
+      Object.entries(s.sim.ko).forEach(([rd,pairs])=>{
+        const b=rd==="Final"?2.2:rd==="Yarı Final"?1.3:0.5;
+        (Array.isArray(pairs)?pairs:[]).forEach(pr=>{
+          if(!pr)return;
+          if(pr.t1!=null)koDepth[pr.t1]=Math.max(koDepth[pr.t1]||0,b);
+          if(pr.t2!=null)koDepth[pr.t2]=Math.max(koDepth[pr.t2]||0,b);
+          if(rd==="Final"&&pr.w!=null)koDepth[pr.w]=Math.max(koDepth[pr.w]||0,3.5);
+        });
+      });
+    }
+
+    const seasonPl=nob();
+    const putS=(name,ti,pos,grp,ovr,patch)=>{
+      if(!name||isKK(name)||ti==null||!T[ti])return;
+      const sk=nz(name)+"|"+ti;
+      const f=sqFind(ti,name)||(sqFindAny(name)&&sqFindAny(name).p);
+      let cur=seasonPl[sk];
+      if(!cur){
+        cur=seasonPl[sk]={
+          n:f?f.n:String(name).trim(),ti,
+          pos:pos||(f?f.p:"CM"),grp:grp||(f?f.g:"M"),ovr:ovr||(f?f.o:76),
+          g:0,a:0,mom:0,cs:tmMap[ti]?tmMap[ti].cs:0,m:tmMap[ti]?tmMap[ti].o:0,
+          totsCnt:0,topGCnt:0,mvpCnt:0,mine:ti===s.my
+        };
+      }
+      if(pos){cur.pos=pos;if(grp)cur.grp=grp}
+      if(ovr&&ovr>cur.ovr)cur.ovr=ovr;
+      if(patch){
+        if(patch.g!=null)cur.g=Math.max(cur.g,+patch.g||0);
+        if(patch.a!=null)cur.a=Math.max(cur.a,+patch.a||0);
+        if(patch.mom!=null)cur.mom=Math.max(cur.mom,+patch.mom||0);
+        if(patch.cs!=null)cur.cs=Math.max(cur.cs,+patch.cs||0);
+        if(patch.totsCnt)cur.totsCnt=1;
+        if(patch.topGCnt)cur.topGCnt=1;
+        if(patch.mvpCnt)cur.mvpCnt=1;
+      }
+    };
+
+    (st2.players||[]).forEach(p=>{
+      if((p.g||0)+(p.a||0)+(p.mom||0)>0){
+        hasAnyData=true;
+        putS(p.n,p.ti,null,null,null,{g:p.g,a:p.a,mom:p.mom});
+      }
+    });
+    if(r.tots&&typeof r.tots==="object"){
+      ["F","M","D","K"].forEach(gc=>{
+        (Array.isArray(r.tots[gc])?r.tots[gc]:[]).forEach(p=>{
+          if(p&&p.n){hasAnyData=true;putS(p.n,p.ti,p.pos,p.grp||gc,p.ovr,{g:p.g,a:p.a,mom:p.mom,cs:p.cs,totsCnt:1})}
+        });
+      });
+    }
+    if(r.topG&&r.topG.n){hasAnyData=true;putS(r.topG.n,r.topG.ti,null,null,null,{g:r.topG.g,topGCnt:1})}
+    if(r.mvp&&r.mvp.n){hasAnyData=true;putS(r.mvp.n,r.mvp.ti,null,null,null,{g:r.mvp.g,a:r.mvp.a,mom:r.mvp.mom,mvpCnt:1})}
+
+    const activeTis=new Set(Object.keys(tmMap).map(Number));
+    if(chTi!=null)activeTis.add(chTi);
+    if(ruTi!=null)activeTis.add(ruTi);
+    if(activeTis.size>0)hasAnyData=true;
+    activeTis.forEach(ti=>{
+      const sq=squadOf(ti);if(!sq.length)return;
+      sq.filter(p=>p.t==="S"&&(p.g==="K"||p.g==="D")).forEach(p=>putS(p.n,ti,p.p,p.g,p.o,null));
+    });
+
+    Object.values(seasonPl).forEach(sp=>{
+      const o=ensurePl(sp.n,sp.ti,sp.pos,sp.grp,sp.ovr);
+      if(!o)return;
+      const tm=tmMap[sp.ti],wr=tm&&tm.o?tm.w/tm.o:0,dp=koDepth[sp.ti]||0;
+      const isCh=sp.ti===chTi,isRu=sp.ti===ruTi;
+      o.g+=sp.g;o.a+=sp.a;o.mom+=sp.mom;o.cs+=sp.cs;o.m+=sp.m;
+      o.totsCnt+=sp.totsCnt;o.topGCnt+=sp.topGCnt;o.mvpCnt+=sp.mvpCnt;
+      if(isCh)o.ch++;
+      if(isRu)o.ru++;
+      if(sp.mine)o.mineCnt++;
+      o.sCnt++;o.wrSum+=wr;o.wrN++;o.dpSum+=dp;o.dpN++;
+      const w=sp.totsCnt*6+sp.mvpCnt*5+sp.topGCnt*4+sp.g*2.5+sp.a*1.8+sp.mom*2.2+(isCh?3:0)+dp*0.5+0.5;
+      const cb=o.clubs[sp.ti];
+      cb.w+=w;
+      if(w>cb.bestW){cb.bestW=w;cb.sid=s.id}
+    });
+  });
+
+  if(!hasAnyData)return null;
+
+  const list=Object.values(pool).map(o=>{
+    const clubList=Object.values(o.clubs).sort((a,b)=>b.w-a.w);
+    const topC=clubList[0]||null;
+    if(!topC||!T[topC.ti])return null;
+    const avgWr=o.wrN?o.wrSum/o.wrN:0,avgDp=o.dpN?o.dpSum/o.dpN:0;
+    const csRate=o.m?o.cs/o.m:0,longevity=Math.min(o.sCnt,6)*0.9,ga=o.g+o.a;
+    let sc=0;
+    if(o.grp==="K")sc=o.totsCnt*14.0+o.mvpCnt*10.0+o.mom*8.0+o.cs*2.1+csRate*8.5+o.ch*6.0+o.ru*2.8+longevity+avgWr*2.5+avgDp*1.8+o.ovr*0.14;
+    else if(o.grp==="D")sc=o.totsCnt*12.0+o.mvpCnt*9.0+o.g*6.0+o.a*4.4+o.mom*6.2+o.cs*1.5+csRate*5.5+o.ch*5.0+o.ru*2.2+longevity+avgWr*2.0+avgDp*1.4+o.ovr*0.11;
+    else if(o.grp==="M")sc=o.totsCnt*11.0+o.mvpCnt*9.5+o.topGCnt*7.0+o.g*4.2+o.a*3.7+o.mom*4.8+o.ch*4.0+o.ru*1.8+longevity+avgWr*1.5+avgDp*1.0+o.ovr*0.09;
+    else sc=o.totsCnt*11.0+o.mvpCnt*9.5+o.topGCnt*7.5+o.g*4.5+o.a*3.1+o.mom*4.8+o.ch*4.0+o.ru*1.8+longevity+avgWr*1.5+avgDp*1.0+o.ovr*0.09;
+    if(ga>0||o.mom>0||o.totsCnt>0)sc+=3.5;
+    return Object.assign({},o,{ti:topC.ti,sid:topC.sid,ga,sc,mvp:o.g*3+o.a*2+o.mom*2.5+o.totsCnt*3,z:0});
+  }).filter(Boolean);
+
+  const keepers=list.filter(p=>p.grp==="K").sort((a,b)=>b.sc-a.sc||b.totsCnt-a.totsCnt||b.cs-a.cs||b.ovr-a.ovr||TR_CMP(a.n,b.n));
+  if(!keepers.length)return null;
+  ["D","M","F"].forEach(gc=>{
+    const arr=list.filter(p=>p.grp===gc).sort((a,b)=>b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
+    if(!arr.length)return;
+    const body=arr.length>=12?arr.slice(5):arr;
+    const mu=body.reduce((a,p)=>a+p.sc,0)/body.length;
+    const vr=body.reduce((a,p)=>a+(p.sc-mu)*(p.sc-mu),0)/body.length;
+    const sd=Math.max(2.5,Math.sqrt(vr));
+    arr.forEach(p=>{p.z=(p.sc-mu)/sd});
+  });
+  const outfield=list.filter(p=>p.grp!=="K").sort((a,b)=>b.z-a.z||b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
+
+  let best=null;
+  TOTS_FMTS.forEach(([fmtName,fSlots,mSlots,dSlots])=>{
+    const used=new Set(),reqs=[];
+    dSlots.forEach((pref,idx)=>reqs.push({line:"D",idx,pref,grp:"D"}));
+    mSlots.forEach((pref,idx)=>reqs.push({line:"M",idx,pref,grp:"M"}));
+    fSlots.forEach((pref,idx)=>reqs.push({line:"F",idx,pref,grp:"F"}));
+    reqs.sort((a,b)=>a.pref.length-b.pref.length||(a.line==="D"?0:a.line==="F"?1:2)-(b.line==="D"?0:b.line==="F"?1:2));
+    const res={F:new Array(fSlots.length),M:new Array(mSlots.length),D:new Array(dSlots.length)};
+    let pen=0,ok=true;
+    for(const rq of reqs){
+      let p=outfield.find(x=>!used.has(x.k)&&rq.pref.includes(x.pos));
+      if(!p){const alts=TOTS_ALT[rq.pref[0]]||[];p=outfield.find(x=>!used.has(x.k)&&alts.includes(x.pos));if(p)pen+=0.6}
+      if(!p){p=outfield.find(x=>!used.has(x.k)&&x.grp===rq.grp);if(p)pen+=1.3}
+      if(!p){ok=false;break}
+      used.add(p.k);res[rq.line][rq.idx]=p;
+    }
+    if(!ok)return;
+    if(res.M.length===3){const cdmI=res.M.findIndex(p=>p.pos==="CDM");if(cdmI===0||cdmI===2){const tmp=res.M[1];res.M[1]=res.M[cdmI];res.M[cdmI]=tmp}}
+    const prefBonus=fmtName==="4-3-3"?0.12:fmtName==="4-5-1"?0.08:0;
+    const zSum=[...res.F,...res.M,...res.D].reduce((a,p)=>a+p.z,0)-pen+prefBonus;
+    if(!best||zSum>best.zSum)best={fmt:fmtName,zSum,F:res.F,M:res.M,D:res.D,K:[keepers[0]]};
+  });
+  if(!best)return null;
+  const all11=[...best.F,...best.M,...best.D,...best.K];
+  const mvp=totsFindMvp(best)||all11[0];
+  const dispFmt=best.fmt==="4-5-1"?"4-2-3-1":best.fmt;
+  return{
+    F:best.F,M:best.M,D:best.D,K:best.K,fmt:best.fmt,dispFmt,
+    mode:mode||"all",nSeasons:S.length,nClubs:clubSet.size,
+    totG:all11.reduce((a,p)=>a+(p.g||0),0),
+    totA:all11.reduce((a,p)=>a+(p.a||0),0),
+    totMom:all11.reduce((a,p)=>a+(p.mom||0),0),
+    totGA:all11.reduce((a,p)=>a+(p.g||0)+(p.a||0),0),
+    totTots:all11.reduce((a,p)=>a+(p.totsCnt||0),0),
+    mvp
+  };
+}
+
+function universeLegendsCard(mode){
+  const xi=universeLegendsXi(mode||"all");
+  if(!xi)return "";
+  const mvpP=xi.mvp;
+  const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
+  const bSz=n=>n===4?34:n===5?35:38;
+  const node=(p,cols)=>{
+    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
+    const isMine=p.mineCnt>0;
+    const parts=[];
+    if(p.g)parts.push(`${p.g}G`);
+    if(p.a)parts.push(`${p.a}A`);
+    if(p.totsCnt>=2)parts.push(`${p.totsCnt}×TOTS`);
+    else if(p.mom)parts.push(`${p.mom}<i class="tots-star">★</i>`);
+    if(!parts.length)parts.push(p.cs?`${p.cs} TK`:`${p.ovr} GEN`);
+    const sep=cols>=4?`<i class="tots-dot">·</i>`:` <i class="tots-dot">·</i> `;
+    const nmTxt=totsDispName(p.n,cols);
+    const minePip=isMine&&!isMvp?`<i class="tots-mine-pip" aria-hidden="true">★</i>`:"";
+    const tap=isMine?`data-a="pinfo" data-n="${esc(p.n)}"`:`data-a="tpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-s="${p.sid||""}"`;
+    return `<button class="tots-pl leg-pl${isMvp?" mvp":""}${isMine?" mine":""}" ${tap} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) evren profili">`+
+      (isMvp?`<span class="tots-mvp">EVREN MVP</span>`:"")+
+      `<span class="tots-bdg">${minePip}${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(p.pos)}</i></span>`+
+      `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
+      `<span class="tots-st">${parts.join(sep)}</span>`+
+    `</button>`;
+  };
+  const pitch=`<div class="tots-pitch leg-pitch" role="region" aria-label="Evren Efsaneleri 11'i ${esc(xi.dispFmt)} dizilişi">`+
+    `<svg class="tots-lines" viewBox="0 0 360 470" preserveAspectRatio="none" aria-hidden="true">`+
+      `<polygon points="50,16 310,16 350,454 10,454"/>`+
+      `<polygon points="112,16 248,16 258,74 102,74"/>`+
+      `<polygon points="145,16 215,16 219,39 141,39"/>`+
+      `<path d="M154,74 Q180,92 206,74"/>`+
+      `<line x1="33" y1="214" x2="327" y2="214"/>`+
+      `<ellipse cx="180" cy="214" rx="54" ry="37"/>`+
+      `<circle cx="180" cy="214" r="3" fill="currentColor"/>`+
+      `<polygon points="92,370 268,370 286,454 74,454"/>`+
+      `<polygon points="133,416 227,416 233,454 127,454"/>`+
+      `<path d="M148,370 Q180,350 212,370"/>`+
+    `</svg>`+
+    `<div class="tots-rows">`+
+      `<div class="tots-row r${F.length} frow">${F.map(p=>node(p,F.length)).join("")}</div>`+
+      `<div class="tots-row r${M.length} mrow">${M.map(p=>node(p,M.length)).join("")}</div>`+
+      `<div class="tots-row r${D.length} drow">${D.map(p=>node(p,D.length)).join("")}</div>`+
+      `<div class="tots-row r1 krow">${K.map(p=>node(p,1)).join("")}</div>`+
+    `</div>`+
+  `</div>`;
+  const subScope=mode==="cup"?"Kupa evreni":mode==="lg"?"Lig evreni":"Tüm kulüpler";
+  const kpi3Val=xi.totTots>0?`${xi.totTots}×`:`${xi.totMom}★`;
+  const kpi3Lbl=xi.totTots>0?"TOTS SEÇİMİ":"MOTM";
+  const body=`<div class="leg-kpi">`+
+      `<div><b>${xi.totGA}</b><span>11 TOPLAM G+A</span></div>`+
+      `<div><b>${xi.totG}G · ${xi.totA}A</b><span>GOL &amp; ASİST</span></div>`+
+      `<div><b>${kpi3Val}</b><span>${kpi3Lbl}</span></div>`+
+    `</div>`+
+    pitch+
+    `<div style="margin-top:10px"><button class="btn pri leg-btn" data-a="uvefsaneler" data-v="${esc(mode||"all")}">${UICO.trophy} Evren Efsaneleri 11’i Posterini Paylaş (PNG)</button></div>`;
+  return psetCard("compass","gold","Evren Efsaneleri 11’i",`${subScope} · ${xi.nSeasons} sezon · ${xi.nClubs} kulüp`,xi.dispFmt,body);
+}
+
 function universeData(mode){
   const allFin=store.seasons.filter(x=>x&&x.res);
   const fin=allFin.filter(x=>!mode||mode=="all"||(mode=="lg"?isLg(x.cfg):!isLg(x.cfg)));
@@ -1360,7 +1603,8 @@ function universeView(){
     `</div>`;
   }).join("");
   const tlCard=psetCard("cal","sky","Şampiyonluk Kronolojisi","Sezon sezon tüm şampiyonlar ve ödüller",`${u.timeline.length} sezon`,`<div class="uv-list">${tlRows}</div>`+foldMoreBtn("uv_tl",tlOpen,3,u.timeline.length,"sezon"));
-  return modBar+sumCard+champCard+cursedCard+totsCard+honorHtml+tlCard;
+  const uvLegCard=universeLegendsCard(umod);
+  return modBar+sumCard+uvLegCard+champCard+cursedCard+totsCard+honorHtml+tlCard;
 }
 
 
