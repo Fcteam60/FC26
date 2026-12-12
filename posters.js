@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v29.4) */
+/* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v30.0) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
 const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
@@ -388,7 +388,9 @@ function drawPill(c,text,x,y,w,h,bg1,bg2,stroke,txCol,fs){
   c.fillStyle=bg2?grad(c,x,x+w,bg1,bg2):bg1;
   rr(c,x,y,w,h,h/2);c.fill();
   if(stroke){c.lineWidth=1.6;c.strokeStyle=stroke;c.stroke()}
-  tx(c,text,x+w/2,y+h/2+1,fs||22,txCol||"#f8fafc","center",700);
+  const fsz=fs||22;
+  c.font="700 "+fsz+"px "+NUMF;
+  tx(c,fit(c,String(text),Math.max(24,w-16)),x+w/2,y+h/2+1,fsz,txCol||"#f8fafc","center",700);
   c.restore();
 }
 function drawFormRow(c,ms,x,y,alignRight){
@@ -2228,16 +2230,16 @@ async function efsanelerCv(x){
     "5-4-1":{F:[[540,304,242]],M:[[182,542,216],[422,582,216],[658,582,216],[898,542,216]],D:[[164,798,204],[328,996,204],[540,1010,204],[752,996,204],[916,798,204]],K:[[540,1224,242]]}
   };
   const lay=CV_LAY[xi.fmt]||CV_LAY["4-3-3"];
-  F.forEach((p,i)=>{const q=lay.F[i]||[540,350,240];drawLegend(p,q[0],q[1],q[2])});
-  M.forEach((p,i)=>{const q=lay.M[i]||[540,650,220];drawLegend(p,q[0],q[1],q[2])});
-  D.forEach((p,i)=>{const q=lay.D[i]||[540,950,210];drawLegend(p,q[0],q[1],q[2])});
-  K.forEach((p,i)=>{const q=lay.K[i]||[540,1212,242];drawLegend(p,q[0],q[1],q[2])});
+  F.forEach((p,i)=>{const q=lay.F[i]||[540,350,240];drawLegend(p,q[0],q[1],q[2],F.length)});
+  M.forEach((p,i)=>{const q=lay.M[i]||[540,650,220];drawLegend(p,q[0],q[1],q[2],M.length)});
+  D.forEach((p,i)=>{const q=lay.D[i]||[540,950,210];drawLegend(p,q[0],q[1],q[2],D.length)});
+  K.forEach((p,i)=>{const q=lay.K[i]||[540,1212,242];drawLegend(p,q[0],q[1],q[2],1)});
 
   drawPosterFooter(c,W,H,`KARİYER EFSANELERİ 11'İ (${xi.dispFmt}) · ${xi.totGA} G+A · ${xi.nChamps?xi.nChamps+" KUPA":xi.nSeasons+" SEZON"}`);
   return cv;
 }
 
-/* ---------- v29.4: EVREN EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
+/* ---------- v30.0: EVREN EFSANELERİ 11'İ POSTERİ (1080×1460) ---------- */
 async function evrenEfsanelerCv(x){
   const mode=(x&&x.mode)||"all";
   const xi=typeof universeLegendsXi==="function"?universeLegendsXi(mode):null;
@@ -2281,16 +2283,18 @@ async function evrenEfsanelerCv(x){
 
   const mvpP=xi.mvp,F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
   const posCol={K:"#d97706",D:"#4f46e5",M:"#0284c7",F:"#059669"};
-  const drawLegend=(p,cx,cy,cw)=>{
+  const drawLegend=(p,cx,cy,cw,cols)=>{
     const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
     const isMine=p.mineCnt>0;
     const parts=[];
     if(p.g)parts.push(`${p.g}G`);
     if(p.a)parts.push(`${p.a}A`);
-    if(p.totsCnt>=2)parts.push(`${p.totsCnt}×TOTS`);
-    else if(p.mom)parts.push(`${p.mom}★`);
+    if((cols||3)<4||parts.length<2){
+      if(p.totsCnt>=2)parts.push(`${p.totsCnt}×TOTS`);
+      else if(p.mom)parts.push(`${p.mom}★`);
+    }
     if(!parts.length)parts.push(p.cs?`${p.cs} TK`:`${p.ovr} GEN`);
-    const statStr=parts.join(" · "),dispNm=totsDispName(p.n,4);
+    const statStr=parts.join((cols||3)>=4?"·":" · "),dispNm=totsDispName(p.n,cols||3);
     c.save();
     if(isMvp){
       const ch=244,x0=Math.round(cx-cw/2),y0=Math.round(cy-122);
