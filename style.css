@@ -7477,3 +7477,21 @@ button.rec-tile:active{transform:scale(.985)}
 .vz-st div{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 14px;border-radius:12px 12px 24px 24px;text-align:center;color:#17130a;background:linear-gradient(160deg,#e0ab7c,#a8714a)}
 .vz-st div.s{background:linear-gradient(160deg,#eef2f5,#a3aeb8)}.vz-st div.g{background:linear-gradient(160deg,#ffe59a,#d3a12e)}
 .vz-st em{font-style:normal;font-size:24px;font-weight:800}.vz-st b{font-size:12px;overflow-wrap:anywhere}.vz-st small{font-size:11px}
+
+/* iOS Safari: buton içinde yüzde yükseklik tuvali taşırıyordu */
+.stdlg .st-stage canvas,.stdlg .st-stage video{position:absolute;top:0;left:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+
+/* Premium kupa dolabı */
+.shelf.pshelf.vzp{background:radial-gradient(120% 70% at 50% 0,rgba(255,214,120,.2),transparent 62%),linear-gradient(180deg,#171018,#07070b);border:1px solid rgba(240,194,75,.45);box-shadow:inset 0 0 0 4px rgba(0,0,0,.45),inset 0 0 0 5px rgba(240,194,75,.18),0 10px 24px rgba(0,0,0,.35);padding-top:18px}
+.pshelf.vzp .cupw{display:inline-block;transform:scale(1.15);filter:drop-shadow(0 6px 12px rgba(240,194,75,.35))}
+.pshelf.vzp .plq{position:relative;overflow:hidden;background:linear-gradient(165deg,#2b2314,#100d09);border:1px solid rgba(240,194,75,.55);box-shadow:inset 0 1px 0 rgba(255,236,180,.3)}
+.pshelf.vzp .it.gh{opacity:.45}.pshelf.vzp .it.gh .cupw{filter:none}
+.shelf.pshelf.vzp.solo{display:flex;justify-content:center}
+.pshelf.vzp.solo .it{width:min(100%,260px);flex:0 0 auto}
+.pshelf.vzp.solo .cup-stage{width:110px;height:118px}.pshelf.vzp.solo .cupw{transform:scale(1.9);transform-origin:50% 0}
+.pshelf.vzp.solo .plq{padding:14px 12px}.pshelf.vzp.solo .plq b{display:block;font-size:22px}.pshelf.vzp.solo .plq span{font-size:14px}.pshelf.vzp.solo .plq em{font-size:13px}
+.pshelf.vzp.solo .plq::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:linear-gradient(90deg,transparent,rgba(255,240,190,.22),transparent);animation:vzsh 4s ease-in-out infinite}
+@keyframes vzsh{0%,60%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(380px) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){.pshelf.vzp.solo .plq::after{animation:none}}
+.vz-goal.ok{border-color:#2bc48a}.vz-end.fin .vz-card{border:2px solid #f0c24b;background:linear-gradient(170deg,#2c230d,#0f0d08)}
+.pshelf.vzp.solo .cup-cr{transform:scale(1.5);right:-4px;bottom:0}

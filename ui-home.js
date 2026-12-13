@@ -828,7 +828,7 @@ function homeView(s){
   const wmHtml=cupWm&&CUP_SVGS[cupWm]?`<span class="ph-wm" aria-hidden="true">${CUP_SVGS[cupWm]}</span>`:"";
   const topBar=`<div class="ph-top"><span class="ph-ey"><i class="ph-dot"></i>${esc(ey)}</span><div class="ph-topr">${!fin?stkPill():""}${mdBtn}</div></div>`;
   const acts=`<div class="ph-acts${sec?" two":""}">${main}${sec}</div>`;
-  h+=`<div class="big hero phero${fin&&s.res.st==7?" gold":""}${opCol?" has-vs":""}"${opCol}>${wmHtml}${topBar}${mid}${acts}</div>`;h+=lockerStrip(s,st.lk);st.lk=null;
+  h+=`<div class="big hero phero${fin&&s.res.st==7?" gold":""}${opCol?" has-vs":""}"${opCol}>${wmHtml}${topBar}${mid}${acts}</div>`;h+=lockerStrip(s,st.lk)+goalCard(s);st.lk=null;
   if(!s.lk)h+=PITCH_ART;h+=iosPwaRemind()+bkRemind();
   const fold=(id,ic,tone,ttl,sub,pill,bodyFn)=>{const op=!!(st.hm&&st.hm[id]);return `<div class="pfold ${tone}${op?" open":""}"><button class="acbtn${op?" open":""}" data-a="hm" data-k="${id}" aria-expanded="${op}"><span class="aci">${UICO[ic]}</span><span class="act"><b>${ttl}</b>${sub?`<small>${sub}</small>`:""}</span><span class="acr">${pill?`<span class="xfpill">${pill}</span>`:""}<span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${op?`<div class="acbody">${bodyFn()}</div>`:""}</div>`};
   if(has){

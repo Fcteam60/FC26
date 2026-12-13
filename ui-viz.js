@@ -78,8 +78,8 @@ function headline({m,x}){
 function endCard(s,m){
   document.querySelector(".vz-end")?.remove();
   const r=mres(m),i=ixOf(m.on),el=document.createElement("button");
-  el.className="vz-end "+r+(rm()?" still":"");el.setAttribute("aria-label","Maç sonu kartını kapat");
-  el.innerHTML=`<span class="vz-card"><em>${({w:"GALİBİYET",d:"BERABERLİK",l:"MAĞLUBİYET"})[r]}</em>
+  el.className="vz-end "+r+(m.rd=="Final"?" fin":"")+(rm()?" still":"");el.setAttribute("aria-label","Maç sonu kartını kapat");
+  el.innerHTML=`<span class="vz-card"><em>${m.rd=="Final"?"FİNAL · ":rivalry(s,i)=="Derbi"?"DERBİ · ":""}${({w:"GALİBİYET",d:"BERABERLİK",l:"MAĞLUBİYET"})[r]}</em>
     <span class="vz-sc">${s.my!=null&&T[s.my]?badge(s.my,56):""}<b>${esc(mscTxt(m))}</b>${i!=null&&T[i]?badge(i,56):""}</span>
     <strong>${esc(headline({m,x:s}))}</strong>${m.mom?`<small>★ ${esc(m.mom)}</small>`:""}<small>Kapatmak için dokun</small></span>`;
   el.onclick=()=>el.remove();document.body.appendChild(el);setTimeout(()=>el.remove(),4500);
@@ -103,7 +103,8 @@ function lockerStrip(s,opp){
   const star=squadOf(opp).slice().sort((a,b)=>b.o-a.o)[0],
     hot=(s.pl||[]).filter(p=>(p.g||0)+(p.a||0)>0).sort((a,b)=>((b.g||0)+(b.a||0))-((a.g||0)+(a.a||0)))[0];
   let run=0,best=0;vizList().forEach(({m})=>{run=mres(m)=="w"?run+1:0;best=Math.max(best,run)});
-  const rows=[star&&["Rakipte dikkat",`${star.n} (${star.o})`],hot&&["Formdaki adamın",`${hot.n} · ${hot.g||0}G ${hot.a||0}A`],
+  const rv=rivalry(s,opp);
+  const rows=[rv&&["Maçın havası",rv],star&&["Rakipte dikkat",`${star.n} (${star.o})`],hot&&["Formdaki adamın",`${hot.n} · ${hot.g||0}G ${hot.a||0}A`],
     run>=2&&["Seri",run>=best?`${run} galibiyet, rekoru büyütebilirsin`:`${run} galibiyet, rekora ${best-run} maç`]].filter(Boolean);
   return rows.length?`<div class="card pglass vz-lock"><h3>Soyunma Odası</h3>${rows.map(r=>`<div class="vz-row"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join("")}</div>`:"";
 }
@@ -133,4 +134,33 @@ function starsCard(){
   return psetCard("spark","gold","Yıldız Kartların","Gol + asist + maçın adamı: 6’da gümüş, 15’te altın",null,
     `<div class="vz-st">${L.map(p=>`<div class="${sc(p)>=15?"g":sc(p)>=6?"s":"b"}"><em>${sc(p)}</em>${badge(p.my,30)}<b>${esc(p.n)}</b><small>${p.g}G · ${p.a}A · ${p.mom}★</small></div>`).join("")}</div>`);
 }
-const finalLine=x=>{const f=(x.mt||[]).filter(m=>m.rd=="Final").pop();return f?`<em>Final: ${esc(mscTxt(f))} · ${esc(f.on)}</em>`:""};
+const finalLine=x=>{const f=(x.mt||[]).filter(m=>m.rd=="Final").pop();return f?`<em>Final ${esc(mscTxt(f))}</em><em>Rakip: ${esc(f.on)}</em>`:""};
+
+/* Derbi, sezon hedefi, yeni rozetler */
+const DERBY=["Galatasaray|Fenerbahçe","Galatasaray|Beşiktaş","Fenerbahçe|Beşiktaş","Boca Juniors|River Plate","Real Madrid|Barcelona","Real Madrid|Atlético Madrid","Arsenal|Tottenham","Liverpool|Everton","Liverpool|Manchester United","Manchester United|Manchester City","Inter|Milan","Roma|Lazio","Juventus|Torino","Borussia Dortmund|Schalke 04","Celtic|Rangers","Benfica|Sporting CP","Sevilla|Real Betis","Olympiacos|Panathinaikos","Al Hilal|Al Nassr","Marseille|Paris Saint-Germain","Ajax|Feyenoord"];
+function rivalry(s,opp){
+  const a=T[s.my]?.n,b=T[opp]?.n;if(!a||!b)return "";
+  if(DERBY.includes(a+"|"+b)||DERBY.includes(b+"|"+a))return "Derbi";
+  return vizList().filter(e=>e.m.on===b).length>=4?"Ezeli rakip":"";
+}
+function goalOf(x){
+  if(x.my==null||!T[x.my]||!x.P||x.P.length<4||isLg(x.cfg))return null;
+  const q=x.P.filter(i=>T[i]&&T[i].g>T[x.my].g).length/x.P.length;
+  const [st,txt]=q<.12?[7,"Şampiyon ol"]:q<.3?[5,"Yarı finale kal"]:q<.6?[4,"Çeyrek finale kal"]:[1,"Gruptan çık"];
+  return{st,txt,done:!!x.res&&x.res.st>=st};
+}
+function goalCard(s){
+  const g=goalOf(s);if(!g)return "";
+  const L=s.mt||[],w=L.filter(m=>mres(m)=="w").length,cs=L.filter(m=>m.ga==0).length,gf=L.reduce((a,m)=>a+m.gf,0),
+    row=(n,v,ok)=>`<div class="vz-row"><span class="vz-news">${ok?"✓ ":""}${n}</span><b>${v}</b></div>`;
+  return `<div class="card pglass vz-goal${g.done?" ok":""}"><h3>Sezon Hedefi</h3>${row("Ana hedef: "+g.txt,!s.res?"Sürüyor":g.done?"Başarıldı":"Tutmadı",g.done)}`+
+    row("5 galibiyet al",Math.min(w,5)+"/5",w>=5)+row("3 maçta gol yeme",Math.min(cs,3)+"/3",cs>=3)+row("15 gol at",Math.min(gf,15)+"/15",gf>=15)+`</div>`;
+}
+function vzBadges(f,M){
+  const cups=new Set(f.filter(x=>x.res.st==7).map(x=>activeCupOf(x)).filter(c=>["ucl","uel","uecl"].includes(c))).size,
+    lands=new Set(f.filter(x=>T[x.my]).map(x=>T[x.my].c)).size,met=f.filter(x=>goalOf(x)?.done).length,
+    giant=M.filter(m=>mres(m)=="w"&&m.pr&&m.pr[0]<=25).length;
+  const B=(id,ic,name,desc,cur,goal)=>({id,ic,name,desc,cur:Math.min(cur,goal),goal,done:cur>=goal});
+  return[B("vz_eu","🌍","Avrupa Fatihi","Üç Avrupa kupasını da kazan.",cups,3),B("vz_land","🧳","Dünya Turu","5 farklı ülkeden takımla sezon tamamla.",lands,5),
+    B("vz_goal","📋","Yönetimin Gözdesi","3 sezonda ana hedefi tuttur.",met,3),B("vz_giant","🗡️","Dev Avcısı","Galibiyet ihtimalin %25 veya altındayken 3 maç kazan.",giant,3)];
+}

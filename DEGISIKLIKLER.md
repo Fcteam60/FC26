@@ -2,6 +2,10 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.16 — Aşama 5 + Düzeltmeler
+- Sezon Hikâyesi tuvali iOS’ta sığacak şekilde sabitlendi. Premium Kupa Dolabı.
+- Sezon Hedefi, derbi/ezeli rakip, final kartı, 4 yeni rozet.
+
 ## v30.15 — Koleksiyon (Aşama 4)
 - Geçmiş › Özet’te Menajer Pasaportu, Arma Albümü ve Yıldız Kartları; Kupa Dolabı plaketinde final skoru.
 

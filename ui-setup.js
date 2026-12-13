@@ -539,9 +539,9 @@ function vitrinCard(){
       `<div class="plq"><span class="plq-tag">${cTag}</span><b>${esc(x.name)}</b><span>${esc(t.n)}</span>${(w.w||w.d||w.l)?`<em>${w.w||0}G ${w.d||0}B ${w.l||0}M</em>`:""}${finalLine(x)}</div>`+
     `</button>`;
   });
-  const tot=Math.max(3,Math.ceil(its.length/3)*3);
+  const solo=ch.length==1,tot=solo?1:Math.max(3,Math.ceil(its.length/3)*3);
   while(its.length<tot)its.push(`<div class="it gh"><span class="cupw">${cupSvg(false)}</span><div class="plq"><span>Boş raf</span></div></div>`);
-  let rows="";for(let i=0;i<its.length;i+=3)rows+=`<div class="shelf pshelf">${its.slice(i,i+3).join("")}</div>`;
+  let rows="";for(let i=0;i<its.length;i+=3)rows+=`<div class="shelf pshelf vzp${solo?" solo":""}">${its.slice(i,i+3).join("")}</div>`;
   const moreBtn=ch.length>3?`<div class="bar" style="margin:10px 0 0"><button class="btn pset-sec" data-a="vitall" style="width:100%">${st.vitall?"Sadece son 3 kupayı göster":"Tüm kupaları göster ("+ch.length+" kupa)"}</button></div>`:"";
   return psetCard("trophy","gold","Kupa Dolabı","Kariyer şampiyonluk vitrini",`${ch.length} kupa`,rows+moreBtn+(ch.length?"":`<div class="note" style="margin:8px 0 0">İlk şampiyonlukta kupa buraya dizilir.</div>`))}
 function histView(){
