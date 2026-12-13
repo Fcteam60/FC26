@@ -2,6 +2,14 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.11 — Rekorlar, Rakip Dosyası, Isı Haritası, Sezon Hikâyesi
+- **Rekorlar genişledi:** en ağır mağlubiyet, en çok yenilen gol; galibiyet / yenilmezlik / gol atma / gol yememe / mağlubiyet serileri (dönemiyle ve “sürüyor” etiketiyle); sezon rekorları (en çok gol, en sağlam savunma, galibiyet oranı, temiz kasa, averaj); rakip rekorları (Kurbanın, Kâbusun, en çok gol attığın/yediğin, en sık karşılaştığın).
+- **Rakip Dosyası:** Rekor kartlarından ve Rakiplerim listesinden açılır. Kariyer / Bu Sezon anahtarı, G-B-M, gol ve puan/maç, bu sezon-kariyer karşılaştırması, son 5 maç, en büyük galibiyet ve en ağır mağlubiyet, sezon sezon döküm.
+- **Karşılaşma Isı Haritası** (Rekorlar sekmesi): Ülke × Sezon, Rakip × Sezon, Sezon × Aşama görünümleri; Puan/Maç veya Gol Farkı ölçüsü; 1080px PNG poster.
+- **Sezon Hikâyesi:** Karne görselindeki düğmeden açılır. Kapak, rakamlar, şampiyon, gol kralı/MVP, sürpriz takım, en büyük galibiyet ve kapanış slaytları; uygulama içinde oynatma, video kaydı (tarayıcı destekliyorsa) ve PNG slaytlar.
+- **Takım renkleri:** `teamCols()` kulüp renk tablosundan koyu temada okunur bir renk çifti üretir; rekor kutularında, Rakiplerim satırlarında, Rakip Dosyası ışığında ve poster arka planında kullanılır.
+- Kod: `surpriseList()` kart mantığından ayrıldı; yeni dosyalar `ui-heat.js`, `ui-story.js`. Önbellek sürümü `fc27-lig-v30-11`.
+
 ## v30.10 — Modüler Yapı & Veri Bütünlüğü Düzeltmeleri
 - **`app.js` modüllere bölündü:** `core.js`, `draw.js`, `store.js`, `backup.js`, `ui-setup.js`, `ui-home.js`, `ui-squad.js`, `ui-fx.js`, `ui-records.js`, `main.js`. Tüm betikler tek global kapsamı paylaşır; `index.html` ve `sw.js` yükleme/önbellek listeleri güncellendi.
 - **Benzersiz yeni sezon kimliği (`freshStore`):** Temiz kurulum artık her cihazda `id=1` ile başlamaz; farklı cihazlardaki ilk sezonların birleştirmede çakışması önlenir.

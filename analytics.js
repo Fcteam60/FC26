@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.10) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.11) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
 function roundPctParts(vals){
   const arr=(Array.isArray(vals)?vals:[]).map(v=>Math.max(0,+v||0));
@@ -51,9 +51,9 @@ function oppCard(){
   const showL=st.roall?L:L.slice(0,6);
   const ro=st.ro,rows=showL.map((o,k)=>{
     const ti=T.findIndex(t=>t.n==o.n),open=ro==o.n,ad=o.gf-o.ga,adStr=(ad>0?"+":"")+ad;
-    const det=open?`<div class="odt podt">${rivBlk(o)}<div class="podt-ms">${o.m.map(({m,s})=>{const r=mres(m);return `<div class="podt-m"><i class="fd ${r}"></i><span class="n"><b>${esc(s)}</b> · ${esc(m.rd)}${m.lg?" · "+m.lg+". maç":""}</span><span class="podt-sc ${r}">${mscTxt(m)}</span></div>`}).join("")}</div><div class="podt-ft"><span>Atılan <b>${o.gf}</b></span><span>Yenen <b>${o.ga}</b></span><span>Averaj <b>${adStr}</b></span></div></div>`:"";
+    const det=open?`<div class="odt podt">${rivBlk(o)}<div class="podt-ms">${o.m.map(({m,s})=>{const r=mres(m);return `<div class="podt-m"><i class="fd ${r}"></i><span class="n"><b>${esc(s)}</b> · ${esc(m.rd)}${m.lg?" · "+m.lg+". maç":""}</span><span class="podt-sc ${r}">${mscTxt(m)}</span></div>`}).join("")}</div><div class="podt-ft"><span>Atılan <b>${o.gf}</b></span><span>Yenen <b>${o.ga}</b></span><span>Averaj <b>${adStr}</b></span></div><button class="btn p pset-pri rdos-btn" data-a="rdos" data-v="${esc(o.n)}">Rakip Dosyasını Aç</button></div>`:"";
     const gbm=`<span class="gbm pgbm" aria-label="${o.w} galibiyet, ${o.d} beraberlik, ${o.l} mağlubiyet"><i class="w${o.w?"":" z"}">${o.w}G</i><i class="d${o.d?"":" z"}">${o.d}B</i><i class="l${o.l?"":" z"}">${o.l}M</i></span>`;
-    return `<div class="orow pop-r${open?" open":""}"><button class="row ob" data-a="ro" data-v="${esc(o.n)}" aria-expanded="${open}"><span class="rk">${k+1}</span>${ti>=0?`<span class="cc">${fl(T[ti].c)}</span>${badge(ti,24)}`:""}<span class="n pop-nm"><b>${esc(o.n)}</b><small>${o.m.length} maç · ${o.gf}–${o.ga} (${adStr})</small></span>${gbm}<span class="pop-chv" aria-hidden="true">${UICO.chev}</span></button>${det}</div>`}).join("");
+    return `<div class="orow pop-r${open?" open":""}${ti>=0?" tcr":""}"${ti>=0?` style="--tc1:${teamCols(ti)[0]};--tc2:${teamCols(ti)[1]}"`:""}><button class="row ob" data-a="ro" data-v="${esc(o.n)}" aria-expanded="${open}"><span class="rk">${k+1}</span>${ti>=0?`<span class="cc">${fl(T[ti].c)}</span>${badge(ti,24)}`:""}<span class="n pop-nm"><b>${esc(o.n)}</b><small>${o.m.length} maç · ${o.gf}–${o.ga} (${adStr})</small></span>${gbm}<span class="pop-chv" aria-hidden="true">${UICO.chev}</span></button>${det}</div>`}).join("");
   const moreBtn=L.length>6?`<button class="pfold-more${st.roall?" open":""}" data-a="roall" aria-expanded="${!!st.roall}"><span>${st.roall?"İlk 6 rakibe daralt":`Tüm rakipleri göster (+${L.length-6} rakip)`}</span><span class="pfm-ic" aria-hidden="true">${UICO.chev}</span></button>`:"";
   const listCard=psetCard("duo","emr","Karşılaşma Geçmişi","Maç dökümü için bir rakibe dokun",`${L.length} rakip`,rows+moreBtn);
   return sumCard+revCard(L)+listCard}
@@ -2132,10 +2132,10 @@ function seasonPaceStrip(s){
   `</div>`;
 }
 
-function surpriseTeamsCard(s,st2){
-  if(!s||!Array.isArray(s.P)||s.P.length<6||!st2||!Array.isArray(st2.teams))return "";
+function surpriseList(s,st2){
+  if(!s||!Array.isArray(s.P)||s.P.length<6||!st2||!Array.isArray(st2.teams))return [];
   const tms=st2.teams.filter(t=>t.o>=2&&T[t.ti]);
-  if(tms.length<6)return "";
+  if(tms.length<6)return [];
   const pwrOrd=s.P.filter(i=>T[i]).slice().sort((a,b)=>V(RT(s,b))-V(RT(s,a)));
   const pwrMap=new Map(pwrOrd.map((ti,idx)=>[ti,idx+1]));
   const koBonus=nob();
@@ -2161,6 +2161,10 @@ function surpriseTeamsCard(s,st2){
     const pRk=pwrMap.get(t.ti)||0,aRk=idx+1;
     return{ti:t.ti,pRk,aRk,diff:pRk-aRk,pts:t.pts,o:t.o,gd:t.gf-t.ga};
   }).filter(x=>x.pRk>0&&x.diff>=minDiff).sort((a,b)=>b.diff-a.diff||a.aRk-b.aRk).slice(0,4);
+  return sur;
+}
+function surpriseTeamsCard(s,st2){
+  const sur=surpriseList(s,st2);
   if(!sur.length)return "";
   const rows=sur.map((o,i)=>{
     const isMe=o.ti===s.my;

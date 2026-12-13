@@ -102,6 +102,24 @@ function bspec(i){const n=T[i].n;if(bsp[n])return bsp[n];
   const h=x%360,h2=(h+[30,60,150,180,210][(x>>>9)%5])%360,li=(x>>>5)&1;
   const ini=n.split(/[\s.\-']+/).filter(Boolean).map(w=>w[0]).join("").slice(0,3).toLocaleUpperCase("tr");
   return bsp[n]={c1:`hsl(${h},55%,32%)`,c2:li?`hsl(${h2},75%,58%)`:"#f1f1ea",p:BP[(x>>>13)%6],ini}}
+/* Takım vurgu renkleri (v30.11): bspec renklerinden koyu temada okunur bir çift üretir */
+const _tcc=nob();
+function _rgbOf(c){c=String(c||"").trim();let m=c.match(/^#([0-9a-f]{6})$/i);if(m){const n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255]}
+  m=c.match(/^#([0-9a-f]{3})$/i);if(m){const h=m[1];return[parseInt(h[0]+h[0],16),parseInt(h[1]+h[1],16),parseInt(h[2]+h[2],16)]}
+  m=c.match(/^hsl\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*\)$/i);
+  if(m){const h=+m[1]/360,s=+m[2]/100,l=+m[3]/100,f=(p,q,t)=>{t<0&&(t+=1);t>1&&(t-=1);return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p},q=l<.5?l*(1+s):l+s-l*s,p2=2*l-q;return[f(p2,q,h+1/3),f(p2,q,h),f(p2,q,h-1/3)].map(v=>Math.round(v*255))}
+  return null}
+function _hslOf([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
+  if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx==r?(g-b)/d+(g<b?6:0):mx==g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function _hexOf(h,s,l){h/=360;const f=(p,q,t)=>{t<0&&(t+=1);t>1&&(t-=1);return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p},q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+  return "#"+[f(p,q,h+1/3),f(p,q,h),f(p,q,h-1/3)].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("")}
+function teamCols(i){const t=T[i];if(!t)return["#38bdf8","#f0c24b"];if(_tcc[t.n])return _tcc[t.n];
+  const b=bspec(i),vv=[b.c1,b.c2].map(_rgbOf).filter(Boolean).map(_hslOf);
+  const vivid=vv.filter(([h,s,l])=>s>=.2&&l>.1&&l<.93),fix=([h,s,l])=>_hexOf(h,Math.max(s,.55),Math.min(.62,Math.max(.44,l)));
+  let a,c;
+  if(vivid.length){a=fix(vivid[0]);c=vivid[1]?fix(vivid[1]):_hexOf(vivid[0][0],Math.max(vivid[0][1],.55),.68)}
+  else{a="#cbd5e1";c="#94a3b8"}
+  return _tcc[t.n]=[a,c]}
 const _lImg=Object.create(null);
 function logoUrl(i){const t=T[i];return(t&&typeof LOGOS!=="undefined"&&LOGOS[t.n])?LOGOS[t.n]:""}
 function preloadLogos(idxs){

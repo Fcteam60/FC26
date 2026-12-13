@@ -1,4 +1,4 @@
-# FC 27 Grup Ligi & Turnuva Takip (PWA · v30.10 (Ultimate Broadcast LTS))
+# FC 27 Grup Ligi & Turnuva Takip (PWA · v30.11 (Ultimate Broadcast LTS))
 
 Arkadaş grupları ve bireysel kariyerler için tasarlanmış, sıfır bağımlılıklı, çevrimdışı çalışabilen Progressive Web App (PWA) futbol turnuva ve menajerlik takip uygulaması.
 
@@ -8,7 +8,7 @@ Ana turnuva verileri tamamen cihazında (**IndexedDB**) saklanır; yalnızca ist
 
 ## Dosya Yapısı (Sıfır Bağımlılık & Doğal Modülerlik)
 
-Proje derleyici veya harici SDK gerektirmez; doğrudan statik dosya olarak çalışır. Betik yükleme sırası önemlidir (`data → storage → sim → analytics → duel → posters → coop → core → draw → store → backup → ui-setup → ui-home → ui-squad → ui-fx → ui-records → main`).
+Proje derleyici veya harici SDK gerektirmez; doğrudan statik dosya olarak çalışır. Betik yükleme sırası önemlidir (`data → storage → sim → analytics → duel → posters → coop → core → draw → store → backup → ui-setup → ui-home → ui-squad → ui-fx → ui-records → ui-heat → ui-story → main`).
 
 | Dosya | Görev |
 |---|---|
@@ -29,7 +29,9 @@ Proje derleyici veya harici SDK gerektirmez; doğrudan statik dosya olarak çal�
 | `ui-home.js` | Sezon ana ekranı, 5'li gezinme, hızlı skor paneli |
 | `ui-squad.js` | Kadro inceleme, oyuncu ekleme, gol atanlar |
 | `ui-fx.js` | Zorluk yıldızı ve rakip analizi |
-| `ui-records.js` | Rekorlar |
+| `ui-records.js` | Genişletilmiş rekorlar (maç, seri, sezon, rakip) ve Rakip Dosyası diyaloğu |
+| `ui-heat.js` | Karşılaşma ısı haritası (3 görünüm, 2 ölçü) ve PNG posteri |
+| `ui-story.js` | 9:16 animasyonlu Sezon Hikâyesi: oynatıcı, video (MediaRecorder) ve PNG slaytlar |
 | `main.js` | `render()`, olay yönlendirme (`data-a`) ve uygulama başlatma |
 | `sw.js` | Çevrimdışı Service Worker önbelleği (`fc27-lig-v30-6`), kalıcı arma önbelleği ve 3 turnuva arka planı ön-önbelleği |
 | `bg-ucl.jpg` / `bg-uel.jpg` / `bg-uecl.jpg` | Şampiyonlar Ligi, Avrupa Ligi ve Konferans Ligi için optimize edilmiş 9:16 dikey arka plan görselleri |

@@ -1,35 +1,37 @@
-const CACHE = "fc27-lig-v30-10";
+const CACHE = "fc27-lig-v30-11";
 const LOGO_CACHE = "fc27-logos-v1";
 const OPT_ASSETS = [
-  "./bg-ucl.jpg?v=30.10",
-  "./bg-uel.jpg?v=30.10",
-  "./bg-uecl.jpg?v=30.10",
-  "./icon-192.png?v=30.10",
-  "./icon-512.png?v=30.10",
-  "./icon-maskable-512.png?v=30.10",
-  "./apple-touch-icon.png?v=30.10"
+  "./bg-ucl.jpg?v=30.11",
+  "./bg-uel.jpg?v=30.11",
+  "./bg-uecl.jpg?v=30.11",
+  "./icon-192.png?v=30.11",
+  "./icon-512.png?v=30.11",
+  "./icon-maskable-512.png?v=30.11",
+  "./apple-touch-icon.png?v=30.11"
 ];
 const FILES = [
   "./",
   "./index.html",
-  "./style.css?v=30.10",
-  "./data.js?v=30.10",
-  "./storage.js?v=30.10",
-  "./sim.js?v=30.10",
-  "./analytics.js?v=30.10",
-  "./duel.js?v=30.10",
-  "./posters.js?v=30.10",
-  "./coop.js?v=30.10",
-  "./core.js?v=30.10",
-  "./draw.js?v=30.10",
-  "./store.js?v=30.10",
-  "./backup.js?v=30.10",
-  "./ui-setup.js?v=30.10",
-  "./ui-home.js?v=30.10",
-  "./ui-squad.js?v=30.10",
-  "./ui-fx.js?v=30.10",
-  "./ui-records.js?v=30.10",
-  "./main.js?v=30.10",
+  "./style.css?v=30.11",
+  "./data.js?v=30.11",
+  "./storage.js?v=30.11",
+  "./sim.js?v=30.11",
+  "./analytics.js?v=30.11",
+  "./duel.js?v=30.11",
+  "./posters.js?v=30.11",
+  "./coop.js?v=30.11",
+  "./core.js?v=30.11",
+  "./draw.js?v=30.11",
+  "./store.js?v=30.11",
+  "./backup.js?v=30.11",
+  "./ui-setup.js?v=30.11",
+  "./ui-home.js?v=30.11",
+  "./ui-squad.js?v=30.11",
+  "./ui-fx.js?v=30.11",
+  "./ui-records.js?v=30.11",
+  "./ui-heat.js?v=30.11",
+  "./ui-story.js?v=30.11",
+  "./main.js?v=30.11",
   "./manifest.webmanifest"
 ];
 
