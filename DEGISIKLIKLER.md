@@ -2,6 +2,9 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.15 — Koleksiyon (Aşama 4)
+- Geçmiş › Özet’te Menajer Pasaportu, Arma Albümü ve Yıldız Kartları; Kupa Dolabı plaketinde final skoru.
+
 ## v30.14 — Maç Heyecanı (Aşama 3)
 - Maç sonu kartı ve otomatik manşet; İstat › Analiz’de Manşetler ve Şampiyonluk Nabzı; ana ekranda Soyunma Odası.
 

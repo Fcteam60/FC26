@@ -62,6 +62,7 @@ const vzRow=m=>{const r=mres(m),i=ixOf(m.on);return `<div class="vz-row"><b clas
 
 /* Manşet, maç sonu kartı, kupa nabzı, soyunma odası */
 function headline({m,x}){
+  const pick=(...a)=>a[Math.max(0,(x.mt||[]).indexOf(m))%a.length];
   const me=x.my!=null&&T[x.my]?T[x.my].n:"Takımın",d=m.gf-m.ga,r=mres(m),
     hat=Object.entries(m.sc||{}).find(([k,g])=>!isKK(k)&&g>=3),pr=m.pr;
   if(hat)return `${hat[0]} sahneyi çaldı: ${hat[1]} gol!`;
@@ -69,8 +70,8 @@ function headline({m,x}){
   if(m.pf!=null&&m.pa!=null)return r=="w"?`Penaltılarda gülen taraf ${me}`:`Penaltı yıkımı: tur ${m.on} tarafında`;
   if(d>=3)return `${me} gol oldu yağdı: ${mscTxt(m)}`;
   if(d<=-3)return `Ağır gece: ${m.on} fark attı`;
-  if(d==1)return `${me} kıl payı kazandı`;
-  if(r=="w")return `${me} hata yapmadı`;
+  if(d==1)return pick(`${me} kıl payı kazandı`,`Tek gol yetti: ${m.on} geçildi`,`${me} zoru başardı`);
+  if(r=="w")return pick(`${me} hata yapmadı`,`${me} durdurulamıyor`,`${m.on} karşısında net galibiyet`,`Üç puanlık gece: ${me} güldü`);
   if(r=="l")return `${m.on} karşısında kayıp: ${mscTxt(m)}`;
   return `${me} ile ${m.on} yenişemedi`;
 }
@@ -106,3 +107,30 @@ function lockerStrip(s,opp){
     run>=2&&["Seri",run>=best?`${run} galibiyet, rekoru büyütebilirsin`:`${run} galibiyet, rekora ${best-run} maç`]].filter(Boolean);
   return rows.length?`<div class="card pglass vz-lock"><h3>Soyunma Odası</h3>${rows.map(r=>`<div class="vz-row"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join("")}</div>`:"";
 }
+
+/* Pasaport, arma albümü, yıldız kartları */
+function beaten(){const S=new Set();vizList().forEach(({m})=>{const i=ixOf(m.on);if(mres(m)=="w"&&i!=null&&T[i])S.add(i)});return S}
+const vzCn=c=>CN[c]?CN[c][0]:c;
+function passportCard(){
+  const won=new Set([...beaten()].map(i=>T[i].c)),C=[...new Set(T.map(t=>t.c))].sort((a,b)=>won.has(b)-won.has(a)||vzCn(a).localeCompare(vzCn(b),"tr"));
+  return psetCard("shield","sky","Menajer Pasaportu","Galibiyet aldığın ülkeler damgalanır",`${won.size}/${C.length}`,
+    `<div class="vz-ps">${C.map(c=>`<span class="${won.has(c)?"vz-on":""}">${fl(c)}<small>${esc(vzCn(c))}</small></span>`).join("")}</div>`);
+}
+function albumData(){const won=beaten(),mine=new Set(store.seasons.filter(x=>x.my!=null&&(x.mt||[]).length).map(x=>x.my));return{won,mine}}
+/* Armalar yalnız albüm açılınca çizilir (108 görsel boşuna yüklenmesin) */
+function albumFill(d){const box=d.querySelector("div");if(!d.open||box.childElementCount)return;const{won,mine}=albumData();
+  box.innerHTML=T.map((t,i)=>`<span class="${mine.has(i)?"mine":won.has(i)?"won":""}" title="${esc(t.n)}">${badge(i,34)}</span>`).join("")}
+function albumCard(){
+  const{won,mine}=albumData(),got=T.filter((t,i)=>won.has(i)||mine.has(i)).length;
+  return psetCard("trophy","emr","Arma Albümü","Altın: yönettin · Renkli: yendin",`${got}/${T.length}`,
+    `<details class="vz-al" ontoggle="albumFill(this)"><summary>Albümü aç</summary><div></div></details>`);
+}
+function starsCard(){
+  const P=new Map();
+  store.seasons.forEach(x=>(x.pl||[]).forEach(p=>{const k=p.n+"|"+x.my,q=P.get(k)||{n:p.n,my:x.my,g:0,a:0,mom:0};q.g+=p.g||0;q.a+=p.a||0;q.mom+=p.mom||0;P.set(k,q)}));
+  const sc=p=>p.g+p.a+p.mom,L=[...P.values()].filter(p=>sc(p)>0&&p.my!=null&&T[p.my]).sort((a,b)=>sc(b)-sc(a)).slice(0,6);
+  if(!L.length)return "";
+  return psetCard("spark","gold","Yıldız Kartların","Gol + asist + maçın adamı: 6’da gümüş, 15’te altın",null,
+    `<div class="vz-st">${L.map(p=>`<div class="${sc(p)>=15?"g":sc(p)>=6?"s":"b"}"><em>${sc(p)}</em>${badge(p.my,30)}<b>${esc(p.n)}</b><small>${p.g}G · ${p.a}A · ${p.mom}★</small></div>`).join("")}</div>`);
+}
+const finalLine=x=>{const f=(x.mt||[]).filter(m=>m.rd=="Final").pop();return f?`<em>Final: ${esc(mscTxt(f))} · ${esc(f.on)}</em>`:""};

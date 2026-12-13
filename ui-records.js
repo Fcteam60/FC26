@@ -53,7 +53,7 @@ function recCard(){
     add("En Çok Gol Atılan Maç","shot","sky",mg)+
     add("En Çok Attığın Gol","fin","emr",ms)+
     (my.m.ga>0?add("En Çok Yediğin Gol","ctrl","wr",my):"");
-  const tiles=P.filter((p,i)=>P.findIndex(q=>q[3].m===p[3].m)===i).map(p=>recMatchTile(P.filter(q=>q[3].m===p[3].m).map(q=>q[0]).join(" · "),p[1],p[2],p[3])).join("");
+  const tiles=P.filter((p,i)=>P.findIndex(q=>q[3].m===p[3].m)===i).map(p=>recMatchTile(P.filter(q=>q[3].m===p[3].m).map(q=>q[0]).reverse().join(" · "),p[1],p[2],p[3])).join("");
   const kpis=`<div class="rec-kpi">`+
     `<div class="rkpi emr${wsr.n?"":" z"}"><b>${wsr.n}</b><span>Galibiyet Serisi</span></div>`+
     `<div class="rkpi sky${usr.n?"":" z"}"><b>${usr.n}</b><span>Yenilmezlik</span></div>`+
