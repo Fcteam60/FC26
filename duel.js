@@ -270,7 +270,7 @@ function duelClubAnalytics(me,opp,mode){
   };
 
   const tierDefs=[
-    {k:"elit",title:"Elit Devler",sub:"83+ GEN",tone:"gold",fn:s=>s.g>=83},
+    {k:"elit",title:"Elit Devler",sub:"83+ GEN",tone:"sky",fn:s=>s.g>=83},
     {k:"strong",title:"Güçlü Kadrolar",sub:"79–82 GEN",tone:"emr",fn:s=>s.g>=79&&s.g<=82},
     {k:"mid",title:"Orta & Sürpriz",sub:"78 ve altı",tone:"sky",fn:s=>s.g>0&&s.g<=78}
   ];

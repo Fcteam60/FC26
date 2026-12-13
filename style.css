@@ -7495,3 +7495,120 @@ button.rec-tile:active{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){.pshelf.vzp.solo .plq::after{animation:none}}
 .vz-goal.ok{border-color:#2bc48a}.vz-end.fin .vz-card{border:2px solid #f0c24b;background:linear-gradient(170deg,#2c230d,#0f0d08)}
 .pshelf.vzp.solo .cup-cr{transform:scale(1.5);right:-4px;bottom:0}
+
+
+/* ==========================================================================
+   v30.17: Renk sözleşmesi, sekme tepesi (hero), filtre bağlama, Koleksiyon
+   Yeşil = galibiyet · Kırmızı = mağlubiyet · Gri = beraberlik · Altın = yalnızca kupa/ödül
+   ========================================================================== */
+:root{--c-win:#0d9464;--c-loss:#d64545;--c-draw:#8a929c;--c-gold:var(--gold,#c8961e)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-win:#2fd6a1;--c-loss:#f2706a;--c-draw:#9aa4b0;--c-gold:var(--gold,#f0c24b)}}
+:root[data-theme="dark"]{--c-win:#2fd6a1;--c-loss:#f2706a;--c-draw:#9aa4b0;--c-gold:var(--gold,#f0c24b)}
+
+/* Sekme tepesi: tek büyük sayı veya not */
+.card.pglass.vz-hero{display:flex;align-items:center;gap:14px;margin-top:0;margin-bottom:0;padding:14px 16px}
+.vz-hv{font:800 46px/1 var(--num);letter-spacing:-.01em;min-width:64px;text-align:center;font-variant-numeric:tabular-nums;color:var(--tx)}
+.vz-ht{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vz-ht b{font:700 16px/1.2 var(--num);color:var(--tx)}
+.vz-ht small{font-size:12px;line-height:1.35;color:var(--mut)}
+.vz-hero.gold .vz-hv{color:var(--c-gold)}
+.vz-hero.win .vz-hv{color:var(--c-win)}
+.vz-hero.loss .vz-hv{color:var(--c-loss)}
+.vz-hero+.card.pglass,.vz-hero+.pfold{margin-top:10px}
+
+/* Filtre, filtrelediği kartın üst kenarına opak zeminle bağlanır */
+.hmod-grp{margin-top:10px}
+.hmod-grp>.stabs.hmod-bar{
+  margin:0;padding:4px 4px 5px;border-radius:14px 14px 0 0;
+  background:color-mix(in srgb,var(--tx) 7%,var(--bg2));
+  border:1px solid var(--gbd);border-bottom-color:transparent;
+  position:relative;z-index:1;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.hmod-grp>.stabs.hmod-bar+.card,
+.hmod-grp>.stabs.hmod-bar+.card.pglass{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+
+/* 8 sekmeli Geçmiş çubuğu (masaüstü ızgara) */
+@media(min-width:520px){.ptabs.htabs6.htabs7{grid-template-columns:repeat(8,1fr)}}
+
+/* --- v30.17: yeni istatistik kartları --- */
+:root{--c-info:#2b86d0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-info:#5eb6f0}}
+:root[data-theme="dark"]{--c-info:#5eb6f0}
+.vz-cap{margin-top:8px;font-size:12px;line-height:1.35;color:var(--mut);text-align:center;min-height:16px}
+
+/* Kariyer Karnesi: yatay çubuklar */
+.vz-kr{padding:7px 0 9px;border-bottom:1px solid var(--gbd)}
+.vz-kr:last-of-type{border-bottom:0}
+.vz-krh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.vz-krh b{font:700 15px var(--num);color:var(--tx)}
+.vz-krh span{font:700 13px var(--num);color:var(--tx);text-align:right}
+.vz-krh i{font-style:normal;font-weight:500;font-family:system-ui,sans-serif;font-size:11px;color:var(--mut);margin-left:4px}
+.vz-krb{position:relative;height:10px;margin:6px 0 4px;border-radius:99px;background:color-mix(in srgb,var(--tx) 8%,transparent);overflow:hidden}
+.vz-krb::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:color-mix(in srgb,var(--tx) 38%,transparent)}
+.vz-krb i{display:block;height:100%;border-radius:99px;background:var(--c-info)}
+.vz-kr small{font-size:12px;color:var(--mut)}
+
+/* Hücum–Savunma Haritası */
+.vz-adm svg,.vz-opm svg{display:block;max-width:100%}
+.vz-zone{fill:color-mix(in srgb,var(--c-gold) 16%,transparent);stroke:var(--c-gold);stroke-width:1.4;stroke-dasharray:4 3}
+.vz-zl{fill:var(--c-gold)}
+.vz-dot{cursor:pointer;outline:none}
+.vz-dot circle{fill:var(--c-info);fill-opacity:.82;stroke:var(--bg2);stroke-width:1.5}
+.vz-dot text{fill:var(--mut)}
+.vz-dot.ch circle{fill:var(--c-gold);fill-opacity:1}
+.vz-dot.ch text{fill:var(--c-gold);font-weight:700}
+.vz-dot.now circle{stroke:var(--tx);stroke-width:2}
+.vz-dot:focus-visible circle{stroke:var(--tx);stroke-width:2.5}
+
+/* Rakip Gücü Dağılımı */
+.vz-zero{stroke:color-mix(in srgb,var(--tx) 40%,transparent)!important}
+.vz-bad{fill:color-mix(in srgb,var(--c-loss) 14%,transparent)}
+.vz-pd{cursor:pointer;stroke:var(--bg2);stroke-width:1.2;outline:none}
+.vz-pd.w{fill:var(--c-win)}.vz-pd.l{fill:var(--c-loss)}.vz-pd.d{fill:var(--c-draw)}
+.vz-pd:focus-visible{stroke:var(--tx);stroke-width:2.5}
+.vz-lg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:6px;font-size:11.5px;color:var(--mut)}
+.vz-lg span{display:inline-flex;align-items:center;gap:5px}
+.vz-lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.vz-lg i.w{background:var(--c-win)}.vz-lg i.d{background:var(--c-draw)}.vz-lg i.l{background:var(--c-loss)}
+.vz-lg i.z{border-radius:3px;background:color-mix(in srgb,var(--c-loss) 30%,transparent);border:1px solid var(--c-loss)}
+
+/* Gol Yükü: tek renkli şerit */
+.vz-gl{display:flex;gap:2px;height:22px;border-radius:8px;overflow:hidden;margin:2px 0 10px}
+.vz-gl i{display:block;background:var(--c-info);min-width:3px}
+.vz-glr{display:flex;align-items:center;gap:9px;width:100%;margin:0;padding:6px 2px;border:0;border-bottom:1px solid var(--gbd);background:transparent;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.vz-glr i{flex:0 0 11px;height:11px;border-radius:3px;background:var(--c-info)}
+.vz-glr b{flex:1;min-width:0;font:700 14px var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vz-glr span{font-size:12.5px;color:var(--mut)}
+.vz-glr em{font:700 13px var(--num);font-style:normal;min-width:38px;text-align:right}
+.vz-glw.warn{border-left:3px solid var(--c-info);padding-left:9px}
+
+/* --- v30.17 · Renk sözleşmesi uygulaması: tek kaynaktan galibiyet/mağlubiyet/beraberlik --- */
+:root{--ok:var(--c-win);--wr:var(--c-loss)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ok:var(--c-win);--wr:var(--c-loss)}}
+:root[data-theme="dark"]{--ok:var(--c-win);--wr:var(--c-loss)}
+.msb .w,.mbr .w,.mfc i.w,.vz-r.w{background:var(--c-win)}
+.msb .d,.mbr .d,.mfc i.d,.vz-r{background:var(--c-draw)}
+.msb .l,.mbr .l,.mfc i.l,.vz-r.l{background:var(--c-loss)}
+.vz-r.w{background:var(--c-win)}
+.vz-b::after{background:var(--c-win)}.vz-b.l::after{background:var(--c-loss)}.vz-b.d::after{background:var(--c-draw)}
+.vz-end.w .vz-card{border-color:var(--c-win)}.vz-end.l .vz-card{border-color:var(--c-loss)}
+.vz-ps span.vz-on{border-color:var(--c-win)}
+.vz-al span.mine{border-color:var(--c-info)}
+/* Eksik ton sınıfları */
+.pk2.dgr{--kc:var(--c-loss)}.pk2.mut{--kc:var(--mut)}
+.pfold.mut{--fc:var(--mut)}.card.pset.mut{--fc:var(--mut)}
+.xfpill.mut{color:var(--mut)}
+
+/* Veri bekleyen kartlar: tek ince satır */
+.vz-thins{margin-top:14px;border:1px dashed var(--gbd);border-radius:12px;overflow:hidden}
+.vz-thin{display:flex;align-items:center;gap:8px;min-height:34px;padding:5px 11px;font-size:12.5px;color:var(--mut)}
+.vz-thin+.vz-thin{border-top:1px dashed var(--gbd)}
+.vz-thin .aci{width:18px;height:18px;flex:0 0 18px;opacity:.7}
+.vz-thin .aci svg{width:100%;height:100%}
+.vz-thin b{font-weight:700;color:var(--tx);white-space:nowrap}
+.vz-thin small{flex:1;min-width:0;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+
+/* v30.17: ön not (az maçlı sezon) */
+.vz-hero.prelim .vz-hv{color:var(--mut);opacity:.85}
+.vz-hero.prelim{border-style:dashed}

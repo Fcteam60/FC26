@@ -25,7 +25,7 @@ function setupBlueprint(s){
   const kpis=`<div class="pset-kpi">`+
     `<div class="pk2 emr"><b>${c.N}</b><span>Takım</span></div>`+
     `<div class="pk2 sky"><b>${kpi2[0]}</b><span>${kpi2[1]}</span></div>`+
-    `<div class="pk2 gold"><b>${mi.tot}</b><span>Toplam Maç</span></div>`+
+    `<div class="pk2 sky"><b>${mi.tot}</b><span>Toplam Maç</span></div>`+
     `</div>`;
   let specs=[];
   if(ucl){
@@ -118,7 +118,7 @@ function setupView(s){
       `<div class="su-cthd"><span class="pset-lbl" style="margin:0">Ülkeler <small style="text-transform:none;font-weight:400">(dokunarak çıkar / ekle)</small></span>${r.xc.length?`<button class="sf-clr" data-a="xcall">Hepsini seç</button>`:""}</div>`+
       `<div class="su-cgrid">${cs.map(k=>`<button class="su-cchip${!r.xc.includes(k)?" on":""}" data-a="xc" data-v="${k}">${fl(k)}<span>${CN[k][0]}</span><em>${cc[k]}</em></button>`).join("")}</div>`+
     `</div></details>`})()+
-    (()=>{const limCnt=[r.gmin>0,r.gmax<99,r.amin>0,r.mmin>0,r.dmin>0,r.cap>0,r.gcap!==DEFR.gcap].filter(Boolean).length;return `<details class="xfold su-limfold"${limCnt?" open":""}><summary><span class="ui-lbl">${uiIco("sliders")}<span>Güç ve Ülke Sınırları</span></span><span class="xfpill ${limCnt?"gold":"mut"}">${limCnt?limCnt+" sınır aktif":"Varsayılan"}</span></summary><div class="su-fgrid" style="margin-top:10px">`+
+    (()=>{const limCnt=[r.gmin>0,r.gmax<99,r.amin>0,r.mmin>0,r.dmin>0,r.cap>0,r.gcap!==DEFR.gcap].filter(Boolean).length;return `<details class="xfold su-limfold"${limCnt?" open":""}><summary><span class="ui-lbl">${uiIco("sliders")}<span>Güç ve Ülke Sınırları</span></span><span class="xfpill ${limCnt?"sky":"mut"}">${limCnt?limCnt+" sınır aktif":"Varsayılan"}</span></summary><div class="su-fgrid" style="margin-top:10px">`+
       `<div class="su-fld"><label>Genel En Az</label>${sel("rs","gmin",gmn,r.gmin)}</div>`+
       `<div class="su-fld"><label>Genel En Çok</label>${sel("rs","gmax",gmx,r.gmax)}</div>`+
       `<div class="su-fld"><label>Hücum</label>${sel("rs","amin",sc,r.amin)}</div>`+
@@ -131,7 +131,7 @@ function setupView(s){
       `<div class="su-mrow"><span>Katılımcı Seçimi</span><div class="stabs seg2">${segBtn("rl","pick","top","En Güçlü",r.pick=="top")}${segBtn("rl","pick","rnd","Rastgele",r.pick=="rnd")}</div></div>`+
       `<div class="su-mrow"><span>Kura Yöntemi</span><div class="stabs seg2">${segBtn("rl","dm","pot","Torbalı",r.dm=="pot")}${segBtn("rl","dm","rnd","Rastgele",r.dm=="rnd")}</div></div>`+
     `</div>`;
-  const card2=`<div class="pfold ${isDefRl?"sky":"gold"}${st.adv?" open":""}"><button class="acbtn${st.adv?" open":""}" data-a="adv" aria-expanded="${!!st.adv}"><span class="aci">${UICO.sliders}</span><span class="act"><b>Gelişmiş Kurallar</b><small>${isDefRl?"Varsayılan havuz ve torbalı kura":"Özel güç, bölge veya ülke kuralları aktif"}</small></span><span class="acr"><span class="xfpill ${isDefRl?"sky":"gold"}">${isDefRl?"Varsayılan":"Özel"}</span><span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${st.adv?`<div class="acbody">${advBody}</div>`:""}</div>`;
+  const card2=`<div class="pfold ${isDefRl?"mut":"sky"}${st.adv?" open":""}"><button class="acbtn${st.adv?" open":""}" data-a="adv" aria-expanded="${!!st.adv}"><span class="aci">${UICO.sliders}</span><span class="act"><b>Gelişmiş Kurallar</b><small>${isDefRl?"Varsayılan havuz ve torbalı kura":"Özel güç, bölge veya ülke kuralları aktif"}</small></span><span class="acr"><span class="xfpill ${isDefRl?"mut":"sky"}">${isDefRl?"Varsayılan":"Özel"}</span><span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${st.adv?`<div class="acbody">${advBody}</div>`:""}</div>`;
 
   // 3) Özet & Takım Havuzu Onay Kartı
   const poolPct=Math.min(100,Math.round((A/Math.max(1,c.N))*100));
@@ -180,8 +180,8 @@ function simBarHtml(s){
     btnHtml=`<span class="gd" style="font-size:13px;flex:1">✓ ${ucl?"Lig Aşaması (8/8)":(lg?"Lig":"Grup")+" haftaları ("+totW+"/"+totW+")"} tamamlandı · ${ucl?"Play-Off & Son 16 hazır":"Eleme ağacı hazır"}</span>`;
   }
   const needMe=!(out&&out.done)&&!allGrpDone&&!canSim;
-  return `<div class="card pglass pset ${needMe?"gold":"emr"} simbar${needMe?" needme":""}" style="margin:0 0 10px">`+
-    `<div class="pset-h"><span class="aci">${UICO.bolt}</span><div class="pset-t"><b>Turnuva Simülasyon Merkezi</b><small>${esc(modeDesc)}</small></div>${hasGrp?`<span class="xfpill ${needMe?"gold":"emr"}">${sim.w}/${totW} Hafta</span>`:""}</div>`+
+  return `<div class="card pglass pset ${needMe?"sky":"emr"} simbar${needMe?" needme":""}" style="margin:0 0 10px">`+
+    `<div class="pset-h"><span class="aci">${UICO.bolt}</span><div class="pset-t"><b>Turnuva Simülasyon Merkezi</b><small>${esc(modeDesc)}</small></div>${hasGrp?`<span class="xfpill ${needMe?"sky":"emr"}">${sim.w}/${totW} Hafta</span>`:""}</div>`+
     `<div class="stabs seg3" style="margin:0 0 10px" role="radiogroup" aria-label="Simülasyon modu">${SIM_MODES.map(([k,l])=>`<button class="chip ${sim.m===k?"on":""}" data-a="simm" data-v="${k}">${l}</button>`).join("")}</div>`+
     `<div class="bar" style="margin:0;align-items:center">${btnHtml}${hasGrp&&sim.w>0&&(!out||!s.res)?`<button class="btn pset-sec" data-a="simu" title="Son haftayı geri al">↩ Geri Al</button>`:""}</div>`+
   `</div>`;
@@ -250,7 +250,7 @@ function uclDrawView(s){
   let mySchedHtml="";
   if(drawn.length){
     const byWk=drawn.slice().sort((a,b)=>a[3]-b[3]);
-    mySchedHtml=psetCard("cal","gold",`${esc(T[s.my].n)} · 8 Maçlık Fikstür`,"4 İç Saha · 4 Deplasman",`${drawn.length}/8 rakip`,
+    mySchedHtml=psetCard("cal","sky",`${esc(T[s.my].n)} · 8 Maçlık Fikstür`,"4 İç Saha · 4 Deplasman",`${drawn.length}/8 rakip`,
       `<div class="ucl-fx">${byWk.map(([ti,pt,hm,wk])=>`<button class="ucl-fxr" data-a="tinfo" data-i="${ti}"><span class="ucl-wk">H${wk}</span>${badge(ti,22)}<span class="n">${esc(T[ti].n)}</span><span class="ucl-pt">T${pt+1}</span><span class="ucl-ha ${hm?"h":"a"}">${hm?"EV":"DEP"}</span>${rb(RT(s,ti).g)}</button>`).join("")}</div>`
     );
   }
@@ -346,7 +346,7 @@ function teamView(s){
   }
   if(!(s.G||s.res||(s.mt||[]).length))return h;
   if(s.my==null){
-    return h+`<div id="fincard">${psetCard("trophy","gold","Sezonu Bitir",esc(s.name),null,`<div class="note" style="margin:0">Önce bir takım seç.</div>`)}</div>`;
+    return h+`<div id="fincard">${psetCard("trophy","sky","Sezonu Bitir",esc(s.name),null,`<div class="note" style="margin:0">Önce bir takım seç.</div>`)}</div>`;
   }
   const ro=resRanks(s.cfg),lg=isLg(s.cfg);if(s.res&&!ro.includes(s.res.st)){ro.push(s.res.st);ro.sort((a,b)=>a-b)}
   const c=s.res?s.res.st:(lg?7:ro[0]),isChamp=s.res&&s.res.st==7,hasPtsAuto=!(s.res&&s.res.pts!=null)&&grpPts(s)!=="";
@@ -503,14 +503,14 @@ function statView(s){
   if(sub=="m"){
     body=matchLog(s)+etPkCard(ms);
   }else if(sub=="a"){
-    const xgH=xgSummaryCard(ms);
-    body=pulseCard(s)+newsCard(s)+nickCard(s)+tacticalDnaCard(s)+
-      (xgH||`<div class="card pglass"><h3>xG, xPts & Verimlilik</h3>${emp("Maç kaydederken «Gelişmiş İstatistik Ekle» alanını doldurduğunda detaylı xG ve verimlilik analizi burada oluşur.")}</div>`)+
-      winLossSplitCard(ms)+xgScatterCard(ms.map(m=>({m,x:s})),"cur",s)+oppTierCard(ms.map(m=>({m,x:s})))+marginCard(ms)+posDistCard([s]);
+    const xgH=xgSummaryCard(ms),dnaOk=!!calcTacticalDNA(s,false),hint="«Gelişmiş İstatistik Ekle» ile oluşur";
+    body=pulseCard(s)+newsCard(s)+nickCard(s)+(dnaOk?tacticalDnaCard(s):"")+(xgH||"")+
+      winLossSplitCard(ms)+xgScatterCard(ms.map(m=>({m,x:s})),"cur",s)+oppPowerCard(ms.map(m=>({m,x:s})))+oppTierCard(ms.map(m=>({m,x:s})))+marginCard(ms)+goalLoadCard([s])+posDistCard([s])+
+      thinGroup([!dnaOk&&thinRow("dna","Menajer Kimliği",hint),!xgH&&thinRow("chart","xG, xPts & Verimlilik",hint)]);
   }else{
     body=awardsCard(s)||cd("Sezon ödülleri",emp("Maçlarda gol, asist veya maçın adamı (MOTM) kaydedildikçe MVP, Altın Ayakkabı ve diğer sezon ödülleri burada belirir."));
   }
-  return nav+body}
+  return nav+statHero(sub,s)+body}
 
 const cupSvg=(on,kind,uid)=>{
   if(!on){
@@ -545,12 +545,35 @@ function vitrinCard(){
   const moreBtn=ch.length>3?`<div class="bar" style="margin:10px 0 0"><button class="btn pset-sec" data-a="vitall" style="width:100%">${st.vitall?"Sadece son 3 kupayı göster":"Tüm kupaları göster ("+ch.length+" kupa)"}</button></div>`:"";
   return psetCard("trophy","gold","Kupa Dolabı","Kariyer şampiyonluk vitrini",`${ch.length} kupa`,rows+moreBtn+(ch.length?"":`<div class="note" style="margin:8px 0 0">İlk şampiyonlukta kupa buraya dizilir.</div>`))}
 function histView(){
-  const ss=store.seasons.slice().reverse(),hmod=st.hmod||"all";
+  const ss=store.seasons.slice().reverse(),hmod=st.hmod||"all",ht=(st.ht&&st.ht!="b")?st.ht:"o";
   const filtS=ss.filter(x=>hmod=="all"||(hmod=="lg"?isLg(x.cfg):!isLg(x.cfg)));
   const fin=filtS.filter(x=>x.res),n=fin.length;
   const cnt=SN.map((_,i)=>fin.filter(x=>x.res.st==i).length),mx=Math.max(1,...cnt);
   const gp=fin.filter(x=>!isLg(x.cfg)&&x.res.st==0&&x.res.pts!=null).map(x=>x.res.pts);
   const lgp=fin.filter(x=>isLg(x.cfg)&&x.res.pts!=null).map(x=>x.res.pts);
+  const isL=hmod=="lg",isC=hmod=="cup";
+  /* Özet kartları yalnızca Özet sekmesinde hesaplanır */
+  const ovCards=()=>{
+  const a1Sub=isL?"Puan usulü lig özeti":isC?"Eleme usulü kupa özeti":"Tüm turnuvalar özeti";
+  const a1k3=isL?cnt[5]+cnt[6]+cnt[7]:cnt[6]+cnt[7],a1l3=isL?"İlk 3 (Podyum)":"Final",a1k4=isL?cnt[6]:cnt[5]+cnt[6]+cnt[7],a1l4=isL?"İkincilik":"Yarı Final+";
+  const A1=psetCard("bolt","sky",isL?"Lig Toplu İstatistik":isC?"Kupa Toplu İstatistik":"Toplu İstatistik",a1Sub,`${n}/${filtS.length} biten`,
+    `<div class="pset-kpi" style="margin-bottom:0">`+
+      `<div class="pk2 gold${cnt[7]?"":" z"}"><b>${cnt[7]}</b><span>Şampiyonluk</span></div>`+
+      `<div class="pk2 emr${a1k3?"":" z"}"><b>${a1k3}</b><span>${a1l3}</span></div>`+
+      `<div class="pk2 sky${a1k4?"":" z"}"><b>${a1k4}</b><span>${a1l4}</span></div>`+
+    `</div>`
+  );
+  const distKeys=isL?[0,4,5,6,7]:SN.map((_,i)=>i).filter(i=>i==0||i>=2||cnt[i]>0);
+  const A2=distKeys.some(i=>cnt[i]>0)?psetCard("radar","emr",isL?"Lig Sıralama Dağılımı":"Sonuç Dağılımı","Sezonların bitiş noktaları",`${n} sezon`,
+    `<div class="pdist">${distKeys.map(i=>{const v=cnt[i],pc=v?Math.max(8,Math.round(v/mx*100)):0,cls=i==7?"gold":i>=5?"sky":"mut";return `<div class="pdist-r ${cls}${v?"":" z"}"><div class="pdist-t"><span>${esc((isL?(SNL[i]||SN[i]):SN[i]).trim())}</span><b>${v}</b></div><div class="pdist-b"><i style="width:${pc}%"></i></div></div>`}).join("")}</div>`
+  ):"";
+  const A3=(!isL&&gp.length?psetCard("spark","org","Grupta Elenme Puanları","Gruptan çıkılamayan sezonlar",`${gp.length} sezon`,
+    `<div class="pset-kpi" style="margin:0"><div class="pk2 org"><b>${fx(gp.reduce((a,b)=>a+b,0)/gp.length)}</b><span>Ortalama</span></div><div class="pk2 sky"><b>${Math.min(...gp)}</b><span>En Düşük</span></div><div class="pk2 sky"><b>${Math.max(...gp)}</b><span>En Yüksek</span></div></div>`):"")+
+           ((isL||hmod=="all")&&lgp.length?psetCard("spark","sky","Lig Puan İstatistikleri","Tamamlanan lig sezonları",`${lgp.length} sezon`,
+    `<div class="pset-kpi" style="margin:0"><div class="pk2 emr"><b>${fx(lgp.reduce((a,b)=>a+b,0)/lgp.length)}</b><span>Ortalama</span></div><div class="pk2 sky"><b>${Math.min(...lgp)}</b><span>En Düşük</span></div><div class="pk2 sky"><b>${Math.max(...lgp)}</b><span>En Yüksek</span></div></div>`):"");
+  return A1+A2+A3};
+  /* Kariyer Yıldızları ve Oynanan Takımlar yalnızca Rekorlar sekmesinde hesaplanır */
+  const hofCards=()=>{
   const P=nob();ss.forEach(x=>x.pl.forEach(p=>{const k=nz(p.n),o=P[k]=P[k]||{n:p.n,g:0,a:0,m:0,mom:0,ga:0};o.g+=p.g||0;o.a+=p.a||0;o.m+=p.m||0;o.mom+=p.mom||0;o.ga=(o.g||0)+(o.a||0)}));
   const pl=Object.values(P);
   const hofRow=(nm,sub,val,i)=>{const isP=!nm.includes("&");const inner=`${i<3?`<span class="mdl m${i+1}">${i+1}</span>`:`<span class="hof-rk">${i+1}</span>`}<span class="hof-nm"><b>${esc(nm)}</b>${sub?`<small>${sub}</small>`:""}</span><span class="hof-v">${val}</span>`;return isP?`<button class="hof-r tap${i===0?" r1":""}" data-a="pinfo" data-n="${esc(nm)}" aria-label="${esc(nm)} profilini aç">${inner}</button>`:`<div class="hof-r${i===0?" r1":""}">${inner}</div>`};
@@ -569,24 +592,6 @@ function histView(){
   const topGAPM=gapmList.slice(0,5).map((p,i)=>hofRow(p.n,`${p.ga} katkı / ${p.m}M`,fx(p.ga/p.m),i)).join("")||`<div class="note" style="margin:4px 0">En az 2 maç oynayan oyuncu yok.</div>`;
   const topGpm=gpmList.slice(0,5).map((p,i)=>hofRow(p.n,`${p.g}G / ${p.m}M`,fx(p.g/p.m),i)).join("")||`<div class="note" style="margin:4px 0">En az 3 maç oynayan golcü yok.</div>`;
   const TM=nob();ss.filter(x=>x.res).forEach(x=>{if(x.my==null)return;const o=TM[x.my]=TM[x.my]||{i:x.my,n:T[x.my].n,k:0,b:-1,lg:isLg(x.cfg)};o.k++;if(x.res.st>=o.b){o.b=x.res.st;o.lg=isLg(x.cfg)}});
-  const isL=hmod=="lg",isC=hmod=="cup";
-  const a1Sub=isL?"Puan usulü lig özeti":isC?"Eleme usulü kupa özeti":"Tüm turnuvalar özeti";
-  const a1k3=isL?cnt[5]+cnt[6]+cnt[7]:cnt[6]+cnt[7],a1l3=isL?"İlk 3 (Podyum)":"Final",a1k4=isL?cnt[6]:cnt[5]+cnt[6]+cnt[7],a1l4=isL?"İkincilik":"Yarı Final+";
-  const A1=psetCard("bolt","sky",isL?"Lig Toplu İstatistik":isC?"Kupa Toplu İstatistik":"Toplu İstatistik",a1Sub,`${n}/${filtS.length} biten`,
-    `<div class="pset-kpi" style="margin-bottom:0">`+
-      `<div class="pk2 gold${cnt[7]?"":" z"}"><b>${cnt[7]}</b><span>Şampiyonluk</span></div>`+
-      `<div class="pk2 emr${a1k3?"":" z"}"><b>${a1k3}</b><span>${a1l3}</span></div>`+
-      `<div class="pk2 sky${a1k4?"":" z"}"><b>${a1k4}</b><span>${a1l4}</span></div>`+
-    `</div>`
-  );
-  const distKeys=isL?[0,4,5,6,7]:SN.map((_,i)=>i).filter(i=>i==0||i>=2||cnt[i]>0);
-  const A2=distKeys.some(i=>cnt[i]>0)?psetCard("radar","emr",isL?"Lig Sıralama Dağılımı":"Sonuç Dağılımı","Sezonların bitiş noktaları",`${n} sezon`,
-    `<div class="pdist">${distKeys.map(i=>{const v=cnt[i],pc=v?Math.max(8,Math.round(v/mx*100)):0,cls=i==7?"gold":i>=5?"emr":i>=3?"sky":"mut";return `<div class="pdist-r ${cls}${v?"":" z"}"><div class="pdist-t"><span>${esc((isL?(SNL[i]||SN[i]):SN[i]).trim())}</span><b>${v}</b></div><div class="pdist-b"><i style="width:${pc}%"></i></div></div>`}).join("")}</div>`
-  ):"";
-  const A3=(!isL&&gp.length?psetCard("spark","org","Grupta Elenme Puanları","Gruptan çıkılamayan sezonlar",`${gp.length} sezon`,
-    `<div class="pset-kpi" style="margin:0"><div class="pk2 org"><b>${fx(gp.reduce((a,b)=>a+b,0)/gp.length)}</b><span>Ortalama</span></div><div class="pk2 sky"><b>${Math.min(...gp)}</b><span>En Düşük</span></div><div class="pk2 gold"><b>${Math.max(...gp)}</b><span>En Yüksek</span></div></div>`):"")+
-           ((isL||hmod=="all")&&lgp.length?psetCard("spark","sky","Lig Puan İstatistikleri","Tamamlanan lig sezonları",`${lgp.length} sezon`,
-    `<div class="pset-kpi" style="margin:0"><div class="pk2 emr"><b>${fx(lgp.reduce((a,b)=>a+b,0)/lgp.length)}</b><span>Ortalama</span></div><div class="pk2 sky"><b>${Math.min(...lgp)}</b><span>En Düşük</span></div><div class="pk2 gold"><b>${Math.max(...lgp)}</b><span>En Yüksek</span></div></div>`):"");
   const totG=sum(pl,"g"),totA=sum(pl,"a"),totM=sum(pl,"mom");
   const hofBlk=(ttl,sub,ic,body)=>`<div class="hof-sec"><div class="hof-sh"><span class="xshi">${XGI[ic]||XGI.pts}</span><div><b>${ttl}</b>${sub?`<small>${sub}</small>`:""}</div></div>${body}</div>`;
   const A4=`<div class="card pglass phof"><h3>Kariyer Yıldızları<small>tüm sezonlar</small></h3>`+
@@ -602,6 +607,8 @@ function histView(){
     `</div>`;
   const tmList=Object.values(TM).sort((a,b)=>b.k-a.k);
   const A5=`<div class="card pglass ptms"><h3>Oynanan takımlar<small>${tmList.length} kulüp</small></h3>`+(tmList.length?tmList.map(o=>`<button class="row tb ptms-r" data-a="tinfo" data-i="${o.i}">${badge(o.i,26)}<span class="n"><b>${esc(o.n)}</b><small class="pm">${o.lg?(SNL[o.b]||SN[o.b]):SN[o.b]}</small></span><span class="xfpill">${o.k} sezon</span></button>`).join(""):`<div class="note">Henüz tamamlanan sezon yok.</div>`)+`</div>`;
+  return [A4,A5]};
+  const [A4,A5]=ht=="r"?hofCards():["",""];
   const A6c=x=>{
     const tm2=x.my!=null&&T[x.my]?T[x.my]:null,cb=tm2?bspec(x.my):null,isCur=x.id==store.cur,ch=x.res&&x.res.st==7,lg=isLg(x.cfg);
     const g=x.ts||{},mCnt=(g.w||0)+(g.d||0)+(g.l||0),pG=sum(x.pl,"g"),pA=sum(x.pl,"a");
@@ -616,7 +623,7 @@ function histView(){
       `<div class="sc-hd">`+
         `<div class="sc-bdg">${tm2?badge(x.my,40):`<span class="sbph" style="width:40px;height:44px">${uiIco("ball")}</span>`}</div>`+
         `<div class="sc-m"><div class="sc-nm"><b>${esc(x.name)}</b>${isCur?`<span class="sc-cur">Aktif</span>`:""}</div><div class="sc-tm">${tm2?`${fl(tm2.c)} <span>${esc(tm2.n)}</span>`:"<span>Takım seçilmedi</span>"}</div></div>`+
-        `<div class="sc-r"><span class="xfpill ${lg?"sky":"gold"}">${lg?"Lig":"Kupa"}</span><small>${esc(x.date||"")}</small></div>`+
+        `<div class="sc-r"><span class="xfpill ${lg?"sky":"mut"}">${lg?"Lig":"Kupa"}</span><small>${esc(x.date||"")}</small></div>`+
       `</div>`+
       `<div class="sc-mid"><span class="sc-st ${stCls}">${x.res?esc(rlb(x.res,x.cfg,x.grk)):"Devam ediyor"}</span><span class="sc-fmt">${esc(fmt(x.cfg))}</span></div>`+
       (pathSvg(x)?`<div class="sc-path">${pathSvg(x)}</div>`:"")+
@@ -631,15 +638,13 @@ function histView(){
       `</div>`+
     `</div>`;
   };
-  const A=achList(),achDone=A.filter(a=>a.done).length,achOp=!!(st.hm&&st.hm.ach);
-  const achFold=`<div class="pfold gold${achOp?" open":""}"><button class="acbtn${achOp?" open":""}" data-a="hm" data-k="ach" aria-expanded="${achOp}"><span class="aci">${UICO.trophy}</span><span class="act"><b>Rozetler</b><small>Kariyer başarımları</small></span><span class="acr"><span class="xfpill">${achDone}/${A.length}</span><span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${achOp?`<div class="acbody">${achCard()}</div>`:""}</div>`;
   const cupCnt=ss.filter(x=>!isLg(x.cfg)).length,lgCnt=ss.filter(x=>isLg(x.cfg)).length;
-  const modBar=`<div class="stabs seg3" style="margin:0 0 10px" role="tablist" aria-label="Kariyer türü">${[["all",`Tümü (${ss.length})`],["cup",`Kupa (${cupCnt})`],["lg",`Lig (${lgCnt})`]].map(([k,l])=>`<button class="chip ${hmod==k?"on":""}" role="tab" aria-selected="${hmod==k}" data-a="hmod" data-v="${k}">${l}</button>`).join("")}</div>`;
-  const ht=(st.ht&&st.ht!="b")?st.ht:"o",nav=`<div class="ptabs-wrap"><div class="ptabs htabs htabs6 htabs7" role="tablist" aria-label="Geçmiş bölümleri">${[["o","Özet"],["r","Rekorlar"],["e","Evren"],["s","Sezonlar"],["p","Rakipler"],["m","Maçlar"],["d","Düello"]].map(([k,l])=>`<button class="chip ${ht==k?"on":""}" role="tab" aria-selected="${ht==k}" data-a="ht" data-v="${k}">${l}</button>`).join("")}</div></div>`;
+  const modBar=`<div class="stabs seg3 hmod-bar" role="tablist" aria-label="Kariyer türü">${[["all",`Tümü (${ss.length})`],["cup",`Kupa (${cupCnt})`],["lg",`Lig (${lgCnt})`]].map(([k,l])=>`<button class="chip ${hmod==k?"on":""}" role="tab" aria-selected="${hmod==k}" data-a="hmod" data-v="${k}">${l}</button>`).join("")}</div>`;
+  const nav=`<div class="ptabs-wrap"><div class="ptabs htabs htabs6 htabs7" role="tablist" aria-label="Geçmiş bölümleri">${[["o","Özet"],["r","Rekorlar"],["k","Koleksiyon"],["e","Evren"],["s","Sezonlar"],["p","Rakipler"],["m","Maçlar"],["d","Düello"]].map(([k,l])=>`<button class="chip ${ht==k?"on":""}" role="tab" aria-selected="${ht==k}" data-a="ht" data-v="${k}">${l}</button>`).join("")}</div></div>`;
   window._lastSeasonCardFn=A6c;
-  const ovBody=!filtS.length?cd(isL?"Lig kariyeri":"Kupa kariyeri",emp(isL?"Henüz puan usulü lig sezonu oluşturmadın. Kurulumdan «Lig» şablonunu seçerek başlayabilirsin.":"Henüz kupa sezonu bulunmuyor.")):careerCard(hmod)+careerLegendsCard()+xpCard(hmod)+powerCard(hmod)+A1+A2+A3+tsCard(filtS)+chartCard(filtS);
-  const body=ht=="r"?nickCard()+barcodeCard()+matrixCard()+recCard()+(typeof heatCard==="function"?heatCard():"")+A4+posDistCard(store.seasons)+A5+cmpCard():ht=="e"?(typeof universeView==="function"?universeView():""):ht=="s"?seasonsView(ss,A6c):ht=="p"?oppCard():ht=="m"?matchTab():ht=="d"?(typeof duelView==="function"?duelView():""):modBar+ovBody+achFold;
-  return nav+(ht=="o"?vitrinCard():"")+body+(ht=="o"?passportCard()+albumCard()+starsCard():"")}
+  const ovBody=ht!="o"?"":!filtS.length?cd(isL?"Lig kariyeri":"Kupa kariyeri",emp(isL?"Henüz puan usulü lig sezonu oluşturmadın. Kurulumdan «Lig» şablonunu seçerek başlayabilirsin.":"Henüz kupa sezonu bulunmuyor.")):careerCard(hmod)+careerLegendsCard()+xpCard(hmod)+powerCard(hmod)+goalLoadCard(filtS)+ovCards()+tsCard(filtS)+chartCard(filtS);
+  const body=ht=="k"?collectionView():ht=="r"?nickCard()+barcodeCard()+matrixCard()+atkDefMapCard()+recCard()+(typeof heatCard==="function"?heatCard():"")+A4+posDistCard(store.seasons)+A5+cmpCard():ht=="e"?(typeof universeView==="function"?universeView():""):ht=="s"?seasonsView(ss,A6c):ht=="p"?oppCard():ht=="m"?matchTab():ht=="d"?(typeof duelView==="function"?duelView():""):`<div class="hmod-grp">${modBar}${ovBody}</div>`;
+  return nav+histHero(ht)+(ht=="o"?careerReportCard()+vitrinCard():"")+body}
 
 const TPL=[["Dünya Kupası","32T · 8×4 grup",32,4,2,0],["Klasik 64","64T · 8×8 grup",64,8,2,0],["Mini Lig","16T · 4×4 grup",16,4,2,0],["Direkt Eleme","8T · Eleme",8,0,0,0],["Puan Ligi","4–24T · Lig",16,16,0,0],["Şamp. Ligi","36T · 8 maç + PO",36,36,24,1]];
 const tplOn=(c,p)=>p[5]?isUcl(c):(p[4]===0&&p[2]===p[3]?isLg(c):(c.N==p[2]&&(c.gs||0)==p[3]&&(!p[3]||c.q==p[4])&&!isLg(c)&&!isUcl(c)));

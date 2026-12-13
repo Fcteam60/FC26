@@ -917,7 +917,7 @@ function coopLobbyView(){
     const rec=coopLoadRecent();
     if(!rec.length)return "";
     const rows=rec.map(r=>{
-      const rLbl=r.role==="host"?"Kurucu":"Misafir",rCls=r.role==="host"?"gold":"sky";
+      const rLbl=r.role==="host"?"Kurucu":"Misafir",rCls=r.role==="host"?"sky":"mut";
       const sub=[r.sName,r.name].filter(Boolean).join(" · ");
       return `<div class="cp-recrow">`+
         `<button class="cp-recgo" data-a="cprejoin" data-v="${esc(r.room)}" data-k="${esc(r.role)}" aria-label="${esc(r.room)} odasına bağlan">`+
@@ -927,7 +927,7 @@ function coopLobbyView(){
         `<button class="cp-recdel" data-a="cprecdel" data-v="${esc(r.room)}" aria-label="${esc(r.room)} kaydını kaldır" title="Kaldır">×</button>`+
       `</div>`;
     }).join("");
-    return psetCard("cal","gold","Son Odalar","Tek dokunuşla ortak odana geri bağlan",`${rec.length} oda`,`<div class="cp-reclist">${rows}</div>`);
+    return psetCard("cal","sky","Son Odalar","Tek dokunuşla ortak odana geri bağlan",`${rec.length} oda`,`<div class="cp-reclist">${rows}</div>`);
   })()+
   `<div class="note">Ortak Turnuva verileri bireysel kariyerinden tamamen ayrı tutulur; cihazındaki yerel sezonlara ve yedeklere hiç dokunmaz.</div>`;
 }
@@ -987,7 +987,7 @@ function coopSetupView(S){
       `<div class="su-cthd"><span class="pset-lbl" style="margin:0">Ülkeler <small style="text-transform:none;font-weight:400">(dokunarak çıkar / ekle)</small></span>${r.xc.length?`<button class="sf-clr" data-a="cpxcall">Hepsini seç</button>`:""}</div>`+
       `<div class="su-cgrid">${cs.map(k=>`<button class="su-cchip${!r.xc.includes(k)?" on":""}" data-a="cpxc" data-v="${k}">${fl(k)}<span>${CN[k][0]}</span><em>${cc[k]}</em></button>`).join("")}</div>`+
     `</div></details>`+
-    `<details class="xfold su-limfold"${limCnt?" open":""}><summary><span class="ui-lbl">${uiIco("sliders")}<span>Güç (GEN) ve Ülke Sınırları</span></span><span class="xfpill ${limCnt?"gold":"mut"}">${limCnt?limCnt+" sınır aktif":"Varsayılan"}</span></summary><div class="su-fgrid" style="margin-top:10px">`+
+    `<details class="xfold su-limfold"${limCnt?" open":""}><summary><span class="ui-lbl">${uiIco("sliders")}<span>Güç (GEN) ve Ülke Sınırları</span></span><span class="xfpill ${limCnt?"sky":"mut"}">${limCnt?limCnt+" sınır aktif":"Varsayılan"}</span></summary><div class="su-fgrid" style="margin-top:10px">`+
       `<div class="su-fld"><label>Genel En Az</label>${sel("cprs","gmin",gmn,r.gmin)}</div>`+
       `<div class="su-fld"><label>Genel En Çok</label>${sel("cprs","gmax",gmx,r.gmax)}</div>`+
       `<div class="su-fld"><label>Hücum</label>${sel("cprs","amin",sc,r.amin)}</div>`+
@@ -1001,7 +1001,7 @@ function coopSetupView(S){
       (!lgMode?`<div class="su-mrow"><span>Kura Yöntemi</span><div class="stabs seg2">${segBtn("cprl","dm","pot","Torbalı",r.dm==="pot")}${segBtn("cprl","dm","rnd","Rastgele",r.dm==="rnd")}</div></div>`:"")+
     `</div>`+
     (!isDefRl?`<button class="btn pset-sec" data-a="cprlrst" style="width:100%;margin-top:10px">Kuralları Varsayılana Sıfırla</button>`:"");
-  const advFold=`<div class="pfold ${isDefRl?"sky":"gold"}${st.cpAdv?" open":""}" style="margin:0 0 10px"><button class="acbtn${st.cpAdv?" open":""}" data-a="cpadv" aria-expanded="${!!st.cpAdv}"><span class="aci">${UICO.sliders}</span><span class="act"><b>Turnuva Detay Ayarları (GEN & Ülke)</b><small>${isDefRl?"Varsayılan havuz · dilediğin gibi özelleştir":"Özel GEN, bölge veya ülke kuralları aktif"}</small></span><span class="acr"><span class="xfpill ${isDefRl?"sky":"gold"}">${isDefRl?"Varsayılan":"Özel"}</span><span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${st.cpAdv?`<div class="acbody">${advBody}</div>`:""}</div>`;
+  const advFold=`<div class="pfold ${isDefRl?"mut":"sky"}${st.cpAdv?" open":""}" style="margin:0 0 10px"><button class="acbtn${st.cpAdv?" open":""}" data-a="cpadv" aria-expanded="${!!st.cpAdv}"><span class="aci">${UICO.sliders}</span><span class="act"><b>Turnuva Detay Ayarları (GEN & Ülke)</b><small>${isDefRl?"Varsayılan havuz · dilediğin gibi özelleştir":"Özel GEN, bölge veya ülke kuralları aktif"}</small></span><span class="acr"><span class="xfpill ${isDefRl?"mut":"sky"}">${isDefRl?"Varsayılan":"Özel"}</span><span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${st.cpAdv?`<div class="acbody">${advBody}</div>`:""}</div>`;
 
   const cupGrid=typeof cupPresetsHtml==="function"?cupPresetsHtml(c,r,"cpcup"):"";
   const card1=psetCard("sliders","emr",`${esc(t.name)} · Kurulum`,"Format veya hazır kupa şablonu seç",`${c.N} takım`,tplHtml+cupGrid+extra);
@@ -1010,7 +1010,7 @@ function coopSetupView(S){
     : `<div class="pgmath dead" style="margin:0 0 10px"><span>Yetersiz havuz: <b>${A}/${c.N}</b> kulüp (Uygun: ${M}). GEN veya ülke sınırını gevşet.</span></div>`;
   const simM=(t.sim&&t.sim.m)||0;
   const simBar=`<div class="su-mgrid" style="margin:0 0 10px"><div class="su-mrow"><span>YZ Simülasyon</span><div class="stabs seg3">${[["0","Dengeli"],["1","Gerçekçi"],["2","Sürpriz"]].map(([v,l])=>`<button class="chip ${simM===+v?"on":""}" data-a="cpsimm" data-v="${v}">${l}</button>`).join("")}</div></div></div>`;
-  const confirmCard=psetCard("trophy",ok?"emr":"gold","Kurulumu Onayla",ok?"Takım seçimine geçmeye hazır":"Havuz sayısını en az "+c.N+" kulüp yap",`${A}/${c.N}`,
+  const confirmCard=psetCard("trophy",ok?"emr":"org","Kurulumu Onayla",ok?"Takım seçimine geçmeye hazır":"Havuz sayısını en az "+c.N+" kulüp yap",`${A}/${c.N}`,
     simBar+poolNote+`<button class="btn p pset-pri" data-a="cplock" ${ok?"":"disabled"} style="width:100%">Kurulumu Onayla ve Takım Seçimine Geç ›</button>`
   );
   return card1+advFold+confirmCard;
@@ -1028,7 +1028,7 @@ function coopPickView(S){
   const actions=S.role==="host"
     ? `<div class="bar" style="margin:10px 0 0"><button class="btn p pset-pri" data-a="cpdraw" ${bothReady?"":"disabled"} style="flex:1">${UICO.spark}<span>${bothReady?"Kurayı Çek ve Turnuvayı Başlat":"İki Oyuncunun Seçimi Bekleniyor"}</span></button><button class="btn pset-sec" data-a="cpref">Yenile</button></div><button class="btn pset-sec" data-a="cpbacksetup" style="width:100%;margin-top:7px">‹ Kuruluma Dön (Formatı Değiştir)</button>`
     : `<div class="bar" style="margin:10px 0 0"><button class="btn p pset-pri" data-a="cpref" style="flex:1">Kurayı Kontrol Et / Yenile</button></div>`;
-  return psetCard("shield","gold","Takım Seçimi",`${esc(t.name)} · İkiniz de kendi takımınızı seçin`,`${P.length} kulüp`,
+  return psetCard("shield","sky","Takım Seçimi",`${esc(t.name)} · İkiniz de kendi takımınızı seçin`,`${P.length} kulüp`,
     statusCard+
     `<div class="bar" style="margin:8px 0"><input id="cp_q" class="f" placeholder="Takım ara..." value="${esc(st.cpQ||"")}" style="flex:1"><button class="btn pset-sec ui-btn cp-slotbtn" data-a="cprnd">${CPICO.dice}<span>Slot Çek</span></button></div>`+
     (()=>{const ps=new Set(t.P||[]),cd=coopRecentCooldownList(S).filter(i=>ps.has(i)&&T[i]).map(i=>T[i].n);return cd.length?`<div class="note" style="margin:0 0 8px"><b>Slot Çek · Bu havuzdan hariç (son 9 kuralı):</b> ${esc(cd.join(", "))}.</div>`:"";})()+
@@ -1190,7 +1190,7 @@ function coopClubStarsCard(S,st2){
   };
   if(S.hTi==null||S.gTi==null||!T[S.hTi]||!T[S.gTi])return "";
   if(!P.some(p=>(p.ti===S.hTi||p.ti===S.gTi)&&(p.g>0||p.a>0||p.mom>0)))return "";
-  return psetCard("boot","gold","Kulüp Yıldızları Kıyası","İki takımın turnuvadaki öne çıkan isimleri · dokun",`${esc(S.hName)} · ${esc(S.gName)}`,
+  return psetCard("boot","sky","Kulüp Yıldızları Kıyası","İki takımın turnuvadaki öne çıkan isimleri · dokun",`${esc(S.hName)} · ${esc(S.gName)}`,
     `<div class="cp-stgrid">${sideCol(S.hTi,S.hName,"h","★")}${sideCol(S.gTi,S.gName,"cp-g","◆")}</div>`
   );
 }
@@ -1239,16 +1239,16 @@ function coopTourneyStatsView(S,st2){
   if(mvp.length)h+=psetCard("trophy","gold","Turnuva MVP’si","3×gol + 2×asist + 2×MOTM",`ilk ${mvp.length}`,podium(mvp,o=>o.mvp,"puan",o=>`${o.g}G · ${o.a}A · ${o.mom}★`,o=>`${o.mvp}p<small class="mvpd">${o.g}G · ${o.a}A · ${o.mom}★</small>`));
   if(gol.length)h+=psetCard("boot","gold","Gol Krallığı","Turnuvanın en golcü oyuncuları",`ilk ${gol.length}`,podium(gol,o=>o.g,"gol",o=>`${o.a} asist`,o=>`${o.g}G`));
   h+=psetCard("play","sky","Asist Krallığı","En çok gol pası verenler",asi.length?`ilk ${asi.length}`:"0",asi.length?podium(asi,o=>o.a,"asist",o=>`${o.g} gol`,o=>`${o.a}A`):`<div class="note" style="margin:0">Asist verisi oynanan maçlardan toplanır; henüz asist kaydı yok.</div>`);
-  if(ht.length)h+=psetCard("spark","gold","Hat-Trick Yapanlar","Tek maçta 3+ gol atanlar",`${ht.length} oyuncu`,ht.map((o,i)=>prow(o,i,`${o.ht}×`)).join(""));
+  if(ht.length)h+=psetCard("spark","sky","Hat-Trick Yapanlar","Tek maçta 3+ gol atanlar",`${ht.length} oyuncu`,ht.map((o,i)=>prow(o,i,`${o.ht}×`)).join(""));
   h+=psetCard("bolt","emr","En Golcü Takımlar","Toplam atılan gol liderleri","ilk 5",topGf.map((o,i)=>trow(o,i,`${o.gf} gol`)).join(""));
   h+=psetCard("shield","sky","En Az Gol Yiyen Takımlar","Savunma liderleri","maç başı",topDef.map((o,i)=>trow(o,i,`${(o.ga/o.o).toFixed(2)} <small>(${o.ga})</small>`)).join(""));
-  h+=psetCard("flame","gold","En Çok Kazanan Takımlar","Galibiyet sayısı liderleri","ilk 5",topW.map((o,i)=>trow(o,i,`${o.w} G`)).join(""));
+  h+=psetCard("flame","emr","En Çok Kazanan Takımlar","Galibiyet sayısı liderleri","ilk 5",topW.map((o,i)=>trow(o,i,`${o.w} G`)).join(""));
   if(topCs.length)h+=psetCard("shield","emr","En Çok Temiz Kasa","Gol yemeden bitirilen maçlar",`ilk ${topCs.length}`,topCs.map((o,i)=>trow(o,i,`${o.cs} maç <small>(${o.o}M)</small>`)).join(""));
   if(topAv.length)h+=psetCard("bolt","sky","En İyi Averaj","Atılan − yenen gol farkı","ilk 5",topAv.map((o,i)=>{const av=o.gf-o.ga;return trow(o,i,`${av>0?"+":""}${av} <small>(${o.gf}/${o.ga})</small>`)}).join(""));
   const sumBody=`<div class="pset-kpi" style="margin-bottom:10px">`+
     `<div class="pk2 sky"><b>${M.length}</b><span>Toplam Maç</span></div>`+
     `<div class="pk2 emr"><b>${totG}</b><span>Toplam Gol</span></div>`+
-    `<div class="pk2 gold"><b>${(totG/M.length).toFixed(2).replace(".",",")}</b><span>Gol / Maç</span></div>`+
+    `<div class="pk2 sky"><b>${(totG/M.length).toFixed(2).replace(".",",")}</b><span>Gol / Maç</span></div>`+
     `</div>`+
     (big?`<div class="pset-lbl" style="margin-top:4px">En Farklı Skor · ${esc(big.rd)}</div>${mline(big)}`:"")+
     (hi?`<div class="pset-lbl" style="margin-top:8px">En Gollü Maç · ${esc(hi.rd)}</div>${mline(hi)}`:"");
@@ -1509,7 +1509,7 @@ function coopPlayView(S){
       if(h2hMs.length){
         let hw=0,hd=0,gw=0,hgf=0,ggf=0;
         h2hMs.forEach(m=>{const r=mres(m);if(r==="w")hw++;else if(r==="d")hd++;else gw++;hgf+=+m.gf||0;ggf+=+m.ga||0});
-        h2hHtml=psetCard("trophy","gold","Bu Turnuvadaki Doğrudan H2H",`${esc(S.hName)} vs ${esc(S.gName)}`,`${h2hMs.length} maç`,
+        h2hHtml=psetCard("trophy","sky","Bu Turnuvadaki Doğrudan H2H",`${esc(S.hName)} vs ${esc(S.gName)}`,`${h2hMs.length} maç`,
           `<div class="cp-h2h"><b>${hw}G</b><span>${hd}B</span><b class="cp-g">${gw}G</b><em>Gol: ${hgf}–${ggf}</em></div>`
         );
       }
@@ -1576,7 +1576,7 @@ function coopRoomDlg(){
   if(!cfg.room||!cfg.role)return "";
   const S=coopState();
   const roleLbl=(S?S.role:cfg.role)==="host"?"Kurucu":"Misafir";
-  const roleCls=(S?S.role:cfg.role)==="host"?"gold":"sky";
+  const roleCls=(S?S.role:cfg.role)==="host"?"sky":"mut";
   const syncAge=S&&S.lastSync?Math.max(0,Math.round((Date.now()-S.lastSync)/1000)):null;
   const syncLbl=syncAge==null?"":syncAge<60?`${syncAge} sn önce`:`${Math.round(syncAge/60)} dk önce`;
   const playersLbl=S?`${esc(S.hName)} & ${esc(S.gName)}`:"Bağlanılıyor…";

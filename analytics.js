@@ -204,7 +204,7 @@ function formCard(ML){const L=ML.slice(-10),n=L.length;if(n<2)return "";
   const ln=ma.map((v,i)=>(i?"L":"M")+cx(i).toFixed(1)+" "+y(v).toFixed(1)).join("");
   const area=`${ln} L${cx(n-1).toFixed(1)} 100 L${cx(0).toFixed(1)} 100 Z`;
   const defs=`<defs><linearGradient id="fmArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ac)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs>`;
-  const col=r=>r=="w"?"var(--ac)":r=="l"?"var(--wr)":"var(--mut)";
+  const col=r=>r=="w"?"var(--c-win)":r=="l"?"var(--c-loss)":"var(--c-draw)";
   const dots=L.map((m,i)=>`<circle cx="${cx(i).toFixed(1)}" cy="${y(ma[i]).toFixed(1)}" r="4.5" style="fill:${col(mres(m))};stroke:var(--card)" stroke-width="2"><title>${esc(m.on)} ${m.gf}-${m.ga}</title></circle>`).join("");
   const LT={w:"G",d:"B",l:"M"},tot=L.reduce((a,m)=>a+pt(m),0);
   let tr="";if(n>=6){const r=ma.slice(-3).reduce((a,b)=>a+b,0)/3,e=L.slice(0,-3).reduce((a,m)=>a+pt(m),0)/(n-3),d=r-e;tr=d>=.5?" Form yükselişte.":d<=-.5?" Form düşüşte.":""}
@@ -224,7 +224,7 @@ function matchTab(){const A0=allM(),ds=new Set(A0.map(dOf)),fd=ds.has(st.sfd)?st
   const st1=grp.map(([t,f])=>{const o=tally(ML.filter(f));return o.n?`<div class="mstg"><div class="mstt"><b>${t}</b><span class="lb">${o.n} maç · ${gbmT(o)} · %${Math.round(o.w/o.n*100)}</span></div>${sbar(o)}</div>`:""}).join("");
   const go=tally(ML.filter(grp[0][1])),ko=tally(ML.filter(grp[1][1]));
   const tip=go.n>=3&&ko.n>=3?(go.w/go.n-ko.w/ko.n>=.15?"Grupta daha iyisin, eleme maçlarında düşüyorsun.":ko.w/ko.n-go.w/go.n>=.15?"Eleme maçlarında grup maçlarından daha iyisin.":""):"";
-  const c4=psetCard("trophy","gold","Aşamaya Göre Başarı","Grup, eleme ve final verimi",null,st1+(tip?`<div class="note" style="margin:8px 0 0">${tip}</div>`:""));
+  const c4=psetCard("trophy","sky","Aşamaya Göre Başarı","Grup, eleme ve final verimi",null,st1+(tip?`<div class="note" style="margin:8px 0 0">${tip}</div>`:""));
   const k=streaks(ML),c5=psetCard("flame","emr","Seriler","Aktif ve rekor seriler",null,`<div class="mtl c2" style="margin-bottom:0">${tile(k.u,"maçtır yenilmiyorsun","en uzun "+k.bu)}${tile(k.w,"galibiyet serisi","en uzun "+k.bw)}</div>`);
   const SC=nob();ML.forEach(m=>{const q=m.gf+"–"+m.ga;SC[q]=SC[q]||{n:0,r:mres(m)};SC[q].n++});
   const sl=Object.entries(SC).sort((a,b)=>b[1].n-a[1].n).slice(0,6),mx=sl[0][1].n;
@@ -233,7 +233,8 @@ function matchTab(){const A0=allM(),ds=new Set(A0.map(dOf)),fd=ds.has(st.sfd)?st
   const cl=Object.entries(CO).map(([c,L])=>({c:c,o:tally(L)})).sort((a,b)=>b.o.n-a.o.n),cm=cl[0]?cl[0].o.n:1;
   const bst=cl.filter(x=>x.o.n>=3).sort((a,b)=>b.o.w/b.o.n-a.o.w/a.o.n)[0];
   const c7=cl.length?psetCard("compass","emr","Rakip Ülkeler","Ülke bazlı karşılaşma geçmişi",`${cl.length} ülke`,(bst?`<div class="note" style="margin:0 0 8px">En başarılı olduğun ülke: <b>${CN[bst.c][0]}</b> (%${Math.round(bst.o.w/bst.o.n*100)} galibiyet)</div>`:"")+cl.slice(0,8).map(x=>`<div class="row"><span class="n" style="flex:0 0 116px">${fl(x.c)} ${CN[x.c][0]}</span><div class="bk"><i style="width:${x.o.n/cm*100}%"></i></div><b>${x.o.n}</b><span class="lb" style="min-width:38px;text-align:right">%${Math.round(x.o.w/x.o.n*100)}</span></div>`).join("")+`<div class="note" style="margin:8px 0 0">Sağdaki: o ülkeye karşı galibiyet oranı.</div>`):"";
-  return fb+eloCard(A)+tacticalDnaCard(null,{career:true,matches:ML,fd:fd})+xgSummaryCard(ML)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c1+formCard(ML)+c3+oppTierCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+oyDiff(A0)+c7}
+  const dnaO={career:true,matches:ML,fd:fd},dnaOk=!!calcTacticalDNA(null,dnaO);
+  return fb+eloCard(A)+(dnaOk?tacticalDnaCard(null,dnaO):"")+xgSummaryCard(ML)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c1+formCard(ML)+c3+oppPowerCard(A)+oppTierCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+oyDiff(A0)+c7+thinGroup([!dnaOk&&thinRow("dna","Genel Menajer Profili","«Gelişmiş İstatistik Ekle» ile oluşur")])}
 
 /* ---------- v18.43 (Paket 3): Derin Analitik Motoru (Rakip Katmanı, Yakın Maç/Clutch, Rövanş, Oyuncu Profili) ---------- */
 function oppTierCard(A){
@@ -246,9 +247,9 @@ function oppTierCard(A){
   }).filter(Boolean);
   if(list.length<2)return "";
   const tiers=[
-    {k:"elit",lbl:"85+ Elit",sub:"Dünya devleri",cls:"gold",fn:g=>g>=85},
+    {k:"elit",lbl:"85+ Elit",sub:"Dünya devleri",cls:"sky",fn:g=>g>=85},
     {k:"strong",lbl:"80–84 Güçlü",sub:"Üst düzey rakipler",cls:"sky",fn:g=>g>=80&&g<=84},
-    {k:"mid",lbl:"75–79 Orta",sub:"Dengeli rakipler",cls:"emr",fn:g=>g>=75&&g<=79},
+    {k:"mid",lbl:"75–79 Orta",sub:"Dengeli rakipler",cls:"mut",fn:g=>g>=75&&g<=79},
     {k:"weak",lbl:"<75 Zayıf",sub:"Alt seviye rakipler",cls:"mut",fn:g=>g<75}
   ];
   const rowsData=tiers.map(t=>{
@@ -270,7 +271,7 @@ function oppTierCard(A){
   if(el&&el.o.n>=2&&el.wr>=55)tip="Dev Avcısı: 85+ elit rakiplere karşı bile yüksek galibiyet yüzdesi yakalıyorsun.";
   else if(el&&wk&&el.o.n>=2&&wk.o.n>=2&&el.wr>wk.wr+10)tip="Büyük maçlara daha iyi odaklanıyorsun; alt seviye rakiplere karşı sürpriz puan kayıplarına dikkat.";
   else if(el&&el.o.n>=2&&el.wr<=30)tip="85+ elit rakiplere karşı zorlanıyorsun; büyük maçlarda savunma disiplinini artırmak fark yaratabilir.";
-  return psetCard("radar","gold","Rakip Güç Katmanı","Rakibin GEN seviyesine göre performansın",`${list.length} maç`,
+  return psetCard("radar","sky","Rakip Güç Katmanı","Rakibin GEN seviyesine göre performansın",`${list.length} maç`,
     `<div class="tier-list">${rowsHtml}</div>${tip?`<div class="note" style="margin:9px 0 0"><b>${tip}</b></div>`:""}`
   );
 }
@@ -288,11 +289,11 @@ function marginCard(ML){
   });
   const cTot=cW+cL,cPct=cTot?Math.round(cW/cTot*100):null;
   const kpis=`<div class="pset-kpi">`+
-    `<div class="pk2 ${cPct!=null?(cPct>=55?"emr":cPct<45?"org":"gold"):"sky"}"><b>${cPct!=null?"%"+cPct:"—"}</b><span>Yakın Maç (1F/P)</span></div>`+
+    `<div class="pk2 ${cPct!=null?(cPct>=55?"emr":cPct<45?"dgr":"sky"):"sky"}"><b>${cPct!=null?"%"+cPct:"—"}</b><span>Yakın Maç (1F/P)</span></div>`+
     `<div class="pk2 emr"><b>${bigW}</b><span>Rahat Galibiyet (2+)</span></div>`+
-    `<div class="pk2 org"><b>${bigL}</b><span>Ağır Yenilgi (2+)</span></div>`+
+    `<div class="pk2 dgr"><b>${bigL}</b><span>Ağır Yenilgi (2+)</span></div>`+
     `</div>`;
-  const segs=[[cW,"#12b886","1F/P Galibiyet"],[bigW,"#3ee6a8","2+ Fark Galibiyet"],[drw,"#64748b","Beraberlik"],[cL,"#f97316","1F/P Mağlubiyet"],[bigL,"#e03131","2+ Fark Mağlubiyet"]];
+  const segs=[[cW,"var(--c-win)","1F/P Galibiyet"],[bigW,"color-mix(in srgb,var(--c-win) 62%,#fff)","2+ Fark Galibiyet"],[drw,"var(--c-draw)","Beraberlik"],[cL,"color-mix(in srgb,var(--c-loss) 62%,#fff)","1F/P Mağlubiyet"],[bigL,"var(--c-loss)","2+ Fark Mağlubiyet"]];
   const bar=`<div class="msb" role="img" aria-label="Skor farkı dağılımı">${segs.map(([v,col])=>v?`<i style="flex:${v};background:${col}"></i>`:"").join("")}</div>`;
   const det=`<div class="mrg-det">`+
     `<span>Yakın maçlar (1 gol farkı / penaltı): <b>${cW}G – ${cL}M</b></span>`+
@@ -331,11 +332,11 @@ function twoLegCard(A){
   const advCnt=ties.filter(t=>t.adv).length,cbCnt=ties.filter(t=>t.comeback).length,blCnt=ties.filter(t=>t.blown).length;
   const kpis=`<div class="pset-kpi">`+
     `<div class="pk2 emr"><b>%${Math.round(advCnt/ties.length*100)}</b><span>Tur Geçme (${advCnt}/${ties.length})</span></div>`+
-    `<div class="pk2 gold"><b>${cbCnt}</b><span>Geri Dönüş</span></div>`+
+    `<div class="pk2 sky"><b>${cbCnt}</b><span>Geri Dönüş</span></div>`+
     `<div class="pk2 org"><b>${blCnt}</b><span>Elden Kaçan</span></div>`+
     `</div>`;
   const listHtml=ties.slice(-6).reverse().map(t=>{
-    const tag=t.comeback?`<span class="xfpill gold">Geri Dönüş</span>`:t.blown?`<span class="xfpill dgr">Elden Kaçtı</span>`:`<span class="xfpill ${t.adv?"emr":"dgr"}">${t.adv?"Turu Geçtin":"Elendin"}</span>`;
+    const tag=t.comeback?`<span class="xfpill sky">Geri Dönüş</span>`:t.blown?`<span class="xfpill dgr">Elden Kaçtı</span>`:`<span class="xfpill ${t.adv?"emr":"dgr"}">${t.adv?"Turu Geçtin":"Elendin"}</span>`;
     return `<div class="podt-m"><span class="n"><b>${esc(t.on)}</b> · ${esc(t.sName)} ${esc(t.rd)}<br><small>1.M ${t.m1.gf}–${t.m1.ga} · 2.M ${mscTxt(t.m2)} (Top. ${t.af}–${t.aa})</small></span>${tag}</div>`;
   }).join("");
   return psetCard("bolt","sky","Çift Maçlı Rövanş Karnesi","2 ayaklı eleme turları ve geri dönüşler",`${ties.length} seri`,
@@ -468,7 +469,7 @@ function etPkCard(ML){
   const pkN=pkW+pkLcnt;
   let h=`<div class="mtl c2">${tile(etL.length,"uzatma maçı",`${etO.w}G ${etO.d}B ${etO.l}M · %${Math.round(etO.w/etL.length*100)}`)}${tile(pkN?pct(pkW,pkN):"—","penaltı kazanma",pkN?`${pkW}G ${pkLcnt}M (${pfTot}–${paTot})`:"seri penaltı yok")}</div>`;
   const rec=etL.slice(-5).reverse().map(m=>`<div class="row"><i class="fd ${mres(m)}"></i><span class="n">${esc(m.rd)} · ${esc(m.on)}</span><b>${mscTxt(m)}</b></div>`).join("");
-  return psetCard("bolt","gold","Uzatma ve Penaltı Karnesi","Kırılma anları",`${etL.length} maç`,h+rec)}
+  return psetCard("bolt","sky","Uzatma ve Penaltı Karnesi","Kırılma anları",`${etL.length} maç`,h+rec)}
 function clutchStats(seasons){
   const C=nob();
   seasons.forEach(x=>(x.mt||[]).filter(m=>m.rd&&m.rd!="Grup").forEach(m=>{
@@ -685,7 +686,7 @@ function careerCard(mode){const d=careerData(mode);if(!d.n&&!(d.t.w+d.t.d+d.t.l)
       `<span class="cp gl"><b>${d.t.gf}–${d.t.ga}</b><em class="${gd>0?"pos":gd<0?"neg":""}">(${gdStr})</em></span>`+
     `</div>`+
     `</div>`:"";
-  return psetCard("trophy","gold",ttl,sub,`${d.n} sezon`,
+  return psetCard("trophy","sky",ttl,sub,`${d.n} sezon`,
     kpis+tel+
     `<div class="bar" style="margin:10px 0 0"><button class="btn pset-sec" data-a="kariyer" style="width:100%">${shIc}<span>Kariyer Özetini Paylaş</span></button></div>`
   )}
@@ -1253,6 +1254,9 @@ function uvNameCount(k){
   return _UV_NAME_CNT.get(k)||0;
 }
 
+/* Oyuncu adı parçaları (nz + noktasız + boşluk sadeleştirme) bir kez hesaplanır */
+const _UVK=new Map();
+function uvParts(n){let v=_UVK.get(n);if(!v){v=nz(n).replace(/\./g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean);if(_UVK.size>30000)_UVK.clear();_UVK.set(n,v)}return v}
 function canonUniversePlayer(ti,name,hintGrp){
   const raw=String(name||"").trim();
   if(!raw||isKK(raw))return null;
@@ -1284,8 +1288,7 @@ function canonUniversePlayer(ti,name,hintGrp){
   const matchSq=(sq)=>{
     if(!sq||!sq.length)return null;
     const hits=sq.filter(p=>{
-      const pk=nz(p.n).replace(/\./g," ").replace(/\s+/g," ").trim();
-      const pp=pk.split(" ").filter(Boolean);
+      const pp=uvParts(p.n);
       if(!pp.length)return false;
       const pLast=pp[pp.length-1];
       if(pLast!==last)return false;
@@ -1304,8 +1307,7 @@ function canonUniversePlayer(ti,name,hintGrp){
     const byLast=new Map();
     for(let i=0;i<T.length;i++){
       squadOf(i).forEach(p=>{
-        const pk=nz(p.n).replace(/\./g," ").replace(/\s+/g," ").trim();
-        const pp=pk.split(" ").filter(Boolean);
+        const pp=uvParts(p.n);
         if(!pp.length)return;
         const pLast=pp[pp.length-1];
         if(!byLast.has(pLast))byLast.set(pLast,[]);

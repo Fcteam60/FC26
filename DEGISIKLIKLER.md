@@ -2,6 +2,22 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.18 — Hız ve Karne Düzeltmeleri
+- **Karne:** en az 6 maç gerekir; daha azında “Ön not” etiketi (hero ve kartta). Kupa sezonu kupa sezonlarıyla, lig sezonu lig sezonlarıyla kıyaslanır (yetmezse “karışık” denir). Hero ile kart artık aynı notu tekrarlamaz.
+- **Geçmiş sekmeleri tembel hesaplanır:** Özet kartları yalnızca Özet’te, Kariyer Yıldızları yalnızca Rekorlar’da hesaplanır (Koleksiyon 146→7 ms, Sezonlar 116→1 ms, Rakipler 123→2 ms; 40 sezon × ~25 maç ölçümü).
+- İsim normalleştirme (`nz`) ve oyuncu adı eşleştirme (`uvParts`) önbelleğe alındı: Özet 177→~50 ms, Rekorlar 96→~30 ms, Evren 319→~100–150 ms.
+- **Rakip Gücü Dağılımı:** son 240 maç çizilir, noktalar hafifletildi (tek dinleyici, `data-cap`); 900 maçta 341→26 KB, Geçmiş › Maçlar 384→69 KB.
+- Testler: `tests/features.mjs` 74 kontrol. Önbellek `fc27-lig-v30-18`.
+
+## v30.17 — Koleksiyon, Kariyer Karnesi ve Renk Sözleşmesi
+- **Geçmiş › Koleksiyon** sekmesi: Rozetler, Menajer Pasaportu, Arma Albümü ve Yıldız Kartları Özet’ten taşındı; Özet kısaldı.
+- **Yeni istatistikler** (mevcut veriden, kayıt tutmaz): Kariyer Karnesi (Özet; A+…F notu), Hücum–Savunma Haritası (Rekorlar), Rakip Gücü Dağılımı (İstat › Analiz ve Geçmiş › Maçlar), Gol Yükü (İstat › Analiz ve Geçmiş › Özet).
+- Tümü/Kupa/Lig filtresi filtrelediği kartın üst kenarına opak zeminle bağlandı (`hmod-grp`).
+- İstat › Analiz ve Geçmiş › Maçlar’da veri bekleyen xG ve Menajer Kimliği kartları sayfa sonunda tek ince satıra indi.
+- Her sekmenin tepesinde tek büyük sayı/not (`heroCard`).
+- Renk sözleşmesi: yeşil galibiyet, kırmızı mağlubiyet, gri beraberlik (`--c-win/--c-loss/--c-draw`); altın yalnızca kupa ve ödül. Kupa/ödül dışı kartlar nötr tona alındı.
+- Yeni test dosyası `tests/features.mjs`; `npm test` üç dosyayı da çalıştırır. Betik sırası değişmedi (yeni dosya yok), önbellek `fc27-lig-v30-17`.
+
 ## v30.16 — Aşama 5 + Düzeltmeler
 - Sezon Hikâyesi tuvali iOS’ta sığacak şekilde sabitlendi. Premium Kupa Dolabı.
 - Sezon Hedefi, derbi/ezeli rakip, final kartı, 4 yeni rozet.

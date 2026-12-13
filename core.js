@@ -1,5 +1,5 @@
 /* ---------- SÜRÜM VE HATA GÜNLÜĞÜ ---------- */
-const VER="30.16",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
+const VER="30.18",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
 const safeCall=(fn,fb)=>{try{return fn()}catch(_){return fb}};
 function elogGet(){return safeCall(()=>{const a=JSON.parse(localStorage.getItem(ELK)||"[]");return Array.isArray(a)?a:[]},[])}
 function elog(k,m,w){safeCall(()=>{const a=elogGet();a.push({t:Date.now(),k:k,m:String(m||"").slice(0,300),w:String(w||"").slice(0,200)});localStorage.setItem(ELK,JSON.stringify(a.slice(-20)))})}
@@ -13,7 +13,8 @@ const SQP={GK:"K",CB:"D",LB:"D",RB:"D",LWB:"D",RWB:"D",CDM:"M",CM:"M",CAM:"M",LM
 const SQC=nob();
 function squadOf(i){const t=T[i];if(!t)return [];if(SQC[t.n])return SQC[t.n];const raw=SQ[t.n];
   return SQC[t.n]=raw?raw.split(";").map(x=>{const q=x.split(",");return{n:q[0],p:q[1],o:+q[2],a:+q[3],j:+q[4],t:q[5],g:SQP[q[1]]||"M"}}):[]}
-const nz=t=>String(t||"").toLocaleLowerCase("tr").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ø/g,"o").replace(/ł/g,"l").replace(/đ/g,"d");
+const NZC=new Map();
+const nz=t=>{const k=String(t||"");let v=NZC.get(k);if(v!==undefined)return v;v=k.toLocaleLowerCase("tr").replace(/ı/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ø/g,"o").replace(/ł/g,"l").replace(/đ/g,"d");if(NZC.size>30000)NZC.clear();NZC.set(k,v);return v};
 const TR_CMP=(typeof Intl!=="undefined"&&Intl.Collator)?new Intl.Collator("tr").compare:(a,b)=>String(a||"").localeCompare(String(b||""),"tr");
 const sqFind=(i,n)=>i==null?null:(squadOf(i).find(p=>nz(p.n)==nz(n))||null);
 let SQ_MAP=null;

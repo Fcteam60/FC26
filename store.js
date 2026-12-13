@@ -203,7 +203,7 @@ function tsCard(list){const S=list||store.seasons,tK=k=>S.reduce((a,x)=>a+((x.ts
     `<div class="pset-kpi" style="margin:0">`+
       `<div class="pk2 emr"><b>%${wr}</b><span>Galibiyet</span></div>`+
       `<div class="pk2 sky"><b>${gf}/${ga}</b><span>Gol (${gdStr})</span></div>`+
-      `<div class="pk2 gold"><b>${fx(gf/n)}</b><span>Gol / Maç</span></div>`+
+      `<div class="pk2 sky"><b>${fx(gf/n)}</b><span>Gol / Maç</span></div>`+
     `</div>`
   )}
 function weak(x){if(x.my==null||!x.P||x.P.length<4)return false;return withSn(x,()=>{const p=x.P.slice().sort((a,b)=>V(T[b])-V(T[a]));return p.indexOf(x.my)>=Math.floor(p.length*.6)})}
@@ -399,7 +399,7 @@ function quotaCard(){
   const body=`<div class="pset-kpi">`+
     `<div class="pk2 emr"><b>${fmtBytes(appB)}</b><span>Uygulama Verisi</span></div>`+
     `<div class="pk2 sky"><b>${fmtBytes(usedB)}</b><span>Tarayıcı Toplamı</span></div>`+
-    `<div class="pk2 gold"><b>${quotaB>0?fmtBytes(quotaB):"Sınırsız"}</b><span>Toplam Kota</span></div>`+
+    `<div class="pk2 sky"><b>${quotaB>0?fmtBytes(quotaB):"Sınırsız"}</b><span>Toplam Kota</span></div>`+
     `</div>`+
     `<div class="pset-bar"><div class="pset-bl"><span>Depolama Doluluğu</span><b>${pctStr} dolu</b></div><div class="dnabar" style="margin:0" role="progressbar" aria-label="Depolama doluluk oranı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pctVal)}"><i style="width:${barW}%"></i></div></div>`+
     `<div class="note" style="margin:8px 0 0">${mode==="idb"?"Verilerin yüksek kapasiteli IndexedDB veritabanında güvenle saklanıyor.":"IndexedDB açılamadığı için 5 MB sınırlı localStorage kullanılıyor."}</div>`+legHtml;
@@ -434,7 +434,7 @@ function setView(){const dk=store.theme||"",pl=store.pal||"",motOn=store.motion=
     `<div class="stabs seg2" style="margin:0" role="radiogroup" aria-label="Hareket tercihi">${[[1,"Açık"],[0,"Kapalı"]].map(([v,l])=>`<button class="chip ${motOn==v?"on":""}" data-a="mot" data-v="${v}">${l}</button>`).join("")}</div>`
   );
   const bkPill=store.lb?dTR(store.lb):"Yedek yok";
-  const bkCard=psetCard("backup",store.lb?"emr":"gold","Yedekleme","Sezonların yalnızca bu tarayıcıda saklanır",bkPill,
+  const bkCard=psetCard("backup",store.lb?"emr":"org","Yedekleme","Sezonların yalnızca bu tarayıcıda saklanır",bkPill,
     `<div class="pset-stat${store.lb?"":" warn"}">${bkInfo()}${st.pers===false?`<br><span class="wr ui-lbl">${uiIco("bug")}<span>Tarayıcı kalıcı depolama iznini onaylamadı; düzenli dosya yedeği alman önerilir.</span></span>`:""}</div>`+
     `<div class="pset-acts"><button class="btn p pset-pri" data-a="exf">${UICO.backup}<span>Yedeği İndir</span></button><button class="btn pset-sec" data-a="imfb">${UICO.upload}<span>Dosyadan Yükle</span></button></div>`+
     `<input type="file" id="imf" accept=".json,application/json,text/plain" hidden>`+

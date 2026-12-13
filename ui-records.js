@@ -63,7 +63,7 @@ function recCard(){
   const bestH=bs?`<div class="rec-best"><span class="reci">${XGI.pts}</span><div><span class="recl">En İyi Sezon</span><b>${esc(bs.name)} · ${esc(rlb(bs.res,bs.cfg,bs.grk))}</b></div></div>`:"";
   const main=`<div class="card pglass prec"><h3>Rekorlar<small>${M.length} maç · ${S.length} sezon</small></h3><div class="rec-list">${tiles}</div>${kpis}${bestH}</div>`;
   const strk=psetCard("flame","emr","Seri Rekorları","Kariyer boyunca en uzun seriler",null,`<div class="rec-strs">${recStreakRows(M)}</div>`);
-  const st1=recSeasonTiles(),seas=st1?psetCard("trophy","gold","Sezon Rekorları","En az 4 maçlık sezonlar arasında",null,`<div class="rec-list">${st1}</div>`):"";
+  const st1=recSeasonTiles(),seas=st1?psetCard("trophy","sky","Sezon Rekorları","En az 4 maçlık sezonlar arasında",null,`<div class="rec-list">${st1}</div>`):"";
   const ot=recOppTiles(),opp=ot?psetCard("radar","sky","Rakip Rekorları","Bir rakibe dokun, dosyasını aç",null,`<div class="rec-list">${ot}</div>`):"";
   return main+strk+seas+opp}
 
@@ -89,7 +89,7 @@ function rdosDlg(){
   const sty=cb?` style="--pc1:${cb[0]};--pc2:${cb[1]}"`:"";
   const o=d.o,ad=o.gf-o.ga,adS=(ad>0?"+":"")+ad;
   const tabs=`<div class="stabs seg2 pimg-tabs" role="tablist" aria-label="Kapsam"><button class="chip ${d.scope==="k"?"on":""}" role="tab" aria-selected="${d.scope==="k"}" data-a="rdsc" data-v="k">Kariyer</button><button class="chip ${d.scope==="s"?"on":""}" role="tab" aria-selected="${d.scope==="s"}" data-a="rdsc" data-v="s"${d.hasCur?"":" disabled"}>Bu Sezon</button></div>`;
-  const kpis=`<div class="pset-kpi" style="margin-top:10px"><div class="pk2 emr"><b>${o.w}-${o.d}-${o.l}</b><span>G-B-M</span></div><div class="pk2 sky"><b>${o.gf}–${o.ga}</b><span>Gol (${adS})</span></div><div class="pk2 gold"><b>${rf1(d.ppm)}</b><span>Puan / Maç</span></div></div>`;
+  const kpis=`<div class="pset-kpi" style="margin-top:10px"><div class="pk2 emr"><b>${o.w}-${o.d}-${o.l}</b><span>G-B-M</span></div><div class="pk2 sky"><b>${o.gf}–${o.ga}</b><span>Gol (${adS})</span></div><div class="pk2 sky"><b>${rf1(d.ppm)}</b><span>Puan / Maç</span></div></div>`;
   const pills=`<div class="dnamets" style="margin:0 0 10px"><span class="dnam"><b>${d.n}</b><em>Maç</em></span><span class="dnam pos"><b>%${d.n?Math.round(o.w/d.n*100):0}</b><em>Galibiyet</em></span><span class="dnam"><b>${o.cs}</b><em>Temiz Kasa</em></span><span class="dnam${d.stk.w?" pos":d.stk.nl?" neg":""}"><b>${d.stk.w||d.stk.nl||0}</b><em>${d.stk.w?"Galibiyet Serisi":"Galibiyetsiz"}</em></span></div>`;
   let cmp="";
   if(d.scope==="s"&&d.career.n>d.n){const df=d.ppm-d.careerPpm;cmp=`<div class="note" style="margin:0 0 10px">Bu sezon <b>${rf1(d.ppm)}</b> puan/maç · kariyerinde <b>${rf1(d.careerPpm)}</b> ${Math.abs(df)>=.4?(df>0?"— bu sezon ona karşı daha iyisin.":"— bu sezon ona karşı daha zorlandın."):"— benzer seviyede."}</div>`}
