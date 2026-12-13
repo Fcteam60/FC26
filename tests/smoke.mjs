@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// FC 27 Grup Ligi — Otomatik Doğrulama & Duman Testi (v30.11.1, sıfır bağımlılık)
+// FC 27 Grup Ligi — Otomatik Doğrulama & Duman Testi (v30.14, sıfır bağımlılık)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +19,7 @@ function check(label, cond, detail = "") {
   }
 }
 
-console.log("FC 27 Grup Ligi · Otomatik Doğrulama (v30.11.1)\n");
+console.log("FC 27 Grup Ligi · Otomatik Doğrulama (v30.14)\n");
 
 // 1. JSON & Manifest
 for (const jf of ["package.json", "manifest.webmanifest"]) {
@@ -29,7 +29,7 @@ for (const jf of ["package.json", "manifest.webmanifest"]) {
 }
 
 // 2. JS Sözdizimi (Node vm.Script derleme kontrolü)
-const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "main.js"];
+const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-viz.js", "ui-story.js", "main.js"];
 const JS_FILES = ["data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES, "sw.js"];
 for (const fn of JS_FILES) {
   let ok = false, err = "";

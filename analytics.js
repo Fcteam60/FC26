@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.11.1) */
+/* FC 27 Grup Ligi — Analitik, xG/xPts, Taktiksel DNA ve Kariyer Motoru (analytics.js · v30.11) */
 const RS=["Grup","S64","S32","S16","ÇF","YF","Final","Şamp."];
 function roundPctParts(vals){
   const arr=(Array.isArray(vals)?vals:[]).map(v=>Math.max(0,+v||0));

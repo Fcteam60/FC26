@@ -24,7 +24,7 @@ function stBadgeBig(c,ti,cy,w){if(ti==null||!T[ti])return;const h=Math.round(w*5
 const stSlides={
   cover(c,D,e){
     stShow(c,e,60,()=>{stBadgeBig(c,D.ti,700,320)});
-    stShow(c,stEase((e-.15)/.85),50,()=>{stCx(c,(D.ti!=null?T[D.ti].n:"Takımım").toLocaleUpperCase("tr"),1000,78,stTx,700,940);stCx(c,D.name.toLocaleUpperCase("tr")+" · SEZON ÖZETİ",1080,34,stMut,600,900)});
+    stShow(c,stEase((e-.15)/.85),50,()=>{stCx(c,(D.ti!=null?T[D.ti].n:"Takımım").upN(),1000,78,stTx,700,940);stCx(c,D.name.upN()+" · SEZON ÖZETİ",1080,34,stMut,600,900)});
     stShow(c,stEase((e-.3)/.7),40,()=>{if(D.lbl)drawPill(c,D.lbl,SW_/2-380,1160,760,72,D.champ?"rgba(240,194,75,.22)":"rgba(255,255,255,.08)",null,D.champ?stGold:D.tc[0],D.champ?"#fbeaa8":stTx,30)})},
   stats(c,D,e){
     stShow(c,e,40,()=>stCx(c,"SEZONUN RAKAMLARI",330,54,stTx,700));
@@ -39,13 +39,13 @@ const stSlides={
   champion(c,D,e){
     stShow(c,e,40,()=>stHead(c,D,"ŞAMPİYON",stGold));
     stShow(c,stEase((e-.1)/.9),70,()=>stBadgeBig(c,D.ch,780,360));
-    stShow(c,stEase((e-.3)/.7),50,()=>{stCx(c,T[D.ch].n.toLocaleUpperCase("tr"),1150,80,stGold,700,940);
+    stShow(c,stEase((e-.3)/.7),50,()=>{stCx(c,T[D.ch].n.upN(),1150,80,stGold,700,940);
       stCx(c,D.ch===D.ti?"BU KUPA SENİN!":(D.ru!=null?"FİNALİST · "+T[D.ru].n:D.name),1240,38,D.ch===D.ti?"#fbeaa8":stMut,600,900)})},
   scorer(c,D,e){
     const b=D.boot,m=D.mvp;
     stShow(c,e,40,()=>stHead(c,D,b?"GOL KRALI":"SEZONUN MVP'Sİ",stGold));
     if(b){
-      stShow(c,stEase((e-.1)/.9),60,()=>{stCx(c,b.n.toLocaleUpperCase("tr"),520,84,stTx,700,940);
+      stShow(c,stEase((e-.1)/.9),60,()=>{stCx(c,b.n.upN(),520,84,stTx,700,940);
         tx(c,Math.round(b.v*stEase(e)),SW_/2,860,330,stGold,"center",700);stCx(c,"GOL",1060,44,stMut,700)});
       if(b.ti!=null&&T[b.ti])stShow(c,stEase((e-.3)/.7),40,()=>{stBadgeBig(c,b.ti,1230,150);stCx(c,T[b.ti].n,1350,34,stMut,600,800)});
     }
@@ -58,7 +58,7 @@ const stSlides={
     const s=D.sur;
     stShow(c,e,40,()=>stHead(c,D,"SÜRPRİZ TAKIM","#3ee6a8"));
     stShow(c,stEase((e-.1)/.9),70,()=>stBadgeBig(c,s.ti,740,320));
-    stShow(c,stEase((e-.3)/.7),50,()=>{stCx(c,T[s.ti].n.toLocaleUpperCase("tr"),1080,74,stTx,700,940);
+    stShow(c,stEase((e-.3)/.7),50,()=>{stCx(c,T[s.ti].n.upN(),1080,74,stTx,700,940);
       stCx(c,`GÜÇ SIRASI #${s.pRk} → SONUÇ #${s.aRk}`,1170,36,stMut,600,940);
       tx(c,"+"+Math.round(s.diff*stEase(e)),SW_/2,1380,200,"#3ee6a8","center",700);stCx(c,"BASAMAK YUKARIDA",1500,32,stMut,700)})},
   bestwin(c,D,e){
@@ -66,7 +66,7 @@ const stSlides={
     stShow(c,e,40,()=>stHead(c,D,"EN BÜYÜK GALİBİYET",D.tc[0]));
     stShow(c,stEase((e-.1)/.9),60,()=>{tx(c,`${m.gf}–${m.ga}`,SW_/2,700,300,stGold,"center",700)});
     stShow(c,stEase((e-.3)/.7),50,()=>{if(oi!=null&&T[oi])stBadgeBig(c,oi,1050,190);
-      stCx(c,m.on.toLocaleUpperCase("tr"),1230,62,stTx,700,940);stCx(c,(rd||"")+(rd?" · ":"")+D.name,1310,34,stMut,600,900)})},
+      stCx(c,m.on.upN(),1230,62,stTx,700,940);stCx(c,(rd||"")+(rd?" · ":"")+D.name,1310,34,stMut,600,900)})},
   outro(c,D,e){
     stShow(c,e,60,()=>stBadgeBig(c,D.ti,760,240));
     stShow(c,stEase((e-.2)/.8),50,()=>{stCx(c,"SEZON KAPANDI",1030,70,stTx,700);stCx(c,"FC 27 GRUP LİGİ",1120,44,stGold,700);stCx(c,"Bir sonraki sezonda görüşürüz",1200,32,stMut,600)})}
@@ -91,7 +91,7 @@ function storyFrame(c,D,ms,still,slideIdx){
   let i,loc;
   if(still){i=Math.max(0,Math.min(n-1,slideIdx||0));loc=STORY_MS*.55}
   else{ms=Math.max(0,Math.min(total-1,ms));i=Math.floor(ms/STORY_MS);loc=ms-i*STORY_MS}
-  c.save();
+  c.save();c.setTransform(1,0,0,1,0,0);
   c.drawImage(D.bg,0,0);
   const e=still?1:stEase(loc/STORY_IN),out=still?1:(loc>STORY_MS-STORY_OUT?Math.max(0,(STORY_MS-loc)/STORY_OUT):1);
   c.globalAlpha=out;
@@ -191,7 +191,7 @@ function storyDlg(){
   const stage=S.busy||!D?`<div class="st-stage st-load"><span>Hikâye hazırlanıyor…</span></div>`:
     S.vid?`<div class="st-stage"><video src="${S.vid.url}" controls playsinline autoplay loop muted></video></div>`:
     S.pngs?`<div class="st-grid">${S.pngs.map(p=>`<a href="${p.url}" download="${esc(p.name)}"><img src="${p.url}" alt="Hikâye slaydı"></a>`).join("")}</div>`:
-    `<button class="st-stage st-btn" data-a="stp" aria-label="${S.paused?"Oynat":"Duraklat"}"><canvas id="storyCv" width="720" height="1280"></canvas>${S.paused&&!S.rec?`<span class="st-pz">❚❚</span>`:""}</button>`;
+    `<button class="st-stage st-btn" data-a="stp" aria-label="${S.paused?"Oynat":"Duraklat"}"><canvas id="storyCv" width="540" height="960"></canvas>${S.paused&&!S.rec?`<span class="st-pz">❚❚</span>`:""}</button>`;
   const busy=S.rec||S.busy||!D;
   const acts=S.vid?`<div class="pimg-acts"><button class="btn p pset-pri" data-a="stvsh">Paylaş</button><a class="btn pset-sec" href="${S.vid.url}" download="${esc(S.vid.name)}">${dlIc}<span>İndir</span></a></div><div class="pimg-acts" style="margin-top:8px"><button class="btn pset-sec" data-a="stback" style="flex:1">Önizlemeye Dön</button></div>`:
     S.pngs?`<div class="pimg-acts"><button class="btn p pset-pri" data-a="stpsh">Tümünü Paylaş</button><button class="btn pset-sec" data-a="stback">Önizlemeye Dön</button></div>`:

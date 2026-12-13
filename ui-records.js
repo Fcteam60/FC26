@@ -14,7 +14,7 @@ function recTile(lbl,ic,cls,title,sub,right,rc,act,tcol){
   const cc=tcol?` style="--tc1:${tcol[0]};--tc2:${tcol[1]}"`:"";
   return `<${tag} class="rec-tile ${cls}${tcol?" tcl":""}"${at}${cc}><span class="reci">${XGI[ic]||XGI.pts}</span><div class="recm"><span class="recl">${lbl}</span>${title}<small>${sub}</small></div><span class="rec-sc ${rc}">${right}</span></${tag}>`}
 const recOppTitle=n=>{const ti=ixOf(n);return `<b class="rb">${ti!=null&&T[ti]?badge(ti,18):""}<span>${esc(n)}</span></b>`};
-const recMatchTile=(lbl,ic,cls,e)=>{const r=mres(e.m),rd=recRd(e.m,e.cfg),ti=ixOf(e.m.on),tc=ti!=null&&T[ti]?teamCols(ti):null;
+const recMatchTile=(lbl,ic,cls,e)=>{const r=mres(e.m),rd=recRd(e.m,e.cfg),ti=ixOf(e.m.on),tc=null;
   return recTile(lbl,ic,cls,recOppTitle(e.m.on),`${esc(e.s)}${rd?" · "+esc(rd):""}`,`${e.m.gf}–${e.m.ga}`,r,{a:"rdos",v:e.m.on},tc)};
 function recSeasonTiles(){
   const R=store.seasons.map(x=>({x,o:tally(x.mt||[])})).filter(e=>e.o.n>=4);
@@ -48,11 +48,12 @@ function recCard(){
   const best=(f)=>M.reduce((a,b)=>f(b)>f(a)||(f(b)===f(a)&&f(a)>0&&b.m.gf>a.m.gf)?b:a);
   const bw=best(e=>mres(e.m)=="w"?e.m.gf-e.m.ga:-99),bl=best(e=>mres(e.m)=="l"?e.m.ga-e.m.gf:-99),mg=best(e=>e.m.gf+e.m.ga),ms=best(e=>e.m.gf),my=best(e=>e.m.ga);
   const T0=tally(M.map(e=>e.m)),wsr=recStreak(M,m=>mres(m)=="w"),usr=recStreak(M,m=>mres(m)!="l");
-  const tiles=(mres(bw.m)=="w"&&bw.m.gf>bw.m.ga?recMatchTile("En Büyük Galibiyet","pts","gold",bw):"")+
-    (mres(bl.m)=="l"&&bl.m.ga>bl.m.gf?recMatchTile("En Ağır Mağlubiyet","def","wr",bl):"")+
-    recMatchTile("En Çok Gol Atılan Maç","shot","sky",mg)+
-    recMatchTile("En Çok Attığın Gol","fin","emr",ms)+
-    (my.m.ga>0?recMatchTile("En Çok Yediğin Gol","ctrl","wr",my):"");
+  const P=[],add=(...a)=>(P.push(a),"");(mres(bw.m)=="w"&&bw.m.gf>bw.m.ga?add("En Büyük Galibiyet","pts","gold",bw):"")+
+    (mres(bl.m)=="l"&&bl.m.ga>bl.m.gf?add("En Ağır Mağlubiyet","def","wr",bl):"")+
+    add("En Çok Gol Atılan Maç","shot","sky",mg)+
+    add("En Çok Attığın Gol","fin","emr",ms)+
+    (my.m.ga>0?add("En Çok Yediğin Gol","ctrl","wr",my):"");
+  const tiles=P.filter((p,i)=>P.findIndex(q=>q[3].m===p[3].m)===i).map(p=>recMatchTile(P.filter(q=>q[3].m===p[3].m).map(q=>q[0]).join(" · "),p[1],p[2],p[3])).join("");
   const kpis=`<div class="rec-kpi">`+
     `<div class="rkpi emr${wsr.n?"":" z"}"><b>${wsr.n}</b><span>Galibiyet Serisi</span></div>`+
     `<div class="rkpi sky${usr.n?"":" z"}"><b>${usr.n}</b><span>Yenilmezlik</span></div>`+

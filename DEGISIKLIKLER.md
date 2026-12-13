@@ -2,8 +2,17 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
-## v30.11.1 — Hikâye Önizleme Düzeltmesi
-- Sezon Hikâyesi önizlemesi tuvale 2 kat büyük çiziliyordu (sadece sol üst çeyrek görünüyordu); `storyFrame` artık çağıranın ölçek dönüşümünü sıfırlamıyor. Önizleme çözünürlüğü 720×1280'e çıkarıldı. Regresyon testi eklendi.
+## v30.14 — Maç Heyecanı (Aşama 3)
+- Maç sonu kartı ve otomatik manşet; İstat › Analiz’de Manşetler ve Şampiyonluk Nabzı; ana ekranda Soyunma Odası.
+
+## v30.13 — Arayüz Düzeltmeleri (Aşama 2)
+- Yabancı kulüp adları büyük harfte noktalı İ almaz (`upN`).
+- Bildirim üstte gösterilir.
+- Aynı maça ait rekorlar tek kartta; maç rekoru kartlarında rakip rengi kaldırıldı.
+- Maç günlüğüne kompakt görünüm.
+
+## v30.12 — Görsel İstatistikler (Aşama 1)
+- Menajer Lakabı (İstat › Analiz ve Geçmiş › Rekorlar), Kariyer Barkodu ve Skor Matrisi (Rekorlar). Yeni dosya `ui-viz.js`; önbellek `fc27-lig-v30-12`.
 
 ## v30.11 — Rekorlar, Rakip Dosyası, Isı Haritası, Sezon Hikâyesi
 - **Rekorlar genişledi:** en ağır mağlubiyet, en çok yenilen gol; galibiyet / yenilmezlik / gol atma / gol yememe / mağlubiyet serileri (dönemiyle ve “sürüyor” etiketiyle); sezon rekorları (en çok gol, en sağlam savunma, galibiyet oranı, temiz kasa, averaj); rakip rekorları (Kurbanın, Kâbusun, en çok gol attığın/yediğin, en sık karşılaştığın).

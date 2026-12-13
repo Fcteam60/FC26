@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FC 27 Grup Ligi — Flagship Broadcast Menajer Düellosu (duel.js · v30.11.1)
+   FC 27 Grup Ligi — Flagship Broadcast Menajer Düellosu (duel.js · v30.11)
    - Obsidian Broadcast Arena, 4 sekmeli Düello Stüdyosu (Genel · Sezonlar · Takımlar · DNA & xG)
    - Sıfır harici SDK: Firebase Realtime Database REST API + çevrimdışı IndexedDB uyumu
    - Canlı Sezon İnceleme (Puan Durumu, Maçlar, Eleme, Sezon DNA) & Yedek Manuel Kıyas Kodu
@@ -801,7 +801,7 @@ function duelSeasonStudio(me,opp,mode){
     const ti=duelTi(s.tm);
     const rCls=s.st==7?"gold":(s.fin&&s.st>=5?"emr":"");
     return `<div class="dl-mside ${cls}">`+
-      `<div class="dl-mcrest ${cls}${ti!=null?" has-b":""}">${ti!=null?badge(ti,38):`<span class="dl-av sm">${esc((s.tm||mgr).slice(0,1).toLocaleUpperCase("tr"))}</span>`}</div>`+
+      `<div class="dl-mcrest ${cls}${ti!=null?" has-b":""}">${ti!=null?badge(ti,38):`<span class="dl-av sm">${esc((s.tm||mgr).slice(0,1).upN())}</span>`}</div>`+
       `<small class="dl-msnm">${esc(mgr)} · ${esc(s.n)}</small>`+
       `<b class="dl-mtm">${esc(s.tm||"Takım seçilmedi")}${s.g?` <em>${s.g}</em>`:""}</b>`+
       `<span class="dl-msres ${rCls}">${s.st==7?`<i class="dl-mini-ic">${DLI.trophy}</i>`:""}${esc(duelShortRes(s.res,s.st))}</span>`+
@@ -915,9 +915,9 @@ function duelClubStudio(me,opp,mode){
     if(c1.m>0&&c2.m>0){cmpC(c1.wr,c2.wr,false,pctF(c1.wr),pctF(c2.wr));cmpC(c1.ppm,c2.ppm,false,fxF(c1.ppm),fxF(c2.ppm));cmpC(c1.gpm,c2.gpm,false,fxF(c1.gpm),fxF(c2.gpm));cmpC(c1.gapm,c2.gapm,true,fxF(c1.gapm),fxF(c2.gapm));cmpC(c1.gdpm,c2.gdpm,false,c1.gdpm!=null?dFmt(c1.gdpm):"—",c2.gdpm!=null?dFmt(c2.gdpm):"—")}
 
     const face=`<div class="dl-ministage">`+
-      `<div class="dl-mside me"><div class="dl-mcrest me${ti1!=null?" has-b":""}">${ti1!=null?badge(ti1,38):`<span class="dl-av sm">${esc(c1.tm.slice(0,1).toLocaleUpperCase("tr"))}</span>`}</div><small class="dl-msnm">${esc(me.name)}</small><b class="dl-mtm">${esc(c1.tm)}${c1.g?` <em>${c1.g}</em>`:""}</b><span class="dl-mgbm">${c1.n} sezon · ${c1.m} maç</span></div>`+
+      `<div class="dl-mside me"><div class="dl-mcrest me${ti1!=null?" has-b":""}">${ti1!=null?badge(ti1,38):`<span class="dl-av sm">${esc(c1.tm.slice(0,1).upN())}</span>`}</div><small class="dl-msnm">${esc(me.name)}</small><b class="dl-mtm">${esc(c1.tm)}${c1.g?` <em>${c1.g}</em>`:""}</b><span class="dl-mgbm">${c1.n} sezon · ${c1.m} maç</span></div>`+
       `<div class="dl-mmid"><span class="dl-vsp">VS</span><div class="dl-msscore"><b class="me${cs1>cs2?" dlhi":""}">${cs1}</b><span>–</span><b class="op${cs2>cs1?" dlhi":""}">${cs2}</b></div></div>`+
-      `<div class="dl-mside op"><div class="dl-mcrest op${ti2!=null?" has-b":""}">${ti2!=null?badge(ti2,38):`<span class="dl-av sm">${esc(c2.tm.slice(0,1).toLocaleUpperCase("tr"))}</span>`}</div><small class="dl-msnm">${esc(opp.name)}</small><b class="dl-mtm">${esc(c2.tm)}${c2.g?` <em>${c2.g}</em>`:""}</b><span class="dl-mgbm">${c2.n} sezon · ${c2.m} maç</span></div>`+
+      `<div class="dl-mside op"><div class="dl-mcrest op${ti2!=null?" has-b":""}">${ti2!=null?badge(ti2,38):`<span class="dl-av sm">${esc(c2.tm.slice(0,1).upN())}</span>`}</div><small class="dl-msnm">${esc(opp.name)}</small><b class="dl-mtm">${esc(c2.tm)}${c2.g?` <em>${c2.g}</em>`:""}</b><span class="dl-mgbm">${c2.n} sezon · ${c2.m} maç</span></div>`+
     `</div>`;
 
     const rows=
@@ -1127,12 +1127,12 @@ function duelView(){
     const hero=`<section class="dl-stage" aria-label="Menajer Düellosu Skor Tabelası">`+
       `<div class="dl-stage-bg" aria-hidden="true"></div>`+
       `<div class="dl-stage-hd">`+
-        `<span class="dl-htag">FC 27 · ${esc(modeLbl.toLocaleUpperCase("tr"))}</span>`+
+        `<span class="dl-htag">FC 27 · ${esc(modeLbl.upN())}</span>`+
         (lead1?`<span class="dl-lead me">${DLI.crown}<span>${esc(me.name)} ÖNDE</span></span>`:lead2?`<span class="dl-lead op">${DLI.crown}<span>${esc(opp.name)} ÖNDE</span></span>`:`<span class="dl-lead eq"><span>BERABERLİK</span></span>`)+
       `</div>`+
       `<div class="dl-stage-vs">`+
         `<div class="dl-fighter me">`+
-          `<div class="dl-fcrest me${tiMe!=null?" has-b":""}">${tiMe!=null?badge(tiMe,42):`<span class="dl-av">${esc(me.name.slice(0,1).toLocaleUpperCase("tr"))}</span>`}</div>`+
+          `<div class="dl-fcrest me${tiMe!=null?" has-b":""}">${tiMe!=null?badge(tiMe,42):`<span class="dl-av">${esc(me.name.slice(0,1).upN())}</span>`}</div>`+
           `<b class="dl-fname">${esc(me.name)}</b>`+
           `<small class="dl-fsub">${c1.n} sezon · ${c1.m} maç</small>`+
           (me.cur&&me.cur.team?`<span class="dl-fclub me">${esc(me.cur.team)}${me.cur.teamG?" · "+me.cur.teamG:""}</span>`:"")+
@@ -1144,7 +1144,7 @@ function duelView(){
           `<small class="dl-scnote">${sb.s1+sb.s2} kategori</small>`+
         `</div>`+
         `<div class="dl-fighter op">`+
-          `<div class="dl-fcrest op${tiOp!=null?" has-b":""}">${tiOp!=null?badge(tiOp,42):`<span class="dl-av">${esc(opp.name.slice(0,1).toLocaleUpperCase("tr"))}</span>`}</div>`+
+          `<div class="dl-fcrest op${tiOp!=null?" has-b":""}">${tiOp!=null?badge(tiOp,42):`<span class="dl-av">${esc(opp.name.slice(0,1).upN())}</span>`}</div>`+
           `<b class="dl-fname">${esc(opp.name)}</b>`+
           `<small class="dl-fsub">${c2.n} sezon · ${c2.m} maç</small>`+
           (opp.cur&&opp.cur.team?`<span class="dl-fclub op">${esc(opp.cur.team)}${opp.cur.teamG?" · "+opp.cur.teamG:""}</span>`:"")+

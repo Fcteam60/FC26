@@ -1,4 +1,4 @@
-# FC 27 Grup Ligi & Turnuva Takip (PWA · v30.11.1 (Ultimate Broadcast LTS))
+# FC 27 Grup Ligi & Turnuva Takip (PWA · v30.14 (Ultimate Broadcast LTS))
 
 Arkadaş grupları ve bireysel kariyerler için tasarlanmış, sıfır bağımlılıklı, çevrimdışı çalışabilen Progressive Web App (PWA) futbol turnuva ve menajerlik takip uygulaması.
 

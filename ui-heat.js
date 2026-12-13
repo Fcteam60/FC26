@@ -82,7 +82,7 @@ async function isiCv(){
   const cv=mkCv(W,H),c=cv.getContext("2d");
   dkBg(c,W,H,tc[0],tc[1],false,"");
   drawPill(c,"KARŞILAŞMA ISI HARİTASI",44,40,340,38,"rgba(56,189,248,.18)","rgba(56,189,248,.06)","rgba(56,189,248,.52)","#7dd3fc",19);
-  const mt=HX_MODES.find(m=>m[0]===mode)[1].toLocaleUpperCase("tr");
+  const mt=HX_MODES.find(m=>m[0]===mode)[1].upN();
   tx(c,mt,44,124,50,"#f8fafc","left",700);
   tx(c,(met==="g"?"HÜCRE: GOL FARKI":"HÜCRE: PUAN / MAÇ")+" · KIRMIZI ZOR · YEŞİL HÂKİM",44,168,20,"#94a3b8","left",600);
   const gy=HH+10;
