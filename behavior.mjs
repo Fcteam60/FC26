@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi · Davranış Testleri (v30.16): sentetik sezon verisiyle yeni özellikleri çalıştırır */
+/* FC 27 Grup Ligi · Davranış Testleri (v30.18): sentetik sezon verisiyle yeni özellikleri çalıştırır */
 import vm from "vm";
 import path from "path";
 import { fileURLToPath } from "url";
