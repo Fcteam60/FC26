@@ -91,7 +91,7 @@ function storyFrame(c,D,ms,still,slideIdx){
   let i,loc;
   if(still){i=Math.max(0,Math.min(n-1,slideIdx||0));loc=STORY_MS*.55}
   else{ms=Math.max(0,Math.min(total-1,ms));i=Math.floor(ms/STORY_MS);loc=ms-i*STORY_MS}
-  c.save();c.setTransform(1,0,0,1,0,0);
+  c.save();
   c.drawImage(D.bg,0,0);
   const e=still?1:stEase(loc/STORY_IN),out=still?1:(loc>STORY_MS-STORY_OUT?Math.max(0,(STORY_MS-loc)/STORY_OUT):1);
   c.globalAlpha=out;
@@ -191,7 +191,7 @@ function storyDlg(){
   const stage=S.busy||!D?`<div class="st-stage st-load"><span>Hikâye hazırlanıyor…</span></div>`:
     S.vid?`<div class="st-stage"><video src="${S.vid.url}" controls playsinline autoplay loop muted></video></div>`:
     S.pngs?`<div class="st-grid">${S.pngs.map(p=>`<a href="${p.url}" download="${esc(p.name)}"><img src="${p.url}" alt="Hikâye slaydı"></a>`).join("")}</div>`:
-    `<button class="st-stage st-btn" data-a="stp" aria-label="${S.paused?"Oynat":"Duraklat"}"><canvas id="storyCv" width="540" height="960"></canvas>${S.paused&&!S.rec?`<span class="st-pz">❚❚</span>`:""}</button>`;
+    `<button class="st-stage st-btn" data-a="stp" aria-label="${S.paused?"Oynat":"Duraklat"}"><canvas id="storyCv" width="720" height="1280"></canvas>${S.paused&&!S.rec?`<span class="st-pz">❚❚</span>`:""}</button>`;
   const busy=S.rec||S.busy||!D;
   const acts=S.vid?`<div class="pimg-acts"><button class="btn p pset-pri" data-a="stvsh">Paylaş</button><a class="btn pset-sec" href="${S.vid.url}" download="${esc(S.vid.name)}">${dlIc}<span>İndir</span></a></div><div class="pimg-acts" style="margin-top:8px"><button class="btn pset-sec" data-a="stback" style="flex:1">Önizlemeye Dön</button></div>`:
     S.pngs?`<div class="pimg-acts"><button class="btn p pset-pri" data-a="stpsh">Tümünü Paylaş</button><button class="btn pset-sec" data-a="stback">Önizlemeye Dön</button></div>`:

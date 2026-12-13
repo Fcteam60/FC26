@@ -69,6 +69,8 @@ const sr = await ev(`(async()=>{__stub();const x=store.seasons[0];x.res={st:7,ch
   return JSON.stringify({slides:D.slides.join(','),bad,none})})()`);
 const so = JSON.parse(sr);
 check("Hikâye: 7 slayt (şampiyonlu, sürprizli) hatasız çizilir", so.slides === "cover,stats,champion,scorer,surprise,bestwin,outro" && so.bad.length === 0, sr);
+const tr = await ev(`(async()=>{const calls=__stub();const x=store.seasons[0];const D=await storyPrep(x);calls.length=0;const c=mkCv(720,1280).getContext('2d');storyFrame(c,D,1200);storyFrame(c,D,0,true,1);return calls.includes('setTransform')})()`);
+check("Hikâye: kare çizimi önizleme ölçeğini (setTransform) sıfırlamaz", tr === false);
 check("Hikâye: maçı olmayan sezon için null döner", so.none === null);
 ev("st.story={id:1,x:store.seasons[0],D:null,busy:true,msg:''}");
 check("Hikâye diyaloğu hazırlanırken yükleniyor durumunu gösterir", /Hikâye hazırlanıyor/.test(plain(ev("storyDlg()"))));

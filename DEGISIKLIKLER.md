@@ -2,6 +2,9 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.11.1 — Hikâye Önizleme Düzeltmesi
+- Sezon Hikâyesi önizlemesi tuvale 2 kat büyük çiziliyordu (sadece sol üst çeyrek görünüyordu); `storyFrame` artık çağıranın ölçek dönüşümünü sıfırlamıyor. Önizleme çözünürlüğü 720×1280'e çıkarıldı. Regresyon testi eklendi.
+
 ## v30.11 — Rekorlar, Rakip Dosyası, Isı Haritası, Sezon Hikâyesi
 - **Rekorlar genişledi:** en ağır mağlubiyet, en çok yenilen gol; galibiyet / yenilmezlik / gol atma / gol yememe / mağlubiyet serileri (dönemiyle ve “sürüyor” etiketiyle); sezon rekorları (en çok gol, en sağlam savunma, galibiyet oranı, temiz kasa, averaj); rakip rekorları (Kurbanın, Kâbusun, en çok gol attığın/yediğin, en sık karşılaştığın).
 - **Rakip Dosyası:** Rekor kartlarından ve Rakiplerim listesinden açılır. Kariyer / Bu Sezon anahtarı, G-B-M, gol ve puan/maç, bu sezon-kariyer karşılaştırması, son 5 maç, en büyük galibiyet ve en ağır mağlubiyet, sezon sezon döküm.
