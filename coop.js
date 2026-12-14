@@ -1031,7 +1031,7 @@ function coopPickView(S){
   return psetCard("shield","sky","Takım Seçimi",`${esc(t.name)} · İkiniz de kendi takımınızı seçin`,`${P.length} kulüp`,
     statusCard+
     `<div class="bar" style="margin:8px 0"><input id="cp_q" class="f" placeholder="Takım ara..." value="${esc(st.cpQ||"")}" style="flex:1"><button class="btn pset-sec ui-btn cp-slotbtn" data-a="cprnd">${CPICO.dice}<span>Slot Çek</span></button></div>`+
-    (()=>{const ps=new Set(t.P||[]),cd=coopRecentCooldownList(S).filter(i=>ps.has(i)&&T[i]).map(i=>T[i].n);return cd.length?`<div class="note" style="margin:0 0 8px"><b>Slot Çek · Bu havuzdan hariç (son 9 kuralı):</b> ${esc(cd.join(", "))}.</div>`:"";})()+
+    (()=>{const ps=new Set(t.P||[]),cd=coopRecentCooldownList(S).filter(i=>ps.has(i)&&T[i]).map(i=>T[i].n);return cd.length?`<div class="note" style="margin:0 0 8px"><b>Slot Çek · Bu havuzdan hariç (son ${typeof TEAM_COOLDOWN==="number"?TEAM_COOLDOWN:10} kuralı):</b> ${esc(cd.join(", "))}.</div>`:"";})()+
     actions+`<div id="cp_grid" style="margin-top:10px">${grid}</div>`
   );
 }
@@ -1650,7 +1650,7 @@ async function coopCommitPick(origTid,pick){
 
 function coopRecentCooldownList(S){
   const hist=Array.isArray(S&&S.hist)?S.hist:[],key=S&&S.role==="host"?"hTi":"gTi";
-  const lim=typeof TEAM_COOLDOWN==="number"?TEAM_COOLDOWN:9;
+  const lim=typeof TEAM_COOLDOWN==="number"?TEAM_COOLDOWN:10;
   const out=[],seen=new Set();
   for(let k=hist.length-1;k>=0&&out.length<lim;k--){
     const ti=hist[k]&&hist[k][key];

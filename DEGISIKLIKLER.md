@@ -2,6 +2,12 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.28 — Kupaya Özel Takım Beklemesi
+- «Benim İçin Takım Seç»: Şampiyonlar, Avrupa ve Konferans Ligi şablonlarında yalnızca aynı kupada oynadığın son 10 takım tekrar gelmez; bir takım, o kupada 10 sezon geçtikten sonra yeniden çıkabilir.
+- Hazır şablon dışı formatlarda son 10 sezonun takımları hariç tutulur (eskiden 9).
+- 2P Slot Çek bekleme sayısı da 10 oldu.
+- Önbellek `fc27-lig-v30-28`.
+
 ## v30.27 — Kupa Kuraları
 - KL ↔ AL: hemen önceki sezon diğer kupaysa takımları sona atılır; yalnızca yer kalırsa seçilir (yalnızca tek kişilik).
 - ŞL: en güçlü 26 takım sabit (ülke başına en fazla 8), kalan 10 yer 77+ havuzundan rastgele (ülke sınırı 10).

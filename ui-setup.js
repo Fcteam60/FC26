@@ -296,10 +296,14 @@ function tcard(s){
   const st3=[["HÜC",t.a],["ORT",t.o],["DEF",t.d]].map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
   return `<div class="tcw"><div class="tc t${tr}"><div class="tcin"><i class="foil"></i><i class="gl"></i><div class="tt"><div class="ovr"><b data-cu>${t.g}</b><span>GENEL</span>${fl(t.c)}</div>${badge(s.my,92)}</div><div class="tcn">★ ${esc(t.n)}</div><div class="tcc">${CN[t.c][0]}</div><div class="st3">${st3}</div>${difHtml(s)}</div></div></div><div class="tcap">${gi>=0?gname(s,gi)+" · "+gInfo(s):"Kura bekleniyor"}</div>`}
 function grpPts(s){const g=(s.mt||[]).filter(m=>m.rd=="Grup");return g.length?g.reduce((a,m)=>a+(m.gf>m.ga?3:m.gf==m.ga?1:0),0):""}
-const TEAM_COOLDOWN=9;
+const TEAM_COOLDOWN=10;
+/* Kupa şablonunda (ŞL/AL/KL) yalnızca aynı kupadaki önceki sezonların takımları sayılır;
+   hazır şablon dışı formatlarda tüm önceki sezonlar sayılır. */
 function recentCooldownList(s){
   const idx=store.seasons.findIndex(x=>x.id==s.id);
-  const before=idx>=0?store.seasons.slice(0,idx):store.seasons.filter(x=>x.id!=s.id);
+  const key=activeCupOf(s);
+  let before=idx>=0?store.seasons.slice(0,idx):store.seasons.filter(x=>x.id!=s.id);
+  if(key)before=before.filter(x=>activeCupOf(x)===key);
   const out=[],seen=new Set();
   for(let k=before.length-1;k>=0&&out.length<TEAM_COOLDOWN;k--){
     const ti=before[k]&&before[k].my;
@@ -337,11 +341,11 @@ function teamView(s){
   }else{
     const pickBody=`<div class="su-fld" style="margin-bottom:10px"><label for="df">Rastgele Seçim Zorluğu</label><select id="df" class="sel">${DIFF.map((d,i)=>{const kc=dcut(s,i);return `<option value="${i}" ${dv==i?"selected":""}>${d[0]}${kc?` (ilk ${kc} hariç)`:""}</option>`}).join("")}</select></div>`+
       `<div class="tm-opts">`+
-        `<button class="su-tcard${st.mode=="rnd"?" on":""}" data-a="pick"><span class="su-tic">${UICO.spark}</span><span class="su-tm"><b>Benim İçin Takım Seç</b><small>${(DIFF[dv]||DIFF[0])[0]} · son 9 takım tekrarsız</small></span></button>`+
+        `<button class="su-tcard${st.mode=="rnd"?" on":""}" data-a="pick"><span class="su-tic">${UICO.spark}</span><span class="su-tm"><b>Benim İçin Takım Seç</b><small>${(DIFF[dv]||DIFF[0])[0]} · ${activeCupOf(s)?"bu kupada ":""}son ${TEAM_COOLDOWN} takım tekrarsız</small></span></button>`+
         `<button class="su-tcard${st.mode=="man"?" on":""}" data-a="mman"><span class="su-tic">${UICO.sliders}</span><span class="su-tm"><b>Takımımı Kendim Seçeyim</b><small>${s.P.length} katılımcı arasından seç</small></span></button>`+
       `</div>`+
       (st.mode=="man"?`<div class="su-fld" style="margin-top:10px"><label for="mt">Katılımcı Kulüp</label><select id="mt" class="sel"><option value="">Takım seç…</option>${PS.map(i=>`<option value="${i}" ${s.my===i?"selected":""}>${T[i].n} (${T[i].c} · ${T[i].g})</option>`).join("")}</select></div>`:"")+
-      `<div class="note" style="margin:10px 0 0">${dk?`Rastgele seçimde en güçlü ${dk} takım hariç tutulur.`:`${s.P.length} katılımcının tamamı arasından çekilir.`}${cdNames.length?` <b>Bu havuzdan hariç (son 9 kuralı):</b> ${esc(cdNames.join(", "))}.`:""}</div>`;
+      `<div class="note" style="margin:10px 0 0">${dk?`Rastgele seçimde en güçlü ${dk} takım hariç tutulur.`:`${s.P.length} katılımcının tamamı arasından çekilir.`}${cdNames.length?` <b>Bu havuzdan hariç (son ${TEAM_COOLDOWN} kuralı):</b> ${esc(cdNames.join(", "))}.`:""}</div>`;
     h+=psetCard("shield","emr","Kulüp Seçimi","Kuradan önce takımını belirle",`${s.P.length} aday`,pickBody);
   }
   if(!(s.G||s.res||(s.mt||[]).length))return h;

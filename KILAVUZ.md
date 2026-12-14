@@ -6,7 +6,7 @@ FC 27 Grup Ligi; 108 kulüplü güncel kadro veritabanı, çevrimdışı PWA des
 
 ## 1. Hızlı Başlangıç (5 Adım)
 1. **Kurulum (`Sezon › Kurulum`):** **Hazır Kupa Şablonları**ndan (*Konferans Ligi*, *Avrupa Ligi*, *Şampiyonlar Ligi*) ya da klasik formatlardan (*Dünya Kupası, Klasik 64, Mini Lig, Direkt Eleme, Puan Ligi*) birini seç; istersen **Güç ve Ülke Sınırları**ndan GEN aralığı, bölge ve ülke limitlerini ayarla.
-2. **Takım Seçimi (`Sezon › Takım`):** *Benim İçin Takım Seç* ile slot çekilişi yap (son 9 takımın tekrar gelmez) veya 108 kulüp arasından takımını kendin seç.
+2. **Takım Seçimi (`Sezon › Takım`):** *Benim İçin Takım Seç* ile slot çekilişi yap (Şampiyonlar, Avrupa ve Konferans Ligi’nde o kupada oynadığın son 10 takım tekrar gelmez; diğer formatlarda son 10 sezon sayılır) veya 108 kulüp arasından takımını kendin seç.
 3. **Kura (`Turnuva › Kura`):** Torba torba çekiliş yap veya *En dengeli kurayı otomatik kur* ile grupları tek dokunuşta oluştur.
 4. **Oyna (`Turnuva › Gruplar` / `Maç Merkezi`):** Kendi maçını gir, ardından diğer maçları **Haftayı Simüle Et** ile oynat.
 5. **Bitir:** Tüm turlar bitince **Turnuvayı Sonlandır** ile şampiyonu, Gol Kralı’nı, MVP’yi ve 4-3-3 En İyi 11’i arşive ekle.
