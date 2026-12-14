@@ -104,9 +104,10 @@ function lockerStrip(s,opp){
     hot=(s.pl||[]).filter(p=>(p.g||0)+(p.a||0)>0).sort((a,b)=>((b.g||0)+(b.a||0))-((a.g||0)+(a.a||0)))[0];
   let run=0,best=0;vizList().forEach(({m})=>{run=mres(m)=="w"?run+1:0;best=Math.max(best,run)});
   const rv=rivalry(s,opp);
-  const rows=[rv&&["Maçın havası",rv],star&&["Rakipte dikkat",`${star.n} (${star.o})`],hot&&["Formdaki adamın",`${hot.n} · ${hot.g||0}G ${hot.a||0}A`],
-    run>=2&&["Seri",run>=best?`${run} galibiyet, rekoru büyütebilirsin`:`${run} galibiyet, rekora ${best-run} maç`]].filter(Boolean);
-  return rows.length?`<div class="card pglass vz-lock"><h3>Soyunma Odası</h3>${rows.map(r=>`<div class="vz-row"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join("")}</div>`:"";
+  const rows=[rv&&["flame","Maçın havası",rv],star&&["radar","Rakipte dikkat",`${star.n} (${star.o})`],hot&&["bolt","Formdaki adamın",`${hot.n} · ${hot.g||0}G ${hot.a||0}A`],
+    run>=2&&["up","Seri",run>=best?`${run} galibiyet, rekoru büyütebilirsin`:`${run} galibiyet, rekora ${best-run} maç`]].filter(Boolean);
+  return rows.length?`<div class="card pglass vz-sec vz-lock"><div class="vzs-h"><span class="vzs-ic">${UICO.duo}</span><h3>Soyunma Odası</h3></div>`+
+    `<div class="vzl-g">${rows.map(r=>`<div class="vzl-i k-${r[0]}"><span class="vzl-ic">${UICO[r[0]]}</span><small>${r[1]}</small><b>${esc(r[2])}</b></div>`).join("")}</div></div>`:"";
 }
 
 /* Pasaport, arma albümü, yıldız kartları */
@@ -166,10 +167,13 @@ function goalOf(x){
 }
 function goalCard(s){
   const g=goalOf(s);if(!g)return "";
-  const L=s.mt||[],w=L.filter(m=>mres(m)=="w").length,cs=L.filter(m=>m.ga==0).length,gf=L.reduce((a,m)=>a+m.gf,0),
-    row=(n,v,ok)=>`<div class="vz-row"><span class="vz-news">${ok?"✓ ":""}${n}</span><b>${v}</b></div>`;
-  return `<div class="card pglass vz-goal${g.done?" ok":""}"><h3>Sezon Hedefi</h3>${row("Ana hedef: "+g.txt,!s.res?"Sürüyor":g.done?"Başarıldı":"Tutmadı",g.done)}`+
-    row("5 galibiyet al",Math.min(w,5)+"/5",w>=5)+row("3 maçta gol yeme",Math.min(cs,3)+"/3",cs>=3)+row("15 gol at",Math.min(gf,15)+"/15",gf>=15)+`</div>`;
+  const L=s.mt||[],w=L.filter(m=>mres(m)==="w").length,cs=L.filter(m=>m.ga==0).length,gf=L.reduce((a,m)=>a+m.gf,0),
+    st0=!s.res?["Sürüyor","go"]:g.done?["Başarıldı","ok"]:["Tutmadı","no"],
+    row=(n,v,goal)=>{const c=Math.min(v,goal),ok=v>=goal;
+      return `<div class="vzg-r${ok?" ok":""}"><span class="vzg-ck">${ok?UICO.check:""}</span><span class="vzg-n">${n}</span><b>${c}<small>/${goal}</small></b><i class="vzg-b"><u style="width:${Math.round(c/goal*100)}%"></u></i></div>`};
+  return `<div class="card pglass vz-sec vz-goal${g.done?" ok":""}"><div class="vzs-h"><span class="vzs-ic">${UICO.boot}</span><h3>Sezon Hedefi</h3><em class="vzs-pill ${st0[1]}">${st0[0]}</em></div>`+
+    `<div class="vzg-main"><div><small>Ana hedef</small><b>${g.txt}</b></div><span class="vzg-tr">${UICO.trophy}</span></div>`+
+    `<div class="vzg-list">`+row("5 galibiyet al",w,5)+row("3 maçta gol yeme",cs,3)+row("15 gol at",gf,15)+`</div></div>`;
 }
 function vzBadges(f,M){
   const cups=new Set(f.filter(x=>x.res.st==7).map(x=>activeCupOf(x)).filter(c=>["ucl","uel","uecl"].includes(c))).size,

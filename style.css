@@ -7733,3 +7733,88 @@ button.rec-tile:active{transform:scale(.985)}
 .kr-grid .vz-krh{flex-wrap:wrap;gap:2px}.kr-grid em{font-style:normal;font-size:10px;font-weight:800;color:var(--mut)}.kr-grid em.up{color:var(--ok)}.kr-grid em.dn{color:var(--wr)}
 .kr-grid strong{font:800 32px/1.15 var(--num);margin-top:4px}.kr-grid strong small{font:600 11px system-ui,sans-serif;color:var(--mut);margin-left:4px}
 .kr-grid .kr-avg{font-style:normal;font-size:11px;color:var(--mut)}.kr-grid .vz-krb{height:6px;margin:8px 0 6px}.kr-grid .vz-kr>small{font-size:11px;line-height:1.3}
+
+/* ==========================================================================
+   v30.26 · Premium sezon ana ekranı
+   Soyunma Odası → Sezon Hedefi → Takım → Lig Durumu → Performans → Akordeonlar
+   Tek ritim (12px kart aralığı, 8px liste aralığı), tek yüzey dili, iç içe kutu yok
+   ========================================================================== */
+:root{--pr-line:color-mix(in srgb,var(--tx) 9%,transparent);--pr-fill:color-mix(in srgb,var(--tx) 4%,transparent)}
+
+/* Ortak yüzey: ince üst parlama + yumuşak derinlik */
+:root .card.pglass.vz-sec,:root .card.pgrp,:root .card.pstat{
+  margin-top:12px;padding:16px;border-radius:20px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tx) 5%,transparent),transparent 46%),var(--gcard);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 30px -18px rgba(0,0,0,.6);
+}
+:root .tmini.ptmini{margin-top:12px}
+
+/* Bölüm başlığı: ikon karosu + geniş harf aralıklı etiket + ince ayraç */
+.vzs-h{display:flex;align-items:center;gap:10px;padding-bottom:13px;margin-bottom:13px;border-bottom:1px solid var(--pr-line)}
+.vzs-ic{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--ac);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 22%,transparent),color-mix(in srgb,var(--ac) 7%,transparent));
+  border:1px solid color-mix(in srgb,var(--ac) 32%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.vzs-ic svg,.vzl-ic svg,.vzg-tr svg,.vzg-ck svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vzs-ic svg{width:16px;height:16px}
+.card.pglass .vzs-h>h3{flex:1;min-width:0;margin:0;font:800 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--tx);opacity:.92}
+.vzs-pill{flex:none;font-style:normal;font:800 11px/1 system-ui,-apple-system,sans-serif;letter-spacing:.05em;padding:6px 11px;border-radius:99px;
+  color:#38bdf8;background:rgba(56,189,248,.13);border:1px solid rgba(56,189,248,.34)}
+.vzs-pill.ok{color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);border-color:color-mix(in srgb,var(--ac) 38%,transparent)}
+.vzs-pill.no{color:var(--wr);background:color-mix(in srgb,var(--wr) 13%,transparent);border-color:color-mix(in srgb,var(--wr) 36%,transparent)}
+
+/* Soyunma Odası: ikonlu bilgi satırları */
+.vzl-g{display:grid;gap:8px}
+.vzl-i{display:flex;align-items:center;gap:11px;min-height:50px;padding:9px 13px 9px 10px;border-radius:15px;
+  background:var(--pr-fill);border:1px solid var(--pr-line);--kc:var(--ac)}
+.vzl-i.k-flame{--kc:#f59e0b}.vzl-i.k-radar{--kc:#38bdf8}
+.vzl-ic{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--kc);
+  background:color-mix(in srgb,var(--kc) 15%,transparent);border:1px solid color-mix(in srgb,var(--kc) 30%,transparent)}
+.vzl-ic svg{width:16px;height:16px}
+.vzl-i>small{flex:none;font-size:12.5px;font-weight:600;color:var(--mut)}
+.vzl-i>b{flex:1;min-width:0;text-align:right;font-size:15px;line-height:1.25;font-weight:700;color:var(--tx);overflow-wrap:anywhere}
+
+/* Sezon Hedefi: ana hedef şeridi + ilerleme çubuklu alt hedefler */
+.vzg-main{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin-bottom:6px;border-radius:16px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--gold,#f0c24b) 20%,transparent),color-mix(in srgb,var(--gold,#f0c24b) 5%,transparent) 70%);
+  border:1px solid color-mix(in srgb,var(--gold,#f0c24b) 38%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.vzg-main small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#f0c24b)}
+.vzg-main b{display:block;margin-top:3px;font:700 23px/1.1 var(--num);letter-spacing:.01em;color:var(--tx)}
+.vzg-tr{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--gold,#f0c24b);
+  background:color-mix(in srgb,var(--gold,#f0c24b) 16%,transparent);border:1px solid color-mix(in srgb,var(--gold,#f0c24b) 34%,transparent)}
+.vzg-tr svg{width:20px;height:20px}
+.vzg-list{display:grid}
+.vzg-r{display:grid;grid-template-columns:20px minmax(0,1fr) auto;column-gap:11px;row-gap:8px;align-items:center;padding:12px 2px}
+.vzg-r+.vzg-r{border-top:1px solid var(--pr-line)}
+.vzg-r:last-child{padding-bottom:2px}
+.vzg-ck{width:20px;height:20px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--tx) 24%,transparent);color:var(--ac)}
+.vzg-r.ok .vzg-ck{border:0}.vzg-ck svg{width:20px;height:20px}
+.vzg-n{font-size:14px;font-weight:600;color:var(--tx)}
+.vzg-r>b{font:700 17px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--tx)}
+.vzg-r>b small{font-size:13px;font-weight:600;color:var(--mut);margin-left:1px}
+.vzg-r.ok>b{color:var(--ac)}
+.vzg-b{grid-column:2/-1;display:block;height:5px;border-radius:99px;background:color-mix(in srgb,var(--tx) 11%,transparent);overflow:hidden}
+.vzg-b u{display:block;height:100%;border-radius:99px;text-decoration:none;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 70%,#000),var(--ac))}
+:root .vz-goal.ok{border-color:color-mix(in srgb,var(--ac) 42%,var(--gbd))}
+
+/* Takım kartı: grup etiketi kendi satırında hap, yetim nokta yok */
+.ptm-sub .ptm-grp{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.02em;padding:3px 9px;border-radius:99px;
+  color:var(--ac);background:color-mix(in srgb,var(--ac) 13%,transparent);border:1px solid color-mix(in srgb,var(--ac) 30%,transparent)}
+
+/* Lig durumu: başlık dengeli kırılır, KPI'lar tek parça şerit */
+.pgt small{text-wrap:balance;line-height:1.35}
+.pgkpi,.psgbm,.psbot{gap:0;border:1px solid var(--pr-line);border-radius:16px;background:var(--pr-fill);overflow:hidden}
+.pgkpi{margin-bottom:14px}.psgbm{margin:14px 0 10px}
+.pk,.psg,.psbox{border:0;border-radius:0;background:none}
+.pk{padding:12px 6px}
+.pk+.pk,.psg+.psg,.psbox+.psbox{border-left:1px solid var(--pr-line)}
+.pk.hi{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 17%,transparent),color-mix(in srgb,var(--ac) 4%,transparent))}
+.psg{padding:12px 6px}.psbox{padding:12px 13px}
+.pgrem{border-top-color:var(--pr-line);padding-top:12px}
+
+/* Akordeonlar: kart aralığından daha sıkı, liste grubu gibi okunur */
+.pfold{margin-top:12px}.pfold+.pfold{margin-top:8px}
+.pfold .acbtn{border-radius:18px;padding:12px 14px}
+.aci{width:34px;height:34px;border-radius:11px}
+@media(max-width:359px){.vzl-i>small{display:none}.vzl-i>b{text-align:left}.vzg-main b{font-size:20px}}
+.pgt small span{white-space:nowrap}
+.psbox>span{text-align:left}.psbox.fm{align-items:flex-start;text-align:left}

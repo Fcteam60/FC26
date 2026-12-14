@@ -2,6 +2,14 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.26 — Premium Sezon Ana Ekranı
+- Soyunma Odası: ikonlu bilgi satırları (maçın havası, rakipte dikkat, formdaki adam, seri); düz liste yerine kart içi satırlar.
+- Sezon Hedefi: altın ana hedef şeridi, durum hapı (Sürüyor/Başarıldı/Tutmadı) ve her alt hedef için ilerleme çubuğu.
+- Takım kartı: grup etiketi hap olarak ayrı satırda; satır sonundaki yetim nokta kalktı.
+- Lig Durumu ve Sezon Performansı: iç içe kutular tek parça şeride dönüştü; Şampiyonlar Ligi alt başlığı düzgün kırılıyor.
+- Tüm sezon ana ekranı tek ritimde: 12 px kart aralığı, akordeonlar 8 px ile liste grubu gibi.
+- Önbellek `fc27-lig-v30-26`. Testler: `tests/features.mjs` +6 kontrol.
+
 ## v30.25 — Düzeltmeler ve Karne
 - Maç kartındaki ikinci düğme artık alta iniyor, taşma yok.
 - Gol ve Asist grafiğine açıklama ve toplamlar eklendi; asist altın rengi.

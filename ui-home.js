@@ -577,7 +577,7 @@ function grpBox(s){
       <span class="pgl">${gl}</span>
       <div class="pgt">
         <b>${ucl?"Şampiyonlar Ligi Durumu":lg?"Lig Durumu":"Grubum"}</b>
-        <small>${ucl?"36 takım · 8 maç · İlk 8 Son 16 · 9–24 Play-Off":lg?`${s.cfg.N} takımlı lig`:`${gname(s,g.gi)} · ${gs} takım`}</small>
+        <small>${ucl?"<span>36 takım · 8 maç</span> <span>İlk 8 Son 16 · 9–24 Play-Off</span>":lg?`${s.cfg.N} takımlı lig`:`${gname(s,g.gi)} · ${gs} takım`}</small>
       </div>
       ${myRk?`<span class="pgrk${rkCls}">${myRk}. Sıra</span>`:""}
     </div>
@@ -690,7 +690,7 @@ function tmini(s){
       <div class="ptm-bdg">${badge(s.my,46)}</div>
       <div class="ptm-info">
         <div class="ptm-nm"><span>★</span><b>${esc(t.n)}</b></div>
-        <div class="ptm-sub">${fl(t.c)} <span>${CN[t.c][0]}</span>${gi>=0?`<i class="ptm-dot">·</i><em>${gname(s,gi)}</em>`:""}</div>
+        <div class="ptm-sub">${fl(t.c)} <span>${CN[t.c][0]}</span>${gi>=0?`<em class="ptm-grp">${gname(s,gi)}</em>`:""}</div>
       </div>
       <div class="ptm-ovr"><b>${t.g}</b><span>GEN</span></div>
       <span class="ptm-chv" aria-hidden="true">›</span>
