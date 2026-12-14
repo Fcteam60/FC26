@@ -186,8 +186,9 @@ function vzBadges(f,M){
 
 /* ===== v30.17 · Sekme tepesi (tek büyük sayı/not) ve Koleksiyon sekmesi ===== */
 /* tone: "win" yeşil, "loss" kırmızı, "gold" yalnız kupa/ödül, boş = nötr */
-function heroCard(val,lbl,sub,tone){
-  return `<div class="card pglass vz-hero${tone?" "+tone:""}" role="group" aria-label="${esc(lbl)}"><b class="vz-hv">${val}</b><div class="vz-ht"><b>${esc(lbl)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div></div>`;
+const wdlBar=o=>`<span class="vz-wdl" role="img" aria-label="${o.w} galibiyet, ${o.d} beraberlik, ${o.l} mağlubiyet">${[["w",o.w],["d",o.d],["l",o.l]].map(([k,v])=>v?`<i class="${k}" style="flex:${v}"></i>`:"").join("")}</span>`;
+function heroCard(val,lbl,sub,tone,extra){
+  return `<div class="card pglass vz-hero${tone?" "+tone:""}" role="group" aria-label="${esc(lbl)}"><b class="vz-hv">${val}</b><div class="vz-ht"><b>${esc(lbl)}</b>${sub?`<small>${esc(sub)}</small>`:""}${extra||""}</div></div>`;
 }
 function collectionView(){
   const A=achList(),done=A.filter(a=>a.done).length;
@@ -348,13 +349,13 @@ function histHero(ht){
   if(ht=="s"){const n=store.seasons.length,ch=store.seasons.filter(x=>x.res&&x.res.st==7).length;
     return n?heroCard(String(n),"Sezon",ch?`${ch} şampiyonluk`:"Henüz şampiyonluk yok"):""}
   if(ht=="p"){const L=oppData();return L.length?heroCard(String(L.length),"Farklı rakip",`${L.reduce((a,o)=>a+o.m.length,0)} maçta karşılaştın`):""}
-  if(ht=="m"){if(!ML.length)return "";const o=tally(ML);return heroCard("%"+Math.round(o.w/o.n*100),"Galibiyet oranın",`${o.n} maçta ${gbmT(o)}`,"win")}
+  if(ht=="m"){if(!ML.length)return "";const o=tally(ML);return heroCard("%"+Math.round(o.w/o.n*100),"Galibiyet oranın",`${o.n} maçta ${gbmT(o)}`,"win",wdlBar(o))}
   return "";
 }
 /* İstatistik sekmesinin tepesi */
 function statHero(sub,s){
   const L=(s&&s.mt)||[];
-  if(sub=="m"){if(!L.length)return "";const o=tally(L);return heroCard("%"+Math.round(o.w/o.n*100),"Galibiyet oranın",`${o.n} maçta ${gbmT(o)}`,"win")}
+  if(sub=="m"){if(!L.length)return "";const o=tally(L);return heroCard("%"+Math.round(o.w/o.n*100),"Galibiyet oranın",`${o.n} maçta ${gbmT(o)}`,"win",wdlBar(o))}
   if(sub=="a"){
     const d=careerReport();
     if(d&&d.cur.x.id==s.id)return d.prelim?heroCard(d.grade,"Ön not",krPrelimTxt(d),"prelim"):heroCard(d.grade,"Sezon notu",`${d.scope} kıyaslandı`);
@@ -395,8 +396,8 @@ function mhCard(E){
   const L=E.map(e=>e.m),o=tally(L),S=mhStats(L),[nm,desc]=mhStyle(S),ids=new Set(E.map(e=>e.x&&e.x.id)),career=ids.size>1,key=career?"car":"cur";
   const edge=r=>(r[1]-r[2])/(Math.abs(r[1])+Math.abs(r[2])||1)*(r[4]?-1:1),R=S.filter(r=>r[0]!=="Pas isabeti").slice().sort((a,b)=>edge(b)-edge(a));
   const best=R[0],worst=R[R.length-1],recent=L.length>=15?mhStats(L.slice(-10)):null;
-  const head=`<div class="card pglass mh-id"><small>${career?"Tüm sezonlar":esc(E[0].x?E[0].x.name:"Bu sezon")} · ${L.length} istatistikli maç</small><b>${nm}</b><p>${desc}</p>`+
-    `<div class="mh-rec"><span><b>${o.w}</b>galibiyet</span><span><b>${o.d}</b>beraberlik</span><span><b>${o.l}</b>mağlubiyet</span></div>`+
+  const head=`<div class="card pglass mh-id"><small class="mh-ey">${career?"Tüm sezonlar":esc(E[0].x?E[0].x.name:"Bu sezon")} · ${L.length} istatistikli maç</small><b>${nm}</b><p>${desc}</p>`+
+    `<div class="mh-rec"><span class="w"><b>${o.w}</b>galibiyet</span><span class="d"><b>${o.d}</b>beraberlik</span><span class="l"><b>${o.l}</b>mağlubiyet</span></div>`+
     (best&&edge(best)>0?`<em class="up">En büyük kozun: ${best[0].toLowerCase()}</em>`:"")+(worst&&edge(worst)<0?`<em class="dn">Açığın: ${worst[0].toLowerCase()}</em>`:"")+`</div>`;
   const rows=S.map(r=>{const[n,a,b,f]=r,t=a+b||1,q=recent&&recent.find(z=>z[0]===n),d=q?q[1]-a:0,tr=Math.abs(d)>Math.abs(a)*.08?`<i class="${d>0?"up":"dn"}" title="Son 10 maç: ${f(q[1])}">${d>0?"▲":"▼"}</i>`:"";
     return `<div class="mh-d${a>b?" me":a<b?" op":""}"><div><b>${f(a)} ${tr}</b><span>${n}</span><b>${f(b)}</b></div><u><i style="width:${a/t*100}%"></i><i style="width:${b/t*100}%"></i></u></div>`}).join("");

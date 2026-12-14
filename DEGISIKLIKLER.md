@@ -2,6 +2,13 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.31 — Premium Sürpriz Maçlar ve Rövanş Karnesi
+- Sürpriz Maçlar: tek parça çizgili KPI şeridi; her sürpriz için sıra, G/M rozeti, rakip ve skor, sezon · tur satırı ve ihtimal çubuğu.
+- Çift Maçlı Rövanş Karnesi: sonuca göre renk şeritli seri kartları, 1.M / 2.M skor rozetleri ve sağda toplam skor.
+- Galibiyet oranı kartı: «%41» artık kesilmiyor; renk şeritli premium yüzey ve G/B/M dağılım çubuğu.
+- Menajer kartı (Pusu Ustası vb.): etiket hapı, altın gradyanlı başlık, renkli G/B/M kutuları ve koz/açık hapları.
+- Önbellek `fc27-lig-v30-31`.
+
 ## v30.30 — Harita Ayrıntısı, Rekor Takım Adı, Premium Evren Özeti
 - Hücum–Savunma Haritası: bir sezon noktasına dokununca altta sezon adı, kupa (ŞL/AL/KL/Lig), o sezon aldığın takım ve maç başı gol ortalaması görünür.
 - Sezon Rekorları: sezon adının yanında küçük harflerle parantez içinde o sezonun takımı yazar.

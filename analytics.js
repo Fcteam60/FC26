@@ -267,11 +267,13 @@ function twoLegCard(A){
     `<div class="pk2 org"><b>${blCnt}</b><span>Elden Kaçan</span></div>`+
     `</div>`;
   const listHtml=ties.slice(-6).reverse().map(t=>{
+    const st=t.comeback?"cb":t.blown?"bl":t.adv?"ok":"out";
     const tag=t.comeback?`<span class="xfpill sky">Geri Dönüş</span>`:t.blown?`<span class="xfpill dgr">Elden Kaçtı</span>`:`<span class="xfpill ${t.adv?"emr":"dgr"}">${t.adv?"Turu Geçtin":"Elendin"}</span>`;
-    return `<div class="podt-m"><span class="n"><b>${esc(t.on)}</b> · ${esc(t.sName)} ${esc(t.rd)}<br><small>1.M ${t.m1.gf}–${t.m1.ga} · 2.M ${mscTxt(t.m2)} (Top. ${t.af}–${t.aa})</small></span>${tag}</div>`;
+    const lg=(m,g,a)=>`<span class="rv-leg ${g>a?"w":g<a?"l":"d"}"><em>${m}</em>${g}–${a}</span>`;
+    return `<div class="rv-t ${st}"><div class="rv-main"><div class="rv-top"><b>${esc(t.on)}</b>${tag}</div><div class="rv-sub">${esc(t.sName)} · ${esc(t.rd)}</div><div class="rv-legs">${lg("1.M",t.m1.gf,t.m1.ga)}<span class="rv-leg ${(+t.m2.gf||0)>(+t.m2.ga||0)?"w":(+t.m2.gf||0)<(+t.m2.ga||0)?"l":"d"}"><em>2.M</em>${esc(mscTxt(t.m2))}</span></div></div><div class="rv-agg"><small>Toplam</small><b>${t.af}–${t.aa}</b></div></div>`;
   }).join("");
   return psetCard("bolt","sky","Çift Maçlı Rövanş Karnesi","2 ayaklı eleme turları ve geri dönüşler",`${ties.length} seri`,
-    kpis+`<div class="podt-ms">${listHtml}</div>`
+    kpis+`<div class="rv-list">${listHtml}</div>`
   );
 }
 
@@ -641,8 +643,8 @@ function surCard(ML){const ids=new Set(ML.map(m=>m.id)),L=pastM().filter(e=>ids.
   const dec=L.filter(e=>e.r!="d"&&Math.abs(e.pw-e.pl)>=10),hit=dec.filter(e=>(e.pw>e.pl)==(e.r=="w")).length,E=L.reduce((a,e)=>a+e.pw/100,0),A=L.filter(e=>e.r=="w").length;
   const udog=L.filter(e=>e.pl>e.pw+5),udogW=udog.filter(e=>e.r=="w").length;
   const S=L.filter(e=>e.po!=null&&e.po<=30).sort((a,b)=>a.po-b.po).slice(0,8);
-  const rows=S.map(e=>`<div class="row"><i class="fd ${e.r}" role="img" aria-label="${e.r=="w"?"Beklenmedik galibiyet":"Beklenmedik mağlubiyet"}"></i><span class="n">${esc(e.x.name)} · ${esc(e.m.rd)} · ${esc(e.m.on)} ${e.m.gf}–${e.m.ga}</span><b>%${e.po}</b></div>`).join("");
-  return psetCard("spark","org","Sürpriz Maçlar","Tahmine ters sonuçlar",S.length?`${S.length} sürpriz`:"Normal",`<div class="mtl">${tile(dec.length?pct(hit,dec.length):"—","tahmin isabeti",dec.length?dec.length+" net maç":"net favori yok")}${tile(fx(E),"beklenen galibiyet","gerçekte "+A)}${tile(udog.length?pct(udogW,udog.length):"—","underdog galibiyet",udog.length?udogW+"/"+udog.length+" zor maç":"rakip favori yok")}</div>`+(rows?`<div class="rt">En büyük sürprizler</div>${rows}<div class="note" style="margin:8px 0 0">Sağdaki yüzde, o sonucun maç öncesi tahminidir. Underdog: maç öncesi rakibin favori olduğu maçlar.</div>`:`<div class="note" style="margin:8px 0 0">Henüz sürpriz yok: sonuçların çoğu tahminle uyumlu.</div>`))}
+  const rows=S.map((e,i)=>`<div class="sx-r ${e.r}"><span class="sx-rk">${i+1}</span><i class="sx-ch" role="img" aria-label="${e.r=="w"?"Beklenmedik galibiyet":"Beklenmedik mağlubiyet"}">${e.r=="w"?"G":"M"}</i><span class="sx-b"><b>${esc(e.m.on)} <em>${e.m.gf}–${e.m.ga}</em></b><small>${esc(e.x.name)} · ${esc(e.m.rd)}</small></span><span class="sx-p"><b>%${e.po}</b><i><u style="width:${Math.max(6,Math.min(100,e.po))}%"></u></i><small>ihtimal</small></span></div>`).join("");
+  return psetCard("spark","org","Sürpriz Maçlar","Tahmine ters sonuçlar",S.length?`${S.length} sürpriz`:"Normal",`<div class="sx-kpi">${tile(dec.length?pct(hit,dec.length):"—","tahmin isabeti",dec.length?dec.length+" net maç":"net favori yok")}${tile(fx(E),"beklenen galibiyet","gerçekte "+A)}${tile(udog.length?pct(udogW,udog.length):"—","underdog galibiyet",udog.length?udogW+"/"+udog.length+" zor maç":"rakip favori yok")}</div>`+(rows?`<div class="pset-lbl sx-lbl">En büyük sürprizler</div><div class="sx-list">${rows}</div><div class="note" style="margin:8px 0 0">Sağdaki yüzde, o sonucun maç öncesi tahminidir. Underdog: maç öncesi rakibin favori olduğu maçlar.</div>`:`<div class="note" style="margin:8px 0 0">Henüz sürpriz yok: sonuçların çoğu tahminle uyumlu.</div>`))}
 
 /* ---------- v14: TAKTİKSEL ANALİZ, HAK EDİŞ, xG VERİMLİLİĞİ VE RADAR MOTORU ---------- */
 const XGMAX=7,XPC=new Map();
