@@ -2,6 +2,10 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.19 — Kupa Dolabı ve Hikâye Önizlemesi
+- Geçmiş › Özet: Kupa Dolabı sayfanın en üstüne taşındı.
+- Sezon Hikâyesi önizlemesinin yalnızca sol üst çeyreği görünüyordu; tuval ölçeği düzeltildi.
+
 ## v30.18 — Hız ve Karne Düzeltmeleri
 - **Karne:** en az 6 maç gerekir; daha azında “Ön not” etiketi (hero ve kartta). Kupa sezonu kupa sezonlarıyla, lig sezonu lig sezonlarıyla kıyaslanır (yetmezse “karışık” denir). Hero ile kart artık aynı notu tekrarlamaz.
 - **Geçmiş sekmeleri tembel hesaplanır:** Özet kartları yalnızca Özet’te, Kariyer Yıldızları yalnızca Rekorlar’da hesaplanır (Koleksiyon 146→7 ms, Sezonlar 116→1 ms, Rakipler 123→2 ms; 40 sezon × ~25 maç ölçümü).

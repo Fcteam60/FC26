@@ -91,7 +91,7 @@ function storyFrame(c,D,ms,still,slideIdx){
   let i,loc;
   if(still){i=Math.max(0,Math.min(n-1,slideIdx||0));loc=STORY_MS*.55}
   else{ms=Math.max(0,Math.min(total-1,ms));i=Math.floor(ms/STORY_MS);loc=ms-i*STORY_MS}
-  c.save();c.setTransform(1,0,0,1,0,0);
+  c.save();const cw=c.canvas&&c.canvas.width;c.setTransform(cw?cw/SW_:1,0,0,cw?cw/SW_:1,0,0);
   c.drawImage(D.bg,0,0);
   const e=still?1:stEase(loc/STORY_IN),out=still?1:(loc>STORY_MS-STORY_OUT?Math.max(0,(STORY_MS-loc)/STORY_OUT):1);
   c.globalAlpha=out;
