@@ -21,7 +21,8 @@ function recSeasonTiles(){
   if(!R.length)return "";
   const pick=(f,asc)=>R.reduce((a,b)=>(asc?f(b)<f(a):f(b)>f(a))?b:a);
   const gfB=pick(e=>e.o.gf),daB=pick(e=>e.o.ga/e.o.n,true),wrB=pick(e=>e.o.w/e.o.n),csB=pick(e=>e.o.cs),adB=pick(e=>e.o.gf-e.o.ga);
-  const row=(lbl,ic,cls,e,val,sub)=>recTile(lbl,ic,cls,`<b>${esc(e.x.name)}</b>`,sub,val,"w");
+  const tmOf=x=>x.my!=null&&T[x.my]?` <span class="rec-tm">(${esc(T[x.my].n)})</span>`:"";
+  const row=(lbl,ic,cls,e,val,sub)=>recTile(lbl,ic,cls,`<b>${esc(e.x.name)}${tmOf(e.x)}</b>`,sub,val,"w");
   return row("En Çok Gol Atılan Sezon","fin","emr",gfB,gfB.o.gf,`${gfB.o.n} maçta ${rf1(gfB.o.gf/gfB.o.n)} gol/maç`)+
     row("En Sağlam Savunma","def","sky",daB,rf1(daB.o.ga/daB.o.n),`${daB.o.ga} gol yedin · ${daB.o.cs} temiz kasa`)+
     row("En Yüksek Galibiyet Oranı","pts","gold",wrB,"%"+Math.round(wrB.o.w/wrB.o.n*100),`${gbmT(wrB.o)} · ${wrB.o.n} maç`)+

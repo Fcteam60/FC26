@@ -258,8 +258,10 @@ function atkDefMapCard(){
     const quiet=!ch&&R.length>12;
     /* sağında yakın bir nokta varsa etiket sola yazılır */
     const crowd=R.some(q=>q!==r&&px(q.gf)>px(r.gf)&&px(q.gf)-px(r.gf)<42&&Math.abs(py(q.ga)-py(r.ga))<8);
-    const tx=`${nm} · ${fx(r.gf)} attı · ${fx(r.ga)} yedi (maç başı)${ch?" · Şampiyon":""}`;
-    return `<g class="vz-dot${ch?" ch":""}${quiet?" quiet":""}${r.x.id==store.cur?" now":""}" tabindex="0" role="button" aria-label="${esc(tx)}" data-cap="${esc(tx)}">`+
+    const cm=compMeta(seasonLegComp(r.x)||"cup"),tn=(r.x.my!=null&&T[r.x.my])?T[r.x.my].n:"";
+    const tx=`${nm} · ${cm.name}${tn?" · "+tn:""} · ${fx(r.gf)} attı · ${fx(r.ga)} yedi (maç başı)${ch?" · Şampiyon":""}`;
+    const hc=`<span class="vz-cp-n">${esc(nm)}${ch?` <em class="vz-cp-ch">Şampiyon</em>`:""}</span><span class="vz-cp-c cup-${cm.cls}"><i>${cm.svg}</i>${esc(cm.name)}</span>${tn?`<span class="vz-cp-t">${esc(tn)}</span>`:""}<span class="vz-cp-s">${fx(r.gf)} attı · ${fx(r.ga)} yedi (maç başı)</span>`;
+    return `<g class="vz-dot${ch?" ch":""}${quiet?" quiet":""}${r.x.id==store.cur?" now":""}" tabindex="0" role="button" aria-label="${esc(tx)}" data-cap="${esc(tx)}" data-caph="${esc(hc)}">`+
       `<circle class="vz-hit" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11"/><circle class="vz-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11"/><circle class="vz-pt" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${ch?6.5:5}"/>`+
       ((cx>Rt-26||crowd?`<text x="${(cx-8).toFixed(1)}" y="${(cy+3).toFixed(1)}" font-size="8.5" text-anchor="end">${esc(sh)}</text>`:`<text x="${(cx+8).toFixed(1)}" y="${(cy+3).toFixed(1)}" font-size="8.5">${esc(sh)}</text>`))+`</g>`;
   }).join("");
@@ -268,7 +270,7 @@ function atkDefMapCard(){
     `<div class="vz-adm"><svg viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Sezonların maç başı attığı ve yediği gol haritası">${grid}`+
     `<text x="${((L+Rt)/2).toFixed(0)}" y="${H-3}" font-size="9.5" text-anchor="middle" style="fill:var(--mut)">Maç başı attığın gol →</text>`+
     `<text transform="rotate(-90 9 ${((Tp+B)/2).toFixed(0)})" x="9" y="${((Tp+B)/2).toFixed(0)}" font-size="9.5" text-anchor="middle" style="fill:var(--mut)">Maç başı yediğin gol (az = üstte)</text>${dots}</svg>`+
-    `<div class="vz-cap" aria-live="polite">Ayrıntı için bir noktaya dokun</div></div><div class="note" style="margin:8px 0 0">${info}</div>`);
+    `<div class="vz-cap" aria-live="polite">Sezonu, kupayı ve takımı görmek için bir noktaya dokun</div></div><div class="note" style="margin:8px 0 0">${info}</div>`);
 }
 
 /* Rakip Gücü: dört güç grubu · galibiyet oranı, G/B/M çubuğu ve açılır maç listesi */
@@ -367,7 +369,7 @@ function statHero(sub,s){
 /* Grafik noktaları: tek dinleyici (her noktaya ayrı onclick yazılmaz) */
 if(typeof document!=="undefined"&&document.addEventListener){
   const vzCap=e=>{const d=e.target&&e.target.closest?e.target.closest("[data-cap]"):null;if(!d)return false;
-    const h=d.closest(".vz-adm,.vz-opm"),c=h&&h.querySelector(".vz-cap");if(c){c.textContent=d.getAttribute("data-cap");c.classList.add("pick")}
+    const h=d.closest(".vz-adm,.vz-opm"),c=h&&h.querySelector(".vz-cap");if(c){const ch=d.getAttribute("data-caph");if(ch)c.innerHTML=ch;else c.textContent=d.getAttribute("data-cap");c.classList.add("pick")}
     /* seçilen sezon: halka + büyük etiket, en üste alınır */
     if(c&&d.classList.contains("vz-dot")){h.querySelectorAll(".vz-dot.sel").forEach(o=>o.classList.remove("sel"));d.classList.add("sel");const last=d.parentNode.lastElementChild;if(last!==d)d.parentNode.appendChild(d)}
     return !!c};

@@ -1,4 +1,4 @@
-# FC 27 Grup Ligi & Turnuva Takip (PWA · v30.28 (Ultimate Broadcast LTS))
+# FC 27 Grup Ligi & Turnuva Takip (PWA · v30.30 (Ultimate Broadcast LTS))
 
 Arkadaş grupları ve bireysel kariyerler için tasarlanmış, sıfır bağımlılıklı, çevrimdışı çalışabilen Progressive Web App (PWA) futbol turnuva ve menajerlik takip uygulaması.
 
@@ -33,7 +33,7 @@ Proje derleyici veya harici SDK gerektirmez; doğrudan statik dosya olarak çal�
 | `ui-heat.js` | Karşılaşma ısı haritası (3 görünüm, 2 ölçü) ve PNG posteri |
 | `ui-story.js` | 9:16 animasyonlu Sezon Hikâyesi: oynatıcı, video (MediaRecorder) ve PNG slaytlar |
 | `main.js` | `render()`, olay yönlendirme (`data-a`) ve uygulama başlatma |
-| `sw.js` | Çevrimdışı Service Worker önbelleği (`fc27-lig-v30-28`), kalıcı arma önbelleği ve 3 turnuva arka planı ön-önbelleği |
+| `sw.js` | Çevrimdışı Service Worker önbelleği (`fc27-lig-v30-30`), kalıcı arma önbelleği ve 3 turnuva arka planı ön-önbelleği |
 | `bg-ucl.jpg` / `bg-uel.jpg` / `bg-uecl.jpg` | Şampiyonlar Ligi, Avrupa Ligi ve Konferans Ligi için optimize edilmiş 9:16 dikey arka plan görselleri |
 | `tests/smoke.mjs` | Sıfır bağımlılıklı Node otomatik doğrulama betiği (`npm test`) |
 | `arsiv/DEGISIKLIKLER-ARSIV.md` | `v17.0 – v29.4` arası arşivlenmiş eski sürüm notları |

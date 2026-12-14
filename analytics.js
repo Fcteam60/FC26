@@ -1827,11 +1827,15 @@ function universeView(){
   const sumNote=totCh?(()=>{
     const [myPct,aiPct]=roundPctParts([u.myCh,u.aiCh]);
     const myExtra=(umod==="all"&&myTierSummary)?` <span class="uv-my-brk">(Senin kupaların: <b>${myTierSummary}</b>)</span>`:"";
-    return `<div class="note" style="margin:9px 0 0">Kayıtlı ${totCh} şampiyonluktan <b>%${myPct}</b>${trPctSuf(myPct)} senin, <b>%${aiPct}</b>${trPctSuf(aiPct)} yapay zekâ kulüplerinin oldu.${myExtra}</div>`;
+    return `<div class="uv-share" role="img" aria-label="Kayıtlı ${totCh} şampiyonluk: sen %${myPct}, yapay zekâ %${aiPct}">`+
+      `<div class="uv-sh-hd"><span>Şampiyonluk Dağılımı</span><small>${totCh} kayıt</small></div>`+
+      `<div class="uv-sh-bar"><i class="me" style="flex:${Math.max(myPct,0)}"></i><i class="ai" style="flex:${Math.max(aiPct,0)}"></i></div>`+
+      `<div class="uv-sh-lg"><span><i class="me"></i>Sen <b>%${myPct}</b></span><span><i class="ai"></i>Yapay zekâ <b>%${aiPct}</b></span></div>`+
+      (myExtra?`<div class="uv-sh-my">${myExtra.trim()}</div>`:"")+`</div>`;
   })():"";
 
   const sumCard=psetCard("trophy","gold","Evren Özeti",subLbl,`${u.finCnt} sezon`,
-    `<div class="car-kpi" style="margin-bottom:0">`+
+    `<div class="car-kpi uv-kpi" style="margin-bottom:0">`+
       `<div class="ck gold"><b>${u.champs.length}</b><span>Farklı Şampiyon</span></div>`+
       `<div class="ck emr${u.myCh?"":" z"}"><b>${u.myCh}</b><span>Senin Kupan</span></div>`+
       `<div class="ck sky${u.aiCh?"":" z"}"><b>${u.aiCh}</b><span>YZ Şampiyonluğu</span></div>`+

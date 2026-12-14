@@ -2,6 +2,16 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.30 — Harita Ayrıntısı, Rekor Takım Adı, Premium Evren Özeti
+- Hücum–Savunma Haritası: bir sezon noktasına dokununca altta sezon adı, kupa (ŞL/AL/KL/Lig), o sezon aldığın takım ve maç başı gol ortalaması görünür.
+- Sezon Rekorları: sezon adının yanında küçük harflerle parantez içinde o sezonun takımı yazar.
+- Evren Özeti: kutular yerine ince çizgili şerit, kupa dolabı üstten renk çizgili tek parça, şampiyonluk dağılımı Sen/Yapay zekâ çubuğu.
+- Önbellek `fc27-lig-v30-30`.
+
+## v30.29 — Takım Seçimi Taşma Düzeltmesi
+- Takım Seçimi: «Benim İçin Takım Seç» ve «Takımımı Kendim Seçeyim» kartları uzun açıklama yüzünden sağa taşıyordu; kartlar artık ekrana sığıyor, açıklama gerekirse alt satıra iniyor.
+- Önbellek `fc27-lig-v30-29`.
+
 ## v30.28 — Kupaya Özel Takım Beklemesi
 - «Benim İçin Takım Seç»: Şampiyonlar, Avrupa ve Konferans Ligi şablonlarında yalnızca aynı kupada oynadığın son 10 takım tekrar gelmez; bir takım, o kupada 10 sezon geçtikten sonra yeniden çıkabilir.
 - Hazır şablon dışı formatlarda son 10 sezonun takımları hariç tutulur (eskiden 9).
