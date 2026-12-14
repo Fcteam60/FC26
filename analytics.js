@@ -82,60 +82,30 @@ function xpShortStage(cfg,stVal,grk){
   }
   return stVal===7?"Şampiyon":stVal===6?"Final":stVal===5?"Yarı final":stVal===4?"Çeyrek final":stVal===3?"Son 16":stVal===2?"Son 32":stVal===1?"Son 64":"Grup aşaması";
 }
-function xpCard(mode){const D=xpData(mode);
-  if(!D.length)return psetCard("radar","sky","Beklenene Göre Performans","Güç sırasına göre turnuva verimi",null,emp("Seçili kategoride takım ve kura seçilmiş, sonucu girilmiş sezonlar burada beklentiyle karşılaştırılır."));
+function xpCard(mode){const D=xpData(mode),TTL="Takım Gücü ve Sonuç",SUB="Gücüne göre beklenen dereceye karşı ulaştığın";
+  if(!D.length)return psetCard("radar","sky",TTL,SUB,null,emp("Seçili kategoride takım ve kura seçilmiş, sonucu girilmiş sezonlar burada beklentiyle karşılaştırılır."));
   const tot=D.reduce((a,o)=>a+o.d,0),up=D.filter(o=>o.d>0).length,dn=D.filter(o=>o.d<0).length;
   const tone=tot>0?"emr":tot<0?"org":"sky";
   const kpis=`<div class="pset-kpi">`+
-    `<div class="pk2 ${tone}"><b>${dI(tot)}</b><span>Toplam Fark</span></div>`+
     `<div class="pk2 emr${up?"":" z"}"><b>${up}</b><span>Beklenti Üstü</span></div>`+
+    `<div class="pk2 sky"><b>${D.length-up-dn}</b><span>Beklenen</span></div>`+
     `<div class="pk2 org${dn?"":" z"}"><b>${dn}</b><span>Beklenti Altı</span></div>`+
     `</div>`;
-  const allRev=D.slice().reverse(),open=!!(st.hm&&st.hm.xp_all),lim=3,shown=open?allRev:allRev.slice(0,lim);
-  const rows=shown.map(o=>{
-    const lg=isLg(o.x.cfg),uLbl=lg?"kademe":"tur",c=dc(o.d);
-    const expT=xpShortStage(o.x.cfg,o.ex,null),actT=xpShortStage(o.x.cfg,o.ac,o.x.res&&o.x.res.grk||o.x.grk);
-    return `<div class="pxp-r ${c}">`+
-      `<div class="pxp-top">`+
-        `${badge(o.x.my,28)}`+
-        `<div class="pxp-m"><b>${esc(o.x.name)} · ${esc(T[o.x.my].n)}</b><small>${o.g} GEN · Güç sırası ${o.r}/${o.N}</small></div>`+
-        `<span class="pxp-d ${c}">${o.d?dI(o.d)+" "+uLbl:"Beklenen"}</span>`+
-      `</div>`+
-      `<div class="pxp-flow">`+
-        `<div class="pxp-box"><span>Beklenen</span><b>${esc(expT)}</b></div>`+
-        `<span class="pxp-arr" aria-hidden="true">→</span>`+
-        `<div class="pxp-box act"><span>Ulaşılan</span><b>${esc(actT)}</b></div>`+
-      `</div>`+
-    `</div>`;
-  }).join("");
-  const more=foldMoreBtn("xp_all",open,lim,allRev.length,"sezon");
-  return psetCard("radar",tone,"Beklenene Göre Performans","Güç sırasına göre turnuva verimi",`${D.length} sezon`,
-    kpis+`<div class="pxp-list">${rows}</div>`+more+
-    `<div class="note" style="margin:9px 0 0">Beklenen derece, takımının o sezonki rakipler arasındaki güç sırasından hesaplanır.</div>`
-  )}
-function powerCard(mode){const D=xpData(mode);if(D.length<2)return "";
-  const gs=D.map(o=>o.g),g0=Math.min(...gs)-1,g1=Math.max(...gs)+1,gw=Math.max(4,g1-g0),X=g=>38+(g-g0)/gw*248,Y=v=>138-v/7*124,seen=nob();
-  const LRS={0:"Alt",4:"Orta",5:"3.",6:"2.",7:"Şamp."},gKeys=mode=="lg"?[0,4,5,6,7]:[0,3,4,5,6,7];
-  const xTicks=[...new Set([g0+1,Math.round((g0+g1)/2),g1-1])];
-  const vGrid=xTicks.map(g=>`<line class="gl vgl" x1="${X(g).toFixed(1)}" x2="${X(g).toFixed(1)}" y1="12" y2="140"/>`).join("");
-  const grid=gKeys.map((v,idx)=>`<line class="gl" x1="34" x2="294" y1="${Y(v)}" y2="${Y(v)}" ${idx?'stroke-dasharray="3 3" opacity=".68"':'opacity=".9"'}/><text x="2" y="${Y(v)+3}">${mode=="lg"?(LRS[v]||RS[v]):RS[v]}</text>`).join("");
-  const pts=D.map(o=>{
-    const k=o.g+"_"+o.ac,j=seen[k]=(seen[k]||0)+1,px=Math.min(288,Math.max(38,X(o.g)+(j-1)*9.5)),py=Y(o.ac),cls=dc(o.d);
-    return `<g><circle class="scph ${cls}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9"/><circle class="${cls}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.2" style="stroke:var(--card)" stroke-width="1.6"><title>${esc(o.x.name)} · ${esc(T[o.x.my].n)} · güç ${o.g} · ${esc(xpShortStage(o.x.cfg,o.ac,o.x.res&&o.x.res.grk||o.x.grk))}</title></circle></g>`;
-  }).join("");
-  const xt=xTicks.map(g=>`<text x="${X(g).toFixed(1)}" y="156" text-anchor="middle">${g} GEN</text>`).join("");
-  const leg=`<div class="pwr-leg"><span><i class="p"></i>Beklenti Üstü</span><span><i class="z"></i>Beklenen</span><span><i class="n"></i>Beklenti Altı</span></div>`;
-  const sc=`<div class="svgbox pwr-svg"><svg class="scp" viewBox="0 0 300 162" style="width:100%" role="img" aria-label="Takım gücüne göre ulaşılan derece">${vGrid}${grid}${pts}${xt}</svg>${leg}</div>`;
-  const grp=[["Güçlü Takım","Üst 1/3","gold",o=>o.p<1/3],["Orta Takım","Orta 1/3","sky",o=>o.p>=1/3&&o.p<2/3],["Zayıf Takım","Alt 1/3","emr",o=>o.p>=2/3]];
   const av=L=>L.reduce((a,o)=>a+o.d,0)/L.length;
-  const rs=grp.map(([t,sb,tn,f])=>{
-    const L=D.filter(f);if(!L.length)return "";
-    const avgD=av(L),c=avgD>0.05?"p":avgD<-0.05?"n":"z",avgG=(L.reduce((a,o)=>a+o.g,0)/L.length).toFixed(0),chN=L.filter(o=>o.ac==7).length;
-    return `<div class="pwr-t ${c}"><div class="pwr-tm"><div class="pwr-th"><b>${t}</b><span class="pwr-tag ${tn}">${sb}</span></div><small>${L.length} sezon · Ort. ${avgG} GEN · ${chN} şamp.</small></div><span class="pwr-v ${c}">${d1(avgD)}</span></div>`;
-  }).join("");
-  const st_=D.filter(grp[0][3]),wk=D.filter(grp[2][3]);let tip="Daha net bir yorum için güçlü ve zayıf takımlarla en az 2’şer sezon gerekir.";
-  if(st_.length>=2&&wk.length>=2){const df=av(wk)-av(st_);tip=df>=.5?"Zayıf takımla daha iyi oynuyorsun: beklentinin ortalama "+d1(av(wk))+" kademe üstündesin.":df<=-.5?"Güçlü takımla daha iyi oynuyorsun, zayıf takımda beklentinin altında kalıyorsun.":"Takım gücü ne olursa olsun beklentiyle uyumlu oynuyorsun."}
-  return psetCard("radar","pur","Takım Gücü ve Sonuç","Takım gücüne göre sezon başarısı",`${D.length} sezon`,sc+`<div class="pwr-list">${rs}</div>`+`<div class="note" style="margin:8px 0 0"><b>${tip}</b> Sağdaki değer, sezon başına ortalama farktır.</div>`)}
+  const grp=D.length<2?"":[["Güçlü takımla",o=>o.p<1/3],["Orta takımla",o=>o.p>=1/3&&o.p<2/3],["Zayıf takımla",o=>o.p>=2/3]].map(([t,f])=>{
+    const L=D.filter(f);if(!L.length)return `<div class="xpg z"><small>${t}</small><b>–</b><em>sezon yok</em></div>`;
+    const v=av(L),c=v>0.05?"p":v<-0.05?"n":"z";
+    return `<div class="xpg ${c}"><small>${t}</small><b>${d1(v)}</b><em>${L.length} sezon</em></div>`}).join("");
+  const all=D.slice().reverse(),open=!!(st.hm&&st.hm.xp_all),lim=4;
+  const rows=(open?all:all.slice(0,lim)).map(o=>{
+    const c=dc(o.d),expT=xpShortStage(o.x.cfg,o.ex,null),actT=xpShortStage(o.x.cfg,o.ac,o.x.res&&o.x.res.grk||o.x.grk);
+    return `<div class="xpr ${c}">${badge(o.x.my,30)}<div class="xpr-m"><b>${esc(o.x.name)} · ${esc(T[o.x.my].n)}</b><small>${o.g} GEN · güç sırası ${o.r}/${o.N}</small>`+
+      `<span>Beklenen: ${esc(expT)}</span><span>Ulaşılan: <strong>${esc(actT)}</strong></span></div>`+
+      `<span class="pxp-d ${c}">${o.d?dI(o.d)+" "+(isLg(o.x.cfg)?"kademe":"tur"):"Beklenen"}</span></div>`}).join("");
+  return psetCard("radar",tone,TTL,SUB,`${D.length} sezon`,
+    kpis+(grp?`<div class="xpg-row">${grp}</div><div class="vz-cap">Güçlü, orta, zayıf: sezon başına beklentiden ortalama kaç tur veya kademe saptığın.</div>`:"")+
+    `<div class="xpr-list">${rows}</div>`+foldMoreBtn("xp_all",open,lim,all.length,"sezon")+
+    `<div class="note" style="margin:9px 0 0">Beklenen derece, takımının o sezonki rakipler arasındaki güç sırasından hesaplanır.</div>`)}
 /* ---------- SEZON YOLU / FİLTRE / GALERİ ---------- */
 function pathSvg(x){if(!x.res||!x.cfg)return "";const rk=resRanks(x.cfg),n=rk.length,W=n*40,sv=x.res.st,ch=sv==7,cx=i=>20+i*40,lg=isLg(x.cfg),ucl=isUcl(x.cfg),LRS={0:"Alt",4:"Orta",5:"3.",6:"2.",7:"Şamp."};
   let li=-1;rk.forEach((r,i)=>{if(r<=sv)li=i});
@@ -234,48 +204,9 @@ function matchTab(){const A0=allM(),ds=new Set(A0.map(dOf)),fd=ds.has(st.sfd)?st
   const bst=cl.filter(x=>x.o.n>=3).sort((a,b)=>b.o.w/b.o.n-a.o.w/a.o.n)[0];
   const c7=cl.length?psetCard("compass","emr","Rakip Ülkeler","Ülke bazlı karşılaşma geçmişi",`${cl.length} ülke`,(bst?`<div class="note" style="margin:0 0 8px">En başarılı olduğun ülke: <b>${CN[bst.c][0]}</b> (%${Math.round(bst.o.w/bst.o.n*100)} galibiyet)</div>`:"")+cl.slice(0,8).map(x=>`<div class="row"><span class="n" style="flex:0 0 116px">${fl(x.c)} ${CN[x.c][0]}</span><div class="bk"><i style="width:${x.o.n/cm*100}%"></i></div><b>${x.o.n}</b><span class="lb" style="min-width:38px;text-align:right">%${Math.round(x.o.w/x.o.n*100)}</span></div>`).join("")+`<div class="note" style="margin:8px 0 0">Sağdaki: o ülkeye karşı galibiyet oranı.</div>`):"";
   const dnaO={career:true,matches:ML,fd:fd},dnaOk=!!calcTacticalDNA(null,dnaO);
-  return fb+eloCard(A)+(dnaOk?tacticalDnaCard(null,dnaO):"")+xgSummaryCard(ML)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c1+formCard(ML)+c3+oppPowerCard(A)+oppTierCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+oyDiff(A0)+c7+thinGroup([!dnaOk&&thinRow("dna","Genel Menajer Profili","«Gelişmiş İstatistik Ekle» ile oluşur")])}
+  return fb+eloCard(A)+(dnaOk?tacticalDnaCard(null,dnaO):"")+xgSummaryCard(ML)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c1+formCard(ML)+c3+oppPowerCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+oyDiff(A0)+c7+thinGroup([!dnaOk&&thinRow("dna","Genel Menajer Profili","«Gelişmiş İstatistik Ekle» ile oluşur")])}
 
 /* ---------- v18.43 (Paket 3): Derin Analitik Motoru (Rakip Katmanı, Yakın Maç/Clutch, Rövanş, Oyuncu Profili) ---------- */
-function oppTierCard(A){
-  const list=(A||[]).map(e=>{
-    const m=e.m||e,x=e.x||cur();
-    const oi=m.opp!=null&&T[m.opp]?m.opp:ixOf(m.on);
-    if(oi==null||!T[oi])return null;
-    const og=RT(x,oi).g;
-    return{m,og};
-  }).filter(Boolean);
-  if(list.length<2)return "";
-  const tiers=[
-    {k:"elit",lbl:"85+ Elit",sub:"Dünya devleri",cls:"sky",fn:g=>g>=85},
-    {k:"strong",lbl:"80–84 Güçlü",sub:"Üst düzey rakipler",cls:"sky",fn:g=>g>=80&&g<=84},
-    {k:"mid",lbl:"75–79 Orta",sub:"Dengeli rakipler",cls:"mut",fn:g=>g>=75&&g<=79},
-    {k:"weak",lbl:"<75 Zayıf",sub:"Alt seviye rakipler",cls:"mut",fn:g=>g<75}
-  ];
-  const rowsData=tiers.map(t=>{
-    const ms=list.filter(e=>t.fn(e.og)).map(e=>e.m);
-    if(!ms.length)return null;
-    const o=tally(ms),wr=Math.round(o.w/o.n*100);
-    const xm=ms.filter(m=>m.stats&&m.stats.myXg!=null&&m.stats.oppXg!=null);
-    const xgd=xm.length?xm.reduce((a,m)=>a+(+m.stats.myXg-+m.stats.oppXg),0)/xm.length:null;
-    return Object.assign({o,wr,xgd},t);
-  }).filter(Boolean);
-  if(!rowsData.length)return "";
-  const rowsHtml=rowsData.map(r=>`<div class="tier-r ${r.cls}">`+
-    `<div class="tier-top"><span class="tier-tag">${r.lbl}</span><span class="tier-cnt">${r.o.n} maç · ${gbmT(r.o)}</span><b class="tier-wr">%${r.wr}</b></div>`+
-    `${sbar(r.o)}`+
-    `<div class="tier-sub"><span>Gol/M: <b>${f2(r.o.gf,r.o.n)}</b> − <b>${f2(r.o.ga,r.o.n)}</b></span>${r.xgd!=null?`<span>xG Farkı: <b class="${r.xgd>=0?"gd":"wr"}">${xgS2(r.xgd)}</b></span>`:`<span>${r.sub}</span>`}</div>`+
-  `</div>`).join("");
-  const el=rowsData.find(r=>r.k==="elit"),wk=rowsData.find(r=>r.k==="weak")||rowsData.find(r=>r.k==="mid");
-  let tip="";
-  if(el&&el.o.n>=2&&el.wr>=55)tip="Dev Avcısı: 85+ elit rakiplere karşı bile yüksek galibiyet yüzdesi yakalıyorsun.";
-  else if(el&&wk&&el.o.n>=2&&wk.o.n>=2&&el.wr>wk.wr+10)tip="Büyük maçlara daha iyi odaklanıyorsun; alt seviye rakiplere karşı sürpriz puan kayıplarına dikkat.";
-  else if(el&&el.o.n>=2&&el.wr<=30)tip="85+ elit rakiplere karşı zorlanıyorsun; büyük maçlarda savunma disiplinini artırmak fark yaratabilir.";
-  return psetCard("radar","sky","Rakip Güç Katmanı","Rakibin GEN seviyesine göre performansın",`${list.length} maç`,
-    `<div class="tier-list">${rowsHtml}</div>${tip?`<div class="note" style="margin:9px 0 0"><b>${tip}</b></div>`:""}`
-  );
-}
-
 function marginCard(ML){
   const L=(ML||[]).filter(Boolean);
   if(L.length<2)return "";
@@ -2436,17 +2367,29 @@ function winLossSplitCard(ML){
   );
 }
 
+const XG_ARGS=Object.create(null);
+/* Noktaya dokununca tüm sayfayı değil yalnız bu kartı çizer; kaydırma konumu korunur */
+function scSelect(el,k,i,focus){
+  st.scdot=(st.scdot&&st.scdot.k===k&&st.scdot.i===i)?null:{k,i};
+  const card=el&&el.closest&&el.closest(".card"),args=XG_ARGS[k];
+  if(!card||!args){render();return}
+  const host=card.parentNode,at=[...host.children].indexOf(card),y=window.scrollY;
+  card.outerHTML=xgScatterCard(...args);
+  window.scrollTo(0,y);
+  if(focus){const dot=host.children[at].querySelector(`.sc-pt[data-i="${i}"]`);if(dot)dot.focus({preventScroll:true})}
+}
 function xgScatterCard(entries,scopeKey,seasonRef){
   const list=(entries||[]).map(it=>it&&it.m?{m:it.m,x:it.x||seasonRef||null}:{m:it,x:seasonRef||null})
     .filter(e=>e.m&&e.m.stats&&e.m.stats.myXg!=null&&e.m.stats.oppXg!=null);
   if(list.length<3)return "";
   const sk=scopeKey||"cur";
-  const maxRaw=Math.max(2.4,...list.map(e=>Math.max(+e.m.stats.myXg||0,+e.m.stats.oppXg||0)));
-  const maxV=Math.min(6,Math.max(2.5,Math.ceil(maxRaw*2)/2));
-  const midV=maxV/2;
+  XG_ARGS[sk]=[entries,scopeKey,seasonRef];
+  /* Sabit ölçek: yeni maç girildikçe eski noktalar yer değiştirmez. 0–1,5 xG eksenin ilk yarısı, 1,5–6 xG ikinci yarısı. */
+  const maxV=6,midV=1.5;
+  const norm=v=>{const c=Math.min(maxV,Math.max(0,v));return c<=midV?c/midV*.5:.5+(c-midV)/(maxV-midV)*.5};
   const W=324,H=238,pL=34,pR=14,pT=14,pB=32,pw=W-pL-pR,ph=H-pT-pB;
-  const xOf=v=>pL+Math.min(1,Math.max(0,v/maxV))*pw;
-  const yOf=v=>pT+Math.min(1,Math.max(0,v/maxV))*ph; // 0 xGA at TOP (better defense = higher)
+  const xOf=v=>pL+norm(v)*pw;
+  const yOf=v=>pT+norm(v)*ph; // 0 xGA at TOP (better defense = higher)
   const quadOf=(gx,ga)=>gx>=midV&&ga<=midV?"dom":gx<midV&&ga<=midV?"def":gx>=midV&&ga>midV?"cha":"out";
   const QMETA={
     dom:{t:"Dominant",sub:"Çok üret, az ver",cls:"pos"},
@@ -2489,10 +2432,10 @@ function xgScatterCard(entries,scopeKey,seasonRef){
     `<rect x="${mxX.toFixed(1)}" y="${pT}" width="${(pL+pw-mxX).toFixed(1)}" height="${(myY-pT).toFixed(1)}" fill="url(#scDom_${sk})"/>`+
     `<rect x="${pL}" y="${myY.toFixed(1)}" width="${(mxX-pL).toFixed(1)}" height="${(pT+ph-myY).toFixed(1)}" fill="url(#scOut_${sk})"/>`+
     // 25% & 75% faint reference grid
-    `<line x1="${xOf(maxV*0.25).toFixed(1)}" y1="${pT}" x2="${xOf(maxV*0.25).toFixed(1)}" y2="${pT+ph}" stroke="var(--mut)" stroke-opacity=".11"/>`+
-    `<line x1="${xOf(maxV*0.75).toFixed(1)}" y1="${pT}" x2="${xOf(maxV*0.75).toFixed(1)}" y2="${pT+ph}" stroke="var(--mut)" stroke-opacity=".11"/>`+
-    `<line x1="${pL}" y1="${yOf(maxV*0.25).toFixed(1)}" x2="${pL+pw}" y2="${yOf(maxV*0.25).toFixed(1)}" stroke="var(--mut)" stroke-opacity=".11"/>`+
-    `<line x1="${pL}" y1="${yOf(maxV*0.75).toFixed(1)}" x2="${pL+pw}" y2="${yOf(maxV*0.75).toFixed(1)}" stroke="var(--mut)" stroke-opacity=".11"/>`+
+    `<line x1="${xOf(0.75).toFixed(1)}" y1="${pT}" x2="${xOf(0.75).toFixed(1)}" y2="${pT+ph}" stroke="var(--mut)" stroke-opacity=".11"/>`+
+    `<line x1="${xOf(3.75).toFixed(1)}" y1="${pT}" x2="${xOf(3.75).toFixed(1)}" y2="${pT+ph}" stroke="var(--mut)" stroke-opacity=".11"/>`+
+    `<line x1="${pL}" y1="${yOf(0.75).toFixed(1)}" x2="${pL+pw}" y2="${yOf(0.75).toFixed(1)}" stroke="var(--mut)" stroke-opacity=".11"/>`+
+    `<line x1="${pL}" y1="${yOf(3.75).toFixed(1)}" x2="${pL+pw}" y2="${yOf(3.75).toFixed(1)}" stroke="var(--mut)" stroke-opacity=".11"/>`+
     // Mid crosshairs
     `<line x1="${mxX.toFixed(1)}" y1="${pT}" x2="${mxX.toFixed(1)}" y2="${pT+ph}" stroke="var(--mut)" stroke-opacity=".34" stroke-dasharray="3 3"/>`+
     `<line x1="${pL}" y1="${myY.toFixed(1)}" x2="${pL+pw}" y2="${myY.toFixed(1)}" stroke="var(--mut)" stroke-opacity=".34" stroke-dasharray="3 3"/>`+
@@ -2511,6 +2454,7 @@ function xgScatterCard(entries,scopeKey,seasonRef){
     `<text x="${pL+3}" y="${pT+ph+11}" font-size="8.8" text-anchor="start" fill="var(--mut)">0</text>`+
     `<text x="${mxX.toFixed(1)}" y="${pT+ph+11}" font-size="8.8" text-anchor="middle" fill="var(--mut)">${fmtT(midV)}</text>`+
     `<text x="${pL+pw-2}" y="${pT+ph+11}" font-size="8.8" text-anchor="end" fill="var(--mut)">${fmtT(maxV)}</text>`+
+    [.75,3.75].map(v=>{const t=String(v).replace(".",",");return `<text x="${pL-5}" y="${(yOf(v)+3).toFixed(1)}" font-size="8" text-anchor="end" fill="var(--mut)">${t}</text><text x="${xOf(v).toFixed(1)}" y="${pT+ph+11}" font-size="8" text-anchor="middle" fill="var(--mut)">${t}</text>`}).join("")+
     // Axis titles
     `<text x="${pL+pw/2}" y="${H-4}" font-size="9.2" font-weight="700" text-anchor="middle" fill="var(--mut)">Üretilen xG (İyi Hücum) →</text>`+
     `<text x="10" y="${pT+ph/2}" font-size="9.2" font-weight="700" text-anchor="middle" fill="var(--mut)" transform="rotate(-90 10 ${pT+ph/2})">↑ İyi Savunma (Az xGA)</text>`+
@@ -2550,7 +2494,7 @@ function xgScatterCard(entries,scopeKey,seasonRef){
       `</div>`+
     `</div>`;
   }
-  return psetCard("chart","sky","xG vs. xGA Matrisi","Üretilen xG ile verilen xGA dengesi (Üst-sağ = hakimiyet)",`${list.length} maç`,svg+qStrip+selHtml);
+  return psetCard("chart","sky","xG vs. xGA Matrisi","Üst-sağ = hakimiyet · orta çizgiler 1,5 xG · ölçek sabit",`${list.length} maç`,svg+qStrip+selHtml);
 }
 
 function rankRaceCard(s){

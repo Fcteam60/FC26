@@ -7403,7 +7403,7 @@ button.rec-tile:active{transform:scale(.985)}
     var(--sub-bg,rgba(127,150,140,.06));
   box-shadow:inset 3px 0 0 var(--tc1)
 }
-.rec-strs{display:grid;gap:8px}
+.rec-strs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .rec-str{--rc:var(--ac);display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--rc) 28%,var(--gbd));background:radial-gradient(90% 100% at 0% 50%,color-mix(in srgb,var(--rc) 12%,transparent),transparent 65%),rgba(127,150,140,.06)}
 .rec-str.sky{--rc:#38bdf8}.rec-str.gold{--rc:var(--gold)}.rec-str.wr{--rc:var(--wr,#e5484d)}.rec-str.emr{--rc:var(--ac)}
 .rec-str>b{font-family:var(--num);font-size:30px;line-height:1;min-width:38px;text-align:center;color:var(--rc);font-variant-numeric:tabular-nums}
@@ -7422,6 +7422,9 @@ button.rec-tile:active{transform:scale(.985)}
 .hx>i{font-style:normal}
 .hx-h{display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--mut);padding:2px 0;white-space:nowrap}
 .hx-h.t{color:var(--gold)}
+/* Takım adları sabit kalır, sezonlar yana kayar */
+.hx{width:max-content;min-width:100%}
+.hx-h.l,.hx-l{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:-4px 0 0 var(--card),4px 0 0 var(--card)}
 .hx-l{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;font-weight:700;color:var(--tx);padding-right:4px}
 .hxl-i{flex:0 0 auto;display:inline-flex;align-items:center}
 .hxl-i .fg{width:20px;height:14px}
@@ -7612,3 +7615,95 @@ button.rec-tile:active{transform:scale(.985)}
 /* v30.17: ön not (az maçlı sezon) */
 .vz-hero.prelim .vz-hv{color:var(--mut);opacity:.85}
 .vz-hero.prelim{border-style:dashed}
+
+/* v30.21 · Rakip Gücü */
+.opx-list-all{display:flex;flex-direction:column;gap:8px}
+.opx{border:1px solid var(--gbd);border-radius:14px;padding:10px 12px}
+.opx.bad{border-color:color-mix(in srgb,var(--wr) 60%,transparent)}
+.opx>summary,.pfold>summary{list-style:none;cursor:pointer}
+.opx>summary::-webkit-details-marker,.pfold>summary::-webkit-details-marker{display:none}
+.opx-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.opx-t{font-family:var(--num);font-size:17px}
+.opx-w{font-size:11px;font-weight:700;color:var(--wr)}
+.opx-p{margin-left:auto;font-family:var(--num);font-size:22px;text-align:right;line-height:1}
+.opx-p small{display:block;font-family:system-ui,sans-serif;font-size:10px;font-weight:600;color:var(--mut)}
+.opx-sub{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:8px;font-size:12px;color:var(--mut)}
+.opx-sub .gd{color:var(--ok)}.opx-sub .wr{color:var(--wr)}
+.opx-more{display:block;text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding-top:8px}
+.opx-more::after{content:"Maçları göster ▾"}.opx[open] .opx-more::after{content:"Maçları gizle ▴"}
+.opx-m{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--gbd)}
+.opx-m span{flex:1;min-width:0}.opx-m b{display:block;font-size:13px}.opx-m small{font-size:11px;color:var(--mut)}
+.opx-m em{font-style:normal;font-family:var(--num);font-weight:700;font-size:15px}
+/* Takım Gücü ve Sonuç */
+.xpg-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.xpg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:1px solid var(--gbd);border-radius:12px;text-align:center}
+.xpg small,.xpg em{font-style:normal;font-size:11px;color:var(--mut)}.xpg b{font-family:var(--num);font-size:22px}
+.xpg.p b{color:var(--ok)}.xpg.n b{color:var(--wr)}
+.xpr-list{margin-top:10px}
+.xpr{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--gbd)}
+.xpr-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.xpr-m b{font-size:13.5px}.xpr-m small{color:var(--mut)}
+.xpr .pxp-d{flex:0 0 auto;white-space:nowrap}
+/* Yıldız kartları: sekmeler */
+.vz-how{font-size:12px;color:var(--mut);margin-bottom:10px}
+.vz-tiers>input{position:absolute;opacity:0;pointer-events:none}
+.vz-tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.vz-tl label{display:flex;flex-direction:column;align-items:center;min-height:44px;justify-content:center;border:1px solid var(--gbd);border-radius:12px;cursor:pointer}
+.vz-tl b{font-size:13px}.vz-tl small{font-size:11px;opacity:.75}
+.vz-sp{display:none}
+#vzt-g:checked~.vz-sp.g,#vzt-s:checked~.vz-sp.s,#vzt-b:checked~.vz-sp.b{display:block}
+#vzt-g:checked~.vz-tl label.g{background:linear-gradient(160deg,#ffe59a,#d3a12e);color:#17130a}
+#vzt-s:checked~.vz-tl label.s{background:linear-gradient(160deg,#eef2f5,#a3aeb8);color:#17130a}
+#vzt-b:checked~.vz-tl label.b{background:linear-gradient(160deg,#e0ab7c,#a8714a);color:#17130a}
+#vzt-g:focus-visible~.vz-tl label.g,#vzt-s:focus-visible~.vz-tl label.s,#vzt-b:focus-visible~.vz-tl label.b{outline:2px solid var(--ac)}
+.vz-st>div>span{font-size:10.5px;font-weight:800;border-top:1px solid rgba(23,19,10,.25);padding-top:4px;width:100%}
+.vz-al>div.vz-st{grid-template-columns:repeat(3,minmax(0,1fr));content-visibility:visible}
+.vz-al .vz-st>div{display:flex;flex-direction:column;align-items:center;min-height:0;filter:none;opacity:1;border:0;border-radius:12px 12px 24px 24px}
+.vz-al .vz-st>div>span{display:block;min-height:0;filter:none;opacity:1;border:0;border-top:1px solid rgba(23,19,10,.25);border-radius:0}
+/* Aç/kapa rekor kartları */
+.pfold>summary{display:flex;align-items:center;gap:10px}
+.pfold>summary>*{flex:1;min-width:0;margin:0;border:0;padding:0}
+.pfold>summary::after{content:"Aç ▾";flex:0 0 auto;min-height:36px;line-height:36px;padding:0 12px;border:1px solid var(--gbd);border-radius:99px;font-size:12px;font-weight:800}
+.pfold[open]>summary::after{content:"Kapat ▴"}
+.pfold[open]>summary{margin-bottom:10px}
+.xpr .pxp-d{font-family:var(--num);font-size:14px;font-weight:800;padding:3px 9px;border-radius:99px;border:1px solid var(--gbd)}
+.xpr .pxp-d.p{color:var(--ok);border-color:var(--ok)}.xpr .pxp-d.n{color:var(--wr);border-color:var(--wr)}
+
+/* v30.22 · Hücum–Savunma: çerçevesiz şampiyon noktası, seçili sezon */
+.vz-dot circle.vz-hit,.vz-dot.ch circle.vz-hit,.vz-dot.now circle.vz-hit{fill:transparent;stroke:none}
+.vz-dot circle.vz-ring,.vz-dot.ch circle.vz-ring,.vz-dot.now circle.vz-ring{fill:none;stroke:none}
+.vz-dot.sel circle.vz-ring,.vz-dot:focus-visible circle.vz-ring{fill:color-mix(in srgb,var(--tx) 14%,transparent);stroke:var(--tx);stroke-width:1.8}
+.vz-dot.ch circle.vz-pt{fill:var(--c-gold);stroke:none}
+.vz-dot.sel text{font-size:12.5px;font-weight:800;fill:var(--tx);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.vz-adm .vz-cap.pick{opacity:1;font-size:13.5px;font-weight:800;text-align:center;border:1px solid var(--gbd);border-radius:12px;padding:8px}
+.vz-gold{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c-gold);margin-right:6px}
+/* Gol Yükü: podyum */
+.vz-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:4px 0 10px}
+.vz-pod{--mc:#c98d5b;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px 12px;border:1px solid color-mix(in srgb,var(--mc) 55%,transparent);border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 24%,transparent),transparent 80%);color:var(--tx);font:inherit;cursor:pointer}
+.vz-pod.m1{--mc:#e9b93a}.vz-pod.m2{--mc:#aeb9c4}
+.vz-pod.p1{order:2;padding-top:18px;padding-bottom:20px}.vz-pod.p2{order:1}.vz-pod.p3{order:3}
+.vz-med{width:22px;height:22px;line-height:22px;border-radius:50%;background:var(--mc);color:#17130a;font-size:12px;font-weight:800}
+.vz-pod b{font:700 13.5px var(--num);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vz-pod strong{font:700 26px var(--num);line-height:1.1}.vz-pod strong small{font-size:12px;color:var(--mut)}
+.vz-pod em{font-style:normal;font-size:12px;color:var(--mut)}
+.vz-glr{flex-wrap:wrap;padding:8px 2px}
+.vz-rk{width:18px;text-align:center;font-weight:800}
+.vz-glr u,.vz-oth u{display:block;flex:0 0 100%;height:4px;border-radius:99px;background:color-mix(in srgb,var(--mut) 18%,transparent);text-decoration:none;overflow:hidden}
+.vz-glr u i{display:block;flex:none;width:0;height:100%;border-radius:99px;background:var(--c-info)}
+.vz-oth{padding:8px 2px}.vz-oth>div{display:flex;gap:9px;margin-bottom:6px;font-size:13px}.vz-oth b{flex:1}.vz-oth span{color:var(--mut)}.vz-oth em{font-style:normal;min-width:38px;text-align:right;font-weight:700}
+.vz-oth u i{display:block;height:100%;background:var(--mut)}
+/* Sezon tablosu */
+.hx{gap:5px;grid-template-columns:104px repeat(var(--hn),minmax(42px,1fr)) minmax(52px,.9fr)}
+.hx-h{font-size:11px;min-height:28px;border-bottom:2px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.hx-h.l{border-bottom:0}
+.hx-l{font-size:12px;line-height:1.2}
+.hxl-n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hx-c{height:42px;border-radius:11px;font-size:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -10px 16px rgba(0,0,0,.18)}
+.hx-c.e{background:transparent;border:1px solid color-mix(in srgb,var(--mut) 18%,transparent);box-shadow:none}
+.hx-c.t{box-shadow:inset 0 0 0 2px var(--gold),inset 0 -10px 16px rgba(0,0,0,.18)}
+.hx-hint{font-size:11px;color:var(--mut);text-align:center;margin-top:8px}
+.vz-dot.quiet:not(.sel) text{display:none}
+.vz-dot.now circle.vz-pt{stroke:var(--bg2);stroke-width:1.5}
+/* v30.23 · yıldız kartı: uzun adlar karta sığar, gizli kartlar boş kalmaz */
+.vz-st>div{min-width:0}.vz-st>div>b{max-width:100%;white-space:normal}
+.vz-al .vz-st>div{content-visibility:visible;justify-content:flex-start}

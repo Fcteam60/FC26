@@ -10,15 +10,15 @@ const hxVal=(c,met)=>met==="g"?c.gd:c.ppm;
 const hxTxt=(c,met)=>met==="g"?(c.gd>0?"+":c.gd<0?"−":"")+Math.abs(c.gd):String(Math.round(c.ppm*10)/10).replace(".",",");
 /* Değer → renk: kırmızı (zor) → amber (denge) → yeşil (hâkim) */
 function hxColor(v,met){const t=met==="g"?Math.max(0,Math.min(1,(v+4)/8)):Math.max(0,Math.min(1,v/3));
-  const h=t<.5?8+t*2*34:42+(t-.5)*2*108;return `hsla(${h.toFixed(0)},68%,${(44+(t>.5?-4:0)).toFixed(0)}%,.84)`}
+  const h=t<.5?8+t*2*34:42+(t-.5)*2*108;return `hsla(${h.toFixed(0)},62%,${t>.5?34:40}%,.96)`}
 function hxData(mode){
   const S=store.seasons.filter(x=>(x.mt||[]).length),A=allM().filter(e=>e.m&&e.m.on&&typeof e.m.gf=="number"&&typeof e.m.ga=="number");
   if(A.length<2)return null;
   const D=Object.create(null),put=(r,c,m)=>{(D[r+"\u0001"+c]=D[r+"\u0001"+c]||[]).push(m)};
-  const sCols=S.slice(-8).map(x=>({key:String(x.id),lbl:hxShort(x),full:x.name})),sSet=new Set(sCols.map(c=>c.key));
+  const sCols=S.map(x=>({key:String(x.id),lbl:hxShort(x),full:x.name})),sSet=new Set(sCols.map(c=>c.key));
   let rows=[],cols=[],rowOf=null;
   if(mode==="s"){
-    const rs=S.slice(-10);rows=rs.map(x=>({key:String(x.id),lbl:x.name,x}));
+    const rs=S;rows=rs.map(x=>({key:String(x.id),lbl:x.name,x}));
     const set=new Set(rs.map(x=>String(x.id)));
     A.forEach(e=>{if(set.has(String(e.x.id)))put(String(e.x.id),e.m.rd||"Grup",e.m)});
     const seen=new Set(A.filter(e=>set.has(String(e.x.id))).map(e=>e.m.rd||"Grup"));
@@ -53,7 +53,7 @@ function heatCard(){
   if(!D)return "";
   const tabs=`<div class="hx-tabs" role="tablist" aria-label="Harita türü">${HX_MODES.map(([k,l])=>`<button class="chip ${mode===k?"on":""}" role="tab" aria-selected="${mode===k}" data-a="hxm" data-v="${k}">${l}</button>`).join("")}</div>`+
     `<div class="hx-tabs sm" role="tablist" aria-label="Ölçü">${[["p","Puan / Maç"],["g","Gol Farkı"]].map(([k,l])=>`<button class="chip ${met===k?"on":""}" role="tab" aria-selected="${met===k}" data-a="hxt" data-v="${k}">${l}</button>`).join("")}</div>`;
-  const head=`<i class="hx-h l"></i>${D.cols.map(c=>`<i class="hx-h" title="${esc(c.full)}">${esc(c.lbl)}</i>`).join("")}<i class="hx-h t">Σ</i>`;
+  const head=`<i class="hx-h l"></i>${D.cols.map(c=>`<i class="hx-h" title="${esc(c.full)}">${esc(c.lbl)}</i>`).join("")}<i class="hx-h t">Toplam</i>`;
   const body=D.rows.map(r=>{
     const cs=D.cols.map(c=>{const q=D.cell(r,c);
       if(!q)return `<i class="hx-c e">·</i>`;
@@ -62,7 +62,7 @@ function heatCard(){
     const t=D.tot(r);
     return `<div class="hx-l">${hxLabel(r,mode)}</div>${cs}${t?`<i class="hx-c t" style="background:${hxColor(hxVal(t,met),met)}" title="${esc(r.lbl)} toplam: ${t.w}G ${t.d}B ${t.l}M">${hxTxt(t,met)}</i>`:`<i class="hx-c e">·</i>`}`}).join("");
   const grid=`<div class="hx-wrap"><div class="hx" style="--hn:${D.cols.length}">${head}${body}</div></div>`;
-  const leg=`<div class="hx-leg"><span>${met==="g"?"−4 ve altı":"0"}</span><i style="background:linear-gradient(90deg,${hxColor(met==="g"?-4:0,met)},${hxColor(met==="g"?0:1.5,met)},${hxColor(met==="g"?4:3,met)})"></i><span>${met==="g"?"+4 ve üstü":"3"}</span></div>`;
+  const leg=(D.cols.length>5?`<div class="hx-hint">Diğer sütunlar için tabloyu yana kaydır ↔</div>`:"")+`<div class="hx-leg"><span>${met==="g"?"Ağır kayıp (−4)":"Kayıp (0 puan)"}</span><i style="background:linear-gradient(90deg,${hxColor(met==="g"?-4:0,met)},${hxColor(met==="g"?0:1.5,met)},${hxColor(met==="g"?4:3,met)})"></i><span>${met==="g"?"Net üstün (+4)":"Galibiyet (3)"}</span></div>`;
   const sub=mode==="c"?"Rakip ülkelere karşı sezon sezon performans":mode==="r"?"En sık karşılaştığın kulüplerle sezon sezon":"Her sezonda hangi turda nasıl oynadın";
   return psetCard("compass","sky","Karşılaşma Isı Haritası",sub,null,tabs+grid+leg+hxInsight(D,met)+
     `<div class="bar" style="margin-top:10px"><button class="btn p pset-pri" data-a="isig" style="flex:1">Poster Olarak Kaydet</button></div>`)}
@@ -71,6 +71,8 @@ function heatCard(){
 async function isiCv(){
   const mode=hxMode(),met=hxMet(),D=hxData(mode);
   if(!D)throw new Error("isi: veri yok");
+  /* 1080px postere en çok 12 sütun okunur biçimde sığar; Σ tüm sezonları kapsar */
+  const cut=mode!=="s"&&D.cols.length>12;if(cut)D.cols=D.cols.slice(-12);
   const ti0=(()=>{const cs=store.seasons.find(x=>x.id==store.cur);return cs&&cs.my!=null&&T[cs.my]?cs.my:null})();
   const tc=ti0!=null?teamCols(ti0):["#38bdf8","#f0c24b"];
   const idx=D.rows.filter(r=>r.ti!=null).map(r=>r.ti);
@@ -84,7 +86,7 @@ async function isiCv(){
   drawPill(c,"KARŞILAŞMA ISI HARİTASI",44,40,340,38,"rgba(56,189,248,.18)","rgba(56,189,248,.06)","rgba(56,189,248,.52)","#7dd3fc",19);
   const mt=HX_MODES.find(m=>m[0]===mode)[1].upN();
   tx(c,mt,44,124,50,"#f8fafc","left",700);
-  tx(c,(met==="g"?"HÜCRE: GOL FARKI":"HÜCRE: PUAN / MAÇ")+" · KIRMIZI ZOR · YEŞİL HÂKİM",44,168,20,"#94a3b8","left",600);
+  tx(c,(met==="g"?"HÜCRE: GOL FARKI":"HÜCRE: PUAN / MAÇ")+" · KIRMIZI ZOR · YEŞİL HÂKİM"+(cut?" · SON 12 SEZON · Σ TÜMÜ":""),44,168,20,"#94a3b8","left",600);
   const gy=HH+10;
   glassBox(c,P-6,gy-8,W-2*P+12,gridH+8,22,"rgba(255,255,255,.12)",null);
   // başlık satırı

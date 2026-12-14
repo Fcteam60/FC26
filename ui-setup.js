@@ -505,7 +505,7 @@ function statView(s){
   }else if(sub=="a"){
     const xgH=xgSummaryCard(ms),dnaOk=!!calcTacticalDNA(s,false),hint="«Gelişmiş İstatistik Ekle» ile oluşur";
     body=pulseCard(s)+newsCard(s)+nickCard(s)+(dnaOk?tacticalDnaCard(s):"")+(xgH||"")+
-      winLossSplitCard(ms)+xgScatterCard(ms.map(m=>({m,x:s})),"cur",s)+oppPowerCard(ms.map(m=>({m,x:s})))+oppTierCard(ms.map(m=>({m,x:s})))+marginCard(ms)+goalLoadCard([s])+posDistCard([s])+
+      winLossSplitCard(ms)+xgScatterCard(ms.map(m=>({m,x:s})),"cur",s)+oppPowerCard(ms.map(m=>({m,x:s})))+marginCard(ms)+goalLoadCard([s])+posDistCard([s])+
       thinGroup([!dnaOk&&thinRow("dna","Menajer Kimliği",hint),!xgH&&thinRow("chart","xG, xPts & Verimlilik",hint)]);
   }else{
     body=awardsCard(s)||cd("Sezon ödülleri",emp("Maçlarda gol, asist veya maçın adamı (MOTM) kaydedildikçe MVP, Altın Ayakkabı ve diğer sezon ödülleri burada belirir."));
@@ -642,7 +642,7 @@ function histView(){
   const modBar=`<div class="stabs seg3 hmod-bar" role="tablist" aria-label="Kariyer türü">${[["all",`Tümü (${ss.length})`],["cup",`Kupa (${cupCnt})`],["lg",`Lig (${lgCnt})`]].map(([k,l])=>`<button class="chip ${hmod==k?"on":""}" role="tab" aria-selected="${hmod==k}" data-a="hmod" data-v="${k}">${l}</button>`).join("")}</div>`;
   const nav=`<div class="ptabs-wrap"><div class="ptabs htabs htabs6 htabs7" role="tablist" aria-label="Geçmiş bölümleri">${[["o","Özet"],["r","Rekorlar"],["k","Koleksiyon"],["e","Evren"],["s","Sezonlar"],["p","Rakipler"],["m","Maçlar"],["d","Düello"]].map(([k,l])=>`<button class="chip ${ht==k?"on":""}" role="tab" aria-selected="${ht==k}" data-a="ht" data-v="${k}">${l}</button>`).join("")}</div></div>`;
   window._lastSeasonCardFn=A6c;
-  const ovBody=ht!="o"?"":!filtS.length?cd(isL?"Lig kariyeri":"Kupa kariyeri",emp(isL?"Henüz puan usulü lig sezonu oluşturmadın. Kurulumdan «Lig» şablonunu seçerek başlayabilirsin.":"Henüz kupa sezonu bulunmuyor.")):careerCard(hmod)+careerLegendsCard()+xpCard(hmod)+powerCard(hmod)+goalLoadCard(filtS)+ovCards()+tsCard(filtS)+chartCard(filtS);
+  const ovBody=ht!="o"?"":!filtS.length?cd(isL?"Lig kariyeri":"Kupa kariyeri",emp(isL?"Henüz puan usulü lig sezonu oluşturmadın. Kurulumdan «Lig» şablonunu seçerek başlayabilirsin.":"Henüz kupa sezonu bulunmuyor.")):careerCard(hmod)+careerLegendsCard()+xpCard(hmod)+goalLoadCard(filtS)+ovCards()+tsCard(filtS)+chartCard(filtS);
   const body=ht=="k"?collectionView():ht=="r"?nickCard()+barcodeCard()+matrixCard()+atkDefMapCard()+recCard()+(typeof heatCard==="function"?heatCard():"")+A4+posDistCard(store.seasons)+A5+cmpCard():ht=="e"?(typeof universeView==="function"?universeView():""):ht=="s"?seasonsView(ss,A6c):ht=="p"?oppCard():ht=="m"?matchTab():ht=="d"?(typeof duelView==="function"?duelView():""):`<div class="hmod-grp">${modBar}${ovBody}</div>`;
   return nav+(ht=="o"?vitrinCard():"")+histHero(ht)+(ht=="o"?careerReportCard():"")+body}
 

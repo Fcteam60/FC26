@@ -61,11 +61,14 @@ function recCard(){
     `</div>`;
   const bs=S.filter(x=>x.res).sort((a,b)=>b.res.st-a.res.st||(b.ts.w||0)-(a.ts.w||0))[0];
   const bestH=bs?`<div class="rec-best"><span class="reci">${XGI.pts}</span><div><span class="recl">En İyi Sezon</span><b>${esc(bs.name)} · ${esc(rlb(bs.res,bs.cfg,bs.grk))}</b></div></div>`:"";
-  const main=`<div class="card pglass prec"><h3>Rekorlar<small>${M.length} maç · ${S.length} sezon</small></h3><div class="rec-list">${tiles}</div>${kpis}${bestH}</div>`;
-  const strk=psetCard("flame","emr","Seri Rekorları","Kariyer boyunca en uzun seriler",null,`<div class="rec-strs">${recStreakRows(M)}</div>`);
-  const st1=recSeasonTiles(),seas=st1?psetCard("trophy","sky","Sezon Rekorları","En az 4 maçlık sezonlar arasında",null,`<div class="rec-list">${st1}</div>`):"";
-  const ot=recOppTiles(),opp=ot?psetCard("radar","sky","Rakip Rekorları","Bir rakibe dokun, dosyasını aç",null,`<div class="rec-list">${ot}</div>`):"";
+  const main=recFold("main","card pglass prec",`<h3>Rekorlar<small>${M.length} maç · ${S.length} sezon</small></h3>`,`<div class="rec-list">${tiles}</div>${kpis}${bestH}`);
+  const box=(key,ic,tone,ttl,sub,body)=>recFold(key,`card pglass pset ${tone}`,`<div class="pset-h"><span class="aci">${UICO[ic]}</span><div class="pset-t"><b>${ttl}</b><small>${sub}</small></div></div>`,body);
+  const strk=box("strk","flame","emr","Seri Rekorları","Kariyer boyunca en uzun seriler",`<div class="rec-strs">${recStreakRows(M)}</div>`);
+  const st1=recSeasonTiles(),seas=st1?box("seas","trophy","sky","Sezon Rekorları","En az 4 maçlık sezonlar arasında",`<div class="rec-list">${st1}</div>`):"";
+  const ot=recOppTiles(),opp=ot?box("opp","radar","sky","Rakip Rekorları","Bir rakibe dokun, dosyasını aç",`<div class="rec-list">${ot}</div>`):"";
   return main+strk+seas+opp}
+/* Açık/kapalı durumu yeniden çizimde korunur; varsayılan kapalı */
+const recFold=(key,cls,head,body)=>`<details class="${cls} pfold"${st.fo&&st.fo[key]?" open":""} ontoggle="(st.fo=st.fo||{}).${key}=this.open"><summary>${head}</summary>${body}</details>`;
 
 /* ---------- RAKİP DOSYASI (diyalog) ---------- */
 function rdosData(name,scope){

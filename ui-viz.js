@@ -126,13 +126,28 @@ function albumCard(){
   return psetCard("trophy","emr","Arma Albümü","Mavi çerçeve: yönettin · Renkli: yendin",`${got}/${T.length}`,
     `<details class="vz-al" ontoggle="albumFill(this)"><summary>Albümü aç</summary><div></div></details>`);
 }
+const STAR_TIERS=[["g","Altın",10,"10+"],["s","Gümüş",6,"6–9"],["b","Bronz",3,"3–5"]],STAR_TOP=9;
+function starData(){
+  const out=[];
+  store.seasons.forEach(x=>{if(x.my==null||!T[x.my])return;const P=new Map();
+    (x.pl||[]).forEach(p=>{const q=P.get(p.n)||{n:p.n,my:x.my,season:x.name,g:0,a:0,mom:0};q.g+=p.g||0;q.a+=p.a||0;q.mom+=p.mom||0;P.set(p.n,q)});
+    P.forEach(q=>{q.sc=q.g+q.a+q.mom;if(q.sc>=3)out.push(q)})});
+  return out.sort((a,b)=>b.sc-a.sc||b.g-a.g);
+}
 function starsCard(){
-  const P=new Map();
-  store.seasons.forEach(x=>(x.pl||[]).forEach(p=>{const k=p.n+"|"+x.my,q=P.get(k)||{n:p.n,my:x.my,g:0,a:0,mom:0};q.g+=p.g||0;q.a+=p.a||0;q.mom+=p.mom||0;P.set(k,q)}));
-  const sc=p=>p.g+p.a+p.mom,L=[...P.values()].filter(p=>sc(p)>0&&p.my!=null&&T[p.my]).sort((a,b)=>sc(b)-sc(a)).slice(0,6);
+  const L=starData();
   if(!L.length)return "";
-  return psetCard("spark","gold","Yıldız Kartların","Gol + asist + maçın adamı: 6’da gümüş, 15’te altın",null,
-    `<div class="vz-st">${L.map(p=>`<div class="${sc(p)>=15?"g":sc(p)>=6?"s":"b"}"><em>${sc(p)}</em>${badge(p.my,30)}<b>${esc(p.n)}</b><small>${p.g}G · ${p.a}A · ${p.mom}★</small></div>`).join("")}</div>`);
+  const G={g:[],s:[],b:[]};L.forEach(p=>G[p.sc>=10?"g":p.sc>=6?"s":"b"].push(p));
+  const first=STAR_TIERS.find(t=>G[t[0]].length)[0];
+  const tile=(p,k)=>`<div class="${k}"><em>${p.sc}</em>${badge(p.my,30)}<b>${esc(p.n)}</b><small>${p.g}G · ${p.a}A · ${p.mom}★</small><span>${esc(p.season)}</span></div>`;
+  const pane=([k])=>{const A=G[k],rest=A.slice(STAR_TOP);
+    return `<div class="vz-sp ${k}">${A.length?`<div class="vz-st">${A.slice(0,STAR_TOP).map(p=>tile(p,k)).join("")}</div>`+
+      (rest.length?`<details class="vz-al"><summary>+${rest.length} kart daha</summary><div class="vz-st">${rest.map(p=>tile(p,k)).join("")}</div></details>`:""):`<div class="vz-cap">Bu seviyede henüz kartın yok.</div>`}</div>`};
+  return psetCard("spark","gold","Yıldız Kartların","Bir oyuncunun tek sezondaki katkısı",`${L.length} kart`,
+    `<div class="vz-how">Puan = gol + asist + maçın adamı (★). Her kart tek bir sezona aittir.</div>`+
+    `<div class="vz-tiers">`+STAR_TIERS.map(([k])=>`<input type="radio" name="vzt" id="vzt-${k}"${k===first?" checked":""}>`).join("")+
+    `<div class="vz-tl">`+STAR_TIERS.map(([k,l,,r])=>`<label for="vzt-${k}" class="${k}"><b>${l} · ${G[k].length}</b><small>${r} puan</small></label>`).join("")+`</div>`+
+    STAR_TIERS.map(pane).join("")+`</div>`);
 }
 const finalLine=x=>{const f=(x.mt||[]).filter(m=>m.rd=="Final").pop();return f?`<em>Final ${esc(mscTxt(f))}</em><em>Rakip: ${esc(f.on)}</em>`:""};
 
@@ -231,92 +246,76 @@ function atkDefMapCard(){
   const grid=tk(mx).map(t=>`<line x1="${px(t).toFixed(1)}" x2="${px(t).toFixed(1)}" y1="${Tp}" y2="${B}" style="stroke:var(--bd)" stroke-dasharray="${t?"3 3":""}"/><text x="${px(t).toFixed(1)}" y="${B+11}" font-size="9" text-anchor="middle" style="fill:var(--mut)">${fx(t).replace(",0","")}</text>`).join("")+
     tk(my).map(t=>`<line x1="${L}" x2="${Rt}" y1="${py(t).toFixed(1)}" y2="${py(t).toFixed(1)}" style="stroke:var(--bd)" stroke-dasharray="${t?"3 3":""}"/><text x="${L-5}" y="${(py(t)+3).toFixed(1)}" font-size="9" text-anchor="end" style="fill:var(--mut)">${fx(t).replace(",0","")}</text>`).join("");
   const champs=R.filter(r=>r.x.res&&r.x.res.st==7);
-  let zone="";
-  if(champs.length){
-    const padX=.28*mx/4+.12,padY=.28*my/4+.12;
-    const x0=Math.max(0,Math.min(...champs.map(r=>r.gf))-padX),x1=Math.min(mx,Math.max(...champs.map(r=>r.gf))+padX),
-      y0=Math.max(0,Math.min(...champs.map(r=>r.ga))-padY),y1=Math.min(my,Math.max(...champs.map(r=>r.ga))+padY);
-    zone=`<rect class="vz-zone" x="${px(x0).toFixed(1)}" y="${py(y0).toFixed(1)}" width="${(px(x1)-px(x0)).toFixed(1)}" height="${(py(y1)-py(y0)).toFixed(1)}" rx="12"/>`+
-      `<text x="${px(x0).toFixed(1)}" y="${Math.max(8,py(y0)-3).toFixed(1)}" font-size="9" font-weight="700" class="vz-zl">${champs.length>1?"Şampiyonluk bölgen":"Şampiyonluk noktan"}</text>`;
-  }
   const seen={};
   const dots=R.map(r=>{
     const ch=r.x.res&&r.x.res.st==7,key=r.gf.toFixed(2)+"|"+r.ga.toFixed(2),c=seen[key]=(seen[key]||0)+1,off=(c-1)*6;
     const cx=px(r.gf)+off,cy=py(r.ga)+(c%2?0:off/2),nm=r.x.name,sh=nm.replace("Sezon ","S");
+    const quiet=!ch&&R.length>12;
+    /* sağında yakın bir nokta varsa etiket sola yazılır */
+    const crowd=R.some(q=>q!==r&&px(q.gf)>px(r.gf)&&px(q.gf)-px(r.gf)<42&&Math.abs(py(q.ga)-py(r.ga))<8);
     const tx=`${nm} · ${fx(r.gf)} attı · ${fx(r.ga)} yedi (maç başı)${ch?" · Şampiyon":""}`;
-    return `<g class="vz-dot${ch?" ch":""}${r.x.id==store.cur?" now":""}" tabindex="0" role="button" aria-label="${esc(tx)}" data-cap="${esc(tx)}">`+
-      `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${ch?6.5:5}"/>`+
-      (ch||R.length<=12?(cx>Rt-26?`<text x="${(cx-8).toFixed(1)}" y="${(cy+3).toFixed(1)}" font-size="8.5" text-anchor="end">${esc(sh)}</text>`:`<text x="${(cx+8).toFixed(1)}" y="${(cy+3).toFixed(1)}" font-size="8.5">${esc(sh)}</text>`):"")+`</g>`;
+    return `<g class="vz-dot${ch?" ch":""}${quiet?" quiet":""}${r.x.id==store.cur?" now":""}" tabindex="0" role="button" aria-label="${esc(tx)}" data-cap="${esc(tx)}">`+
+      `<circle class="vz-hit" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11"/><circle class="vz-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11"/><circle class="vz-pt" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${ch?6.5:5}"/>`+
+      ((cx>Rt-26||crowd?`<text x="${(cx-8).toFixed(1)}" y="${(cy+3).toFixed(1)}" font-size="8.5" text-anchor="end">${esc(sh)}</text>`:`<text x="${(cx+8).toFixed(1)}" y="${(cy+3).toFixed(1)}" font-size="8.5">${esc(sh)}</text>`))+`</g>`;
   }).join("");
-  const info=champs.length?`Şampiyon olduğun ${champs.length} sezonda maç başı ortalama <b>${fx(champs.reduce((a,r)=>a+r.gf,0)/champs.length)}</b> gol attın, <b>${fx(champs.reduce((a,r)=>a+r.ga,0)/champs.length)}</b> yedin.`:"Henüz şampiyonluk yok; bölgen ilk kupanla belirir.";
+  const info=champs.length?`<i class="vz-gold" aria-hidden="true"></i>Altın nokta şampiyon sezonun. Şampiyon olduğun ${champs.length} sezonda maç başı ortalama <b>${fx(champs.reduce((a,r)=>a+r.gf,0)/champs.length)}</b> gol attın, <b>${fx(champs.reduce((a,r)=>a+r.ga,0)/champs.length)}</b> yedin.`:"Henüz şampiyonluk yok; ilk kupanda nokta altın olur.";
   return psetCard("compass","sky","Hücum–Savunma Haritası","Her nokta bir sezon · sağ üst en güçlü",`${R.length} sezon`,
-    `<div class="vz-adm"><svg viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Sezonların maç başı attığı ve yediği gol haritası">${grid}${zone}`+
+    `<div class="vz-adm"><svg viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Sezonların maç başı attığı ve yediği gol haritası">${grid}`+
     `<text x="${((L+Rt)/2).toFixed(0)}" y="${H-3}" font-size="9.5" text-anchor="middle" style="fill:var(--mut)">Maç başı attığın gol →</text>`+
     `<text transform="rotate(-90 9 ${((Tp+B)/2).toFixed(0)})" x="9" y="${((Tp+B)/2).toFixed(0)}" font-size="9.5" text-anchor="middle" style="fill:var(--mut)">Maç başı yediğin gol (az = üstte)</text>${dots}</svg>`+
     `<div class="vz-cap" aria-live="polite">Ayrıntı için bir noktaya dokun</div></div><div class="note" style="margin:8px 0 0">${info}</div>`);
 }
 
-/* Rakip Gücü Dağılımı: her maç bir nokta, rakibin GEN gücüne karşı gol farkı */
-const OPT_TIERS=[["<75 GEN",-1e9,74.5],["75–79 GEN",74.5,79.5],["80–84 GEN",79.5,84.5],["85+ GEN",84.5,1e9]];
+/* Rakip Gücü: dört güç grubu · galibiyet oranı, G/B/M çubuğu ve açılır maç listesi */
+const OPT_TIERS=[["85+ GEN",84.5,1e9],["80–84 GEN",79.5,84.5],["75–79 GEN",74.5,79.5],["74 ve altı",-1e9,74.5]],OPT_LIST=15;
 function oppPowerData(A){
   return(A||[]).map(e=>{const m=e.m||e,x=e.x||cur();const oi=m.opp!=null&&T[m.opp]?m.opp:ixOf(m.on);
     if(oi==null||!T[oi])return null;
-    return{m,x,g:RT(x,oi).g,d:Math.max(-4,Math.min(4,m.gf-m.ga)),r:mres(m)}}).filter(Boolean);
+    return{m,x,g:RT(x,oi).g}}).filter(Boolean);
 }
-const OPT_MAX=240;
 function oppPowerCard(A){
-  let P=oppPowerData(A);
-  if(P.length<4)return "";
-  const capped=P.length>OPT_MAX;if(capped)P=P.slice(-OPT_MAX);
-  const L=34,Rt=292,Tp=10,B=176,W=300,H=206;
-  let lo=Math.floor(Math.min(...P.map(p=>p.g)))-1,hi=Math.ceil(Math.max(...P.map(p=>p.g)))+1;
-  if(hi-lo<6){const c=Math.round((hi+lo)/2);lo=c-3;hi=c+3}
-  const px=g=>L+(g-lo)/(hi-lo)*(Rt-L),py=d=>Tp+(4-d)/8*(B-Tp);
-  /* Seviye bantları ve en çok tökezlenen bant */
-  const bands=OPT_TIERS.map(([lbl,a,b])=>{const ms=P.filter(p=>p.g>a&&p.g<b);if(!ms.length)return null;
-    const o=tally(ms.map(p=>p.m)),gd=(o.gf-o.ga)/o.n;return{lbl,a,b,o,gd}}).filter(Boolean);
-  const bad=bands.filter(b=>b.o.n>=2&&b.gd<0).sort((a,b)=>a.gd-b.gd||a.o.w/a.o.n-b.o.w/b.o.n)[0];
-  const bx=(a,b)=>[px(Math.max(lo,a)),px(Math.min(hi,b))];
-  let shade="";
-  if(bad){const[x0,x1]=bx(bad.a,bad.b);shade=`<rect class="vz-bad" x="${x0.toFixed(1)}" y="${Tp}" width="${Math.max(2,x1-x0).toFixed(1)}" height="${B-Tp}"/>`}
-  const edges=[74.5,79.5,84.5].filter(e=>e>lo&&e<hi).map(e=>`<line x1="${px(e).toFixed(1)}" x2="${px(e).toFixed(1)}" y1="${Tp}" y2="${B}" style="stroke:var(--bd)" stroke-dasharray="3 3"/>`).join("");
-  const hl=[-4,-2,0,2,4].map(d=>`<line x1="${L}" x2="${Rt}" y1="${py(d).toFixed(1)}" y2="${py(d).toFixed(1)}" style="stroke:var(--bd)" ${d?'stroke-dasharray="3 3"':'class="vz-zero"'}/><text x="${L-5}" y="${(py(d)+3).toFixed(1)}" font-size="9" text-anchor="end" style="fill:var(--mut)">${d>0?"+"+d:d}</text>`).join("");
-  const xt=[];for(let g=Math.ceil(lo);g<=hi;g++)if(g%5===0)xt.push(g);
-  const xl=xt.map(g=>`<text x="${px(g).toFixed(1)}" y="${B+11}" font-size="9" text-anchor="middle" style="fill:var(--mut)">${g}</text>`).join("");
-  const seen={};
-  const dots=P.map(p=>{
-    const key=p.g+"|"+p.d,c=seen[key]=(seen[key]||0)+1,off=Math.ceil((c-1)/2)*7*((c%2)?1:-1)*(c>1?1:0);
-    const tx=`${p.m.on} (${p.g} GEN) · ${mscTxt(p.m)} · ${p.x.name}`;
-    return `<circle class="vz-pd ${p.r}" cx="${(px(p.g)+off).toFixed(1)}" cy="${py(p.d).toFixed(1)}" r="4.6" data-cap="${esc(tx)}"/>`;
-  }).join("");
-  const info=bad?`En çok <b>${bad.lbl}</b> seviyesinde tökezledin: ${gbmT(bad.o)}, maç başı ${bad.gd>0?"+":""}${fx(bad.gd)} gol farkı.`:
+  const P=oppPowerData(A);
+  if(P.length<2)return "";
+  const bands=OPT_TIERS.map(([lbl,a,b])=>{const L=P.filter(p=>p.g>a&&p.g<b);if(!L.length)return null;
+    const ms=L.map(p=>p.m),o=tally(ms),xm=ms.filter(m=>m.stats&&m.stats.myXg!=null&&m.stats.oppXg!=null);
+    return{lbl,L,o,gd:(o.gf-o.ga)/o.n,wr:Math.round(o.w/o.n*100),xgd:xm.length?xm.reduce((s,m)=>s+(+m.stats.myXg-+m.stats.oppXg),0)/xm.length:null}}).filter(Boolean);
+  const bad=bands.filter(b=>b.o.n>=2&&b.gd<0).sort((a,b)=>a.gd-b.gd||a.wr-b.wr)[0];
+  const sg=v=>(v>0?"+":"")+fx(v);
+  const rows=bands.map(b=>{
+    const list=b.L.slice(-OPT_LIST).reverse().map(p=>`<div class="opx-m"><i class="fd ${mres(p.m)}"></i><span><b>${esc(p.m.on)}</b><small>${p.g} GEN${p.x&&p.x.name?" · "+esc(p.x.name):""}</small></span><em>${esc(mscTxt(p.m))}</em></div>`).join("");
+    return `<details class="opx${b===bad?" bad":""}"><summary>`+
+      `<div class="opx-top"><b class="opx-t">${b.lbl}</b>${b===bad?`<span class="opx-w">En çok zorlandığın</span>`:""}<b class="opx-p">%${b.wr}<small>galibiyet</small></b></div>`+
+      sbar(b.o)+
+      `<div class="opx-sub"><span>${b.o.n} maç · ${gbmT(b.o)}</span><span>Gol farkı <b class="${b.gd>0?"gd":b.gd<0?"wr":""}">${sg(b.gd)}</b>/maç</span>${b.xgd!=null?`<span>xG farkı <b class="${b.xgd>=0?"gd":"wr"}">${xgS2(b.xgd)}</b></span>`:""}</div>`+
+      `<span class="opx-more"></span></summary><div class="opx-list">${list}${b.L.length>OPT_LIST?`<div class="vz-cap">Son ${OPT_LIST} maç gösteriliyor.</div>`:""}</div></details>`}).join("");
+  const info=bad?`En çok <b>${bad.lbl}</b> rakiplerde tökezledin: ${gbmT(bad.o)}, maç başı ${sg(bad.gd)} gol farkı.`:
     "Hiçbir rakip seviyesinde ortalama gol farkın negatif değil.";
-  return psetCard("radar","sky","Rakip Gücü Dağılımı",capped?`Son ${OPT_MAX} maç · rakibin GEN gücüne karşı gol farkı`:"Her nokta bir maç · rakibin GEN gücüne karşı gol farkı",capped?`son ${OPT_MAX}`:`${P.length} maç`,
-    `<div class="vz-opm"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Rakip gücüne göre gol farkı dağılımı. Ayrıntı için aşağıdaki özet cümleyi okuyun.">${shade}${hl}${edges}${xl}`+
-    `<text x="${((L+Rt)/2).toFixed(0)}" y="${H-3}" font-size="9.5" text-anchor="middle" style="fill:var(--mut)">Rakibin GEN gücü →</text>`+
-    `<text transform="rotate(-90 9 ${((Tp+B)/2).toFixed(0)})" x="9" y="${((Tp+B)/2).toFixed(0)}" font-size="9.5" text-anchor="middle" style="fill:var(--mut)">Gol farkı (yukarı = galibiyet)</text>${dots}</svg>`+
-    `<div class="vz-cap" aria-live="polite">Ayrıntı için bir noktaya dokun</div></div>`+
-    `<div class="vz-lg"><span><i class="w"></i>Galibiyet</span><span><i class="d"></i>Beraberlik</span><span><i class="l"></i>Mağlubiyet</span>${bad?`<span><i class="z"></i>Tökezleme seviyesi</span>`:""}</div>`+
+  return psetCard("radar","sky","Rakip Gücü","Rakibin GEN gücüne göre sonuçların",`${P.length} maç`,
+    `<div class="opx-list-all">${rows}</div><div class="vz-lg"><span><i class="w"></i>Galibiyet</span><span><i class="d"></i>Beraberlik</span><span><i class="l"></i>Mağlubiyet</span></div>`+
     `<div class="note" style="margin:8px 0 0">${info}</div>`);
 }
 
 /* Gol Yükü: gollerin oyunculara dağılımı, tek renkli şerit */
 function goalLoadCard(list){
   const S=(list||[]).filter(Boolean),P=new Map();
-  S.forEach(x=>(x.pl||[]).forEach(p=>{if(!(p.g>0))return;const k=nz(p.n)+"@"+(x.my==null?"":x.my),q=P.get(k)||{n:p.n,g:0};q.g+=p.g;P.set(k,q)}));
+  S.forEach(x=>(x.pl||[]).forEach(p=>{if(!(p.g>0))return;const k=nz(p.n)+"@"+(x.my==null?"":x.my),q=P.get(k)||{n:p.n,my:x.my,g:0};q.g+=p.g;P.set(k,q)}));
   const Lst=[...P.values()].sort((a,b)=>b.g-a.g||a.n.localeCompare(b.n,"tr")),tot=Lst.reduce((a,p)=>a+p.g,0);
   if(!Lst.length||tot<4)return "";
-  const OP=[1,.76,.58,.44,.33,.24],top=Lst.slice(0,6),rest=Lst.slice(6).reduce((a,p)=>a+p.g,0);
-  const seg=top.map((p,i)=>`<i style="flex:${p.g};opacity:${OP[i]}" title="${esc(p.n)} · ${p.g} gol"></i>`).join("")+(rest?`<i style="flex:${rest};opacity:.14" title="Diğerleri · ${rest} gol"></i>`:"");
   const sh=g=>Math.round(g/tot*100),s1=sh(Lst[0].g),s2=sh(Lst[0].g+(Lst[1]?Lst[1].g:0));
-  const rows=Lst.slice(0,5).map((p,i)=>`<button class="vz-glr" data-a="pinfo" data-n="${esc(p.n)}" aria-label="${esc(p.n)} profilini aç"><i style="opacity:${OP[i]}"></i><b>${esc(p.n)}</b><span>${p.g} gol</span><em>%${sh(p.g)}</em></button>`).join("");
+  /* eşit gol atanlar aynı sırayı paylaşır */
+  const rank=p=>Lst.findIndex(q=>q.g===p.g)+1,bd=(p,w)=>p.my!=null&&T[p.my]?badge(p.my,w):"";
+  const btn=(p,cls,inner)=>`<button class="${cls}" data-a="pinfo" data-n="${esc(p.n)}" aria-label="${esc(p.n)} profilini aç">${inner}</button>`;
+  const pod=Lst.slice(0,3).map((p,i)=>btn(p,`vz-pod p${i+1} m${Math.min(3,rank(p))}`,`<span class="vz-med">${rank(p)}</span>${bd(p,34)}<b>${esc(p.n)}</b><strong>${p.g} <small>gol</small></strong><em>%${sh(p.g)}</em>`)).join("");
+  const rest=Lst.slice(6).reduce((a,p)=>a+p.g,0),bar=g=>`<u><i style="width:${Math.max(4,Math.round(g/Lst[0].g*100))}%"></i></u>`;
+  const rows=Lst.slice(3,6).map(p=>btn(p,"vz-glr",`<span class="vz-rk">${rank(p)}</span>${bd(p,22)}<b>${esc(p.n)}</b><span>${p.g} gol</span><em>%${sh(p.g)}</em>${bar(p.g)}`)).join("");
+  const others=rest?`<div class="vz-oth"><div><b>Diğer ${Lst.length-6} oyuncu</b><span>${rest} gol</span><em>%${sh(rest)}</em></div><u><i style="width:${sh(rest)}%"></i></u></div>`:"";
   let msg;
   if(Lst.length>=1&&Lst[0].g/tot>=.5)msg=`Gollerin %${s1}${trPctSuf(s1)} tek oyuncudan: <b>${esc(Lst[0].n)}</b>. Gol yükünü kadroya yaymak riski azaltır.`;
   else if(Lst.length>=2&&(Lst[0].g+Lst[1].g)/tot>=.75)msg=`Gollerin %${s2}${trPctSuf(s2)} iki oyuncudan: <b>${esc(Lst[0].n)}</b> ve <b>${esc(Lst[1].n)}</b>.`;
   else msg=`Gol yükü dengeli: en çok gol atan oyuncunun payı %${s1}.`;
   const warn=Lst[0].g/tot>=.5;
   return psetCard("boot","sky","Gol Yükü","Gollerin oyunculara dağılımı",`${tot} gol`,
-    `<div class="vz-gl" role="img" aria-label="Gol dağılımı şeridi">${seg}</div>${rows}`+
+    `<div class="vz-podium">${pod}</div>${rows}${others}`+
     `<div class="note vz-glw${warn?" warn":""}" style="margin:8px 0 0">${warn?"<span aria-hidden=\"true\">⚠ </span>":""}${msg}</div>`);
 }
 
@@ -363,7 +362,10 @@ function statHero(sub,s){
 /* Grafik noktaları: tek dinleyici (her noktaya ayrı onclick yazılmaz) */
 if(typeof document!=="undefined"&&document.addEventListener){
   const vzCap=e=>{const d=e.target&&e.target.closest?e.target.closest("[data-cap]"):null;if(!d)return false;
-    const h=d.closest(".vz-adm,.vz-opm"),c=h&&h.querySelector(".vz-cap");if(c)c.textContent=d.getAttribute("data-cap");return !!c};
+    const h=d.closest(".vz-adm,.vz-opm"),c=h&&h.querySelector(".vz-cap");if(c){c.textContent=d.getAttribute("data-cap");c.classList.add("pick")}
+    /* seçilen sezon: halka + büyük etiket, en üste alınır */
+    if(c&&d.classList.contains("vz-dot")){h.querySelectorAll(".vz-dot.sel").forEach(o=>o.classList.remove("sel"));d.classList.add("sel");const last=d.parentNode.lastElementChild;if(last!==d)d.parentNode.appendChild(d)}
+    return !!c};
   document.addEventListener("click",vzCap);
   document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.closest&&e.target.closest(".vz-dot")&&vzCap(e))e.preventDefault()});
 }

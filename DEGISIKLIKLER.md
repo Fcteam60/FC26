@@ -2,7 +2,23 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
-## v30.19 — Kupa Dolabı ve Hikâye Önizlemesi
+## v30.23 — Son Kontrol Düzeltmeleri
+- Seri Rekorları satırları dar ekranda sayfayı yana taşırmıyor.
+- Yıldız kartlarında uzun adlar karta sığıyor; açılan ek kartlar boş görünmüyor.
+- Isı haritası posteri 12 sezondan fazlasında son 12 sezonu okunur biçimde gösteriyor.
+
+## v30.22 — Görünüm
+- Hücum–Savunma Haritası: şampiyon noktası çerçevesiz altın; dokunulan sezon halka ve büyük etiketle belli olur.
+- Gol Yükü: ilk üç için podyum, diğerleri için çubuklar ve Diğer oyuncular payı.
+- Isı haritası: yeni hücre ve başlık tasarımı, açıklamalı renk ölçeği.
+
+## v30.21 — Anlaşılırlık
+- Rakip Gücü: nokta grafiği yerine dört güç grubu; Rakip Güç Katmanı ile tek kartta birleşti.
+- Takım Gücü ve Sonuç: Beklenene Göre Performans ile birleşti, sezon başına tek satır.
+- Yıldız Kartları: her kart tek sezona ait; Altın (10+), Gümüş (6–9), Bronz (3–5) sekmeleri.
+- Rekor kartları aç/kapa oldu, varsayılan kapalı.
+
+## v30.20 — Matris ve Isı Haritası Düzeltmeleri\n- xG matrisi sabit ölçeğe geçti (0–6, orta çizgi 1,5 xG); eski maçların noktaları artık oynamaz.\n- Matriste noktaya dokununca yalnız kart yenilenir, sayfa kaymaz.\n- Isı haritası tüm sezonları gösterir; ad sütunu sabittir.\n\n## v30.19 — Kupa Dolabı ve Hikâye Önizlemesi
 - Geçmiş › Özet: Kupa Dolabı sayfanın en üstüne taşındı.
 - Sezon Hikâyesi önizlemesinin yalnızca sol üst çeyreği görünüyordu; tuval ölçeği düzeltildi.
 

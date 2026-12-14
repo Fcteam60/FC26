@@ -342,7 +342,7 @@ document.addEventListener("focusout",e=>{
   }
 });
 addEventListener("keydown",e=>{
-  if((e.key=="Enter"||e.key==" ")&&e.target&&e.target.dataset&&e.target.dataset.a=="scdot"){e.preventDefault();const dk0=e.target.dataset.k,i0=+e.target.dataset.i;st.scdot=(st.scdot&&st.scdot.k===dk0&&st.scdot.i===i0)?null:{k:dk0,i:i0};render();return}
+  if((e.key=="Enter"||e.key==" ")&&e.target&&e.target.dataset&&e.target.dataset.a=="scdot"){e.preventDefault();const dk0=e.target.dataset.k,i0=+e.target.dataset.i;scSelect(e.target,dk0,i0,true);return}
   if((e.key=="Enter"||e.key=="Next"||e.keyCode===13)&&e.target&&e.target.matches&&e.target.matches(".advbox input.tin, .cp-adv input.f")){
     e.preventDefault();
     const box=e.target.closest(".cp-adv, .advbox");

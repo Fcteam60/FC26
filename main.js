@@ -129,7 +129,7 @@ document.addEventListener("click",async e=>{
   else if(a=="glasclr"){const gi=+b.dataset.g;ensureMgls(st.mg||0);if(st.mgls[gi]){st.mgls[gi].as="";st.mgls[gi].na=false;syncGlsToMaps()}}
   else if(a=="glsel"){st.glsel=st.glsel===dk?null:dk}
   else if(a=="motmchip"){st.mmom=b.dataset.n||"";st.trm=null;st.glsel=null}
-  else if(a=="scdot"){st.scdot=(st.scdot&&st.scdot.k===dk&&st.scdot.i===i)?null:{k:dk,i}}
+  else if(a=="scdot"){scSelect(b,dk,i);return}
   else if(a=="mdpos"){if(s&&s.my!=null&&!isNaN(i)&&T[i]){mkImg("matchday",{x:s,opp:i,rd:dv||"Grup",lg:+(dk||0),name:`${T[s.my].n}-${T[i].n}`})}return}
   else if(a=="msave"){const op=st.mop;if(op==null)return;
     if(st.mrd==="Grup"){
