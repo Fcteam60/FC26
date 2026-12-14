@@ -286,15 +286,16 @@ function chartCard(list){const f=(list||store.seasons).filter(x=>x.res);
   const rk=[...new Set(f.flatMap(x=>resRanks(x.cfg).concat([x.res.st])))].sort((a,b)=>a-b),yk=r=>B-rk.indexOf(r)/Math.max(1,rk.length-1)*Hh,bw=Math.min(30,slot*.58);
   const allLg=f.every(x=>isLg(x.cfg)),allUcl=f.every(x=>isUcl(x.cfg)),LRS={0:"Alt",4:"Orta",5:"3.",6:"2.",7:"Şamp."};
   const c1=defs1+rk.map((r,idx)=>gl(yk(r),allLg?(LRS[r]||RS[r]):allUcl?(RSU[r]||RS[r]):RS[r],idx===0)).join("")+f.map((x,i)=>{const h=Math.max(4,B-yk(x.res.st));return `<rect x="${(cx(i)-bw/2).toFixed(1)}" y="${(B-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="url(#${x.res.st==7?"chGold":"chAc"})"><title>${esc(x.name)}: ${stTxt(x.cfg,x.res.st)}</title></rect>`}).join("");
-  const defs2=`<defs><linearGradient id="chG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ac)"/><stop offset="100%" stop-color="var(--ac)" stop-opacity=".42"/></linearGradient><linearGradient id="chA2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--mut)" stop-opacity=".85"/><stop offset="100%" stop-color="var(--mut)" stop-opacity=".35"/></linearGradient></defs>`;
+  const defs2=`<defs><linearGradient id="chG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ac)"/><stop offset="100%" stop-color="var(--ac)" stop-opacity=".42"/></linearGradient><linearGradient id="chA2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f6d876"/><stop offset="100%" stop-color="#c8961e" stop-opacity=".7"/></linearGradient></defs>`;
   const gv=f.map(x=>sum(x.pl,"g")),av=f.map(x=>sum(x.pl,"a")),mx=Math.max(5,...gv,...av),yv=v=>B-v/mx*Hh,bw2=Math.min(15,slot*.34),tk=[...new Set([0,Math.round(mx/2),mx])];
   const bar=(x,v,id)=>`<rect x="${x.toFixed(1)}" y="${yv(v).toFixed(1)}" width="${bw2.toFixed(1)}" height="${(v>0?Math.max(3,B-yv(v)):0).toFixed(1)}" rx="3" fill="url(#${id})"/>`;
-  const lab=(v,x)=>n<=8&&v>0?`<text x="${x.toFixed(1)}" y="${(yv(v)-4).toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="middle" style="fill:var(--tx)">${v}</text>`:"";
+  const lab=(v,x)=>n<=12&&v>0?`<text x="${x.toFixed(1)}" y="${(yv(v)-4).toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="middle" style="fill:var(--tx)">${v}</text>`:"";
   const c2=defs2+tk.map((v,idx)=>gl(yv(v),v,idx===0)).join("")+f.map((x,i)=>{const xa=cx(i)-bw2-1,xb=cx(i)+1;return bar(xa,gv[i],"chG2")+bar(xb,av[i],"chA2")+lab(gv[i],xa+bw2/2)+lab(av[i],xb+bw2/2)}).join("");
   return psetCard("chart","emr","Sezon Grafikleri","Derece ve gol/asist gelişimi",`${n} sezon`,
     `<div class="pset-lbl" style="margin:0 0 4px">Ulaşılan Derece <small style="text-transform:none;font-weight:400">(altın: şampiyonluk)</small></div>`+
     `<div class="svgbox"><svg viewBox="0 0 300 140" style="width:100%" role="img" aria-label="Sezonlara göre ulaşılan derece">${c1}${ax}</svg></div>`+
     `<div class="pset-lbl" style="margin:12px 0 4px">Gol ve Asist Üretimi</div>`+
+    `<div class="ch-leg"><span><i style="background:var(--ac)"></i>Gol <b>${gv.reduce((a,v)=>a+v,0)}</b></span><span><i style="background:#e9b93a"></i>Asist <b>${av.reduce((a,v)=>a+v,0)}</b></span><small>Her sezonda soldaki gol, sağdaki asist</small></div>`+
     `<div class="svgbox"><svg viewBox="0 0 300 140" style="width:100%" role="img" aria-label="Sezonlara göre gol ve asist">${c2}${ax}</svg></div>`
   )}
 function cmpCard(){

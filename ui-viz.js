@@ -228,8 +228,9 @@ function careerReportHero(){
 }
 function careerReportCard(){
   const d=careerReport();if(!d)return "";
-  const rows=d.rows.map(r=>`<div class="vz-kr"><div class="vz-krh"><b>${r.lbl}</b><span>${r.fm(r.v)} <i>geçmiş ort. ${r.fm(r.avg)}</i></span></div>`+
-    `<div class="vz-krb" role="img" aria-label="${esc(krTxt(r))}"><i style="width:${Math.max(3,r.p)}%"></i></div><small>${esc(krTxt(r))}</small></div>`).join("");
+  const rows=`<div class="kr-grid">`+d.rows.map(r=>{const now=r.fm(r.v),avg=r.fm(r.avg),low=r.lbl==="Savunma",tone=now===avg?"":(low?r.v<r.avg:r.v>r.avg)?"up":"dn",num=t=>String(t).split(" ")[0],unit=String(now).split(" ").slice(1).join(" ");
+    return `<div class="vz-kr"><div class="vz-krh"><b>${r.lbl}</b><em class="${tone}">${tone?(tone==="up"?"▲ daha iyi":"▼ geride"):"= aynı"}</em></div><strong>${num(now)}${unit?`<small>${unit}</small>`:""}</strong><i class="kr-avg">geçmiş ort. ${num(avg)}</i>`+
+    `<div class="vz-krb" role="img" aria-label="${esc(krTxt(r))}"><i style="width:${Math.max(3,r.p)}%"></i></div><small>${esc(krTxt(r))}</small></div>`}).join("")+`</div>`;
   return psetCard("chart","sky","Kariyer Karnesi",`${esc(d.cur.x.name)} · ${d.scope} kıyas`,d.prelim?"Ön not":`${d.past.length} sezon`,rows+
     (d.prelim?`<div class="note" style="margin:8px 0 0"><b>${krPrelimTxt(d)}</b></div>`:"")+
     `<div class="vz-cap">Not, dört kıyasın ortalamasıdır (%${d.mean}). Çizgi sezonlarının yarısını gösterir.</div>`);

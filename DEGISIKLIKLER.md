@@ -2,6 +2,11 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.25 — Düzeltmeler ve Karne
+- Maç kartındaki ikinci düğme artık alta iniyor, taşma yok.
+- Gol ve Asist grafiğine açıklama ve toplamlar eklendi; asist altın rengi.
+- Kariyer notu ve karnesi yeni görünümde.
+
 ## v30.24 — Maç Hikâyesi
 - Menajer Profili ve xG/xPts özeti yerine: menajer kartı, Sen ve Rakip, hedef, yolculuk, unutulmaz maçlar, şans mı oyun mu.
 - Geçmiş › Maçlar tüm sezonları, İstatistik › Analiz geçerli sezonu kapsar.
