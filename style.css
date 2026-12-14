@@ -7707,3 +7707,19 @@ button.rec-tile:active{transform:scale(.985)}
 /* v30.23 · yıldız kartı: uzun adlar karta sığar, gizli kartlar boş kalmaz */
 .vz-st>div{min-width:0}.vz-st>div>b{max-width:100%;white-space:normal}
 .vz-al .vz-st>div{content-visibility:visible;justify-content:flex-start}
+/* v30.24 · Maç Hikâyesi */
+.mh-id{text-align:center;border-top:3px solid var(--gold)}.mh-id>b{display:block;font:700 30px var(--num);margin-top:4px}.mh-id p{margin:2px 0 10px}.mh-id small,.mh-goal small{color:var(--mut)}
+.mh-rec{display:grid;grid-template-columns:repeat(3,1fr);font-size:11px;color:var(--mut);margin-bottom:8px}.mh-rec b{display:block;font:700 24px var(--num);color:var(--tx)}
+.mh-id em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;margin:3px;padding:4px 10px;border-radius:99px;border:1px solid currentColor}
+.card .up{color:var(--ok)}.card .dn{color:var(--wr)}
+.mh-h,.mh-d>div{display:flex;justify-content:space-between;align-items:center}.mh-h{font-size:11px;font-weight:800;color:var(--mut)}
+.mh-d{padding:7px 0}.mh-d b{font:700 17px var(--num);min-width:56px}.mh-d b:last-child{text-align:right}.mh-d b i{font-style:normal;font-size:9px}.mh-d span{font-size:12px;color:var(--mut)}
+.mh-d u{display:flex;gap:3px;height:6px;margin-top:3px;text-decoration:none}.mh-d u i{border-radius:99px;background:color-mix(in srgb,var(--mut) 35%,transparent)}
+.mh-d.me u i:first-child{background:var(--ok)}.mh-d.op u i:last-child{background:var(--wr)}
+.mh-goal{text-align:center}.mh-goal>b{display:block;font:700 19px var(--num);margin:4px 0}.mh-goal i{display:inline-block;width:28px;height:28px;line-height:28px;margin:3px;border-radius:50%;border:1px solid var(--gbd);font-style:normal}.mh-goal i.ok{background:var(--ok);color:var(--acx)}.mh-goal small{display:block}
+.mh-tabs>input{position:absolute;opacity:0}.mh-tl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}.mh-tl label{text-align:center;line-height:36px;border:1px solid var(--gbd);border-radius:10px;font-size:12px;font-weight:800;cursor:pointer}.mh-p{display:none}
+.mh-tabs input.g:checked~.mh-p.g,.mh-tabs input.y:checked~.mh-p.y,.mh-tabs input.x:checked~.mh-p.x,.mh-tabs input.p:checked~.mh-p.p{display:block}
+.mh-tabs input.g:checked~.mh-tl .g,.mh-tabs input.y:checked~.mh-tl .y,.mh-tabs input.x:checked~.mh-tl .x,.mh-tabs input.p:checked~.mh-tl .p{background:var(--ac);color:var(--acx)}
+.mh-j{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px}.mh-j span{width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mh-j u{flex:1;height:8px;text-decoration:none}.mh-j u i{display:block;height:100%;border-radius:99px;background:var(--c-info)}.mh-j.top u i{background:var(--c-gold)}.mh-j b{font-family:var(--num);min-width:28px;text-align:right}
+.mh-m{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:10px;border:1px solid var(--gbd);border-radius:12px;background:none;color:var(--tx);font:inherit;text-align:left}.mh-m span{flex:1;min-width:0}.mh-m small{display:block;font-size:11px;color:var(--mut)}.mh-m strong{font:700 22px var(--num)}.mh-m strong.w{color:var(--ok)}.mh-m strong.l{color:var(--wr)}
+.mh-l{display:flex;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid var(--gbd)}.mh-l span{flex:1}.mh-l b{font:700 20px var(--num)}.mh-l small{min-width:84px;color:var(--mut)}

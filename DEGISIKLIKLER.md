@@ -2,6 +2,10 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.24 — Maç Hikâyesi
+- Menajer Profili ve xG/xPts özeti yerine: menajer kartı, Sen ve Rakip, hedef, yolculuk, unutulmaz maçlar, şans mı oyun mu.
+- Geçmiş › Maçlar tüm sezonları, İstatistik › Analiz geçerli sezonu kapsar.
+
 ## v30.23 — Son Kontrol Düzeltmeleri
 - Seri Rekorları satırları dar ekranda sayfayı yana taşırmıyor.
 - Yıldız kartlarında uzun adlar karta sığıyor; açılan ek kartlar boş görünmüyor.

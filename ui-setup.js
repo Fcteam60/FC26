@@ -503,10 +503,10 @@ function statView(s){
   if(sub=="m"){
     body=matchLog(s)+etPkCard(ms);
   }else if(sub=="a"){
-    const xgH=xgSummaryCard(ms),dnaOk=!!calcTacticalDNA(s,false),hint="«Gelişmiş İstatistik Ekle» ile oluşur";
-    body=pulseCard(s)+newsCard(s)+nickCard(s)+(dnaOk?tacticalDnaCard(s):"")+(xgH||"")+
+    const mh=mhCard(ms.map(m=>({m,x:s}))),hint="«Gelişmiş İstatistik Ekle» ile oluşur";
+    body=pulseCard(s)+newsCard(s)+nickCard(s)+mh+
       winLossSplitCard(ms)+xgScatterCard(ms.map(m=>({m,x:s})),"cur",s)+oppPowerCard(ms.map(m=>({m,x:s})))+marginCard(ms)+goalLoadCard([s])+posDistCard([s])+
-      thinGroup([!dnaOk&&thinRow("dna","Menajer Kimliği",hint),!xgH&&thinRow("chart","xG, xPts & Verimlilik",hint)]);
+      thinGroup([!mh&&thinRow("dna","Menajer Kimliği",hint),!mh&&thinRow("chart","xG, xPts & Verimlilik",hint)]);
   }else{
     body=awardsCard(s)||cd("Sezon ödülleri",emp("Maçlarda gol, asist veya maçın adamı (MOTM) kaydedildikçe MVP, Altın Ayakkabı ve diğer sezon ödülleri burada belirir."));
   }

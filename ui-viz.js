@@ -369,3 +369,51 @@ if(typeof document!=="undefined"&&document.addEventListener){
   document.addEventListener("click",vzCap);
   document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.closest&&e.target.closest(".vz-dot")&&vzCap(e))e.preventDefault()});
 }
+
+/* v30.24 · Maç Hikâyesi: menajer kartı, sen–rakip düellosu, yolculuk, unutulmaz maçlar, hedef */
+const mhV=(m,k)=>{const v=m.stats&&m.stats[k];return v==null||!Number.isFinite(+v)?null:+v};
+const mhAvg=a=>{const v=a.filter(q=>q!=null);return v.length?v.reduce((s,q)=>s+q,0)/v.length:null};
+const mhConv=(L,g,k)=>{const a=L.filter(m=>mhV(m,k)!=null),s=a.reduce((t,m)=>t+mhV(m,k),0);return s?a.reduce((t,m)=>t+(+m[g]||0),0)/s*100:null};
+/* [ad, benim, rakibin, biçim, az olan iyi] */
+function mhStats(L){const av=k=>mhAvg(L.map(m=>mhV(m,k))),pc=v=>"%"+Math.round(v);
+  return[["Gol",mhAvg(L.map(m=>+m.gf||0)),mhAvg(L.map(m=>+m.ga||0)),fx],["xG",av("myXg"),av("oppXg"),fx],["Şut",av("myShots"),av("oppShots"),fx],["İsabetli şut",av("mySot"),av("oppSot"),fx],["Gole dönen şut",mhConv(L,"gf","myShots"),mhConv(L,"ga","oppShots"),pc],["Topla oynama",av("myPos"),av("oppPos"),pc],["Pas isabeti",av("myPass"),av("oppPass"),pc]].filter(r=>r[1]!=null&&r[2]!=null)}
+function mhStyle(S){const g=n=>S.find(r=>r[0]===n)||[n,1,1],[,gf,ga]=g("Gol"),[,x,ox]=g("xG"),[,s,os]=g("Şut"),[,c,oc]=g("Gole dönen şut");
+  if(c>oc*1.3&&s<os*.85)return["Pusu Ustası","Az şutla vurup çok gol çıkarıyorsun."];
+  if(s>os*1.15&&c<oc*.85)return["Cömert Hücumcu","Çok deniyorsun, az bitiriyorsun."];
+  if(x>ox*1.15)return["Oyunun Patronu","Net pozisyonlar çoğunlukla sende."];
+  if(gf>=ga&&x<ox*.85)return["Sonuç Avcısı","Oyun rakipte olsa da skoru alıyorsun."];
+  return gf>ga?["Dengeli Galip","Belirgin bir açık vermeden kazanıyorsun."]:["Çıkış Arayan","Skor üstünlüğü şimdilik rakipte."]}
+function mhCard(E){
+  E=(E||[]).filter(e=>e.m&&e.m.stats);if(!E.length)return "";
+  const L=E.map(e=>e.m),o=tally(L),S=mhStats(L),[nm,desc]=mhStyle(S),ids=new Set(E.map(e=>e.x&&e.x.id)),career=ids.size>1,key=career?"car":"cur";
+  const edge=r=>(r[1]-r[2])/(Math.abs(r[1])+Math.abs(r[2])||1)*(r[4]?-1:1),R=S.filter(r=>r[0]!=="Pas isabeti").slice().sort((a,b)=>edge(b)-edge(a));
+  const best=R[0],worst=R[R.length-1],recent=L.length>=15?mhStats(L.slice(-10)):null;
+  const head=`<div class="card pglass mh-id"><small>${career?"Tüm sezonlar":esc(E[0].x?E[0].x.name:"Bu sezon")} · ${L.length} istatistikli maç</small><b>${nm}</b><p>${desc}</p>`+
+    `<div class="mh-rec"><span><b>${o.w}</b>galibiyet</span><span><b>${o.d}</b>beraberlik</span><span><b>${o.l}</b>mağlubiyet</span></div>`+
+    (best&&edge(best)>0?`<em class="up">En büyük kozun: ${best[0].toLowerCase()}</em>`:"")+(worst&&edge(worst)<0?`<em class="dn">Açığın: ${worst[0].toLowerCase()}</em>`:"")+`</div>`;
+  const rows=S.map(r=>{const[n,a,b,f]=r,t=a+b||1,q=recent&&recent.find(z=>z[0]===n),d=q?q[1]-a:0,tr=Math.abs(d)>Math.abs(a)*.08?`<i class="${d>0?"up":"dn"}" title="Son 10 maç: ${f(q[1])}">${d>0?"▲":"▼"}</i>`:"";
+    return `<div class="mh-d${a>b?" me":a<b?" op":""}"><div><b>${f(a)} ${tr}</b><span>${n}</span><b>${f(b)}</b></div><u><i style="width:${a/t*100}%"></i><i style="width:${b/t*100}%"></i></u></div>`}).join("");
+  const duel=psetCard("duo","sky","Sen ve Rakip","Maç başı ortalamalar",null,`<div class="mh-h"><span>Sen</span><span>Rakip</span></div>${rows}`+(recent?`<div class="vz-cap">▲▼ son 10 maçında belirgin artış veya düşüş.</div>`:""));
+  /* yolculuk: kariyerde sezon sezon, sezonda maç maç */
+  const G=new Map();E.forEach((e,i)=>{const k=career?e.x.id:i;if(!G.has(k))G.set(k,{l:career?e.x.name:`${i+1}. ${e.m.on}`,m:[]});G.get(k).m.push(e.m)});
+  const gs=[...G.values()],M=[["g","Gol",g=>mhAvg(g.m.map(m=>+m.gf||0))],["y","Yenen",g=>mhAvg(g.m.map(m=>+m.ga||0)),1],["x","xG",g=>mhAvg(g.m.map(m=>mhV(m,"myXg")))],["p","Puan",g=>mhAvg(g.m.map(m=>({w:3,d:1,l:0})[mres(m)]))]];
+  const pane=([k,,fn,low])=>{const v=gs.map(fn),ok=v.filter(q=>q!=null),mx=Math.max(...ok,.1),top=low?Math.min(...ok):Math.max(...ok);
+    return `<div class="mh-p ${k}">${gs.map((g,i)=>v[i]==null?"":`<div class="mh-j${v[i]===top?" top":""}"><span>${esc(g.l)}</span><u><i style="width:${v[i]/mx*100}%"></i></u><b>${fx(v[i])}</b></div>`).join("")}</div>`};
+  const jour=recFold(key+"J","card pglass pset sky",`<div class="pset-h"><span class="aci">${UICO.up}</span><div class="pset-t"><b>${career?"Sezon Yolculuğu":"Maç Maç Gidişat"}</b><small>${career?"Sezon ortalamaları":"Sıradaki her maç"} · altın: en iyisi</small></div></div>`,
+    `<div class="mh-tabs">${M.map(([k],i)=>`<input type="radio" name="mh-${key}" id="mh-${key}-${k}" class="${k}"${i?"":" checked"}>`).join("")}<div class="mh-tl">${M.map(([k,l])=>`<label for="mh-${key}-${k}" class="${k}">${l}</label>`).join("")}</div>${M.map(pane).join("")}</div>`);
+  /* unutulmaz maçlar */
+  const xd=e=>mhV(e.m,"myXg")-mhV(e.m,"oppXg"),X=E.filter(e=>mhV(e.m,"myXg")!=null&&mhV(e.m,"oppXg")!=null);
+  const pick=(f,sc)=>X.filter(f).sort((a,b)=>sc(b)-sc(a))[0];
+  const P=[["Büyük Soygun","Pozisyonda geride, skorda önde",pick(e=>mres(e.m)==="w"&&xd(e)<0,e=>-xd(e))],["Hak Yendi","Daha iyi oynayıp kaybettin",pick(e=>mres(e.m)==="l"&&xd(e)>0,xd)],["Gösteri","En farklı galibiyetin",pick(e=>mres(e.m)==="w",e=>(e.m.gf-e.m.ga)*100+xd(e))],["Keskin Nişancı","Pozisyonundan çok gol",pick(e=>e.m.gf>=2&&e.m.gf>mhV(e.m,"myXg"),e=>e.m.gf-mhV(e.m,"myXg"))]].filter(p=>p[2]);
+  const memo=P.length?recFold(key+"U","card pglass pset sky",`<div class="pset-h"><span class="aci">${UICO.spark}</span><div class="pset-t"><b>Unutulmaz Maçlar</b><small>Dokun, maç kartını aç</small></div></div>`,
+    P.map(([t,s,e])=>`<button class="mh-m" data-a="mkart" data-id="${e.m.id}"><span><b>${t}</b><small>${s}</small><small>${esc(e.m.on)}${e.x?" · "+esc(e.x.name):""} · xG ${fx(mhV(e.m,"myXg"))}–${fx(mhV(e.m,"oppXg"))}</small></span><strong class="${mres(e.m)}">${esc(mscTxt(e.m))}</strong></button>`).join("")):"";
+  /* sıradaki hedef */
+  const sh=S.find(r=>r[0]==="Şut");let goal="";
+  if(sh){const def=sh[2]>sh[1],n=def?Math.max(3,Math.round(sh[2])-1):Math.round(sh[1])+1,k=def?"oppShots":"myShots",hit=m=>mhV(m,k)!=null&&(def?mhV(m,k)<n:mhV(m,k)>=n),last=L.slice(-5);
+    goal=`<div class="card pglass mh-goal"><small>Sıradaki hedef</small><b>${def?`Rakibi ${n} şutun altında tut`:`En az ${n} şut çek`}</b><div>${last.map(m=>`<i class="${hit(m)?"ok":""}">${hit(m)?"✓":"–"}</i>`).join("")}</div><small>Son ${last.length} maçta ${last.filter(hit).length} kez başardın.</small></div>`}
+  /* ayrıntılar: şans mı, oyun mu */
+  const xs=X.reduce((a,e)=>a+mhV(e.m,"myXg"),0),gsum=X.reduce((a,e)=>a+(+e.m.gf||0),0),pts=X.reduce((a,e)=>a+({w:3,d:1,l:0})[mres(e.m)],0),xp=X.reduce((a,e)=>{const q=calcMatchXpts(e.m.stats.myXg,e.m.stats.oppXg);return a+(q?q.xPts:0)},0);
+  const D=X.map(e=>{const d=matchDeserve(e.m);return d&&d.k}),cn=k=>D.filter(q=>q===k).length;
+  const luck=X.length?recFold(key+"D","card pglass pset sky",`<div class="pset-h"><span class="aci">${UICO.radar}</span><div class="pset-t"><b>Şans mı, Oyun mu?</b><small>Beklenen ve gerçekleşen</small></div></div>`,
+    [["Gol",gsum,fx(xs)],["Puan",pts,fx(xp)],["Hak ettiğin sonuç",cn("deserved"),null],["Şanslı sonuç",cn("undeserved"),null],["Şanssız sonuç",cn("unlucky"),null]].map(([l,v,e])=>`<div class="mh-l"><span>${l}</span><b>${v}</b>${e?`<small>beklenen ${e}</small>`:"<small>maç</small>"}</div>`).join("")):"";
+  return head+duel+goal+jour+memo+luck}
