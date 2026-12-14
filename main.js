@@ -61,7 +61,7 @@ function render(){
   const focusEl=aeId?$(aeId):null;
   if(focusEl&&document.activeElement!==focusEl){focusEl.focus();if(aeSel!=null&&typeof focusEl.setSelectionRange=="function")safeCall(()=>focusEl.setSelectionRange(aeSel,aeSel))}}
 
-const UI_ONLY=new Set(["stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","fined","ptdet","umod","uvsort","uvleg","caleg","uhon","bulx","sfopen","hm","hmall","tropen","trclose","bkadv","madv","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","rdos","rdsc","hxm","hxt","story","stp","stvid","stpng","stvsh","stpsh","stback","tpinfo","tpclose","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
+const UI_ONLY=new Set(["stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","fined","ptdet","umod","uvsort","uvleg","caleg","uhon","bulx","sfopen","hm","tropen","trclose","bkadv","madv","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","rdos","rdsc","hxm","hxt","story","stp","stvid","stpng","stvsh","stpsh","stback","tpinfo","tpclose","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button,[data-a]");if(!b)return;
   if(b.dataset.t!==undefined){hideToast();st.coopMode=false;st.cpM=null;st.cpRoomDlg=false;st.tab=+b.dataset.t;if(st.tab==6)refreshQuota(true);render();scrollTo(0,0);return}
@@ -85,8 +85,7 @@ document.addEventListener("click",async e=>{
   else if(a=="fined")st.fined=!st.fined;
   else if(a=="ptdet")st.ptdet=!st.ptdet;
   else if(a=="bksnooze"){store.bksn=Date.now()+7*864e5;un="Yedek hatırlatması 7 gün ertelendi"}
-  else if(a=="hm")foldToggle(dk,dv)
-  else if(a=="hmall")foldAll(dk,dv==="1")
+  else if(a=="hm"){st.hm=st.hm||nob();st.hm[dk]=!st.hm[dk]}
   else if(a=="umod"){st.umod=dv||"all"}
   else if(a=="uvsort"){st.uvsort=dv||"pts"}
   else if(a=="uvleg"){st.uvleg=dv||"all"}

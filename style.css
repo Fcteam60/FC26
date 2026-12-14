@@ -7612,16 +7612,3 @@ button.rec-tile:active{transform:scale(.985)}
 /* v30.17: ön not (az maçlı sezon) */
 .vz-hero.prelim .vz-hv{color:var(--mut);opacity:.85}
 .vz-hero.prelim{border-style:dashed}
-
-/* v30.19: Sezon Hikâyesi tuvali ekran yüksekliğine sığar; Kapat düğmesi taşmaz */
-.stdlg .st-stage{width:min(100%,300px,max(170px,calc((100vh - 330px)*.5625)))}
-@supports (height:100dvh){.stdlg .st-stage{width:min(100%,300px,max(170px,calc((100dvh - 330px)*.5625)))}}
-.stdlg .st-grid{max-height:min(46vh,calc(100vh - 330px))}
-
-/* --- v30.20: katlanabilir bölümler --- */
-.card.pglass+.card.pglass.vz-hero{margin-top:10px}
-.pfold.cf .acbody>*:first-child{margin-top:0}
-.pfold.cf .acbody>.note:last-child{margin-bottom:0}
-.vz-fb{display:flex;justify-content:flex-end;gap:6px;margin:10px 0 0}
-.vz-fb .chip{font-size:12px;padding:5px 11px;min-height:30px}
-.pfold.cf .acbtn small{white-space:normal}

@@ -234,7 +234,7 @@ function matchTab(){const A0=allM(),ds=new Set(A0.map(dOf)),fd=ds.has(st.sfd)?st
   const bst=cl.filter(x=>x.o.n>=3).sort((a,b)=>b.o.w/b.o.n-a.o.w/a.o.n)[0];
   const c7=cl.length?psetCard("compass","emr","Rakip Ülkeler","Ülke bazlı karşılaşma geçmişi",`${cl.length} ülke`,(bst?`<div class="note" style="margin:0 0 8px">En başarılı olduğun ülke: <b>${CN[bst.c][0]}</b> (%${Math.round(bst.o.w/bst.o.n*100)} galibiyet)</div>`:"")+cl.slice(0,8).map(x=>`<div class="row"><span class="n" style="flex:0 0 116px">${fl(x.c)} ${CN[x.c][0]}</span><div class="bk"><i style="width:${x.o.n/cm*100}%"></i></div><b>${x.o.n}</b><span class="lb" style="min-width:38px;text-align:right">%${Math.round(x.o.w/x.o.n*100)}</span></div>`).join("")+`<div class="note" style="margin:8px 0 0">Sağdaki: o ülkeye karşı galibiyet oranı.</div>`):"";
   const dnaO={career:true,matches:ML,fd:fd},dnaOk=!!calcTacticalDNA(null,dnaO);
-  return fb+eloCard(A)+(dnaOk?tacticalDnaCard(null,dnaO):"")+xgSummaryCard(ML)+foldCard("f.m.wl",winLossSplitCard(ML),0)+foldCard("f.m.xs",xgScatterCard(A,"car"),0)+c1+formCard(ML)+c3+foldCard("f.m.op",oppPowerCard(A),0)+foldCard("f.m.ot",oppTierCard(A),0)+foldCard("f.m.mg",marginCard(ML),0,"chart","sky")+foldCard("f.m.c4",c4,0)+foldCard("f.m.c5",c5,0)+foldCard("f.m.tl",twoLegCard(A),0)+foldCard("f.m.et",etPkCard(ML),0)+foldCard("f.m.c6",c6,0)+foldCard("f.m.sur",surCard(ML),0)+foldCard("f.m.oy",oyDiff(A0),0)+foldCard("f.m.c7",c7,0)+thinGroup([!dnaOk&&thinRow("dna","Genel Menajer Profili","«Gelişmiş İstatistik Ekle» ile oluşur")])}
+  return fb+eloCard(A)+(dnaOk?tacticalDnaCard(null,dnaO):"")+xgSummaryCard(ML)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c1+formCard(ML)+c3+oppPowerCard(A)+oppTierCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+oyDiff(A0)+c7+thinGroup([!dnaOk&&thinRow("dna","Genel Menajer Profili","«Gelişmiş İstatistik Ekle» ile oluşur")])}
 
 /* ---------- v18.43 (Paket 3): Derin Analitik Motoru (Rakip Katmanı, Yakın Maç/Clutch, Rövanş, Oyuncu Profili) ---------- */
 function oppTierCard(A){
@@ -2010,7 +2010,7 @@ function universeView(){
     `</div>`;
   }).join("");
   const tlCard=psetCard("cal","sky","Şampiyonluk Kronolojisi","Sezon sezon tüm şampiyonlar ve ödüller",`${u.timeline.length} sezon`,`<div class="uv-list">${tlRows}</div>`+foldMoreBtn("uv_tl",tlOpen,3,u.timeline.length,"sezon"));
-  return modBar+sumCard+foldCard("f.e.leg",uvLegCard,0)+foldCard("f.e.ch",champCard,0)+foldCard("f.e.cu",cursedCard,0)+foldCard("f.e.tots",totsCard,0)+foldCard("f.e.hon",honorHtml,0)+foldCard("f.e.tl",tlCard,0);
+  return modBar+sumCard+uvLegCard+champCard+cursedCard+totsCard+honorHtml+tlCard;
 }
 
 

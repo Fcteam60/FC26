@@ -173,7 +173,7 @@ function heroCard(val,lbl,sub,tone){
 function collectionView(){
   const A=achList(),done=A.filter(a=>a.done).length;
   return psetCard("trophy","gold","Rozetler","Kariyer başarımları",`${done}/${A.length}`,achCard())+
-    foldCard("f.k.pas",passportCard(),0)+foldCard("f.k.alb",albumCard(),0)+foldCard("f.k.str",starsCard(),0);
+    passportCard()+albumCard()+starsCard();
 }
 
 /* ===== v30.17 · Yeni istatistikler (kayıt tutmaz, mevcut maç ve oyuncu verisinden anlık hesaplanır) ===== */
@@ -367,28 +367,3 @@ if(typeof document!=="undefined"&&document.addEventListener){
   document.addEventListener("click",vzCap);
   document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.closest&&e.target.closest(".vz-dot")&&vzCap(e))e.preventDefault()});
 }
-
-/* ===== v30.20 · Katlanabilir bölümler =====
-   Kapalıyken yalnızca başlık satırı çizilir (DOM küçülür). Durum st.hm[id] içinde tutulur; def=1 varsayılan açık. */
-const _FD={};
-function foldOpen(id,def){const v=st.hm&&st.hm[id];return v===undefined?!!def:!!v}
-/* dv="1": varsayılan açık bölüm; durum hiç dokunulmadıysa varsayılandan tersine döner */
-function foldToggle(id,dv){st.hm=st.hm||nob();st.hm[id]=!foldOpen(id,dv==="1")}
-function foldAll(pre,open){st.hm=st.hm||nob();Object.keys(_FD).filter(k=>k.startsWith("f."+pre+".")).forEach(k=>{st.hm[k]=!!open})}
-function foldHtml(id,ic,tone,ttl,sub,pill,body,def){
-  _FD[id]=def?1:0;
-  const op=foldOpen(id,def),icon=ic&&ic.charAt(0)==="<"?ic:(UICO[ic]||"");
-  return `<div class="pfold cf ${tone}${op?" open":""}"><button class="acbtn${op?" open":""}" data-a="hm" data-k="${id}" data-v="${def?1:0}" aria-expanded="${op}"><span class="aci">${icon}</span><span class="act"><b>${ttl}</b>${sub?`<small>${sub}</small>`:""}</span><span class="acr">${pill?`<span class="xfpill ${tone}">${pill}</span>`:""}<span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${op?`<div class="acbody">${body}</div>`:""}</div>`;
-}
-/* Hazır kart HTML'ini (psetCard ya da <h3> başlıklı kart) katlanır hâle getirir; tanınmazsa olduğu gibi bırakır */
-function foldCard(id,html,def,ic,tone){
-  if(!html)return "";
-  let m=/^<div class="card pglass pset (\w+)"><div class="pset-h"><span class="aci">([\s\S]*?)<\/span><div class="pset-t"><b>([\s\S]*?)<\/b>(?:<small>([\s\S]*?)<\/small>)?<\/div>(?:<span class="xfpill \w+">([\s\S]*?)<\/span>)?<\/div>([\s\S]*)<\/div>$/.exec(html);
-  if(m&&!/<div class="card pglass/.test(m[6]))return foldHtml(id,m[2],m[1],m[3],m[4],m[5],m[6],def);
-  m=/^<div class="card pglass \w+"><h3>([^<]*)(?:<small>([\s\S]*?)<\/small>)?<\/h3>([\s\S]*)<\/div>$/.exec(html);
-  if(m&&!/<div class="card pglass/.test(m[3]))return foldHtml(id,ic||"list",tone||"sky",m[1],m[2],"",m[3],def);
-  return html;
-}
-/* Sayfadaki tüm katlanabilir bölümleri aç/kapat (pre: sekme öneki) */
-const foldBar=pre=>`<div class="vz-fb" role="group" aria-label="Bölümleri aç veya kapat"><button class="chip" data-a="hmall" data-k="${pre}" data-v="1">Tümünü aç</button><button class="chip" data-a="hmall" data-k="${pre}" data-v="0">Tümünü kapat</button></div>`;
-const foldBarIf=(pre,html)=>/class="pfold cf /.test(html)?foldBar(pre):"";

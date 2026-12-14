@@ -65,7 +65,7 @@ function recCard(){
   const strk=psetCard("flame","emr","Seri Rekorları","Kariyer boyunca en uzun seriler",null,`<div class="rec-strs">${recStreakRows(M)}</div>`);
   const st1=recSeasonTiles(),seas=st1?psetCard("trophy","sky","Sezon Rekorları","En az 4 maçlık sezonlar arasında",null,`<div class="rec-list">${st1}</div>`):"";
   const ot=recOppTiles(),opp=ot?psetCard("radar","sky","Rakip Rekorları","Bir rakibe dokun, dosyasını aç",null,`<div class="rec-list">${ot}</div>`):"";
-  return main+foldCard("f.r.strk",strk,1)+foldCard("f.r.seas",seas,0)+foldCard("f.r.opp",opp,0)}
+  return main+strk+seas+opp}
 
 /* ---------- RAKİP DOSYASI (diyalog) ---------- */
 function rdosData(name,scope){

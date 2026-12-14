@@ -91,9 +91,7 @@ function storyFrame(c,D,ms,still,slideIdx){
   let i,loc;
   if(still){i=Math.max(0,Math.min(n-1,slideIdx||0));loc=STORY_MS*.55}
   else{ms=Math.max(0,Math.min(total-1,ms));i=Math.floor(ms/STORY_MS);loc=ms-i*STORY_MS}
-  /* Çizim 1080×1920 koordinatındadır; önizleme (540) ve video/PNG (1080) tuvalleri için ölçek tuvalden hesaplanır */
-  const k=(c.canvas&&c.canvas.width)?c.canvas.width/SW_:1;
-  c.save();c.setTransform(k,0,0,k,0,0);
+  c.save();c.setTransform(1,0,0,1,0,0);
   c.drawImage(D.bg,0,0);
   const e=still?1:stEase(loc/STORY_IN),out=still?1:(loc>STORY_MS-STORY_OUT?Math.max(0,(STORY_MS-loc)/STORY_OUT):1);
   c.globalAlpha=out;
@@ -113,10 +111,10 @@ function storyLoop(ts){
   if(!S||!S.D){_stRaf=0;return}
   const cv=document.getElementById("storyCv");
   if(cv&&cv.getContext){
-    const c=cv.getContext("2d"),total=S.D.slides.length*STORY_MS;
+    const c=cv.getContext("2d"),k=cv.width/SW_,total=S.D.slides.length*STORY_MS;
     if(!S.paused&&!S.rec){S.t=(S.t||0)+Math.min(80,S.last?ts-S.last:16);if(S.t>=total+600)S.t=0}
     S.last=ts;
-    storyFrame(c,S.D,Math.min(S.t||0,total-1))}
+    c.setTransform(k,0,0,k,0,0);storyFrame(c,S.D,Math.min(S.t||0,total-1))}
   _stRaf=requestAnimationFrame(storyLoop)}
 function storyStart(x){
   storyClose();

@@ -2,22 +2,6 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
-## v30.20 — Kupa Dolabı Üstte ve Katlanabilir Bölümler
-- **Kupa Dolabı** Geçmiş › Özet’in en üstüne taşındı (sekmelerin hemen altında); ardından Kariyer notu ve Karne gelir.
-- **Katlanabilir bölümler:** uzun sayfalardaki ikincil kartlar başlık satırına indi, dokununca açılır. Kapalıyken içerik çizilmez (sayfa ve DOM küçülür).
-  Özet 25→10 KB, Rekorlar 60→27 KB, Maçlar 47→17 KB, Evren 17→7 KB (12 sezonluk veri).
-  - Özet: Kariyer Özeti açık; Efsaneler, Beklenene Göre Performans, Gol Yükü, Toplu İstatistik, Sonuç Dağılımı, Grupta Elenme, Sezon Grafikleri kapalı.
-  - Rekorlar: Lakap, Barkod, Rekorlar, Seri Rekorları ve Hücum–Savunma Haritası açık; Skor Matrisi, Sezon/Rakip Rekorları, Isı Haritası, Kariyer Yıldızları, Mevki, Oynanan Takımlar, Sezon Karşılaştır kapalı.
-  - Maçlar, İstat › Analiz, Evren ve Koleksiyon’da da ikincil kartlar kapalı gelir; Rozetler, Elo, Genel Görünüm, Form Eğrisi ve Gol Yükü açık.
-- Sayfa başında **Tümünü aç / Tümünü kapat** düğmeleri; sekmeye özeldir.
-- Yeni ortak yardımcılar: `foldCard`, `foldHtml`, `foldToggle`, `foldAll` (`ui-viz.js`). Varsayılan açık bölüm ilk dokunuşta kapanır.
-- Testler: `tests/features.mjs` 101, `tests/behavior.mjs` 19 kontrol. Önbellek `fc27-lig-v30-20`.
-
-## v30.19 — Sezon Hikâyesi Önizleme Düzeltmesi
-- **Hata:** Önizleme tuvali 540×960 olarak çiziliyor ama `storyFrame` her karede ölçeği sıfırlıyordu; 1080×1920’lik çizimin yalnızca sol-üst çeyreği, 2× büyümüş ve sağa kaymış görünüyordu (ilerleme çubukları, arma ve başlıklar kesik). Artık ölçek tuvalin gerçek genişliğinden hesaplanır (önizleme 0,5; video/PNG 1,0).
-- Hikâye diyaloğundaki tuval ekran yüksekliğine sığar (`dvh`); “Kapat” düğmesi alttan taşmaz.
-- Test: önizleme ve video tuvali ölçeği (`tests/features.mjs`, 78 kontrol). Önbellek `fc27-lig-v30-19`.
-
 ## v30.18 — Hız ve Karne Düzeltmeleri
 - **Karne:** en az 6 maç gerekir; daha azında “Ön not” etiketi (hero ve kartta). Kupa sezonu kupa sezonlarıyla, lig sezonu lig sezonlarıyla kıyaslanır (yetmezse “karışık” denir). Hero ile kart artık aynı notu tekrarlamaz.
 - **Geçmiş sekmeleri tembel hesaplanır:** Özet kartları yalnızca Özet’te, Kariyer Yıldızları yalnızca Rekorlar’da hesaplanır (Koleksiyon 146→7 ms, Sezonlar 116→1 ms, Rakipler 123→2 ms; 40 sezon × ~25 maç ölçümü).
