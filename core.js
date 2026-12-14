@@ -1,5 +1,5 @@
 /* ---------- SÜRÜM VE HATA GÜNLÜĞÜ ---------- */
-const VER="30.26",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
+const VER="30.27",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
 const safeCall=(fn,fb)=>{try{return fn()}catch(_){return fb}};
 function elogGet(){return safeCall(()=>{const a=JSON.parse(localStorage.getItem(ELK)||"[]");return Array.isArray(a)?a:[]},[])}
 function elog(k,m,w){safeCall(()=>{const a=elogGet();a.push({t:Date.now(),k:k,m:String(m||"").slice(0,300),w:String(w||"").slice(0,200)});localStorage.setItem(ELK,JSON.stringify(a.slice(-20)))})}
@@ -110,12 +110,28 @@ const $=id=>document.getElementById(id);
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const avg=(g,f)=>g.reduce((s,i)=>s+T[i][f],0)/g.length;
 const fx=n=>(+n).toFixed(1).replace(".",",");
+/* Kura kuralları yalnızca ayarları değiştirilmemiş hazır kupa şablonlarında çalışır */
+const UCL_CORE=26,UCL_CORE_CAP=8,POT_BLUR=.75;
+const tplOf=s=>{const p=CUP_PRESETS.find(p=>cupPresetOn(s.cfg,s.rl,p));return p?p.id:""};
+/* Hemen önceki sezon diğer kupaysa (KL↔AL) onun takımları */
+function prevCupTeams(s,id){
+  const other={uel:"uecl",uecl:"uel"}[id],i=other?store.seasons.indexOf(s):-1,p=i>0?store.seasons[i-1]:null;
+  return new Set(p&&p.P&&activeCupOf(p)===other?p.P:[])}
 function chooseP(s){
-  const r=s.rl,N=s.cfg.N,l=lim(s);let el=elig(r);
+  const r=s.rl,N=s.cfg.N,l=lim(s),id=tplOf(s);let el=elig(r);
   el=r.pick=="rnd"?sh(el):el.sort((a,b)=>V(T[b])-V(T[a]));
   const cnt=nob(),P=[];
-  for(const i of el){const k=T[i].c;if((cnt[k]||0)>=l)continue;cnt[k]=(cnt[k]||0)+1;P.push(i);if(P.length==N)break}
+  const take=(list,max,cap)=>{for(const i of list){if(P.length>=max)break;const k=T[i].c;if(P.includes(i)||(cnt[k]||0)>=cap)continue;cnt[k]=(cnt[k]||0)+1;P.push(i)}};
+  if(id==="ucl"){take(el,UCL_CORE,Math.min(l,UCL_CORE_CAP));take(sh(el),N,l);return P.sort((a,b)=>V(T[b])-V(T[a]))}
+  const old=prevCupTeams(s,id);
+  if(old.size)el=el.filter(i=>!old.has(i)).concat(el.filter(i=>old.has(i)));
+  take(el,N,l);
   return P}
+/* Torba sırası: KL/AL'de GEN ± küçük sapma, diğerlerinde katı güç sırası */
+function potOrder(s){
+  const id=tplOf(s),blur=id==="uel"||id==="uecl";
+  const k=new Map(s.P.map(i=>[i,blur?T[i].g+(Math.random()*2-1)*POT_BLUR:V(T[i])]));
+  return s.P.slice().sort((x,y)=>k.get(y)-k.get(x))}
 function ruleLines(s){
   const r=s.rl,o=[RGN[r.rg]];
   if(r.xc.length)o.push("Hariç ülkeler: "+r.xc.map(c=>CN[c][0]).join(", "));
@@ -125,6 +141,6 @@ function ruleLines(s){
   if(r.dmin)o.push("Defans "+r.dmin+"+");
   if(r.cap)o.push("Turnuvada ülke başına en fazla "+r.cap+" takım");
   o.push(isUcl(s.cfg)?(r.gcap?"Lig aşamasında aynı ülke eşleşmesin (en fazla 2 yabancı rakip)":"Lig aşamasında ülke koruması kapalı"):(isLg(s.cfg)||nG(s.cfg)<=1)?(r.cap?"Tek tabloda ülke başına en fazla "+r.cap+" takım":"Tek tabloda ülke sınırı yok"):s.cfg.gs?(r.gcap?"Aynı grupta aynı ülkeden en fazla "+r.gcap+" takım":"Gruplarda ülke sınırı yok"):(r.gcap?"İlk turda aynı ülke eşleşmesin":"Eşleşmelerde ülke sınırı yok"));
-  o.push("Katılımcılar: "+(r.pick=="rnd"?"rastgele seçilir":"en güçlü takımlar"));
+  o.push("Katılımcılar: "+(r.pick=="rnd"?"rastgele seçilir":tplOf(s)==="ucl"?"en güçlü 26 sabit, 10 takım rotasyonla":"en güçlü takımlar"));
   o.push("Kura: "+(r.dm=="rnd"?"tamamen rastgele":"torbalı (güç dengeli)"));
   return o}

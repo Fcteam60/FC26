@@ -1,7 +1,7 @@
 /* ---------- KURA ÜRETİMİ ---------- */
 function genDraw(s,tries,tight,ms){ms=ms||900;tight=tight||1;const t0=Date.now();
   const c=s.cfg,P=s.P,z=gsz(c),G=P.length/z,gc=(isLg(c)||G<=1)?(s.rl.cap||99):(s.rl.gcap||99),pot=s.rl.dm!="rnd";
-  const base=pot?P.slice().sort((x,y)=>V(T[y])-V(T[x])):null;
+  const base=pot?potOrder(s):null;
   const tg=.55*Math.sqrt(8/z)*tight,ta=1.3*Math.sqrt(8/z)*tight;
   let best=null,bs=1e9;
   for(let tr=0;tr<tries&&(tr==0||Date.now()-t0<ms);tr++){

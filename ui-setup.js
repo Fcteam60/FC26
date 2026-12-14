@@ -670,7 +670,7 @@ const CUP_PRESETS=[
   },
   {
     id:"ucl",code:"UCL · ŞAMPİYONLAR",name:"Şampiyonlar Ligi",tier:"sky",
-    specs:[["36T · 8 Maç + PO",1],["77+ GEN",1],["Avrupa · Ülke 10",0],["En Güçlü",0]],
+    specs:[["36T · 8 Maç + PO",1],["77+ GEN",1],["Avrupa · Ülke 10",0],["26 Sabit + 10 Rotasyon",0]],
     cfg:{N:36,gs:36,q:24,gl:1,kl:2,fl:1,ucl:1},
     rl:{rg:"eu",xc:[],gmin:77,gmax:99,amin:0,mmin:0,dmin:0,cap:10,gcap:0,pick:"top",dm:"pot"}
   }

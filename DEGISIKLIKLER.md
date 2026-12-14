@@ -2,6 +2,12 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.27 — Kupa Kuraları
+- KL ↔ AL: hemen önceki sezon diğer kupaysa takımları sona atılır; yalnızca yer kalırsa seçilir (yalnızca tek kişilik).
+- ŞL: en güçlü 26 takım sabit (ülke başına en fazla 8), kalan 10 yer 77+ havuzundan rastgele (ülke sınırı 10).
+- KL/AL torbaları GEN ± 0,75 sapmayla dizilir.
+- Kurallar yalnızca değiştirilmemiş hazır şablonlarda çalışır. Önbellek `fc27-lig-v30-27`.
+
 ## v30.26 — Premium Sezon Ana Ekranı
 - Soyunma Odası: ikonlu bilgi satırları (maçın havası, rakipte dikkat, formdaki adam, seri); düz liste yerine kart içi satırlar.
 - Sezon Hedefi: altın ana hedef şeridi, durum hapı (Sürüyor/Başarıldı/Tutmadı) ve her alt hedef için ilerleme çubuğu.
