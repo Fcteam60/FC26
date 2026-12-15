@@ -66,12 +66,11 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("button,[data-a]");if(!b)return;
   if(b.dataset.t!==undefined){hideToast();st.coopMode=false;st.cpM=null;st.cpRoomDlg=false;st.tab=+b.dataset.t;if(st.tab==6)refreshQuota(true);render();scrollTo(0,0);return}
   const a=b.dataset.a;if(!a)return;
-  if(a=="wnskip"||a=="wnclose"){if(typeof weekNight==="object")weekNight.act(a);return}
   if(a=="reload"){location.reload();return}
   if(a=="tx"){hideToast();return}
   if(st.staleTab){ntfReload("Başka bir sekmede değişiklik yapıldı, veri kaybı yaşamamak için sayfayı yenileyin.");return}
   if(a!="undo")hideToast();
-  const s=cur(),id=+b.dataset.id,i=+b.dataset.i,dv=b.dataset.v,dk=b.dataset.k,uiOnly=UI_ONLY.has(a);let un=null,wn=null,wnSv=null;const snap=uiOnly?null:(lastSavedRaw||JSON.stringify(store));
+  const s=cur(),id=+b.dataset.id,i=+b.dataset.i,dv=b.dataset.v,dk=b.dataset.k,uiOnly=UI_ONLY.has(a);let un=null;const snap=uiOnly?null:(lastSavedRaw||JSON.stringify(store));
   if(a=="cfg"){s.cfg[dk]=+dv;if(isLg(s.cfg)&&dk=="N")s.cfg.gs=s.cfg.N;if(dk=="N"||dk=="gs")s.G=null;fixC(s.cfg);syncCupTag(s)}
   else if(a=="tmpl"){const p=TPL[+dv],wasUcl=isUcl(s.cfg),wasPre=CUP_PRESETS.some(x=>cupPresetOn(s.cfg,s.rl,x));if(p[5]){delete s.cfg.lg;s.cfg.ucl=1;s.cup="ucl";s.cfg.N=36;s.cfg.gs=36;s.cfg.q=24;s.cfg.gl=1;s.cfg.kl=2;s.cfg.fl=1;if(!wasUcl||wasPre){s.rl=Object.assign(cp(DEFR),{rg:"eu",cap:4,gcap:1,dm:"pot"})}st.cust=true}else{delete s.cfg.ucl;delete s.cup;if(wasPre||wasUcl){s.rl=cp(DEFR)}if(p[4]===0&&p[2]===p[3]){s.cfg.lg=1;if(!LGN.includes(s.cfg.N))s.cfg.N=p[2];s.cfg.gs=s.cfg.N;s.cfg.q=0;st.cust=true}else{delete s.cfg.lg;s.cfg.N=p[2];s.cfg.gs=p[3];s.cfg.q=p[4];if(wasUcl||wasPre){s.cfg.gl=1;s.cfg.kl=1;s.cfg.fl=1}}}s.G=null;s.ucl=null;fixC(s.cfg)}
   else if(a=="cpreset"){const p=CUP_PRESETS[+dv];if(p){s.cfg=cp(p.cfg);fixC(s.cfg);s.rl=Object.assign(cp(DEFR),cp(p.rl));s.cup=p.id;s.G=null;s.ucl=null;un=p.name+" şablonu uygulandı"}}
@@ -100,7 +99,7 @@ document.addEventListener("click",async e=>{
   else if(a=="stab"){st.stab=dv}
   else if(a=="mexp"){st.mexp=st.mexp||nob();const curOpen=(id in st.mexp)?!!st.mexp[id]:(b.dataset.def==="1");st.mexp[id]=!curOpen}
   else if(a=="simm"){ensureSim(s).m=+dv}
-  else if(a=="simw"){wn=typeof weekNight==="object"?weekNight.prep(s):null;const msg=simNextWeek(s);if(msg&&msg.startsWith("Önce")){ask(msg);render();return}un=msg}
+  else if(a=="simw"){const msg=simNextWeek(s);if(msg&&msg.startsWith("Önce")){ask(msg);render();return}un=msg}
   else if(a=="simu"){const sim0=ensureSim(s),hasKo0=Object.keys(sim0.ko||{}).some(rd=>Array.isArray(sim0.ko[rd])&&sim0.ko[rd].length);if(hasKo0){ask(`${sim0.w}. hafta simülasyonunu geri alırsan kurulu olan eleme ağacı da sıfırlanacak. Devam edilsin mi?`,()=>simUndoWeek(s));render();return}un=simUndoWeek(s)}
   else if(a=="simko"){const msg=simKoStage(s,true);if(msg&&msg.startsWith("Önce")){ask(msg);render();return}un=msg}
   else if(a=="simallko"){const msg=simKoStage(s,false);if(msg&&msg.startsWith("Önce")){ask(msg);render();return}un=msg}
@@ -379,7 +378,6 @@ document.addEventListener("click",async e=>{
   else if(a=="ro")st.ro=st.ro==dv?null:dv;
   else if(a=="mot")store.motion=+dv;
   else if(a=="cupbg")store.cupBg=+dv;
-  else if(a=="wnset")store.wn=+dv?1:0;
   else if(a=="lock"){
     const A=avail(s);
     if(A<s.cfg.N)ask("Kurallara uyan yeterli takım yok ("+A+"/"+s.cfg.N+"). Kuralları gevşet veya takım sayısını azalt.");
@@ -438,7 +436,7 @@ document.addEventListener("click",async e=>{
   else if(a=="exf"){exportFile();return}
   else if(a=="imfb"){const e=$("imf");if(e)e.click();return}
   else if(a=="impm"&&st.imp){const o=st.imp.o;st.imp=null;un=await mergeBk(o)}
-  else if(a=="impr"&&st.imp){const o=st.imp.o;st.imp=null;if(!(await snapKeep("fc26lig4_degisim_oncesi"))){ask("Yedek yüklenmedi: mevcut kayıtlar güvenliğe alınamadı (depolama dolu olabilir). Önce Kurtarma kayıtlarını sil ya da yedek al.")}else{const th=store.theme,pa=store.pal,mo=store.motion,cb0=store.cupBg,wn0=store.wn,ow0=store.owner;DROP=[];store=mig(o);if(!store.owner&&ow0)store.owner=ow0;if(store.theme===undefined&&th!==undefined)store.theme=th;if(store.pal===undefined&&pa!==undefined)store.pal=pa;if(store.motion===undefined&&mo!==undefined)store.motion=mo;if(store.cupBg===undefined&&cb0!==undefined)store.cupBg=cb0;if(store.wn===undefined&&wn0!==undefined)store.wn=wn0;const dr=[...new Set(DROP)];DROP=[];norm();sync();st.tab=7;un="Yedek yüklendi, mevcut kayıtlar değiştirildi"+(dr.length?" · "+dr.length+" takım güncel listede yok, atlandı":"")}}
+  else if(a=="impr"&&st.imp){const o=st.imp.o;st.imp=null;if(!(await snapKeep("fc26lig4_degisim_oncesi"))){ask("Yedek yüklenmedi: mevcut kayıtlar güvenliğe alınamadı (depolama dolu olabilir). Önce Kurtarma kayıtlarını sil ya da yedek al.")}else{const th=store.theme,pa=store.pal,mo=store.motion,cb0=store.cupBg,ow0=store.owner;DROP=[];store=mig(o);if(!store.owner&&ow0)store.owner=ow0;if(store.theme===undefined&&th!==undefined)store.theme=th;if(store.pal===undefined&&pa!==undefined)store.pal=pa;if(store.motion===undefined&&mo!==undefined)store.motion=mo;if(store.cupBg===undefined&&cb0!==undefined)store.cupBg=cb0;const dr=[...new Set(DROP)];DROP=[];norm();sync();st.tab=7;un="Yedek yüklendi, mevcut kayıtlar değiştirildi"+(dr.length?" · "+dr.length+" takım güncel listede yok, atlandı":"")}}
   else if(a=="trs"){un=restoreSeason(id)}
   else if(a=="trse"){ask("Çöp kutusundaki tüm sezonlar kalıcı olarak silinsin mi?",()=>{store.trash=[]});render();return}
   else if(a=="rcv"){if(RCV.some(x=>x[0]==dk)){st.bk=(await kv.get(dk))||rcvGet(dk)||"";st.bkadv=true}}
@@ -448,8 +446,7 @@ document.addEventListener("click",async e=>{
   else if(a.startsWith("dl")&&typeof handleDuelAction==="function"){if(await handleDuelAction(a,dv))return}
   else if(a.startsWith("cp")){if(typeof handleCoopAction==="function"){if(await handleCoopAction(a,dv,dk,i,b))return}else{ntf("Ortak mod (coop.js) yüklenemedi — sayfayı yenileyin.");return}}
   else return;
-  if(!uiOnly){const cs=cur();if(cs)cs.ut=Date.now();wnSv=save(!!wn)}render();if(!uiOnly||un)flush(un,snap);if(st.cel){st.cel=0;scrollTo(0,0);confetti()}if(st.fw){const f=st.fw;st.fw=0;fireworks(f)}if(st.end){const e=st.end;st.end=null;endCard(e.s,e.m)}if(a=="gofin"){const e=$("fincard");if(e)e.scrollIntoView({block:"start"})}
-  if(wn){try{await wnSv}catch(err){elog("gecesi",err&&err.message,"save")}weekNight.open(s,wn,un)}
+  if(!uiOnly){const cs=cur();if(cs)cs.ut=Date.now();save()}render();if(!uiOnly||un)flush(un,snap);if(st.cel){st.cel=0;scrollTo(0,0);confetti()}if(st.fw){const f=st.fw;st.fw=0;fireworks(f)}if(st.end){const e=st.end;st.end=null;endCard(e.s,e.m)}if(a=="gofin"){const e=$("fincard");if(e)e.scrollIntoView({block:"start"})}
   if(a=="next"){safeCall(()=>{const e=document.querySelector(".card.hl");if(e&&e.scrollIntoView)e.scrollIntoView({block:"center",behavior:rm()?"auto":"smooth"})})}});
 document.addEventListener("change",e=>{
   if(st.staleTab){ntfReload("Başka bir sekmede değişiklik yapıldı, veri kaybı yaşamamak için sayfayı yenileyin.");return}

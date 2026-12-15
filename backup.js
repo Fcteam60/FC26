@@ -233,9 +233,9 @@ async function snapKeep(k){
 const ownDlg=()=>`<div class="dlg"><div class="dbox pmodal" role="dialog" aria-modal="true"><div class="pm-hd"><span class="aci">${UICO.shield}</span><div><b>Bu Kimin Kayıtları?</b><small>Yedek dosya adına ve Düello profiline yazılır</small></div></div><input id="ow" class="f" maxlength="20" placeholder="Adın" value="${esc(store.owner||"")}" aria-label="Ad" autocomplete="off"><div class="bar"><button class="btn p pset-pri" data-a="owns" style="flex:1">Kaydet</button><button class="btn pset-sec" data-a="owno">Şimdilik atla</button></div></div></div>`;
 async function resetAll(){
   if(!(await snapKeep("fc26lig4_sifirlanan")))return "Sıfırlanmadı: eski kayıt güvenliğe alınamadı (depolama dolu olabilir). Önce yedek al ya da Kurtarma kayıtlarını sil.";
-  const th=store.theme,pa=store.pal,mo=store.motion,cb=store.cupBg,wn=store.wn,ow=store.owner;
+  const th=store.theme,pa=store.pal,mo=store.motion,cb=store.cupBg,ow=store.owner;
   store=freshStore();if(ow)store.owner=ow;
-  if(th)store.theme=th;if(pa)store.pal=pa;if(mo!==undefined)store.motion=mo;if(cb!==undefined)store.cupBg=cb;if(wn!==undefined)store.wn=wn;
+  if(th)store.theme=th;if(pa)store.pal=pa;if(mo!==undefined)store.motion=mo;if(cb!==undefined)store.cupBg=cb;
   norm();sync();st.tab=7;st.bk="";return "Tüm veriler sıfırlandı"}
 function trashCard(){const L=store.trash||[];if(!L.length)return "";
   return psetCard("trash","org","Son Silinenler","Silinen sezonlar buradan geri alınabilir",`${L.length}/10`,

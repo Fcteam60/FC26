@@ -643,8 +643,6 @@ function simWeekPairs(s,gi,w){
   const unused=baseRnds.find(rnd=>rnd.filter(([a,b])=>a!==s.my&&b!==s.my).every(([a,b])=>!usedPairs.has(a<b?a+"|"+b:b+"|"+a)));
   const fallback=unused||baseRnds[(w-1)%half]||[];
   return fallback.filter(([a,b])=>a!==s.my&&b!==s.my).map(([a,b])=>isSec?[b,a]:[a,b])}
-/* Tek karşılaştırıcı: puan, averaj, atılan gol, ŞL'de galibiyet, RT/V gücü. calcGroupTable ve Hafta Gecesi (ui-night.js) ortak kullanır */
-function grpCmp(s){const ucl=isUcl(s.cfg);return (a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||(ucl?(b.w-a.w):0)||V(RT(s,b.ti))-V(RT(s,a.ti))}
 function calcGroupTable(s,gi){
   const g=(s.G&&s.G[gi])||[],tbl=nob();
   g.forEach(ti=>{tbl[ti]={ti,o:0,w:0,d:0,l:0,gf:0,ga:0,gd:0,pts:0}});
@@ -662,7 +660,7 @@ function calcGroupTable(s,gi){
   }
   const sim=ensureSim(s),gSim=sim.gm[gi]||[];
   gSim.forEach(wkList=>{if(Array.isArray(wkList))wkList.forEach(arr=>{if(Array.isArray(arr)&&arr.length>=4)addM(arr[0],arr[1],+arr[2]||0,+arr[3]||0)})});
-  return g.map(ti=>tbl[ti]).sort(grpCmp(s))}
+  return g.map(ti=>tbl[ti]).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||(isUcl(s.cfg)?(b.w-a.w):0)||V(RT(s,b.ti))-V(RT(s,a.ti)))}
 function simNextWeek(s){
   if(!s.G||(!s.cfg.gs&&!isLg(s.cfg)&&!isUcl(s.cfg)))return null;
   const sim=ensureSim(s),totW=totWeeks(s.cfg);
