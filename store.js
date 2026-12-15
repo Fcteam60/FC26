@@ -432,7 +432,10 @@ function setView(){const dk=store.theme||"",pl=store.pal||"",motOn=store.motion=
     `<div class="stabs seg2" style="margin:0" role="radiogroup" aria-label="Turnuva arka planı">${[[1,"Açık"],[0,"Kapalı"]].map(([v,l])=>`<button class="chip ${(store.cupBg===0?0:1)==v?"on":""}" data-a="cupbg" data-v="${v}">${l}</button>`).join("")}</div>`+
     `<div class="pset-lbl" style="margin-top:12px">Hareket ve Efektler</div>`+
     `<div class="note" style="margin:0 0 8px">Sekme geçişi, kart parlaması, kura ve takım seçimi animasyonu, konfeti ve havai fişek.</div>`+
-    `<div class="stabs seg2" style="margin:0" role="radiogroup" aria-label="Hareket tercihi">${[[1,"Açık"],[0,"Kapalı"]].map(([v,l])=>`<button class="chip ${motOn==v?"on":""}" data-a="mot" data-v="${v}">${l}</button>`).join("")}</div>`
+    `<div class="stabs seg2" style="margin:0" role="radiogroup" aria-label="Hareket tercihi">${[[1,"Açık"],[0,"Kapalı"]].map(([v,l])=>`<button class="chip ${motOn==v?"on":""}" data-a="mot" data-v="${v}">${l}</button>`).join("")}</div>`+
+    `<div class="pset-lbl" style="margin-top:12px">Hafta Gecesi animasyonu</div>`+
+    `<div class="note" style="margin:0 0 8px">Hafta simülasyonunu canlı skor şeridi ve kayan canlı tabloyla oynatır. Kapalıyken hafta anında simüle edilir; Hareket kapalıysa doğrudan özet gösterilir.</div>`+
+    `<div class="stabs seg2" style="margin:0" role="radiogroup" aria-label="Hafta Gecesi animasyonu">${[[1,"Açık"],[0,"Kapalı"]].map(([v,l])=>`<button class="chip ${(store.wn===0?0:1)==v?"on":""}" data-a="wnset" data-v="${v}">${l}</button>`).join("")}</div>`
   );
   const bkPill=store.lb?dTR(store.lb):"Yedek yok";
   const bkCard=psetCard("backup",store.lb?"emr":"org","Yedekleme","Sezonların yalnızca bu tarayıcıda saklanır",bkPill,

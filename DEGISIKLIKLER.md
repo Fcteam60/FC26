@@ -2,6 +2,17 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.32 — Hafta Gecesi
+- Yeni `ui-night.js` (tek global `weekNight`): «N. Hafta Maçlarını Simüle Et» düğmesinden sonra tam ekran canlı gösteri açılır. Simülasyon mantığı (`simNextWeek`, `simUndoWeek`, `sim.gm`, `mcSaveSnap`) değişmedi; durum katman açılmadan önce hesaplanır ve kaydedilir.
+- Haftanın simüle edilen tüm maçları aynı anda 0-0 başlar; goller 12–16 sn'ye (en sık 250 ms aralıkla), hafta numarasından türetilen tohumla deterministik sırada yayılır. Dakika gösterilmez, ses yoktur.
+- Canlı tablo: her golde geçici puanlar (öndeki 3, beraberlik 1, geride 0) yeniden hesaplanır; satırlar yalnız `transform` ile kayar. Final düdüğünde `calcGroupTable` sonucuna birebir oturur; uyuşmazlıkta gerçek tabloya zorlanır ve `elog`'a yazılır.
+- Çizgiler: ŞL'de 1–8 doğrudan Son 16, 9–24 Play-Off, 25+ elenir; klasik gruplarda `cfg.q`; Puan Ligi'nde çizgi yok. Kullanıcı satırı vurgulanır, altında canlı «Şu an 8.’sin · 9. sıradaki X ile 1 puan fark» satırı; çizgiye ±1 sıra yakınken kritik ton.
+- Bitiş özeti «11. → 7. ▲4» ve durum değişimi; son haftada lig aşaması sonucu ile kurulan Play-Off / eleme durumu. Çok gruplu formatlarda yalnız kullanıcının grubu oynar, diğerleri «+N maç» olarak özetlenir.
+- «Atla» her zaman görünür, ekrana dokunmak da atlatır; Esc, sekme gizlenmesi ve kapatma zamanlayıcıları temizler. `prefers-reduced-motion` veya Hareket «Kapalı» ise doğrudan özet gösterilir.
+- Ayarlar › «Hafta Gecesi animasyonu» Açık/Kapalı (varsayılan açık; Kapalı = eski anlık davranış). Ayar sıfırlama ve yedek yüklemede korunur.
+- `grpCmp(s)` sim.js'e çıkarıldı: `calcGroupTable` ve Hafta Gecesi aynı beraberlik bozma sırasını kullanır.
+- Önbellek `fc27-lig-v30-32`.
+
 ## v30.31 — Premium Sürpriz Maçlar ve Rövanş Karnesi
 - Sürpriz Maçlar: tek parça çizgili KPI şeridi; her sürpriz için sıra, G/M rozeti, rakip ve skor, sezon · tur satırı ve ihtimal çubuğu.
 - Çift Maçlı Rövanş Karnesi: sonuca göre renk şeritli seri kartları, 1.M / 2.M skor rozetleri ve sağda toplam skor.
