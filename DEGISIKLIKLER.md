@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.49
+- Isı Haritası posteri, kartla aynı gece laciverti + şampanya altını görünüme geçti; en rahat / en zorlandığın rakip iki kutuda.
+
 ## v30.48
 - Karşılaşma Isı Haritası, Skor Matrisi ve Hücum–Savunma Haritası gece laciverti + şampanya altını premium görünüme geçti.
 - Skor Matrisi'ne G/B/M dağılımı eklendi; imza skor hücresi altın çerçeveli.
