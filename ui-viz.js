@@ -68,8 +68,8 @@ function headline({m,x}){
   if(hat)return `${hat[0]} sahneyi çaldı: ${hat[1]} gol!`;
   if(r=="w"&&pr&&pr[0]<=30)return `Sürpriz! ${m.on} devrildi, kazanan ${me}`;
   if(m.pf!=null&&m.pa!=null)return r=="w"?`Penaltılarda gülen taraf ${me}`:`Penaltı yıkımı: tur ${m.on} tarafında`;
-  if(d>=3)return `${me} gol oldu yağdı: ${mscTxt(m)}`;
-  if(d<=-3)return `Ağır gece: ${m.on} fark attı`;
+  if(d>=3)return pick(`${me} gol oldu yağdı: ${mscTxt(m)}`,`${me} şov yaptı: ${mscTxt(m)}`,`${m.on} karşısında gol şöleni`,`Farklı tarife: ${me} rahat kazandı`);
+  if(d<=-3)return pick(`Ağır gece: ${m.on} fark attı`,`${me} dağıldı: ${mscTxt(m)}`,`${m.on} affetmedi`);
   if(d==1)return pick(`${me} kıl payı kazandı`,`Tek gol yetti: ${m.on} geçildi`,`${me} zoru başardı`);
   if(r=="w")return pick(`${me} hata yapmadı`,`${me} durdurulamıyor`,`${m.on} karşısında net galibiyet`,`Üç puanlık gece: ${me} güldü`);
   if(r=="l")return `${m.on} karşısında kayıp: ${mscTxt(m)}`;
@@ -363,7 +363,9 @@ function statHero(sub,s){
     return heroCard((ad>0?"+":ad<0?"−":"")+Math.abs(ad),"Gol farkı",`${o.gf} attın, ${o.ga} yedin`,ad>0?"win":ad<0?"loss":"");
   }
   if(sub=="w"){const aw=typeof seasonAwards=="function"?seasonAwards(s):null;
-    return aw&&aw.mvp?heroCard(String(aw.mvp.g+aw.mvp.a),"MVP katkısı (gol + asist)",aw.mvp.n,"gold"):""}
+    const v=aw&&aw.mvp;if(!v)return "";
+    const ga=v.g+v.a,[val,lbl]=ga?[ga,"MVP katkısı (gol + asist)"]:v.mom?[v.mom,"MVP’nin maçın adamı ödülü"]:[v.m,"MVP’nin oynadığı maç"];
+    return heroCard(String(val),lbl,v.n,"gold")}
   return "";
 }
 

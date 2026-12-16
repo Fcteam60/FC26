@@ -59,7 +59,17 @@ function spin(s){
 /* ---------- BİLDİRİM (yeni rozet) ---------- */
 const ntf=m=>{st.snap=null;$("toast").innerHTML=`<span>${esc(m)}</span><button class="btn" data-a="tx">Tamam</button>`;$("toast").hidden=false;clearTimeout(tmr);tmr=setTimeout(hideToast,5000)};
 const ntfReload=m=>{st.snap=null;const el=$("toast");if(!el)return;el.innerHTML=`<span>⚠️ ${esc(m)}</span><button class="btn" data-a="reload">Sayfayı Yenile</button>`;el.hidden=false;clearTimeout(tmr)};
-const flush=(un,snap)=>{const nb=st.nb||[];st.nb=[];const bm=nb.length?"🏆 Yeni rozet: "+nb.join(", "):"";if(un)toast(un+(bm?" · "+bm:""),snap);else if(bm)ntf(bm)};
+const flush=(un,snap)=>{const nb=st.nb||[];st.nb=[];if(un)toast(un,snap);if(nb.length)badgeCard(nb)};
+/* Rozet kartı: bildirimden ayrı, altta durur; kullanıcı kapatana kadar kalır */
+const badgeClose=()=>{st.bq=[];document.querySelector(".bdg-pop")?.remove()};
+const badgeCard=nb=>{
+  st.bq=[...new Set([...(st.bq||[]),...nb])];
+  document.querySelector(".bdg-pop")?.remove();
+  const el=document.createElement("div");el.className="bdg-pop";el.setAttribute("role","status");
+  el.innerHTML=`<b>🏆 ${st.bq.length>1?st.bq.length+" yeni rozet":"Yeni rozet"}</b><ul>${st.bq.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="bdg-act"><button type="button" class="btn p" data-b="go">Rozetleri Gör</button><button type="button" class="btn" data-b="x">Kapat</button></div>`;
+  el.onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;badgeClose();if(b.dataset.b==="go"){st.tab=5;st.ht="k";render();scrollTo(0,0)}};
+  document.body.appendChild(el);
+};
 
 /* ---------- HAREKET TERCİHİ ---------- */
 const rm=()=>store.motion===0||matchMedia("(prefers-reduced-motion: reduce)").matches;

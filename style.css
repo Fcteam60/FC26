@@ -7923,3 +7923,22 @@ button.rec-tile:active{transform:scale(.985)}
 .mh-rec span.d b{color:var(--tx)}
 .mh-id em{margin:3px 4px 0;padding:5px 12px;font-size:12px;border-width:1px;background:color-mix(in srgb,currentColor 10%,transparent)}
 .mh-id em.up{color:var(--ok)}.mh-id em.dn{color:var(--wr)}
+
+/* ===== v30.32 ===== */
+/* Rozet kartı */
+.bdg-pop{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:14;max-width:520px;margin:0 auto;padding:12px 14px;border:1px solid #d4a017;border-radius:16px;background:var(--bg);color:var(--tx);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.bdg-pop ul{list-style:none;margin:6px 0 10px;padding:0;max-height:15vh;overflow:auto;font-size:13px;line-height:1.7}
+.bdg-act{display:flex;gap:8px}
+.bdg-act .btn{flex:1}
+/* Geçmiş sekmeleri dar ekranda iki satır: 8 sekmenin tamamı görünür */
+@media(max-width:519px){
+  .ptabs.htabs6.htabs7{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+  .ptabs.htabs6.htabs7 .chip{padding:9px 2px 10px}
+  .ptabs-wrap::after{display:none}
+}
+/* En küçük yazı 11 px */
+.ptbl .gtbl.pt-col,.ptbl .gtbl.pt-col .gpts,.ptbl .gtbl.hd.pt-col span,.wb-row .wb-tag,.mc-hd .mc-tag,.mc-cell span{font-size:11px}
+/* Ağaçta elenen takım: soluk ama okunur */
+.bkt-tm.l .bkt-cr{opacity:.8;filter:grayscale(.2)}
+.bkt-tm.l .n{color:color-mix(in srgb,var(--tx) 45%,var(--mut))}
+.bkt-tm.me.l .bkt-cr{opacity:.95;filter:none}

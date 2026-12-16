@@ -447,7 +447,7 @@ function setView(){const dk=store.theme||"",pl=store.pal||"",motOn=store.motion=
     `<details class="dnatip"><summary>Yasal uyarı ve telif bilgisi</summary><p>Bu uygulama ticari olmayan, reklamsız, açık kaynaklı bağımsız bir turnuva takip aracıdır. Electronic Arts Inc. (EA Sports), FIFA, UEFA veya herhangi bir futbol kulübü/federasyonu ile resmi bağlantısı ya da onayı yoktur. Tüm ticari markalar ve kulüp görselleri ilgili sahiplerinin mülkiyetindedir.</p></details>`
   );
   const guideCard=psetCard("app","sky","Kullanım Kılavuzu","Adım adım rehber ve kısayollar","7 bölüm",
-    `<div class="note" style="margin:0 0 10px">Kurulum, simülasyon, xG/xPts analizi, 9 PNG poster türü, Düello ve yedekleme hakkında kısa, çevrimdışı rehber.</div>`+
+    `<div class="note" style="margin:0 0 10px">Kurulum, simülasyon, xG/xPts analizi, 11 PNG poster türü, Düello ve yedekleme hakkında kısa, çevrimdışı rehber.</div>`+
     `<button class="btn pset-sec ui-btn" data-a="guide" style="width:100%">${uiIco("book")}<span>Kullanım Kılavuzunu Aç</span></button>`
   );
   const errN=elogGet().length,rcvN=RCV.filter(([k])=>rcvGet(k)).length;

@@ -2,6 +2,16 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.32 — Düzeltmeler ve Okunurluk
+- Turnuva bitince Gruplar’daki düğme «Eleme Ağacını Gör» olur; maç girişi çağrısı kalkar.
+- Yeni rozetler bildirimden ayrıldı: altta, kapatılana kadar kalan rozet kartı.
+- Geçmiş’in 8 sekmesi dar ekranda iki satır (4 + 4).
+- Ödüller: MVP’nin gol + asist katkısı yoksa maçın adamı sayısı gösterilir.
+- Farklı galibiyet ve mağlubiyet manşetleri çeşitlendi.
+- Grup tablosu başlığı ve küçük etiketler en az 11 px; ağaçta elenen takımların armaları daha belirgin.
+- Kılavuz metinleri (10 takım beklemesi, 11 poster), README ve KILAVUZ güncellendi.
+- Önbellek `fc27-lig-v30-32`.
+
 ## v30.31 — Premium Sürpriz Maçlar ve Rövanş Karnesi
 - Sürpriz Maçlar: tek parça çizgili KPI şeridi; her sürpriz için sıra, G/M rozeti, rakip ve skor, sezon · tur satırı ve ihtimal çubuğu.
 - Çift Maçlı Rövanş Karnesi: sonuca göre renk şeritli seri kartları, 1.M / 2.M skor rozetleri ve sağda toplam skor.

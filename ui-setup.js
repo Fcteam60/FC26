@@ -190,7 +190,8 @@ const koLink=s=>{
   if(isLg(s.cfg)||!s.G)return "";
   if(!s.cfg.gs)initKoBracket(s,false);
   const ko=ensureSim(s).ko;if(!Object.keys(ko).some(rd=>Array.isArray(ko[rd])&&ko[rd].length))return "";
-  return `<div class="bar" style="margin-bottom:10px"><button class="btn p qgo ui-btn" data-t="8" style="flex:1">${uiIco("trophy")}<span>Eleme Ağacı ve Maç Girişi › Fikstür</span></button></div>`};
+  const done=!!s.res||!!getTourneyOutcome(s)?.done;
+  return `<div class="bar" style="margin-bottom:10px"><button class="btn ${done?"":"p qgo "}ui-btn" data-t="8" style="flex:1">${uiIco("trophy")}<span>${done?"Eleme Ağacını Gör":"Eleme Ağacı ve Maç Girişi"} › Fikstür</span></button></div>`};
 function weekBulletinCard(s){
   if(typeof weekBulletinData!=="function")return "";
   const b=weekBulletinData(s);if(!b)return "";
