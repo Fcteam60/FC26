@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.45
+- ŞL kupasının kulp içlerindeki beyaz temizlendi; dolapta ŞL ortada ve en yüksekte.
+
 ## v30.44
 - ŞL, AL ve KL kupalarında kullanıcının verdiği görseller kullanılıyor (cups/ klasörü).
 

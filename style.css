@@ -7988,3 +7988,8 @@ button.rec-tile:active{transform:scale(.985)}
 .pshelf.vzp:not(.solo) .cup-uel .cupw{transform:scale(1.22);filter:drop-shadow(0 0 7px rgba(251,191,36,.5))}
 .pshelf.vzp:not(.solo) .cup-uecl .cupw{transform:scale(1.02);filter:drop-shadow(0 0 4px rgba(52,211,153,.35))}
 .pshelf.vzp:not(.solo) .cup-cr{z-index:2}
+
+/* v30.45: podyum — en prestijli kupa ortada ve en yüksekte, plakalar eşit boyda */
+.shelf.pshelf.vzp:not(.solo){align-items:end}
+.shelf.pshelf.vzp:not(.solo) .plq{min-height:124px;box-sizing:border-box}
+.shelf.pshelf.vzp:not(.solo) .it:nth-child(2){padding-bottom:26px}

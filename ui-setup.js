@@ -524,7 +524,7 @@ const cupSvg=(on,kind,uid)=>{
   const k=kind||"cup",id=`cg_${k}_${uid||0}`;
   // Avrupa kupaları: cups/ klasöründeki görseller
   if(k==="ucl"||k==="uel"||k==="uecl"){
-    return `<svg viewBox="0 0 48 56" aria-hidden="true"><image href="./cups/${k}.png?v=30.44" width="48" height="56" preserveAspectRatio="xMidYMax meet"/></svg>`;
+    return `<svg viewBox="0 0 48 56" aria-hidden="true"><image href="./cups/${k}.png?v=30.45" width="48" height="56" preserveAspectRatio="xMidYMax meet"/></svg>`;
   }
   return `<svg viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbe6"/><stop offset="38%" stop-color="#f8d86c"/><stop offset="74%" stop-color="#d4a017"/><stop offset="100%" stop-color="#8a5e08"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#362413"/><stop offset="100%" stop-color="#170f07"/></linearGradient></defs><path d="M13.5 8.5H7.2C7.2 16 10.6 20 14.5 21M34.5 8.5H40.8C40.8 16 37.4 20 33.5 21" fill="none" stroke="url(#${id})" stroke-width="3" stroke-linecap="round"/><path d="M13 5.5H35V18C35 26 30 31.2 24 32C18 31.2 13 26 13 18Z" fill="url(#${id})" stroke="#a16c0b" stroke-width=".85"/><rect x="12" y="4.5" width="24" height="2.3" rx="1.1" fill="#fff7d6"/><path d="M20.8 31.8H27.2L28.5 40.2H19.5Z" fill="url(#${id})"/><rect x="14" y="40.2" width="20" height="4.5" rx="1.2" fill="url(#${id}b)" stroke="#e0b43a" stroke-opacity=".55" stroke-width=".75"/><rect x="10" y="44.7" width="28" height="6.8" rx="1.5" fill="url(#${id}b)" stroke="#d4a017" stroke-opacity=".45" stroke-width=".8"/><rect x="17.5" y="46.8" width="13" height="2.4" rx=".8" fill="#fbeaa8" fill-opacity=".68"/><path d="M17.2 9.5V18.5C17.2 22.8 19.2 26 21.5 27.6" stroke="#fff" stroke-opacity=".68" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
 };
@@ -543,7 +543,7 @@ function vitrinCard(){
   });
   const solo=ch.length==1,tot=solo?1:Math.max(3,Math.ceil(its.length/3)*3);
   while(its.length<tot)its.push(`<div class="it gh"><span class="cupw">${cupSvg(false)}</span><div class="plq"><span>Boş raf</span></div></div>`);
-  let rows="";for(let i=0;i<its.length;i+=3)rows+=`<div class="shelf pshelf vzp${solo?" solo":""}">${its.slice(i,i+3).join("")}</div>`;
+  let rows="";for(let i=0;i<its.length;i+=3)rows+=`<div class="shelf pshelf vzp${solo?" solo":""}">${(r=>solo?r:[r[1],r[0],r[2]])(its.slice(i,i+3)).join("")}</div>`;
   const moreBtn=ch.length>3?`<div class="bar" style="margin:10px 0 0"><button class="btn pset-sec" data-a="vitall" style="width:100%">${st.vitall?"Sadece ilk 3 kupayı göster":"Tüm kupaları göster ("+ch.length+" kupa)"}</button></div>`:"";
   return psetCard("trophy","gold","Kupa Dolabı","Kariyer şampiyonluk vitrini",`${ch.length} kupa`,rows+moreBtn+(ch.length?"":`<div class="note" style="margin:8px 0 0">İlk şampiyonlukta kupa buraya dizilir.</div>`))}
 function histView(){
