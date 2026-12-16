@@ -7966,15 +7966,6 @@ button.rec-tile:active{transform:scale(.985)}
 :root .bkt-wrap.bkt-wrap .bkt-slot .bkt-arm,:root .bkt-wrap.bkt-wrap .bkt-slot.dn .bkt-arm{background:color-mix(in srgb,var(--e-gold) 45%,transparent)}
 :root .bkt-wrap.bkt-wrap .bkt-slot.mine .bkt-arm{background:var(--e-gold)}
 
-.tots-pitch.tots-pitch{border:1px solid rgba(217,184,106,.55);border-radius:22px;background:radial-gradient(70% 38% at 50% 0%,rgba(150,180,255,.22),transparent 70%),repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 52px,transparent 52px 104px),linear-gradient(180deg,#101b3a,#0a1128 55%,#060a19);box-shadow:inset 0 0 0 4px rgba(5,8,20,.75),inset 0 0 0 5px rgba(217,184,106,.22),0 16px 36px rgba(0,0,0,.45)}
-.tots-pitch.tots-pitch .tots-lines{color:rgba(217,184,106,.3)}
-.tots-pitch.tots-pitch .tots-lines *{stroke:rgba(217,184,106,.26);fill:none}
-.tots-pitch.tots-pitch .tots-bdg{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#26345c,#0a1024 75%);border:1.5px solid rgba(214,224,246,.55);box-shadow:0 0 0 3px rgba(8,12,28,.85),0 0 0 4px rgba(217,184,106,.38),0 8px 16px rgba(0,0,0,.5);margin-bottom:6px}
-.tots-pitch.tots-pitch .tots-pos.tots-pos{background:linear-gradient(160deg,#f8e9b6,#c29a45);color:#171105;border:1.5px solid #0a1024;text-shadow:none}
-.tots-pitch.tots-pitch .tots-nm{background:linear-gradient(180deg,#1b2645,#0b1125);border:1px solid rgba(214,224,246,.22);border-top-color:rgba(246,227,168,.6);color:#f4f6fc}
-.tots-pitch.tots-pitch .tots-st{background:transparent;border:0;box-shadow:none;color:#e6cf8f;font-variant-numeric:tabular-nums}
-.tots-pitch.tots-pitch .tots-pl.mvp{border:1.5px solid #e9cd80;background:linear-gradient(180deg,rgba(217,184,106,.30),rgba(20,16,8,.88));box-shadow:0 0 26px rgba(233,205,128,.45)}
-.tots-pitch.tots-pitch .tots-pl.mvp .tots-nm{background:transparent;border:0}
 /* v30.41: kalan yeşil bağlantı çizgileri ve kazanan şeridi */
 :root .bkt-wrap.bkt-wrap .bkt-tm.w{box-shadow:none}
 :root .bkt-wrap.bkt-wrap .bkt-tm.w::before{background:linear-gradient(180deg,#f8e9b6,#c29a45)}
@@ -7993,3 +7984,55 @@ button.rec-tile:active{transform:scale(.985)}
 .shelf.pshelf.vzp:not(.solo){align-items:end}
 .shelf.pshelf.vzp:not(.solo) .plq{min-height:124px;box-sizing:border-box}
 .shelf.pshelf.vzp:not(.solo) .it:nth-child(2){padding-bottom:26px}
+
+
+/* ===== v30.46: Turnuvanın En İyi 11'i + Evren/Kariyer Efsaneleri — ortak yeşil saha görünümü ===== */
+.tots-pitch.tots-pitch:not(.xi-pitch){
+  border:1.5px solid rgba(217,184,106,.78);border-radius:24px;padding:24px 6px 20px;
+  background:
+    radial-gradient(46% 20% at 12% 0%,rgba(220,235,255,.30),transparent 70%),
+    radial-gradient(46% 20% at 88% 0%,rgba(220,235,255,.30),transparent 70%),
+    radial-gradient(120% 95% at 50% 52%,transparent 50%,rgba(2,10,7,.55) 100%),
+    repeating-linear-gradient(180deg,rgba(255,255,255,.04) 0 46px,transparent 46px 92px),
+    linear-gradient(180deg,#0b3b25 0%,#14603a 48%,#0a3422 100%);
+  box-shadow:inset 0 0 0 4px rgba(4,16,10,.72),inset 0 0 0 5px rgba(217,184,106,.30),inset 0 0 44px rgba(0,0,0,.40),0 14px 30px rgba(0,0,0,.40);
+}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-lines{color:rgba(240,214,140,.34)}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-lines *{stroke:rgba(240,214,140,.34);fill:none}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-lines circle{fill:rgba(240,214,140,.5)}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-rows{gap:20px}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-bdg{
+  width:52px;height:52px;border-radius:50%;margin-bottom:6px;
+  background:radial-gradient(circle at 50% 30%,#2c6a4b,#0b2418 78%);
+  border:1.5px solid rgba(240,214,140,.75);
+  box-shadow:0 0 0 3px rgba(5,18,12,.80),0 0 0 4px rgba(217,184,106,.42),0 8px 16px rgba(0,0,0,.50)}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-pos.tots-pos{
+  right:-10px;bottom:-3px;padding:2px 6px;font-size:10.5px;
+  background:linear-gradient(160deg,#f8e9b6,#c9a24c);color:#1f1604;border:1.5px solid #0b2418;text-shadow:none}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-nm{
+  background:linear-gradient(180deg,rgba(16,52,36,.96),rgba(7,26,18,.98));
+  border:1px solid rgba(240,214,140,.26);border-top-color:rgba(246,227,168,.55);color:#f4faf6;
+  border-radius:10px;padding:4px 9px}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-st{
+  background:rgba(8,28,19,.92);border:1px solid rgba(240,214,140,.30);color:#f1e2b0;
+  padding:2px 8px;font-variant-numeric:tabular-nums}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-pl.mvp{
+  max-width:132px;padding:12px 4px 8px;border-radius:18px;border:1.5px solid #e9cd80;
+  background:radial-gradient(90% 55% at 50% 12%,rgba(251,234,168,.28),transparent 70%),linear-gradient(180deg,rgba(217,184,106,.26),rgba(8,26,18,.92));
+  box-shadow:0 0 26px rgba(233,205,128,.42),0 10px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.28)}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-pl.mvp::before,
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-pl.mvp::after{
+  content:"\2726";position:absolute;color:#f6e3a8;font-size:11px;opacity:.85;pointer-events:none}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-pl.mvp::before{left:9px;top:30%}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-pl.mvp::after{right:9px;top:44%;font-size:9px}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-pl.mvp .tots-nm{background:transparent;border:0;box-shadow:none;color:#fff8dc;font-size:13px}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-pl.mvp .tots-st{background:rgba(30,22,6,.70);border-color:rgba(248,214,110,.65);color:#fef0b8}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-mvp{
+  top:-1px;left:50%;right:auto;transform:translateX(-50%);padding:2px 12px;border-radius:0 0 10px 10px;
+  background:linear-gradient(135deg,#fef0b8,#d4a017);color:#2b2000;white-space:nowrap}
+/* KPI şeridi: 3 çerçeveli kutu */
+.leg-kpi{gap:8px;padding:0;border:0}
+.leg-kpi>div,.leg-kpi>div+div{
+  border:1.5px solid rgba(217,184,106,.38);border-radius:14px;padding:9px 4px 8px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+.leg-kpi b{font-size:21px}

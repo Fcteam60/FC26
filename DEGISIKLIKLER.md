@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.46
+- Turnuvanın En İyi 11'i, Kariyer ve Evren Efsaneleri 11'i aynı yeşil saha görünümüne geçti (altın çerçeve, yuvarlak rozetler, altın mevki etiketi, parıltılı MVP kartı).
+- Turnuvanın En İyi 11'i kartına ve penceresine 11 Toplam G+A · Gol & Asist · MOTM şeridi eklendi.
+
 ## v30.45
 - ŞL kupasının kulp içlerindeki beyaz temizlendi; dolapta ŞL ortada ve en yüksekte.
 

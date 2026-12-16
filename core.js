@@ -1,5 +1,5 @@
 /* ---------- SÜRÜM VE HATA GÜNLÜĞÜ ---------- */
-const VER="30.45",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
+const VER="30.46",ELK="fc26lig4_log";const nob=()=>Object.create(null);let SWR=null;
 const safeCall=(fn,fb)=>{try{return fn()}catch(_){return fb}};
 function elogGet(){return safeCall(()=>{const a=JSON.parse(localStorage.getItem(ELK)||"[]");return Array.isArray(a)?a:[]},[])}
 function elog(k,m,w){safeCall(()=>{const a=elogGet();a.push({t:Date.now(),k:k,m:String(m||"").slice(0,300),w:String(w||"").slice(0,200)});localStorage.setItem(ELK,JSON.stringify(a.slice(-20)))})}
