@@ -7980,3 +7980,11 @@ button.rec-tile:active{transform:scale(.985)}
 :root .bkt-wrap.bkt-wrap .bkt-tm.w::before{background:linear-gradient(180deg,#f8e9b6,#c29a45)}
 :root .bkt-wrap.bkt-wrap .bkt-slot:not(.fst)::before,:root .bkt-wrap.bkt-wrap .bkt-slot:not(.lst)::after{background:color-mix(in srgb,var(--e-gold) 45%,transparent)}
 :root .bkt-wrap.bkt-wrap .bkt-slot.mine:not(.fst)::before,:root .bkt-wrap.bkt-wrap .bkt-slot.mine:not(.lst)::after{background:var(--e-gold)}
+
+/* v30.43: kupa büyüklüğü ve parıltısı prestije göre (ŞL > AL > KL) */
+.pshelf.vzp:not(.solo) .cup-stage{height:92px;display:flex;align-items:flex-end;justify-content:center}
+.pshelf.vzp:not(.solo) .it:not(.gh) .cupw{transform-origin:50% 100%;flex:none}
+.pshelf.vzp:not(.solo) .cup-ucl .cupw{transform:scale(1.48);filter:drop-shadow(0 0 10px rgba(147,197,253,.75))}
+.pshelf.vzp:not(.solo) .cup-uel .cupw{transform:scale(1.22);filter:drop-shadow(0 0 7px rgba(251,191,36,.5))}
+.pshelf.vzp:not(.solo) .cup-uecl .cupw{transform:scale(1.02);filter:drop-shadow(0 0 4px rgba(52,211,153,.35))}
+.pshelf.vzp:not(.solo) .cup-cr{z-index:2}

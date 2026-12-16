@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.43
+- Kupalar daha gerçekçi metal görünümüyle yeniden çizildi; dolap ŞL, AL, KL prestij sırasına göre diziliyor.
+
 ## v30.42
 - Sezon Grafikleri yalnızca son 10 biten sezonu gösteriyor.
 - ŞL, AL ve KL kupa çizimleri yeniden tasarlandı.
