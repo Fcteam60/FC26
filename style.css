@@ -7948,23 +7948,23 @@ button.rec-tile:active{transform:scale(.985)}
 /* ===== v30.39: Elit görünüm — eleme ağacı + turnuvanın 11'i ===== */
 .bkt-wrap{--e-gold:#d9b86a;--e-goldh:#f6e3a8;--e-line:rgba(190,204,232,.17);--e-card:linear-gradient(165deg,#17213c,#0a1022 72%);--e-ink:#f2f4fa;--e-win:linear-gradient(90deg,rgba(217,184,106,.20),rgba(217,184,106,.03))}
 [data-theme="light"] .bkt-wrap{--e-gold:#8a6a1f;--e-goldh:#6f5313;--e-line:rgba(30,45,80,.15);--e-card:linear-gradient(165deg,#fff,#f4f5f9);--e-ink:#111a30;--e-win:linear-gradient(90deg,rgba(180,140,50,.18),rgba(180,140,50,.03))}
-.bkt-wrap .bkt-cpill{background:var(--e-card);border:1px solid color-mix(in srgb,var(--e-gold) 55%,transparent);color:var(--e-goldh);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.22)}
-.bkt-wrap .bkt-cpill em{background:transparent;color:inherit;opacity:.7}
-.bkt-wrap .bkt-node{border:1px solid var(--e-line);border-radius:14px;background:var(--e-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 24px rgba(0,0,0,.28)}
-.bkt-wrap .bkt-node.mine{border-color:var(--e-gold);box-shadow:0 0 0 1px color-mix(in srgb,var(--e-gold) 40%,transparent),0 10px 26px rgba(0,0,0,.34)}
-.bkt-wrap .bkt-node.fin{border:1.5px solid var(--e-gold);box-shadow:0 0 28px rgba(217,184,106,.28),0 12px 28px rgba(0,0,0,.36)}
-.bkt-wrap .bkt-tm{position:relative;min-height:40px;color:var(--e-ink)}
-.bkt-wrap .bkt-tm+.bkt-tm{border-top:1px solid var(--e-line)}
-.bkt-wrap .bkt-tm.w{background:var(--e-win);box-shadow:inset 3px 0 0 var(--e-gold)}
-.bkt-wrap .bkt-tm.w .n{color:var(--e-ink)}
-.bkt-wrap .bkt-tm.me .n{color:var(--e-goldh)}
-.bkt-wrap .bkt-tm b{min-width:26px;padding:2px 0;border-radius:7px;border:1px solid var(--e-line);background:rgba(127,140,170,.10)}
-.bkt-wrap .bkt-tm.w b{color:#171105;border-color:transparent;background:linear-gradient(160deg,#f8e9b6,#c9a24c)}
-.bkt-wrap .bkt-tm.l{opacity:.58}
-.bkt-wrap .bkt-ft{border-top:1px solid var(--e-line);background:rgba(0,0,0,.10)}
-.bkt-wrap .bkt-tag{background:transparent;border:0;letter-spacing:.04em}
-.bkt-wrap .bkt-slot .bkt-arm,.bkt-wrap .bkt-slot.dn .bkt-arm{background:color-mix(in srgb,var(--e-gold) 45%,transparent)}
-.bkt-wrap .bkt-slot.mine .bkt-arm{background:var(--e-gold)}
+:root .bkt-wrap.bkt-wrap .bkt-cpill{background:var(--e-card);border:1px solid color-mix(in srgb,var(--e-gold) 55%,transparent);color:var(--e-goldh);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.22)}
+:root .bkt-wrap.bkt-wrap .bkt-cpill em{background:transparent;color:inherit;opacity:.7}
+:root .bkt-wrap.bkt-wrap .bkt-node{border:1px solid var(--e-line);border-radius:14px;background:var(--e-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 24px rgba(0,0,0,.28)}
+:root .bkt-wrap.bkt-wrap .bkt-node.mine{border-color:var(--e-gold);box-shadow:0 0 0 1px color-mix(in srgb,var(--e-gold) 40%,transparent),0 10px 26px rgba(0,0,0,.34)}
+:root .bkt-wrap.bkt-wrap .bkt-node.fin{border:1.5px solid var(--e-gold);box-shadow:0 0 28px rgba(217,184,106,.28),0 12px 28px rgba(0,0,0,.36)}
+:root .bkt-wrap.bkt-wrap .bkt-tm{position:relative;min-height:40px;color:var(--e-ink)}
+:root .bkt-wrap.bkt-wrap .bkt-tm+.bkt-tm{border-top:1px solid var(--e-line)}
+:root .bkt-wrap.bkt-wrap .bkt-tm.w{background:var(--e-win);box-shadow:inset 3px 0 0 var(--e-gold)}
+:root .bkt-wrap.bkt-wrap .bkt-tm.w .n{color:var(--e-ink)}
+:root .bkt-wrap.bkt-wrap .bkt-tm.me .n{color:var(--e-goldh)}
+:root .bkt-wrap.bkt-wrap .bkt-tm b{min-width:26px;padding:2px 0;border-radius:7px;border:1px solid var(--e-line);background:rgba(127,140,170,.10)}
+:root .bkt-wrap.bkt-wrap .bkt-tm.w b{color:#171105;border-color:transparent;background:linear-gradient(160deg,#f8e9b6,#c9a24c)}
+:root .bkt-wrap.bkt-wrap .bkt-tm.l{opacity:.58}
+:root .bkt-wrap.bkt-wrap .bkt-ft{border-top:1px solid var(--e-line);background:rgba(0,0,0,.10)}
+:root .bkt-wrap.bkt-wrap .bkt-tag{background:transparent;border:0;letter-spacing:.04em}
+:root .bkt-wrap.bkt-wrap .bkt-slot .bkt-arm,:root .bkt-wrap.bkt-wrap .bkt-slot.dn .bkt-arm{background:color-mix(in srgb,var(--e-gold) 45%,transparent)}
+:root .bkt-wrap.bkt-wrap .bkt-slot.mine .bkt-arm{background:var(--e-gold)}
 
 .tots-pitch.tots-pitch{border:1px solid rgba(217,184,106,.55);border-radius:22px;background:radial-gradient(70% 38% at 50% 0%,rgba(150,180,255,.22),transparent 70%),repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 52px,transparent 52px 104px),linear-gradient(180deg,#101b3a,#0a1128 55%,#060a19);box-shadow:inset 0 0 0 4px rgba(5,8,20,.75),inset 0 0 0 5px rgba(217,184,106,.22),0 16px 36px rgba(0,0,0,.45)}
 .tots-pitch.tots-pitch .tots-lines{color:rgba(217,184,106,.3)}
@@ -7975,3 +7975,8 @@ button.rec-tile:active{transform:scale(.985)}
 .tots-pitch.tots-pitch .tots-st{background:transparent;border:0;box-shadow:none;color:#e6cf8f;font-variant-numeric:tabular-nums}
 .tots-pitch.tots-pitch .tots-pl.mvp{border:1.5px solid #e9cd80;background:linear-gradient(180deg,rgba(217,184,106,.30),rgba(20,16,8,.88));box-shadow:0 0 26px rgba(233,205,128,.45)}
 .tots-pitch.tots-pitch .tots-pl.mvp .tots-nm{background:transparent;border:0}
+/* v30.41: kalan yeşil bağlantı çizgileri ve kazanan şeridi */
+:root .bkt-wrap.bkt-wrap .bkt-tm.w{box-shadow:none}
+:root .bkt-wrap.bkt-wrap .bkt-tm.w::before{background:linear-gradient(180deg,#f8e9b6,#c29a45)}
+:root .bkt-wrap.bkt-wrap .bkt-slot:not(.fst)::before,:root .bkt-wrap.bkt-wrap .bkt-slot:not(.lst)::after{background:color-mix(in srgb,var(--e-gold) 45%,transparent)}
+:root .bkt-wrap.bkt-wrap .bkt-slot.mine:not(.fst)::before,:root .bkt-wrap.bkt-wrap .bkt-slot.mine:not(.lst)::after{background:var(--e-gold)}

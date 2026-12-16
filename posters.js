@@ -786,6 +786,11 @@ async function koCv(s){
   const refTi=champTi!=null?champTi:(s.my!=null&&T[s.my]?s.my:null);
   const cb=refTi!=null?bspec(refTi):null,isMyChamp=!!(champTi!=null&&(champTi===s.my||(s._gTi!=null&&champTi===s._gTi)));
   dkBg(c,W,H,cb?cb.c1:"#38bdf8",champTi!=null?"#f0c24b":(cb?cb.c2:"#f0c24b"),isMyChamp,typeof activeCupOf==="function"?activeCupOf(s):"");
+  const eb=c.createLinearGradient(0,0,0,H);eb.addColorStop(0,"#111d40");eb.addColorStop(.55,"#0a1128");eb.addColorStop(1,"#050814");
+  c.fillStyle=eb;c.fillRect(0,0,W,H);
+  const eg=c.createRadialGradient(W/2,0,40,W/2,0,W*.6);eg.addColorStop(0,"rgba(150,180,255,.20)");eg.addColorStop(1,"rgba(150,180,255,0)");
+  c.fillStyle=eg;c.fillRect(0,0,W,H);
+  c.lineWidth=2;c.strokeStyle="rgba(217,184,106,.45)";c.strokeRect(14,14,W-28,H-28);
 
   // Subtle architectural dot grid over bracket stage
   c.save();
@@ -812,7 +817,7 @@ async function koCv(s){
     c.font="700 22px "+NUMF;
     const kpFit=fit(c,kpTxt,480);
     koRightW=Math.min(480,Math.ceil(c.measureText(kpFit).width));
-    tx(c,kpFit,W-48,108,22,"#3ee6a8","right",700);
+    tx(c,kpFit,W-48,108,22,"#e9cd80","right",700);
   }
   c.font="700 52px "+NUMF;tx(c,fit(c,s.name.upN()+" · ELEME TURLARI",Math.max(360,W-96-koRightW-28)),48,114,52,"#f8fafc","left",700);
 
@@ -869,10 +874,10 @@ async function koCv(s){
       const isMine=!!(p&&(p.t1===s.my||p.t2===s.my));
       const isGuestPath=!!(s._gTi!=null&&p&&(p.t1===s._gTi||p.t2===s._gTi));
       const y1=curC[pIdx],y2=(ucl&&rIdx===0)?nxtC[pIdx]:nxtC[Math.floor(pIdx/2)];
-      if(isChampPath)drawConnector(xRight,y1,xNext,y2,"#f0c24b",3.2,true);
+      if(isChampPath)drawConnector(xRight,y1,xNext,y2,"#f6e3a8",3.6,true);
       else if(isMine)drawConnector(xRight,y1,xNext,y2,"#eab308",2.6,true);
       else if(isGuestPath)drawConnector(xRight,y1,xNext,y2,"#38bdf8",2.6,true);
-      else if(done)drawConnector(xRight,y1,xNext,y2,"rgba(62,230,168,.62)",2.2,false);
+      else if(done)drawConnector(xRight,y1,xNext,y2,"rgba(217,184,106,.55)",2.2,false);
       else drawConnector(xRight,y1,xNext,y2,"rgba(148,163,184,.24)",1.8,false);
     }
   }
@@ -901,10 +906,10 @@ async function koCv(s){
     const hdTxt=(isFin?"🏆 ":"")+rd.upN()+(isFin?"":` · ${doneCnt}/${expCnt}`);
     drawPill(
       c,hdTxt,x+24,headH-42,colW-48,36,
-      isFin?"#fbeaa8":(colDone?"rgba(16,185,129,.16)":"rgba(255,255,255,.07)"),
+      isFin?"#fbeaa8":(colDone?"rgba(217,184,106,.16)":"rgba(255,255,255,.07)"),
       isFin?"#d4a017":null,
-      isFin?"rgba(255,255,255,.50)":(colDone?"rgba(62,230,168,.45)":"rgba(255,255,255,.15)"),
-      isFin?"#2b2000":(colDone?"#6ee7b7":"#e2e8f0"),
+      isFin?"rgba(255,255,255,.50)":(colDone?"rgba(217,184,106,.5)":"rgba(255,255,255,.15)"),
+      isFin?"#2b2000":(colDone?"#f0dca0":"#e2e8f0"),
       18
     );
 
@@ -919,8 +924,8 @@ async function koCv(s){
       if(isFin){finalCardTop=y;finalX=x}
 
       const guestTie=!!(s._gTi!=null&&p&&(p.t1===s._gTi||p.t2===s._gTi));
-      const bdrCol=isFin?"rgba(240,194,75,.82)":mine?"rgba(240,194,75,.72)":guestTie?"rgba(56,189,248,.72)":(done?"rgba(62,230,168,.30)":"rgba(255,255,255,.12)");
-      const tint=isFin||mine?"#f0c24b":guestTie?"#38bdf8":(done?"#12b886":null);
+      const bdrCol=isFin?"rgba(240,194,75,.82)":mine?"rgba(240,194,75,.72)":guestTie?"rgba(56,189,248,.72)":(done?"rgba(214,224,246,.24)":"rgba(255,255,255,.12)");
+      const tint=isFin||mine?"#f0c24b":guestTie?"#38bdf8":(done?"#6b83c4":null);
       glassBox(c,x,y,colW,cardH,16,bdrCol,tint);
 
       const drawRow=(ti,g,isW,isL,rowTop)=>{
@@ -933,11 +938,11 @@ async function koCv(s){
         }
         const isMe=ti===s.my,isGu=s._gTi!=null&&ti===s._gTi,isChampRow=isFin&&isW;
         if(isW||isMe||isGu){
-          const bg1=isChampRow?"rgba(240,194,75,.28)":isMe?"rgba(240,194,75,.18)":isGu?"rgba(56,189,248,.20)":"rgba(16,185,129,.16)";
+          const bg1=isChampRow?"rgba(240,194,75,.28)":isMe?"rgba(240,194,75,.18)":isGu?"rgba(56,189,248,.20)":"rgba(217,184,106,.16)";
           const bg2="rgba(255,255,255,0)";
           c.fillStyle=grad(c,x+3,x+colW-3,bg1,bg2);
           rr(c,x+3,rowTop+2,colW-6,rowH-4,11);c.fill();
-          c.fillStyle=isChampRow||isMe?"#f0c24b":isGu?"#38bdf8":"#3ee6a8";
+          c.fillStyle=isChampRow||isMe?"#f0c24b":isGu?"#38bdf8":"#e9cd80";
           rr(c,x+4,rowTop+10,4,rowH-20,2);c.fill();
         }
         drawCrestPlate(ti,x+31,ry,25,isL&&!isMe&&!isGu?0.55:1);
@@ -954,10 +959,10 @@ async function koCv(s){
           rr(c,sx,sy,sw,sh,9);c.fill();
           tx(c,done?String(g):"·",sx+sw/2,ry+1,24,"#2b2000","center",700);
         }else if(isW){
-          c.fillStyle="rgba(16,185,129,.22)";
+          c.fillStyle="#d9b86a";
           rr(c,sx,sy,sw,sh,9);c.fill();
-          c.lineWidth=1.3;c.strokeStyle="rgba(62,230,168,.55)";c.stroke();
-          tx(c,done?String(g):"·",sx+sw/2,ry+1,24,"#3ee6a8","center",700);
+          c.lineWidth=1.3;c.strokeStyle="#f6e3a8";c.stroke();
+          tx(c,done?String(g):"·",sx+sw/2,ry+1,24,"#171105","center",700);
         }else{
           c.fillStyle=isMe?"rgba(240,194,75,.14)":isGu?"rgba(56,189,248,.16)":"rgba(255,255,255,.06)";
           rr(c,sx,sy,sw,sh,9);c.fill();

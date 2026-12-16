@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.41
+- Eleme ağacı paylaşım görseli elit tasarıma geçirildi; ağaçta kalan yeşil çizgi ve şeritler altın yapıldı.
+
+
 ## v30.40
 - Elit saha tasarımı tüm 11 ekranlarına (Kariyer/Evren Efsaneleri dahil) ve paylaşım görsellerine uygulandı.
 
