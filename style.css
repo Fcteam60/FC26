@@ -7966,12 +7966,12 @@ button.rec-tile:active{transform:scale(.985)}
 .bkt-wrap .bkt-slot .bkt-arm,.bkt-wrap .bkt-slot.dn .bkt-arm{background:color-mix(in srgb,var(--e-gold) 45%,transparent)}
 .bkt-wrap .bkt-slot.mine .bkt-arm{background:var(--e-gold)}
 
-.tots-pitch:not(.leg-pitch){border:1px solid rgba(217,184,106,.55);border-radius:22px;background:radial-gradient(70% 38% at 50% 0%,rgba(150,180,255,.22),transparent 70%),repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 52px,transparent 52px 104px),linear-gradient(180deg,#101b3a,#0a1128 55%,#060a19);box-shadow:inset 0 0 0 4px rgba(5,8,20,.75),inset 0 0 0 5px rgba(217,184,106,.22),0 16px 36px rgba(0,0,0,.45)}
-.tots-pitch:not(.leg-pitch) .tots-lines{color:rgba(217,184,106,.3)}
-.tots-pitch:not(.leg-pitch) .tots-lines *{stroke:rgba(217,184,106,.26);fill:none}
-.tots-pitch:not(.leg-pitch) .tots-bdg{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#26345c,#0a1024 75%);border:1.5px solid rgba(214,224,246,.55);box-shadow:0 0 0 3px rgba(8,12,28,.85),0 0 0 4px rgba(217,184,106,.38),0 8px 16px rgba(0,0,0,.5);margin-bottom:6px}
-.tots-pitch:not(.leg-pitch) .tots-pos.tots-pos{background:linear-gradient(160deg,#f8e9b6,#c29a45);color:#171105;border:1.5px solid #0a1024;text-shadow:none}
-.tots-pitch:not(.leg-pitch) .tots-nm{background:linear-gradient(180deg,#1b2645,#0b1125);border:1px solid rgba(214,224,246,.22);border-top-color:rgba(246,227,168,.6);color:#f4f6fc}
-.tots-pitch:not(.leg-pitch) .tots-st{background:transparent;border:0;box-shadow:none;color:#e6cf8f;font-variant-numeric:tabular-nums}
-.tots-pitch:not(.leg-pitch) .tots-pl.mvp{border:1.5px solid #e9cd80;background:linear-gradient(180deg,rgba(217,184,106,.30),rgba(20,16,8,.88));box-shadow:0 0 26px rgba(233,205,128,.45)}
-.tots-pitch:not(.leg-pitch) .tots-pl.mvp .tots-nm{background:transparent;border:0}
+.tots-pitch.tots-pitch{border:1px solid rgba(217,184,106,.55);border-radius:22px;background:radial-gradient(70% 38% at 50% 0%,rgba(150,180,255,.22),transparent 70%),repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 52px,transparent 52px 104px),linear-gradient(180deg,#101b3a,#0a1128 55%,#060a19);box-shadow:inset 0 0 0 4px rgba(5,8,20,.75),inset 0 0 0 5px rgba(217,184,106,.22),0 16px 36px rgba(0,0,0,.45)}
+.tots-pitch.tots-pitch .tots-lines{color:rgba(217,184,106,.3)}
+.tots-pitch.tots-pitch .tots-lines *{stroke:rgba(217,184,106,.26);fill:none}
+.tots-pitch.tots-pitch .tots-bdg{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#26345c,#0a1024 75%);border:1.5px solid rgba(214,224,246,.55);box-shadow:0 0 0 3px rgba(8,12,28,.85),0 0 0 4px rgba(217,184,106,.38),0 8px 16px rgba(0,0,0,.5);margin-bottom:6px}
+.tots-pitch.tots-pitch .tots-pos.tots-pos{background:linear-gradient(160deg,#f8e9b6,#c29a45);color:#171105;border:1.5px solid #0a1024;text-shadow:none}
+.tots-pitch.tots-pitch .tots-nm{background:linear-gradient(180deg,#1b2645,#0b1125);border:1px solid rgba(214,224,246,.22);border-top-color:rgba(246,227,168,.6);color:#f4f6fc}
+.tots-pitch.tots-pitch .tots-st{background:transparent;border:0;box-shadow:none;color:#e6cf8f;font-variant-numeric:tabular-nums}
+.tots-pitch.tots-pitch .tots-pl.mvp{border:1.5px solid #e9cd80;background:linear-gradient(180deg,rgba(217,184,106,.30),rgba(20,16,8,.88));box-shadow:0 0 26px rgba(233,205,128,.45)}
+.tots-pitch.tots-pitch .tots-pl.mvp .tots-nm{background:transparent;border:0}

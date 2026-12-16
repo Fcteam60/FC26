@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.40
+- Elit saha tasarımı tüm 11 ekranlarına (Kariyer/Evren Efsaneleri dahil) ve paylaşım görsellerine uygulandı.
+
+
 ## v30.39
 - Eleme ağacı ve Turnuvanın En İyi 11'i: gece laciverti + şampanya altını elit görünüm (yalnız style.css).
 
