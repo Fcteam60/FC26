@@ -522,38 +522,9 @@ const cupSvg=(on,kind,uid)=>{
     return `<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M14 6h20v12c0 7.5-4.5 12-10 12.5C18.5 30 14 25.5 14 18z" fill="none" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="3 3"/><path d="M14 9H8c0 7 3.5 10.5 7 11.5M34 9h6c0 7-3.5 10.5-7 11.5" fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="3 3"/><rect x="21.5" y="30.5" width="5" height="9.5" fill="none" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="2.5 2.5"/><rect x="13" y="42" width="22" height="9" rx="1.5" fill="none" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="3 3"/></svg>`;
   }
   const k=kind||"cup",id=`cg_${k}_${uid||0}`;
-  // Özgün premium kupalar: krom/altın yansıma, hacim gölgesi. Görkem sırası ŞL > AL > KL
+  // Avrupa kupaları: cups/ klasöründeki görseller
   if(k==="ucl"||k==="uel"||k==="uecl"){
-    const [hi,lt,md,dk,gem]=k==="ucl"?["#ffffff","#dfe6ef","#8c9bb0","#2b3445","#1d4ed8"]:k==="uel"?["#fff8e1","#f7d27a","#b9832a","#4a2c07","#c2123f"]:["#f6fffb","#cfe9df","#6f9e90","#173b31","#059669"];
-    const M=`url(#${id})`,S=`url(#${id}s)`,B=`url(#${id}b)`,G=`url(#${id}g)`;
-    const st=a=>a.map(([o,c,p])=>`<stop offset="${o}" stop-color="${c}"${p!=null?` stop-opacity="${p}"`:""}/>`).join("");
-    const defs=`<defs><linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">${st([[0,dk],[.1,md],[.2,hi],[.27,lt],[.4,md],[.48,dk],[.56,md],[.72,lt],[.8,hi],[.9,md],[1,dk]])}</linearGradient><linearGradient id="${id}s" x1="0" x2="0" y1="0" y2="1">${st([[0,"#fff",.35],[.4,"#fff",0],[1,"#000",.45]])}</linearGradient><linearGradient id="${id}b" x1="0" x2="1" y1="0" y2="0">${st([[0,"#030406"],[.22,"#3a4150"],[.34,"#12151d"],[.75,"#0a0c12"],[.88,"#262b36"],[1,"#030406"]])}</linearGradient><radialGradient id="${id}g" cx=".35" cy=".3" r=".8">${st([[0,"#fff"],[.3,gem],[1,"#05060a"]])}</radialGradient></defs>`;
-    const metal=d=>`<path d="${d}" fill="${M}"/><path d="${d}" fill="${S}" stroke="${dk}" stroke-width=".3"/>`;
-    const line=(d,c,w,o)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`;
-    const ring=(y,rx)=>`<ellipse cx="24" cy="${y}" rx="${rx}" ry="1.1" fill="${M}" stroke="${dk}" stroke-width=".3"/>`;
-    const jewel=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${G}" stroke="${hi}" stroke-width=".35"/>`;
-    const base=`<ellipse cx="24" cy="54.6" rx="16" ry="1.3" fill="#000" opacity=".45"/><path d="M15.5 45.5H32.5L34.5 53.5Q24 55.5 13.5 53.5Z" fill="${B}" stroke="${md}" stroke-width=".35"/>`+ring(45.5,8.8)+`<path d="M17.3 48.3H30.7L31.3 51.4H16.7Z" fill="${M}"/>`+line("M18.5 49.4H29.5M20 50.4H28",dk,.35,.8)+line("M14 53.4Q24 55.2 34 53.4",lt,.5,.8);
-    let body;
-    if(k==="ucl"){ // Kapaklı, yıldız tepelikli büyük gümüş kupa
-      const bowl="M11.5 15H36.5C37.5 24 33.5 31.500 27 34.500Q25.500 36 26 38.500C26.500 41.500 29 43 31 45H17C19 43 21.500 41.500 22 38.500Q22.500 36 21 34.500C14.500 31.500 10.500 24 11.500 15Z";
-      body=metal(bowl)+metal("M12 15C13 9.500 18.500 8 22.500 7.500L23 5.500H25L25.500 7.500C29.500 8 35 9.500 36 15Z")+
-      line("M15 26Q17 31 21.500 33.500M19 27.500L22 34M24 28V34.500M29 27.500L26 34M33 26Q31 31 26.500 33.500",dk,.55,.55)+
-      `<path d="M11.700 19.500Q24 23.500 36.300 19.500L35.800 23Q24 27 12.200 23Z" fill="${B}"/>`+[[16,22.600],[24,24],[32,22.600]].map(([x,y])=>jewel(x,y,1.3)).join("")+
-      line("M11.700 19.500Q24 23.500 36.300 19.500M12.200 23Q24 27 35.800 23",hi,.5,.9)+ring(15,13.200)+ring(34.800,4)+ring(39,2.800)+
-      line("M15 17Q14.500 19 15 20M16.500 25Q18 29.500 21 32",hi,1.2,.85)+line("M16 12.500Q18.500 9.800 22 9.300",hi,.9,.9)+
-      `<path d="M24 .2L25 3L28 3.100L25.600 4.900L26.500 7.700L24 6L21.500 7.700L22.400 4.900L20 3.100L23 3Z" fill="${M}" stroke="${hi}" stroke-width=".3"/>`;
-    }else if(k==="uel"){ // Açık ağızlı, köşeli kulplu altın kadeh
-      body=line("M15 17L8 15.500L10 26L18 31M33 17L40 15.500L38 26L30 31",M,2.3,1)+
-      metal("M13.500 12H34.500C34 23 31 30 26 33L25.500 40L30 45H18L22.500 40L22 33C17 30 14 23 13.500 12Z")+
-      `<ellipse cx="24" cy="12" rx="10.500" ry="2.200" fill="${dk}" stroke="${lt}" stroke-width=".9"/>`+
-      line("M14.500 18Q24 21 33.500 18M16.500 25Q24 28 31.500 25",dk,.55,.7)+line("M14.800 19Q24 22 33.200 19",hi,.4,.8)+jewel(24,22.800,2.400)+ring(33.500,3.400)+ring(39.500,2.600)+
-      line("M17 15Q17.500 25 22 30.500",hi,1.2,.85);
-    }else{ // Sade, fasetli gümüş-zümrüt kupa
-      body=metal("M15.500 18H32.500L31 29L26.500 34L25.500 41L29 45H19L22.500 41L21.500 34L17 29Z")+
-      `<ellipse cx="24" cy="18" rx="8.500" ry="1.800" fill="${dk}" stroke="${lt}" stroke-width=".8"/>`+
-      line("M20 20L20.500 30L23 34M28 20L27.500 30L25 34M17 29H31",dk,.5,.6)+jewel(24,25,2)+ring(34.500,3.200)+line("M18.200 21L19 28.500",hi,1.1,.85);
-    }
-    return `<svg viewBox="0 0 48 56" aria-hidden="true">${defs}${base}${body}</svg>`;
+    return `<svg viewBox="0 0 48 56" aria-hidden="true"><image href="./cups/${k}.png?v=30.44" width="48" height="56" preserveAspectRatio="xMidYMax meet"/></svg>`;
   }
   return `<svg viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbe6"/><stop offset="38%" stop-color="#f8d86c"/><stop offset="74%" stop-color="#d4a017"/><stop offset="100%" stop-color="#8a5e08"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#362413"/><stop offset="100%" stop-color="#170f07"/></linearGradient></defs><path d="M13.5 8.5H7.2C7.2 16 10.6 20 14.5 21M34.5 8.5H40.8C40.8 16 37.4 20 33.5 21" fill="none" stroke="url(#${id})" stroke-width="3" stroke-linecap="round"/><path d="M13 5.5H35V18C35 26 30 31.2 24 32C18 31.2 13 26 13 18Z" fill="url(#${id})" stroke="#a16c0b" stroke-width=".85"/><rect x="12" y="4.5" width="24" height="2.3" rx="1.1" fill="#fff7d6"/><path d="M20.8 31.8H27.2L28.5 40.2H19.5Z" fill="url(#${id})"/><rect x="14" y="40.2" width="20" height="4.5" rx="1.2" fill="url(#${id}b)" stroke="#e0b43a" stroke-opacity=".55" stroke-width=".75"/><rect x="10" y="44.7" width="28" height="6.8" rx="1.5" fill="url(#${id}b)" stroke="#d4a017" stroke-opacity=".45" stroke-width=".8"/><rect x="17.5" y="46.8" width="13" height="2.4" rx=".8" fill="#fbeaa8" fill-opacity=".68"/><path d="M17.2 9.5V18.5C17.2 22.8 19.2 26 21.5 27.6" stroke="#fff" stroke-opacity=".68" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
 };

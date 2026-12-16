@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.44
+- ŞL, AL ve KL kupalarında kullanıcının verdiği görseller kullanılıyor (cups/ klasörü).
+
 ## v30.43
 - Kupalar daha gerçekçi metal görünümüyle yeniden çizildi; dolap ŞL, AL, KL prestij sırasına göre diziliyor.
 

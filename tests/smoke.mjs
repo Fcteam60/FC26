@@ -123,7 +123,7 @@ check("v29.3 Eleme curKoRd sonraki tur, Puan Ligi bitiş, _mcCache hızlandırma
 
 check("v29.3 LTS uzun-ömür korumaları (eski sezon budama, remap t2:null, SW OPT_ASSETS, mcGetWhatIf devam & vS pSnap/imp)", simSrc.includes("const keep=new Set(allFin.slice(-6)") && simSrc.includes("entry.ctx&&entry.accs&&entry.outs") && appSrc.includes("if((p.t1!=null&&t1==null)||(p.t2!=null&&t2==null))return null;") && appSrc.includes("if(s.pSnap!=null){") && read("sw.js").includes("const OPT_ASSETS = ["));
 
-check("v29.3 LTS Görsel Final (4 kupa silüeti, .ph-wm, t0 obsidian-bronze, .boot-brand & stadyum ışığı)", appSrc.includes('if(k==="ucl")') && appSrc.includes('class="ph-wm"') && read("index.html").includes('class="boot-brand"') && read("style.css").includes(':root[data-theme="dark"]:not([data-cup]) body{'));
+check("v29.3 LTS Görsel Final (4 kupa silüeti, .ph-wm, t0 obsidian-bronze, .boot-brand & stadyum ışığı)", appSrc.includes('./cups/') && appSrc.includes('class="ph-wm"') && read("index.html").includes('class="boot-brand"') && read("style.css").includes(':root[data-theme="dark"]:not([data-cup]) body{'));
 
 check("v29.3 Sanat Yönetimi Finali (turnuva imzalı & grenli posterler, final kupası, kulüp konfetisi, yatay çim)", read("posters.js").includes("function posterGrain(") && simSrc.includes("bkt-crown") && appSrc.includes("ph-chcup") && read("style.css").includes("repeating-linear-gradient(180deg,rgba(255,255,255,.034)"));
 
