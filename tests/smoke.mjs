@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// FC 27 Grup Ligi — Otomatik Doğrulama & Duman Testi (v30.14, sıfır bağımlılık)
+// FC 27 Grup Ligi — Otomatik Doğrulama & Duman Testi (v30.25, sıfır bağımlılık)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +19,7 @@ function check(label, cond, detail = "") {
   }
 }
 
-console.log("FC 27 Grup Ligi · Otomatik Doğrulama (v30.14)\n");
+console.log("FC 27 Grup Ligi · Otomatik Doğrulama (v30.26)\n");
 
 // 1. JSON & Manifest
 for (const jf of ["package.json", "manifest.webmanifest"]) {
@@ -29,7 +29,7 @@ for (const jf of ["package.json", "manifest.webmanifest"]) {
 }
 
 // 2. JS Sözdizimi (Node vm.Script derleme kontrolü)
-const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-viz.js", "ui-story.js", "main.js"];
+const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "ui-viz.js", "main.js"];
 const JS_FILES = ["data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES, "sw.js"];
 for (const fn of JS_FILES) {
   let ok = false, err = "";
@@ -103,7 +103,7 @@ const swCache = (read("sw.js").match(/const CACHE = "([^"]+)"/) || [])[1];
 check(`Sürüm tutarlılığı (v${pkgVer})`, pkgVer === appVer && swCache === `fc27-lig-v${pkgVer.replace(/\./g, "-")}`, `pkg=${pkgVer}, app=${appVer}, sw=${swCache}`);
 
 // 8. Rastgele Takım 9-Takım Bekleme Kuralı & Light-Mode 2P Koruması
-check("Rastgele seçimde son 9 takım bekleme kuralı (Solo + 2P)", appSrc.includes("const TEAM_COOLDOWN=9;") && coopSrc.includes("coopRecentCooldownList"));
+check("Rastgele seçimde son 10 takım bekleme kuralı (Solo + 2P)", appSrc.includes("const TEAM_COOLDOWN=10;") && coopSrc.includes("coopRecentCooldownList"));
 check("Açık tema 2P misafir satır koruması", read("style.css").includes(':root[data-theme="light"] .bktie.cp-gtie{background:rgba(2,132,199,.10)!important;border-color:rgba(2,132,199,.38)!important}'));
 
 check("Yakınlaştırma kilidi aktif (native PWA viewport)", read("index.html").includes("user-scalable=no"));

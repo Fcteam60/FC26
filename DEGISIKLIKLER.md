@@ -2,6 +2,76 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.38 — Avrupa & Konferans Ligi Gol Seviyesi
+- Neden: v30.36–37'deki ŞL kalibrasyonu (λ tabanı 1,68) hazır şablonlardaki Avrupa Ligi (AL) ve Konferans Ligi'ni (KL) gerçeğin çok üstüne çıkarıyordu: grup aşaması gol/maç AL 3,68 · KL 3,79; turnuva geneli 3,70 · 3,85. Gerçek turnuva geneli gol/maç: AL 2,95 (2024-25) · 2,71 (2025-26); KL 2,95 · 2,49.
+- Kök neden: kaleci duvarı referansı sabit GEN 80; zayıf havuzlarda negatife döndüğü için rakibe ek gol yazıyor (havuz ortalaması ŞL +0,047 · AL −0,024 · KL −0,048), tempo ve atak–defans farkı da buna ekleniyor (toplam ≈ %14).
+- Çözüm: `simScoreCore`'a opsiyonel 9. parametre `lamMul` (varsayılan 1) ve `SIM_CUP_LAM={uel:0.75,uecl:0.69}` eklendi. `simMatchScore` ve Monte Carlo (`mcFastScore`, `ctx.lamMul`) aynı çarpanı kullanır; `simCupLam(s)` kupayı `activeCupOf` ile bulur. **ŞL, özel turnuvalar ve lig modları etkilenmez (çarpan 1)**; dom, `SIM_LAMBDA_BASE`, golcü ağırlıkları, uzatma/penaltı, form aynı.
+- `tests/sim.mjs`: 3 yeni kontrol (AL ≥%15 daha az gollü, KL < AL, şablon dışı çarpan 1). `tests/preset-kalibrasyon.mjs` eklendi: `node tests/preset-kalibrasyon.mjs <uel|uecl> [sezon]`.
+- Önbellek `fc27-lig-v30-38`.
+
+**Önce → sonra (AL/KL şablonları, Gerçekçi mod, 200–300 sezon):**
+
+| Ölçüt | AL v30.37 | AL v30.38 | KL v30.37 | KL v30.38 | Gerçek (turnuva geneli) |
+|---|---|---|---|---|---|
+| Turnuva geneli gol/maç | 3,70 | 2,85 | 3,85 | 2,73 | AL 2,95 · 2,71 / KL 2,95 · 2,49 |
+| Grup aşaması gol/maç | 3,68 | 2,83 | 3,79 | 2,68 | – |
+| Grup beraberlik % | 20,3 | 23,9 | 20,6 | 25,1 | doğrulanmadı |
+| Gol kralı ort. | 11,9 | 9,9 | 12,5 | 9,9 | AL 7 / KL 9 · 8 |
+| Asist kralı ort. | 8,5 | 7,3 | 8,9 | 7,2 | – |
+| Duble+ takım-maç % | 19,1 | 12,6 | 20,8 | 11,8 | – |
+| Hat-trick / sezon | 6,5 | 3,5 | 7,7 | 3,0 | – |
+
+## v30.37 — Beraberlik Kalibrasyonu
+- Neden: v30.36'da beraberlik ~%19,8 idi (gerçek ŞL: %13,8 ve %18).
+- `simScoreCore` içinde güç farkı katsayısı (`dom`) 0,42 → **0,55**. Yapı aynı; yalnız bir katsayı. Maç başı λ dalgalanması (`baseJ` 0,09 → 0,18/0,28) denendi, beraberliği etkilemediği (%19,9) için geri alındı; `dom` 0,70 gol kralı/hat-trick'i şişirdiği için reddedildi.
+- Etki (300 sezon ŞL, Gerçekçi mod): beraberlik %19,8 → ~%18,7; 8. sıra puanı 15,7 → 15,9; 24. sıra 8,8 → 8,7; 36. sıra 1,9 → 1,7; gol/maç 3,37 → 3,38; gol kralı 13,3 → 13,4; asist kralı 9,1 → 9,0; duble %17,2 → %17,6; hat-trick 8,5 → 8,9.
+- Not: `dom` tüm mod ve turnuvalarda geçerlidir; favorilerin galibiyet oranı biraz artar.
+- Önbellek `fc27-lig-v30-37`.
+
+## v30.36 — Gol Seviyesi Kalibrasyonu 2
+**Neden:** v30.35 lig aşaması gol/maç ortalaması 2,96–2,98'de kalmıştı; gerçek ŞL lig aşaması 2024-25'te 3,27, 2025-26'da 3,47 (ort. ≈3,37). Daha fazla gol, golcü dağılımını (duble/hat-trick/gol kralı) şişireceği için golcü seçimi de birlikte kalibre edildi.
+- `SIM_LAMBDA_BASE` 1,45 → **1,68**.
+- `SIM_SCORER_OVR` 1,07 → **1,04** (yıldız yığılması biraz daha azaldı).
+- `SIM_GW` mevki ağırlıkları: **ST 6,5 → 5,0 · CF 6,2 → 4,8** (diğer mevkiler aynı). Yalnız bunlar değişti; sıcak ayak sönümlemesi (`hotW`) olduğu gibi.
+- λ sıkıştırması (`l>2.30 → ×0,35`, yalnız Gerçekçi mod) ve λ üst sınırı (3,4) **değiştirilmedi**: 200.000 maçlık karşılaştırmada sıkıştırmayı kaldırmak gol/maçı yalnız ~0,11 artırıyor (3,29 → 3,40) ve 5+ gollü takım-maç payını %3,9 → %4,8'e, 4+ farklı maç payını %9,4 → %11,3'e çıkarıyor. λ=1,68 ile hedef (≈3,37) zaten sıkıştırma açıkken tutuyor; gevşetmek ağır skorları gereksiz şişirirdi.
+- Ev sahibi avantajı eklenmedi (tarafsız saha kararı), uzatma/penaltı, form ve `simScoreCore` yapısı aynı.
+- `tests/sim.mjs`: "Gol seviyesi" kontrolü 2,8–3,15 → **3,2–3,55**; beraberlik kontrolü %17–25 aynı.
+- `tests/ucl-kalibrasyon.mjs` eklendi (npm test'e dahil değil): `node tests/ucl-kalibrasyon.mjs [sezon]` ile 300 sezonluk yapay zekâ ŞL ölçümü.
+- Önbellek `fc27-lig-v30-36`.
+
+**Önce → sonra (300 sezon, Gerçekçi mod, 36 takım):**
+
+| Ölçüt | v30.35 | v30.36 | Hedef / gerçek |
+|---|---|---|---|
+| Lig aşaması gol/maç | 2,97 | 3,37 | ~3,35 (3,27 / 3,47) |
+| Beraberlik % | 21,0 | 19,8 | ~19–20 (13,8 / 18) |
+| 0-0 % | 5,4 | 3,5 | — |
+| 1-1 % | 9,5 | 8,8 | — |
+| 2-0 / 0-2 % | 12,9 | 10,8 | — |
+| 1. sıra puanı | 21,7 | 21,8 | — |
+| 8. sıra puanı | 15,6 | 15,7 | 16 / 16 |
+| 24. sıra puanı | 8,7 | 8,8 | 11 / 9 |
+| Gol kralı (turnuva) ort. | 14,5 | 13,3 | ≤16 (13 / 15) |
+| Asist kralı ort. | 8,3 | 9,1 | ~9 (9 / 8) |
+| Duble+ takım-maç % | 15,6 | 17,2 | ≈17 |
+| Hat-trick / sezon | 8,3 | 8,5 | ≤10 |
+
+## v30.35 — Gol Seviyesi Kalibrasyonu
+- Gol beklentisi tabanı (`SIM_LAMBDA_BASE`) 1,24 → 1,45. Şampiyonlar Ligi testinde (300 sezon, 36 takım) lig aşaması gol/maç 2,58 → ~2,98; beraberlik %24 → ~%21; 0-0 %7,9 → ~%5,2. Güncel ŞL ortalamasına (~2,9–3,0) göre ayarlıdır; 2025-26 sezonu 3,47 ile bu aralığın üstündeydi.
+- 8. ve 24. sıra puan barajları (≈15,6 / 8,6) bu değişiklikten etkilenmez; 2025-26'daki 16 / 9 ile uyumlu kalır.
+- Golcü seçiminde oyuncu GEN üssü (`SIM_SCORER_OVR`) 1,10 → 1,07: yıldız yığılması azaldı, gol kralı ortalaması ~15,4 → ~14,7.
+- `tests/sim.mjs`: yeni gol/maç kalibrasyon testi.
+- Önbellek `fc27-lig-v30-35`.
+
+## v30.34 — Simülasyon Kalibrasyonu
+- Sıcak ayak çarpanı kaldırıldı (1,45 → 1,0); 3. gole hafif sönümleme (0,90). Takım-maç başına duble ve üstü ~%15,7 → ~%12, hat-trick ~%1,9 → ~%1,2.
+- Uzatma gol ihtimali tabanı 0,24 → 0,36: eşit takımlarda uzatmaların ~%54'ü penaltıya kalır (önceden %63). Uzatma ve penaltı formülleri `simEtGoalProbs` / `simPenRates` yardımcılarına taşındı.
+- Form (`simTeamForm`): «son 3 maç» artık kronolojik (grup/lig haftası → eleme turu sırası). Önceden yapay zekâ maçları ve kullanıcıyla oynanan maçlar ayrı toplanıp sıra bozuluyordu. Kullanıcının eleme maçı ağaç + maç kaydında iki kez sayılıyordu, düzeltildi.
+- `simMatchScore` ve Monte Carlo `mcFastScore` tek `simScoreCore` formülünü paylaşır; ihtimal tahmini ile gerçek simülasyon ayrışamaz.
+- Ev sahibi avantajı bilerek yok (tarafsız saha tasarımı korunur).
+- Yeni `tests/sim.mjs` (9 kalibrasyon testi) `npm test` zincirine eklendi.
+- Önbellek `fc27-lig-v30-34`.
+
 ## v30.33 — Madalyalar ve Sade Evren
 - Rozetlerdeki emojilerin yerine tek çizgi stilinde 24 SVG madalya.
 - Evren: Özet ve 11 açık; Devler, Lanetli Finalistler, TOTS ve Gol Krallığı katlanmış gelir.

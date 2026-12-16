@@ -143,41 +143,53 @@ function squadMetricsOf(i){
 // Sezon içi canlı form ve momentum (son 3 maç -> -1.2 .. +1.2 GEN eşdeğeri)
 function simTeamForm(s,ti){
   if(!s||ti==null)return 0;
-  const res=[];
-  const sim=s.sim;
+  // Sonuçlar kronolojik sıra anahtarıyla toplanır: grup/lig haftası = w, eleme turları = 1000 + tur sırası
+  const ev=[];
+  const sim=s.sim,ucl=isUcl(s.cfg);let RDs=[];try{RDs=rds(s.cfg)}catch(e){}
+  const rdKey=rd=>{const i=RDs.indexOf(rd);return 1000+(i<0?RDs.length:i)*10};
   if(sim&&sim.gm){
     Object.values(sim.gm).forEach(wkList=>{
       if(!Array.isArray(wkList))return;
-      wkList.forEach(wk=>{
+      wkList.forEach((wk,wi)=>{
         if(!Array.isArray(wk))return;
         wk.forEach(arr=>{
           if(!Array.isArray(arr)||arr.length<4)return;
-          if(arr[0]===ti)res.push(arr[2]>arr[3]?1:arr[2]<arr[3]?-1:0);
-          else if(arr[1]===ti)res.push(arr[3]>arr[2]?1:arr[3]<arr[2]?-1:0);
+          if(arr[0]===ti)ev.push([wi+1,arr[2]>arr[3]?1:arr[2]<arr[3]?-1:0]);
+          else if(arr[1]===ti)ev.push([wi+1,arr[3]>arr[2]?1:arr[3]<arr[2]?-1:0]);
         });
       });
     });
   }
+  const myKo=new Set();
   if(s.my!=null&&Array.isArray(s.mt)){
+    let gi=0;
     s.mt.forEach(m=>{
       if(!m||m.opp==null)return;
       const gf=+m.gf||0,ga=+m.ga||0;
-      if(ti===s.my)res.push(gf>ga?1:gf<ga?-1:0);
-      else if(m.opp===ti)res.push(ga>gf?1:ga<gf?-1:0);
+      let key;
+      if(m.rd==="Grup"){gi++;key=(ucl&&uclWeekOfOpp(s,m.opp))||gi}
+      else{key=rdKey(m.rd)+(+m.lg||0)}
+      if(m.rd!=="Grup")myKo.add(m.rd+"|"+m.opp);
+      if(ti===s.my)ev.push([key,gf>ga?1:gf<ga?-1:0]);
+      else if(m.opp===ti)ev.push([key,ga>gf?1:ga<gf?-1:0]);
     });
   }
   if(sim&&sim.ko){
-    Object.values(sim.ko).forEach(pairs=>{
+    Object.entries(sim.ko).forEach(([rd,pairs])=>{
       if(!Array.isArray(pairs))return;
       pairs.forEach(p=>{
         if(!p||p.w==null)return;
-        if(p.t1===ti)res.push(p.w===ti?1:-1);
-        else if(p.t2===ti)res.push(p.w===ti?1:-1);
+        if(p.t1!==ti&&p.t2!==ti)return;
+        // Kullanıcının kendi eleme maçı zaten maç kayıtlarından (mt) sayıldı; ağaçtaki kopyası çift sayılmasın
+        const other=p.t1===ti?p.t2:p.t1;
+        if(s.my!=null&&(ti===s.my?myKo.has(rd+"|"+other):(other===s.my&&myKo.has(rd+"|"+ti))))return;
+        ev.push([rdKey(rd)+9,p.w===ti?1:-1]);
       });
     });
   }
-  const last3=res.slice(-3);
-  if(!last3.length)return 0;
+  if(!ev.length)return 0;
+  ev.sort((a,b)=>a[0]-b[0]);
+  const last3=ev.slice(-3).map(e=>e[1]);
   const sum=last3.reduce((a,v)=>a+v,0);
   return Math.max(-1.2,Math.min(1.2,sum*0.40))}
 
@@ -194,28 +206,32 @@ function simPowerOf(s,i,isET){
   }}
 
 // Katman 2: Tarafsız Saha, Hat Bazlı Çarpışma, Kaleci Duvarı, S-Eğrisi (tanh), Form, Final Temposu & Rövanş Riski
-function simMatchScore(s,i1,i2,mode,seedAdv,ctx){
-  const p1=simPowerOf(s,i1,false),p2=simPowerOf(s,i2,false);
-  const f1=simTeamForm(s,i1),f2=simTeamForm(s,i2);
+// Gol beklentisi tabanı (λ, eşit takımlar için): v30.34'te 1,24 → v30.35'te 1,45 → v30.36'da 1,68 (gerçek ŞL lig aşaması: 2024-25 3,27 · 2025-26 3,47 gol/maç)
+const SIM_LAMBDA_BASE=1.68;
+// Kupa bazlı gol seviyesi çarpanı (v30.38): Avrupa/Konferans Ligi gerçekte ŞL'den daha az gollüdür (turnuva geneli gol/maç: AL 2,95 · 2,71; KL 2,95 · 2,49; ŞL 3,27 · 3,47).
+// Zayıf havuzlarda kaleci duvarı (referans GEN 80) negatife döndüğü için model ek gol üretiyordu; bu çarpan ilgili şablonları gerçeğe çeker. Diğer turnuvalar ve ŞL: 1.
+const SIM_CUP_LAM={uel:0.75,uecl:0.69};
+function simCupLam(s){const id=(s&&typeof activeCupOf==="function")?activeCupOf(s):"";return SIM_CUP_LAM[id]||1}
+// Ortak skor çekirdeği: gerçek simülasyon (simMatchScore) ve Monte Carlo tahmini (mcFastScore) AYNI formülü kullanır
+function simScoreCore(p1,p2,f1,f2,mode,seedAdv,hs,leg2Deficit,lamMul){
   const sAdv=(seedAdv||0)*0.65;
-  const hs=!!(ctx&&ctx.highStakes);
   let effGap=(p1.g+f1)-(p2.g+f2)+sAdv;
   if(hs)effGap+=(p1.ageClutch-p2.ageClutch);
   const attDef1=(p1.a-p2.d)*0.030,attDef2=(p2.a-p1.d)*0.030;
   const midCtrl=(p1.o-p2.o)*0.026;
-  const dom=Math.tanh(effGap/8.5)*0.42;
+  const dom=Math.tanh(effGap/8.5)*0.55; // v30.37: 0,42 → 0,55 (güç farkı sonucu biraz daha belirleyici; beraberlik ~%19,8 → ~%18,7)
   const gkWall1=Math.max(-0.08,Math.min(0.24,(p1.gk-80)*0.020));
   const gkWall2=Math.max(-0.08,Math.min(0.24,(p2.gk-80)*0.020));
   let tempo=1.0+p1.tempoMod+p2.tempoMod+((p1.a-p1.d)+(p2.a-p2.d))*0.007;
   tempo=Math.max(0.84,Math.min(1.18,tempo));
   if(hs)tempo*=0.90;
-  const scale=mode===0?1.0:mode===1?0.72:0.42;
+  const scale=simModeScale(mode);
   const baseJ=mode===0?0.09:mode===1?0.22:0.40;
   const j1=Math.max(0.04,baseJ+p1.ageVar),j2=Math.max(0.04,baseJ+p2.ageVar);
-  let l1=1.24*tempo*Math.exp((attDef1+midCtrl+dom-gkWall2)*scale)*(1+(Math.random()*2-1)*j1);
-  let l2=1.24*tempo*Math.exp((attDef2-midCtrl-dom-gkWall1)*scale)*(1+(Math.random()*2-1)*j2);
+  let l1=SIM_LAMBDA_BASE*(lamMul||1)*tempo*Math.exp((attDef1+midCtrl+dom-gkWall2)*scale)*(1+(Math.random()*2-1)*j1);
+  let l2=SIM_LAMBDA_BASE*(lamMul||1)*tempo*Math.exp((attDef2-midCtrl-dom-gkWall1)*scale)*(1+(Math.random()*2-1)*j2);
   // Çift maçlı rövanşta ilk maçı geride kapatan takım risk alır (hem gol hem kontra ihtimali artar)
-  const def1=(ctx&&ctx.leg2Deficit)||0;
+  const def1=leg2Deficit||0;
   if(def1>0){
     l1*=1+Math.min(0.26,def1*0.11);
     l2*=1+Math.min(0.22,def1*0.09);
@@ -232,8 +248,28 @@ function simMatchScore(s,i1,i2,mode,seedAdv,ctx){
   l2=Math.max(0.18,Math.min(3.4,l2));
   return [Math.min(6,poissonSample(l1)),Math.min(6,poissonSample(l2))]}
 
-// Mevkiye özel gerçekçi gol & asist ağırlıkları (ST/CF > Kanat > CAM > CM > CDM > Defans)
-const SIM_GW={ST:6.5,CF:6.2,LF:4.8,RF:4.8,LW:4.6,RW:4.6,CAM:3.4,LM:2.6,RM:2.6,CM:1.5,CDM:0.55,LWB:0.42,RWB:0.42,LB:0.35,RB:0.35,CB:0.30};
+// Katman 2: Tarafsız Saha, Hat Bazlı Çarpışma, Kaleci Duvarı, S-Eğrisi (tanh), Form, Final Temposu & Rövanş Riski
+function simMatchScore(s,i1,i2,mode,seedAdv,ctx){
+  const p1=simPowerOf(s,i1,false),p2=simPowerOf(s,i2,false);
+  return simScoreCore(p1,p2,simTeamForm(s,i1),simTeamForm(s,i2),mode,seedAdv,!!(ctx&&ctx.highStakes),(ctx&&ctx.leg2Deficit)||0,simCupLam(s))}
+
+// Uzatma (30 dk) gol ihtimali: taban 0.36 → eşit takımlarda uzatmaların ~%54'ü penaltıya kalır (gerçekte %50–55)
+const SIM_ET_BASE=0.36,SIM_ET_CAP=0.56;
+function simModeScale(m){return m===0?1.0:m===1?0.72:0.42}
+// Uzatmada takımların en az bir gol atma ihtimalleri [p1,p2] (yedek derinliği + tecrübe + kura avantajı)
+function simEtGoalProbs(pw1,pw2,sa,mode){
+  const diff=(pw1.g-pw2.g)+(pw1.ageClutch-pw2.ageClutch)+(sa||0)*0.4;
+  const k=Math.tanh(diff/8)*0.45*simModeScale(mode);
+  return [Math.min(SIM_ET_CAP,SIM_ET_BASE*Math.exp(k)),Math.min(SIM_ET_CAP,SIM_ET_BASE*Math.exp(-k))]}
+// Penaltı dönüştürme oranları [r1,r2] (kaleci GEN + takım GEN + tecrübe)
+function simPenRates(pw1,pw2,mode){
+  const pkAdv=((pw1.gk-pw2.gk)*0.008+(pw1.g-pw2.g)*0.005+(pw1.ageClutch-pw2.ageClutch)*0.015)*simModeScale(mode);
+  return [Math.max(0.64,Math.min(0.85,0.75+pkAdv)),Math.max(0.64,Math.min(0.85,0.75-pkAdv))]}
+
+// Mevkiye özel gerçekçi gol & asist ağırlıkları (ST/CF > Kanat > CAM > CM > CDM > Defans); v30.36: ST 6,5→5,0 · CF 6,2→4,8 (gol sayısı artınca gol kralı/duble taşmasın)
+// Golcü seçiminde oyuncu GEN üssü (yıldız yığılmasını belirler); v30.36: 1,07 → 1,04 (daha fazla gol → duble/hat-trick şişmesin)
+const SIM_SCORER_OVR=1.04;
+const SIM_GW={ST:5.0,CF:4.8,LF:4.8,RF:4.8,LW:4.6,RW:4.6,CAM:3.4,LM:2.6,RM:2.6,CM:1.5,CDM:0.55,LWB:0.42,RWB:0.42,LB:0.35,RB:0.35,CB:0.30};
 const SIM_AW={CAM:5.0,LW:4.2,RW:4.2,LM:4.0,RM:4.0,LF:3.6,RF:3.6,CM:3.0,CF:2.8,ST:2.4,LWB:2.0,RWB:2.0,LB:1.7,RB:1.7,CDM:1.1,CB:0.25};
 // Yapay zeka maçlarında atılan golleri sıcak ayak (duble/hat-trick) ve mevki ağırlıklarıyla dağıtır
 function pickSimScorer(ti,scoredCounts){
@@ -245,9 +281,9 @@ function pickSimScorer(ti,scoredCounts){
   const weights=cands.map(([p,idx])=>{
     const posW=SIM_GW[p.p]||(p.g==="F"?4.8:p.g==="M"?1.8:0.32);
     const stW=p.t==="S"?1.0:p.t==="B"?0.22:0.06;
-    const ovrW=Math.pow(1.10,Math.max(-6,(p.o||75)-75));
+    const ovrW=Math.pow(SIM_SCORER_OVR,Math.max(-6,(p.o||75)-75));
     const prev=scoredCounts?(scoredCounts[idx]||0):0;
-    const hotW=prev===1?1.45:prev>=2?1.22:1.0;
+    const hotW=prev>=2?0.90:1.0; // v30.34: sıcak ayak kaldırıldı; 3. gole hafif sönümleme (duble ~%12, hat-trick ~%1,1)
     return posW*stW*ovrW*hotW;
   });
   const tot=weights.reduce((a,b)=>a+b,0);
@@ -938,10 +974,7 @@ function simOneKoTie(s,p,rd){
     et=1;
     // Uzatmalarda yedek kulübesi derinliği (%25) ve tecrübe belirleyici
     const pw1=simPowerOf(s,p.t1,true),pw2=simPowerOf(s,p.t2,true);
-    const diff=(pw1.g-pw2.g)+(pw1.ageClutch-pw2.ageClutch)+sa*0.4;
-    const scale=sim.m===0?1.0:sim.m===1?0.72:0.42;
-    const p1=Math.min(0.50,0.24*Math.exp(Math.tanh(diff/8)*0.45*scale));
-    const p2=Math.min(0.50,0.24*Math.exp(-Math.tanh(diff/8)*0.45*scale));
+    const [p1,p2]=simEtGoalProbs(pw1,pw2,sa,sim.m);
     const eg1=Math.random()<p1?1:0,eg2=Math.random()<p2?1:0;
     if(eg1){
       g1+=eg1;if(legs===2&&Array.isArray(p.leg2))p.leg2[0]+=eg1;
@@ -954,9 +987,7 @@ function simOneKoTie(s,p,rd){
     if(g1===g2){
       // Gerçek FIFA penaltı kuralı (erken bitiş + kaleci GEN + tecrübe)
       let k1=0,k2=0;
-      const pkAdv=((pw1.gk-pw2.gk)*0.008+(pw1.g-pw2.g)*0.005+(pw1.ageClutch-pw2.ageClutch)*0.015)*scale;
-      const r1=Math.max(0.64,Math.min(0.85,0.75+pkAdv));
-      const r2=Math.max(0.64,Math.min(0.85,0.75-pkAdv));
+      const [r1,r2]=simPenRates(pw1,pw2,sim.m);
       for(let k=0;k<5;k++){
         if(Math.random()<r1)k1++;
         if(k1>k2+(5-k)||k2>k1+(4-k))break;
@@ -1330,32 +1361,7 @@ function mcStateKey(s){
 function mcFastScore(ctx,t1,t2,seedAdv,highStakes,leg2Deficit){
   const p1=ctx.pwr[t1],p2=ctx.pwr[t2];
   if(!p1||!p2)return [1,1];
-  const f1=ctx.frm[t1]||0,f2=ctx.frm[t2]||0;
-  let effGap=(p1.g+f1)-(p2.g+f2)+(seedAdv||0)*0.65;
-  if(highStakes)effGap+=(p1.ageClutch-p2.ageClutch);
-  const attDef1=(p1.a-p2.d)*0.030,attDef2=(p2.a-p1.d)*0.030;
-  const midCtrl=(p1.o-p2.o)*0.026;
-  const dom=Math.tanh(effGap/8.5)*0.42;
-  const gkW1=Math.max(-0.08,Math.min(0.24,(p1.gk-80)*0.020));
-  const gkW2=Math.max(-0.08,Math.min(0.24,(p2.gk-80)*0.020));
-  let tempo=1.0+p1.tempoMod+p2.tempoMod+((p1.a-p1.d)+(p2.a-p2.d))*0.007;
-  tempo=Math.max(0.84,Math.min(1.18,tempo));
-  if(highStakes)tempo*=0.90;
-  const mode=ctx.mode,scale=mode===0?1.0:mode===1?0.72:0.42,baseJ=mode===0?0.09:mode===1?0.22:0.40;
-  const j1=Math.max(0.04,baseJ+p1.ageVar),j2=Math.max(0.04,baseJ+p2.ageVar);
-  let l1=1.24*tempo*Math.exp((attDef1+midCtrl+dom-gkW2)*scale)*(1+(Math.random()*2-1)*j1);
-  let l2=1.24*tempo*Math.exp((attDef2-midCtrl-dom-gkW1)*scale)*(1+(Math.random()*2-1)*j2);
-  const d1=leg2Deficit||0;
-  if(d1>0){l1*=1+Math.min(0.26,d1*0.11);l2*=1+Math.min(0.22,d1*0.09)}
-  else if(d1<0){const d2=-d1;l2*=1+Math.min(0.26,d2*0.11);l1*=1+Math.min(0.22,d2*0.09)}
-  if(mode===0){
-    if(l1>2.30)l1=2.30+(l1-2.30)*0.35;
-    if(l2>2.30)l2=2.30+(l2-2.30)*0.35;
-  }
-  l1=Math.max(0.18,Math.min(3.4,l1));
-  l2=Math.max(0.18,Math.min(3.4,l2));
-  return [Math.min(6,poissonSample(l1)),Math.min(6,poissonSample(l2))];
-}
+  return simScoreCore(p1,p2,ctx.frm[t1]||0,ctx.frm[t2]||0,ctx.mode,seedAdv,highStakes,leg2Deficit,ctx.lamMul)}
 
 function mcSampleCond(ctx,t1,t2,want,seedAdv,highStakes,leg2Deficit){
   for(let k=0;k<8;k++){
@@ -1379,16 +1385,12 @@ function mcFastKoWinner(ctx,t1,t2,sa,legs,highStakes,presetLeg1,presetLeg2){
   }
   if(g1!==g2)return g1>g2?t1:t2;
   const pw1=ctx.pwrET[t1],pw2=ctx.pwrET[t2];
-  const scale=ctx.mode===0?1.0:ctx.mode===1?0.72:0.42;
   if(pw1&&pw2){
-    const diff=(pw1.g-pw2.g)+(pw1.ageClutch-pw2.ageClutch)+(sa||0)*0.4;
-    const p1=Math.min(0.50,0.24*Math.exp(Math.tanh(diff/8)*0.45*scale));
-    const p2=Math.min(0.50,0.24*Math.exp(-Math.tanh(diff/8)*0.45*scale));
+    const [p1,p2]=simEtGoalProbs(pw1,pw2,sa,ctx.mode);
     if(Math.random()<p1)g1++;
     if(Math.random()<p2)g2++;
     if(g1!==g2)return g1>g2?t1:t2;
-    const pkAdv=((pw1.gk-pw2.gk)*0.008+(pw1.g-pw2.g)*0.005+(pw1.ageClutch-pw2.ageClutch)*0.015)*scale;
-    const r1=Math.max(0.64,Math.min(0.85,0.75+pkAdv)),r2=Math.max(0.64,Math.min(0.85,0.75-pkAdv));
+    const [r1,r2]=simPenRates(pw1,pw2,ctx.mode);
     let k1=0,k2=0;
     for(let k=0;k<5;k++){
       if(Math.random()<r1)k1++;
@@ -1543,7 +1545,7 @@ function mcBuildCtx(s){
     }
   }
   const qLbl=ucl?"İlk 8":lg?"İlk 3":inGrp?"Gruptan Çıkma":"Turu Geçme";
-  return{done:false,elim:false,cfg,ucl,lg,hasGrp,inGrp,my,myGi,mode:sim.m||0,RDs,curKoRd,pwr,pwrET,frm,tieV,baseTbl,remPairs,koSnap,Gcnt:s.G.length,N:cfg.N,qMax:ucl?24:(cfg.q||2),qLbl};
+  return{done:false,elim:false,cfg,ucl,lg,hasGrp,inGrp,my,myGi,mode:sim.m||0,lamMul:simCupLam(s),RDs,curKoRd,pwr,pwrET,frm,tieV,baseTbl,remPairs,koSnap,Gcnt:s.G.length,N:cfg.N,qMax:ucl?24:(cfg.q||2),qLbl};
 }
 
 function mcSimKo(ctx,koMap,forced){

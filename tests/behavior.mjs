@@ -1,4 +1,4 @@
-/* FC 27 Grup Ligi · Davranış Testleri (v30.14): sentetik sezon verisiyle yeni özellikleri çalıştırır */
+/* FC 27 Grup Ligi · Davranış Testleri (v30.26): sentetik sezon verisiyle yeni özellikleri çalıştırır */
 import vm from "vm";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -77,6 +77,14 @@ ev("st.story=null");
 /* Takım renkleri */
 const cols = JSON.parse(ev("JSON.stringify([ixOf('PSG'),ixOf('Juventus')].map(teamCols))"));
 check("Takım renkleri: geçerli hex çifti ve nötr renkte yedek", cols.every(p => p.every(h => /^#[0-9a-f]{6}$/i.test(h))));
+
+/* v30.25: matris ölçeği sabit, ısı haritası tüm sezonlar */
+const sc = ev(`(()=>{const mk=(id,a,b)=>({id,on:'PSG',gf:1,ga:0,rd:'Grup',stats:{myXg:a,oppXg:b}});const L=[mk(1,1.2,.8),mk(2,.5,2),mk(3,2,1)];
+  const first=h=>h.match(/class="sc-pt[^>]*>.*?cx="([\\d.]+)" cy="([\\d.]+)"/).slice(1).join();
+  return first(xgScatterCard(L,'t'))===first(xgScatterCard(L.concat(mk(4,5.8,5.9)),'t'))})()`);
+check("Matris: yeni uç değer eski noktaları oynatmaz", sc === true);
+const hxN = ev("st.hxm='r';hxData('r').cols.length"), sN = ev("store.seasons.filter(x=>(x.mt||[]).length).length");
+check("Isı haritası: maçı olan tüm sezonlar sütunda", hxN === sN, `${hxN}/${sN}`);
 
 console.log(`\nSonuç: ${pass} geçti, ${fail} başarısız.`);
 process.exit(fail ? 1 : 0);
