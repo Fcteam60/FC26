@@ -2,6 +2,12 @@
 
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
+## v30.33 — Madalyalar ve Sade Evren
+- Rozetlerdeki emojilerin yerine tek çizgi stilinde 24 SVG madalya.
+- Evren: Özet ve 11 açık; Devler, Lanetli Finalistler, TOTS ve Gol Krallığı katlanmış gelir.
+- Geçmiş sekmeleri yeniden tek satır, kaydırmalı.
+- Önbellek `fc27-lig-v30-33`.
+
 ## v30.32 — Düzeltmeler ve Okunurluk
 - Turnuva bitince Gruplar’daki düğme «Eleme Ağacını Gör» olur; maç girişi çağrısı kalkar.
 - Yeni rozetler bildirimden ayrıldı: altta, kapatılana kadar kalan rozet kartı.

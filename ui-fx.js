@@ -66,7 +66,7 @@ const badgeCard=nb=>{
   st.bq=[...new Set([...(st.bq||[]),...nb])];
   document.querySelector(".bdg-pop")?.remove();
   const el=document.createElement("div");el.className="bdg-pop";el.setAttribute("role","status");
-  el.innerHTML=`<b>🏆 ${st.bq.length>1?st.bq.length+" yeni rozet":"Yeni rozet"}</b><ul>${st.bq.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="bdg-act"><button type="button" class="btn p" data-b="go">Rozetleri Gör</button><button type="button" class="btn" data-b="x">Kapat</button></div>`;
+  el.innerHTML=`<b>${medal("c_cup")} ${st.bq.length>1?st.bq.length+" yeni rozet":"Yeni rozet"}</b><ul>${st.bq.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="bdg-act"><button type="button" class="btn p" data-b="go">Rozetleri Gör</button><button type="button" class="btn" data-b="x">Kapat</button></div>`;
   el.onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;badgeClose();if(b.dataset.b==="go"){st.tab=5;st.ht="k";render();scrollTo(0,0)}};
   document.body.appendChild(el);
 };

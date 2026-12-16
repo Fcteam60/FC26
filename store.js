@@ -268,7 +268,7 @@ function achCard(){
       : (a.goal>1?`<span class="ach-st ${a.cur>0?"pr":"lk"}">${a.cur}/${a.goal} <em>%${pct}</em></span>`:`<span class="ach-st lk">Kilitli</span>`);
     const bar=(!a.done&&a.goal>1)?`<div class="ach-bar" role="progressbar" aria-label="${esc(a.name)}" aria-valuemin="0" aria-valuemax="${a.goal}" aria-valuenow="${a.cur}"><i style="width:${pct}%"></i></div>`:"";
     return `<div class="ach-c ${state}">`+
-      `<div class="ach-em" aria-hidden="true"><span>${a.ic||"🏅"}</span>${a.done?`<i class="ach-ck">✓</i>`:""}</div>`+
+      `<div class="ach-em" aria-hidden="true">${medal(a.id)}${a.done?`<i class="ach-ck">✓</i>`:""}</div>`+
       `<div class="ach-b">`+
         `<div class="ach-top"><b>${esc(a.name)}</b>${badgeR}</div>`+
         `<p class="ach-ds">${esc(a.desc||"")}</p>`+

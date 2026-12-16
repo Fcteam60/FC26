@@ -175,6 +175,34 @@ function goalCard(s){
     `<div class="vzg-main"><div><small>Ana hedef</small><b>${g.txt}</b></div><span class="vzg-tr">${UICO.trophy}</span></div>`+
     `<div class="vzg-list">`+row("5 galibiyet al",w,5)+row("3 maçta gol yeme",cs,3)+row("15 gol at",gf,15)+`</div></div>`;
 }
+/* Rozet madalyaları: tek çizgi stili; glif 24×24 alanda çizilir, madalyanın içine yerleşir */
+const ACH_GL={
+  c1:'<path d="M5 21V4M5 4h13l-3 4.5 3 4.5H5"/>',
+  c_cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9.5 18h5"/>',
+  c_lg:'<path d="M4 6h10M4 12h8M4 18h6M16 16l2 2 4-5"/>',
+  c3:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  gr:'<path d="M12 20V5M6 11l6-6 6 6M5 21h14"/>',
+  fn:'<path d="M3 5h5v5H3M3 14h5v5H3M8 7.5h4v9H8M12 12h9"/>',
+  f2:'<path d="M17 3l4 4-4 4M21 7H8a5 5 0 0 0-5 5M7 21l-4-4 4-4M3 17h13a5 5 0 0 0 5-5"/>',
+  wk:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.700 19.400l1.200-6L3.400 9.300l6-.700z"/>',
+  un:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>',
+  st5:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  cs5:'<path d="M3 20V5h18v15M8 5v15M16 5v15M3 10h18M3 15h18"/>',
+  ht:'<circle cx="12" cy="6" r="3.500"/><circle cx="6.500" cy="16" r="3.500"/><circle cx="17.500" cy="16" r="3.500"/>',
+  bg:'<path d="M4 20V14M10 20V10M16 20V4M2 20h20"/>',
+  pk2:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  cl10:'<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5.500 5.500l3 3M15.500 15.500l3 3M18.500 5.500l-3 3M8.500 15.500l-3 3"/>',
+  g20:'<path d="M3 8l5 1 4 4 7 1.500c2 .500 2 3.500 0 3.500H3zM7 18v2.500M12 18v2.500M17 18v2.500"/>',
+  a15:'<path d="M3 19c3-9 8-12 17-12M15 3l5 4-4 5"/><circle cx="6" cy="6" r="2.500"/>',
+  w10:'<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>',
+  gf50:'<circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 4.500h-5L8 11zM12 3v5M16 11l4.500-1.500M14.500 15.500l2.500 4M9.500 15.500L7 19.500M8 11L3.500 9.500"/>',
+  s5:'<path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/>',
+  vz_eu:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  vz_land:'<path d="M21 3L3 10l7 3 3 8zM10 13l5-5"/>',
+  vz_goal:'<path d="M6 4h12v17H6zM9 4V2.500h6V4M9 13l2 2 4-5"/>',
+  vz_giant:'<path d="M20 4L9 15M20 4h-5M20 4v5M6 12l6 6M7.500 16.500L3 21"/>'
+};
+const medal=id=>`<svg class="medal" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 3l6 11M34 3l-6 11M20 3l4 8 4-8" stroke-width="2"/><circle cx="24" cy="29" r="16" stroke-width="2.2"/><circle cx="24" cy="29" r="12.5" stroke-width="1" opacity=".4"/><g transform="translate(14 19) scale(.833)" stroke-width="2.2">${ACH_GL[id]||ACH_GL.c_cup}</g></svg>`;
 function vzBadges(f,M){
   const cups=new Set(f.filter(x=>x.res.st==7).map(x=>activeCupOf(x)).filter(c=>["ucl","uel","uecl"].includes(c))).size,
     lands=new Set(f.filter(x=>T[x.my]).map(x=>T[x.my].c)).size,met=f.filter(x=>goalOf(x)?.done).length,

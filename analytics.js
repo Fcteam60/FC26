@@ -1794,6 +1794,8 @@ function universeData(mode,sortMode){
     timeline:timeline.reverse()
   };
 }
+const uvFold=(key,tone,ic,ttl,sub,pill,body)=>{const open=!!(st.hm&&st.hm[key]);
+  return `<div class="pfold ${tone}${open?" open":""}"><button class="acbtn${open?" open":""}" data-a="hm" data-k="${key}" aria-expanded="${open}"><span class="aci">${UICO[ic]}</span><span class="act"><b>${ttl}</b><small>${sub}</small></span><span class="acr"><span class="xfpill">${pill}</span><span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${open?`<div class="acbody">${body}</div>`:""}</div>`};
 function universeView(){
   const umod=st.umod||"all",uvsort=st.uvsort||"pts",u=universeData(umod,uvsort),hm=st.hm||{};
   const modBar=u.allFinCnt?legFilterBar("umod",umod,u.allFin,"Evren turnuva filtresi"):"";
@@ -1879,7 +1881,7 @@ function universeView(){
     ? `<div class="note" style="margin:8px 0 0">Kupa ağırlığı: <b>ŞL 4p</b> · <b>Lig 3p</b> · <b>AL 2,5p</b> · <b>KL 1,5p</b>. <b>★</b> işareti senin kazandırdığın kupaları gösterir.</div>`
     : "";
   const champSub=isSingleTier?`${legScopeLabel(umod,"universe")} şampiyonları`:"Kupa ağırlığı ve ŞL · AL · KL · Lig dağılımı";
-  const champCard=u.champs.length?psetCard("shield","gold","Evrenin Devleri",champSub,`${u.champs.length} kulüp`,sortBar+champRows+foldMoreBtn("uv_ch",chOpen,5,chAll.length,"kulüp")+weightNote):"";
+  const champCard=u.champs.length?uvFold("uvf_ch","gold","shield","Evrenin Devleri",champSub,`${u.champs.length} kulüp`,sortBar+champRows+foldMoreBtn("uv_ch",chOpen,5,chAll.length,"kulüp")+weightNote):"";
 
   // 2) En çok final kaybeden / 2. olan "lanetli" takımlar (ilk 4, katlanabilir)
   const cuOpen=!!hm.uv_cu,cuAll=u.cursed.slice(0,16),cuShow=cuOpen?cuAll:cuAll.slice(0,4);
@@ -1892,7 +1894,7 @@ function universeView(){
       `<span class="hof-v">${c.ru}× 2.</span>`+
     `</button>`;
   }).join("");
-  const cursedCard=u.cursed.length?psetCard("flame","org","Lanetli Finalistler","En çok finalde kaybeden veya 2. olan kulüpler",`${u.cursed.length} kulüp`,cursedRows+foldMoreBtn("uv_cu",cuOpen,4,cuAll.length,"kulüp")):"";
+  const cursedCard=u.cursed.length?uvFold("uvf_cu","org","flame","Lanetli Finalistler","En çok finalde kaybeden veya 2. olan kulüpler",`${u.cursed.length} kulüp`,cursedRows+foldMoreBtn("uv_cu",cuOpen,4,cuAll.length,"kulüp")):"";
 
   // 3) TOTS Efsaneleri (ilk 5, katlanabilir)
   const tsOpen=!!hm.uv_tots,tsAll=u.totsLegends.slice(0,24),tsShow=tsOpen?tsAll:tsAll.slice(0,5);
@@ -1907,7 +1909,7 @@ function universeView(){
       `${posTag}<span class="hof-v">${p.cnt}×</span>`;
     return btnAttrs?`<button class="hof-r tap${i===0?" r1":""}" ${btnAttrs}>${inner}</button>`:`<div class="hof-r${i===0?" r1":""}">${inner}</div>`;
   }).join("");
-  const totsCard=u.totsLegends.length?psetCard("spark","emr","TOTS Efsaneleri","Turnuvanın En İyi 11’ine en çok seçilen oyuncular",`${u.totsLegends.length} oyuncu`,totsRows+foldMoreBtn("uv_tots",tsOpen,5,tsAll.length,"oyuncu")):"";
+  const totsCard=u.totsLegends.length?uvFold("uvf_ts","emr","spark","TOTS Efsaneleri","Turnuvanın En İyi 11’ine en çok seçilen oyuncular",`${u.totsLegends.length} oyuncu`,totsRows+foldMoreBtn("uv_tots",tsOpen,5,tsAll.length,"oyuncu")):"";
 
   // 4) Gol Krallığı & MVP Onur Listesi (2'li sekme + ilk 5 katlanabilir)
   const honRow=(o,i,val,sub)=>{
@@ -1927,7 +1929,7 @@ function universeView(){
     const hRows=uh==="sc"
       ? hShow.map((o,i)=>honRow(o,i,`${o.cnt}×`,`Toplam ${o.totG} gol · ${o.seasons.slice(-2).join(", ")}`)).join("")
       : hShow.map((o,i)=>honRow(o,i,`${o.cnt}×`,`${o.g}G ${o.a}A${o.mom?` ${o.mom}★`:""} · ${o.seasons.slice(-2).join(", ")}`)).join("");
-    honorHtml=psetCard("boot","sky","Gol Krallığı & MVP Onur Listesi","Tüm sezonların turnuva ödülü sahipleri",uh==="sc"?`${u.topScorers.length} gol kralı`:`${u.topMvps.length} MVP`,tabs+hRows+foldMoreBtn(hKey,hOpen,5,hSrc.length,"oyuncu"));
+    honorHtml=uvFold("uvf_hn","sky","boot","Gol Krallığı & MVP Onur Listesi","Tüm sezonların turnuva ödülü sahipleri",uh==="sc"?`${u.topScorers.length} gol kralı`:`${u.topMvps.length} MVP`,tabs+hRows+foldMoreBtn(hKey,hOpen,5,hSrc.length,"oyuncu"));
   }
 
   // 5) Sezon Sezon Şampiyonluk Kronolojisi
