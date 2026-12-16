@@ -1,5 +1,10 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.48
+- Karşılaşma Isı Haritası, Skor Matrisi ve Hücum–Savunma Haritası gece laciverti + şampanya altını premium görünüme geçti.
+- Skor Matrisi'ne G/B/M dağılımı eklendi; imza skor hücresi altın çerçeveli.
+- Harita: özet kutuları eklendi, sol kenardaki sezon etiketinin eksen yazısına taşması giderildi.
+
 ## v30.47
 - Turnuvanın En İyi 11'i, Kariyer ve Evren Efsaneleri paylaşım posterleri de yeşil saha görünümüne geçti.
 

@@ -8036,3 +8036,72 @@ button.rec-tile:active{transform:scale(.985)}
   border:1.5px solid rgba(217,184,106,.38);border-radius:14px;padding:9px 4px 8px;
   background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
 .leg-kpi b{font-size:21px}
+
+/* ===== v30.48 · Elit kartlar: Isı Haritası, Skor Matrisi, Hücum–Savunma (.pset.lux) ===== */
+:root .card.pset.lux{--lx:#e2c27a;--lx-hi:#f6e3b0;--fc:var(--lx);--tx:#f4f1ea;--mut:#98a3b3;--gold:#e2c27a;--c-gold:#e2c27a;--bd:rgba(226,194,122,.13);--gbd:rgba(226,194,122,.18);--card:#0b111c;--bg2:#0b111c;
+  --w:#1f9d74;--d:#66738a;--l:#bd4652;color:var(--tx);position:relative;overflow:hidden;border:1px solid transparent;border-radius:22px;padding:16px 14px;
+  background:radial-gradient(120% 70% at 50% -10%,rgba(226,194,122,.13),transparent 60%) padding-box,linear-gradient(165deg,#111a29,#0a0f19 55%,#0c121d) padding-box,
+  linear-gradient(160deg,rgba(246,227,176,.75),rgba(226,194,122,.14) 30%,rgba(226,194,122,.08) 70%,rgba(226,194,122,.45)) border-box;
+  box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.card.pset.lux::before{content:"";position:absolute;top:0;left:18%;right:18%;height:1px;background:linear-gradient(90deg,transparent,var(--lx-hi),transparent)}
+.card.pset.lux .pset-h{border-bottom:0;margin-bottom:14px;padding-bottom:12px;background:linear-gradient(90deg,rgba(226,194,122,.55),rgba(226,194,122,.12) 60%,transparent) bottom/100% 1px no-repeat}
+.card.pset.lux .pset-h .aci{width:42px;height:42px;flex:0 0 42px;border-radius:50%;color:var(--lx-hi);background:radial-gradient(circle at 35% 25%,rgba(246,227,176,.24),rgba(226,194,122,.05) 65%);border:1px solid rgba(226,194,122,.5);box-shadow:0 0 0 3px rgba(226,194,122,.07),inset 0 1px 0 rgba(255,255,255,.14)}
+.card.pset.lux .pset-t b{font-size:21px;letter-spacing:.025em;color:#fbf6ea}
+.card.pset.lux .xfpill{color:var(--lx-hi);background:rgba(226,194,122,.08);border:1px solid rgba(226,194,122,.36);font-variant-numeric:tabular-nums}
+.card.pset.lux .vz-cap{color:var(--mut)}
+
+/* Isı Haritası: ince segment kontrol + mücevher hücreler */
+.lux .hx-tabs{gap:3px;flex-wrap:nowrap;padding:3px;margin-bottom:8px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid var(--gbd)}
+.lux .hx-tabs .chip{flex:1 1 0;min-width:0;min-height:44px;padding:4px;font-size:12px;font-weight:700;letter-spacing:.01em;border:1px solid transparent;border-radius:11px;background:none;color:var(--mut)}
+.lux .hx-tabs .chip.on{color:#1d1604!important;border-color:rgba(255,244,210,.7)!important;background:linear-gradient(180deg,#f6e3b0,#d5ae5c)!important;box-shadow:0 3px 12px rgba(226,194,122,.28),inset 0 1px 0 rgba(255,255,255,.6)}
+.lux .hx-h{color:var(--mut);letter-spacing:.1em;border-bottom:1px solid rgba(226,194,122,.35)}
+.lux .hx-h.t{color:var(--lx-hi)}
+.lux .hx-h.l{border-bottom:0}
+.lux .hx-c{border-radius:10px;font-size:17px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.26),inset 0 -14px 18px rgba(0,0,0,.26),0 3px 8px rgba(0,0,0,.28)}
+.lux .hx-c.e{background:rgba(255,255,255,.018);border:1px solid rgba(255,255,255,.055);box-shadow:none;color:rgba(152,163,179,.5)}
+.lux .hx-c.t{box-shadow:inset 0 0 0 1.5px var(--lx),inset 0 -14px 18px rgba(0,0,0,.26),0 0 12px rgba(226,194,122,.22)}
+.lux .hx-leg i{height:5px}
+.lux .btn.pset-pri{margin-top:2px;color:#1d1604!important;background:linear-gradient(180deg,#f6e3b0,#cfa652)!important;border-color:rgba(255,244,210,.6)!important;box-shadow:0 6px 18px rgba(226,194,122,.22),inset 0 1px 0 rgba(255,255,255,.6)!important;letter-spacing:.03em}
+
+/* Skor Matrisi */
+.lux .vz-mx{gap:5px;grid-template-columns:28px repeat(5,minmax(0,1fr))}
+.lux .vz-mx i{opacity:1;color:var(--mut);font:700 13px var(--num)}
+.lux .vz-mx i.mx-co{font-size:10px;letter-spacing:.06em}
+.lux .vz-mx span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0;border-radius:10px;font:700 18px var(--num);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);--c:var(--d);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) var(--a),#121a28),color-mix(in srgb,var(--c) var(--a),#0b111c));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}
+.lux .vz-mx span.w{--c:var(--w)}.lux .vz-mx span.l{--c:var(--l)}
+.lux .vz-mx span.e{background:rgba(255,255,255,.018);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.lux .vz-mx span.sig{box-shadow:0 0 0 2px var(--lx-hi),0 0 16px rgba(246,227,176,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.lux .lx-bar{display:flex;gap:2px;height:5px;margin:14px 0 8px;border-radius:99px;overflow:hidden}
+.lux .lx-bar .w,.lux .lx-trio .w b{--c:var(--w)}.lux .lx-bar .d,.lux .lx-trio .d b{--c:#8b99b1}.lux .lx-bar .l,.lux .lx-trio .l b{--c:var(--l)}
+.lux .lx-bar i{background:var(--c)}
+.lux .lx-trio{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.lux .lx-trio>div+div{border-left:1px solid var(--bd)}
+.lux .lx-trio b{display:block;font:700 22px var(--num);color:color-mix(in srgb,var(--c) 72%,#fff)}
+.lux .lx-trio small{display:block;font-size:10.5px;color:var(--mut)}
+.lux .lx-sig{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;padding:9px 12px;border-radius:14px;border:1px solid var(--gbd);background:linear-gradient(90deg,transparent,rgba(226,194,122,.1),transparent)}
+.lux .lx-sig small,.lux .lx-ch-h,.lux .lx-st small{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.lux .lx-sig b{font:800 26px var(--num);color:var(--lx-hi);letter-spacing:.04em}
+.lux .lx-sig span{font-size:12px;color:var(--mut)}
+
+/* Özet kutuları */
+.lux .lx-duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}
+.lux .lx-st{min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 11px;border-radius:14px;border:1px solid var(--gbd);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.01))}
+.lux .lx-st b{font:700 17px var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lux .lx-st em{font:800 22px var(--num);font-style:normal;color:var(--lx-hi)}
+.lux .lx-st em i{font:600 10.5px system-ui,sans-serif;color:var(--mut);margin-left:5px}
+.lux .lx-st.up em{color:#4fd6a6}.lux .lx-st.dn em{color:#ef7b85}
+
+/* Hücum–Savunma */
+.lux .vz-adm>svg{border-radius:14px;background:rgba(0,0,0,.24);box-shadow:inset 0 0 0 1px var(--bd);padding:4px 2px 2px}
+.lux .vz-dot circle{fill:url(#lxBlue);fill-opacity:1;stroke:#0b111c;stroke-width:1.2}
+.lux .vz-dot.ch circle{fill:url(#lxGold)}
+.lux .vz-dot.now circle{stroke:#fff;stroke-width:1.6}
+.lux .vz-dot circle.vz-halo{fill:rgba(226,194,122,.14);stroke:rgba(246,227,176,.55);stroke-width:.8}
+.lux .vz-dot circle.vz-hit{fill:transparent;stroke:none}
+.lux .vz-dot circle.vz-ring{fill:none;stroke:none}
+.lux .vz-dot.sel circle.vz-ring,.lux .vz-dot:focus-visible circle.vz-ring{fill:rgba(246,227,176,.12);stroke:var(--lx-hi);stroke-width:1.5}
+.lux .lx-champ{margin-top:12px}
+.lux .lx-champ .lx-duo{margin:7px 0 0;text-align:center}
+.card.pset.lux.lx-ad .pset-t b{font-size:19px}
+.lux .vz-adm>svg{overflow:visible}

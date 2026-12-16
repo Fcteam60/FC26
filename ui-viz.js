@@ -35,11 +35,16 @@ function matrixCard(){
   const G=rg5(),cnt={};let mx=0;
   L.forEach(m=>{const k=Math.min(m.gf,4)+"-"+Math.min(m.ga,4);G[k]=(G[k]||0)+1;mx=Math.max(mx,G[k]);const t=m.gf+"-"+m.ga;cnt[t]=(cnt[t]||0)+1});
   const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],lb=i=>i==4?"4+":i;
-  let h=`<i>A\\Y</i>`+[0,1,2,3,4].map(i=>`<i>${lb(i)}</i>`).join("");
-  for(let f=0;f<5;f++){h+=`<i>${lb(f)}</i>`;for(let a=0;a<5;a++){const v=G[f+"-"+a]||0,c=f>a?"43,196,138":f<a?"229,83,75":"138,146,156";
-    h+=`<span style="background:rgba(${c},${v?(.22+.55*v/mx).toFixed(2):.07})">${v||""}</span>`}}
-  return psetCard("radar","sky","Skor Matrisi","Satır attığın, sütun yediğin gol",`${L.length} maç`,
-    `<div class="vz-mx">${h}</div><div class="vz-cap">İmza skorun: <b>${top}</b> (${cnt[top]} maç)</div>`);
+  const sig=top.split("-").map(v=>Math.min(+v,4)).join("-"),o=tally(L);
+  let h=`<i class="mx-co" aria-hidden="true">A\\Y</i>`+[0,1,2,3,4].map(i=>`<i>${lb(i)}</i>`).join("");
+  for(let f=0;f<5;f++){h+=`<i>${lb(f)}</i>`;for(let a=0;a<5;a++){const k=f+"-"+a,v=G[k]||0,c=f>a?"w":f<a?"l":"d";
+    /* karekök ölçek: tek baskın skor diğer hücreleri söndürmesin */
+    h+=`<span class="${c}${v?"":" e"}${k===sig?" sig":""}" style="--a:${v?Math.round(22+68*Math.sqrt(v/mx)):0}%">${v||""}</span>`}}
+  const res=[["w","Galibiyet",o.w],["d","Beraberlik",o.d],["l","Mağlubiyet",o.l]];
+  return psetCard("radar","sky lux lx-mx","Skor Matrisi","Satır attığın, sütun yediğin gol",`${L.length} maç`,
+    `<div class="vz-mx">${h}</div><div class="lx-bar" aria-hidden="true">${res.map(r=>r[2]?`<i class="${r[0]}" style="flex:${r[2]}"></i>`:"").join("")}</div>`+
+    `<div class="lx-trio">${res.map(r=>`<div class="${r[0]}"><b>${r[2]}</b><small>${r[1]} · %${Math.round(r[2]/o.n*100)}</small></div>`).join("")}</div>`+
+    `<div class="lx-sig"><small>İmza skorun</small><b>${top}</b><span>${cnt[top]} maç</span></div>`);
 }
 const rg5=()=>Object.create(null);
 
@@ -286,20 +291,26 @@ function atkDefMapCard(){
     const cx=px(r.gf)+off,cy=py(r.ga)+(c%2?0:off/2),nm=r.x.name,sh=nm.replace("Sezon ","S");
     const quiet=!ch&&R.length>12;
     /* sağında yakın bir nokta varsa etiket sola yazılır */
-    const crowd=R.some(q=>q!==r&&px(q.gf)>px(r.gf)&&px(q.gf)-px(r.gf)<42&&Math.abs(py(q.ga)-py(r.ga))<8);
+    const crowd=cx>L+40&&R.some(q=>q!==r&&px(q.gf)>px(r.gf)&&px(q.gf)-px(r.gf)<42&&Math.abs(py(q.ga)-py(r.ga))<8);
     const cm=compMeta(seasonLegComp(r.x)||"cup"),tn=(r.x.my!=null&&T[r.x.my])?T[r.x.my].n:"";
     const tx=`${nm} · ${cm.name}${tn?" · "+tn:""} · ${fx(r.gf)} attı · ${fx(r.ga)} yedi (maç başı)${ch?" · Şampiyon":""}`;
     const hc=`<span class="vz-cp-n">${esc(nm)}${ch?` <em class="vz-cp-ch">Şampiyon</em>`:""}</span><span class="vz-cp-c cup-${cm.cls}"><i>${cm.svg}</i>${esc(cm.name)}</span>${tn?`<span class="vz-cp-t">${esc(tn)}</span>`:""}<span class="vz-cp-s">${fx(r.gf)} attı · ${fx(r.ga)} yedi (maç başı)</span>`;
     return `<g class="vz-dot${ch?" ch":""}${quiet?" quiet":""}${r.x.id==store.cur?" now":""}" tabindex="0" role="button" aria-label="${esc(tx)}" data-cap="${esc(tx)}" data-caph="${esc(hc)}">`+
+      (ch?`<circle class="vz-halo" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11"/>`:"")+
       `<circle class="vz-hit" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11"/><circle class="vz-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="11"/><circle class="vz-pt" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${ch?6.5:5}"/>`+
-      ((cx>Rt-26||crowd?`<text x="${(cx-8).toFixed(1)}" y="${(cy+3).toFixed(1)}" font-size="8.5" text-anchor="end">${esc(sh)}</text>`:`<text x="${(cx+8).toFixed(1)}" y="${(cy+3).toFixed(1)}" font-size="8.5">${esc(sh)}</text>`))+`</g>`;
+      ((cx>Rt-26||crowd||(cx>L+40&&R.slice(R.indexOf(r)+1).some(q=>q.gf.toFixed(2)+"|"+q.ga.toFixed(2)===key))?`<text x="${(cx-8).toFixed(1)}" y="${(cy+3).toFixed(1)}" font-size="8.5" text-anchor="end">${esc(sh)}</text>`:`<text x="${(cx+8).toFixed(1)}" y="${(cy+3).toFixed(1)}" font-size="8.5">${esc(sh)}</text>`))+`</g>`;
   }).join("");
-  const info=champs.length?`<i class="vz-gold" aria-hidden="true"></i>Altın nokta şampiyon sezonun. Şampiyon olduğun ${champs.length} sezonda maç başı ortalama <b>${fx(champs.reduce((a,r)=>a+r.gf,0)/champs.length)}</b> gol attın, <b>${fx(champs.reduce((a,r)=>a+r.ga,0)/champs.length)}</b> yedin.`:"Henüz şampiyonluk yok; ilk kupanda nokta altın olur.";
-  return psetCard("compass","sky","Hücum–Savunma Haritası","Her nokta bir sezon · sağ üst en güçlü",`${R.length} sezon`,
-    `<div class="vz-adm"><svg viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Sezonların maç başı attığı ve yediği gol haritası">${grid}`+
+  const avgC=k=>fx(champs.reduce((a,r)=>a+r[k],0)/champs.length);
+  const info=champs.length?`<div class="lx-champ"><div class="lx-ch-h"><i class="vz-gold" aria-hidden="true"></i>Altın nokta şampiyon sezonun · ${champs.length}</div><div class="lx-duo"><div class="lx-st"><small>Maç başı attığın</small><em>${avgC("gf")}</em></div><div class="lx-st"><small>Maç başı yediğin</small><em>${avgC("ga")}</em></div></div></div>`:`<div class="note" style="margin:10px 0 0">Henüz şampiyonluk yok; ilk kupanda nokta altın olur.</div>`;
+  const defs=`<defs><radialGradient id="lxG" cx="${Rt}" cy="${Tp}" r="${Rt-L}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e9c977" stop-opacity=".2"/><stop offset="1" stop-color="#e9c977" stop-opacity="0"/></radialGradient>`+
+    `<radialGradient id="lxGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3cf"/><stop offset=".55" stop-color="#e9c46a"/><stop offset="1" stop-color="#a8792a"/></radialGradient>`+
+    `<radialGradient id="lxBlue" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d6ecff"/><stop offset=".55" stop-color="#6fb1ea"/><stop offset="1" stop-color="#2b6399"/></radialGradient></defs>`+
+    `<rect x="${L}" y="${Tp}" width="${Rt-L}" height="${B-Tp}" style="fill:url(#lxG)"/>`;
+  return psetCard("compass","sky lux lx-ad","Hücum–Savunma Haritası","Her nokta bir sezon · sağ üst en güçlü",`${R.length} sezon`,
+    `<div class="vz-adm"><svg viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Sezonların maç başı attığı ve yediği gol haritası">${defs}${grid}`+
     `<text x="${((L+Rt)/2).toFixed(0)}" y="${H-3}" font-size="9.5" text-anchor="middle" style="fill:var(--mut)">Maç başı attığın gol →</text>`+
     `<text transform="rotate(-90 9 ${((Tp+B)/2).toFixed(0)})" x="9" y="${((Tp+B)/2).toFixed(0)}" font-size="9.5" text-anchor="middle" style="fill:var(--mut)">Maç başı yediğin gol (az = üstte)</text>${dots}</svg>`+
-    `<div class="vz-cap" aria-live="polite">Sezonu, kupayı ve takımı görmek için bir noktaya dokun</div></div><div class="note" style="margin:8px 0 0">${info}</div>`);
+    `<div class="vz-cap" aria-live="polite">Sezonu, kupayı ve takımı görmek için bir noktaya dokun</div></div>${info}`);
 }
 
 /* Rakip Gücü: dört güç grubu · galibiyet oranı, G/B/M çubuğu ve açılır maç listesi */

@@ -46,12 +46,12 @@ function hxInsight(D,met){
   if(R.length<2)return "";
   const v=e=>hxVal(e.t,met),best=R.reduce((a,b)=>v(b)>v(a)?b:a),worst=R.reduce((a,b)=>v(b)<v(a)?b:a);
   if(best===worst)return "";
-  const nm=e=>`<b>${esc(e.r.lbl)}</b> (${hxTxt(e.t,met)})`;
-  return `<div class="note" style="margin:8px 0 0">En rahat olduğun: ${nm(best)} · en çok zorlandığın: ${nm(worst)}</div>`}
+  const tile=(cls,cap,e)=>`<div class="lx-st ${cls}"><small>${cap}</small><b>${esc(e.r.lbl)}</b><em>${hxTxt(e.t,met)}<i>${met==="g"?"gol farkı":"puan/maç"}</i></em></div>`;
+  return `<div class="lx-duo">${tile("up","En rahat olduğun",best)}${tile("dn","En çok zorlandığın",worst)}</div>`}
 function heatCard(){
   const mode=hxMode(),met=hxMet(),D=hxData(mode);
   if(!D)return "";
-  const tabs=`<div class="hx-tabs" role="tablist" aria-label="Harita türü">${HX_MODES.map(([k,l])=>`<button class="chip ${mode===k?"on":""}" role="tab" aria-selected="${mode===k}" data-a="hxm" data-v="${k}">${l}</button>`).join("")}</div>`+
+  const tabs=`<div class="hx-tabs md" role="tablist" aria-label="Harita türü">${HX_MODES.map(([k,l])=>`<button class="chip ${mode===k?"on":""}" role="tab" aria-selected="${mode===k}" data-a="hxm" data-v="${k}">${l}</button>`).join("")}</div>`+
     `<div class="hx-tabs sm" role="tablist" aria-label="Ölçü">${[["p","Puan / Maç"],["g","Gol Farkı"]].map(([k,l])=>`<button class="chip ${met===k?"on":""}" role="tab" aria-selected="${met===k}" data-a="hxt" data-v="${k}">${l}</button>`).join("")}</div>`;
   const head=`<i class="hx-h l"></i>${D.cols.map(c=>`<i class="hx-h" title="${esc(c.full)}">${esc(c.lbl)}</i>`).join("")}<i class="hx-h t">Toplam</i>`;
   const body=D.rows.map(r=>{
@@ -64,7 +64,7 @@ function heatCard(){
   const grid=`<div class="hx-wrap"><div class="hx" style="--hn:${D.cols.length}">${head}${body}</div></div>`;
   const leg=(D.cols.length>5?`<div class="hx-hint">Diğer sütunlar için tabloyu yana kaydır ↔</div>`:"")+`<div class="hx-leg"><span>${met==="g"?"Ağır kayıp (−4)":"Kayıp (0 puan)"}</span><i style="background:linear-gradient(90deg,${hxColor(met==="g"?-4:0,met)},${hxColor(met==="g"?0:1.5,met)},${hxColor(met==="g"?4:3,met)})"></i><span>${met==="g"?"Net üstün (+4)":"Galibiyet (3)"}</span></div>`;
   const sub=mode==="c"?"Rakip ülkelere karşı sezon sezon performans":mode==="r"?"En sık karşılaştığın kulüplerle sezon sezon":"Her sezonda hangi turda nasıl oynadın";
-  return psetCard("compass","sky","Karşılaşma Isı Haritası",sub,null,tabs+grid+leg+hxInsight(D,met)+
+  return psetCard("compass","sky lux lx-hx","Karşılaşma Isı Haritası",sub,null,tabs+grid+leg+hxInsight(D,met)+
     `<div class="bar" style="margin-top:10px"><button class="btn p pset-pri" data-a="isig" style="flex:1">Poster Olarak Kaydet</button></div>`)}
 
 /* ---------- Isı Haritası Posteri (1080px PNG) ---------- */
