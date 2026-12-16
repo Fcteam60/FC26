@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.42
+- Sezon Grafikleri yalnızca son 10 biten sezonu gösteriyor.
+- ŞL, AL ve KL kupa çizimleri yeniden tasarlandı.
+
 ## v30.41
 - Eleme ağacı paylaşım görseli elit tasarıma geçirildi; ağaçta kalan yeşil çizgi ve şeritler altın yapıldı.
 

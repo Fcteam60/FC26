@@ -277,7 +277,10 @@ function achCard(){
     `</div>`;
   }).join("");
   return hd+`<div class="ach-list">${cards}</div>`}
-function chartCard(list){const f=(list||store.seasons).filter(x=>x.res);
+function chartCard(list){const all=(list||store.seasons).filter(x=>x.res);
+  // Sadece son 10 biten sezon (liste yeniden eskiye gelirse baştan, değilse sondan alınır)
+  const newestFirst=all.length>1&&store.seasons.indexOf(all[0])>store.seasons.indexOf(all[all.length-1]);
+  const f=newestFirst?all.slice(0,10):all.slice(-10);
   if(f.length<2)return psetCard("chart","emr","Sezon Grafikleri","Derece ve gol/asist gelişimi",null,`<div class="note" style="margin:0">Grafik için bu kategoride en az 2 biten sezon gerekli.</div>`);
   const n=f.length,L=46,R=294,B=118,Hh=98,slot=(R-L)/n,cx=i=>L+slot*(i+.5),ev=Math.ceil(n/10);
   const ax=f.map((x,i)=>i%ev?"":`<text x="${cx(i)}" y="134" font-size="10" text-anchor="middle" style="fill:var(--mut)">${esc(x.name.replace("Sezon ","S"))}</text>`).join("");
@@ -291,7 +294,7 @@ function chartCard(list){const f=(list||store.seasons).filter(x=>x.res);
   const bar=(x,v,id)=>`<rect x="${x.toFixed(1)}" y="${yv(v).toFixed(1)}" width="${bw2.toFixed(1)}" height="${(v>0?Math.max(3,B-yv(v)):0).toFixed(1)}" rx="3" fill="url(#${id})"/>`;
   const lab=(v,x)=>n<=12&&v>0?`<text x="${x.toFixed(1)}" y="${(yv(v)-4).toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="middle" style="fill:var(--tx)">${v}</text>`:"";
   const c2=defs2+tk.map((v,idx)=>gl(yv(v),v,idx===0)).join("")+f.map((x,i)=>{const xa=cx(i)-bw2-1,xb=cx(i)+1;return bar(xa,gv[i],"chG2")+bar(xb,av[i],"chA2")+lab(gv[i],xa+bw2/2)+lab(av[i],xb+bw2/2)}).join("");
-  return psetCard("chart","emr","Sezon Grafikleri","Derece ve gol/asist gelişimi",`${n} sezon`,
+  return psetCard("chart","emr","Sezon Grafikleri","Derece ve gol/asist gelişimi",all.length>n?`Son ${n} sezon`:`${n} sezon`,
     `<div class="pset-lbl" style="margin:0 0 4px">Ulaşılan Derece <small style="text-transform:none;font-weight:400">(altın: şampiyonluk)</small></div>`+
     `<div class="svgbox"><svg viewBox="0 0 300 140" style="width:100%" role="img" aria-label="Sezonlara göre ulaşılan derece">${c1}${ax}</svg></div>`+
     `<div class="pset-lbl" style="margin:12px 0 4px">Gol ve Asist Üretimi</div>`+
