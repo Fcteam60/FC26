@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.39
+- Eleme ağacı ve Turnuvanın En İyi 11'i: gece laciverti + şampanya altını elit görünüm (yalnız style.css).
+
+
 > Eski sürümlerin (`v17.0 – v29.4`) tam geçmişi [`arsiv/DEGISIKLIKLER-ARSIV.md`](arsiv/DEGISIKLIKLER-ARSIV.md) dosyasında arşivlenmiştir.
 
 ## v30.38 — Avrupa & Konferans Ligi Gol Seviyesi
