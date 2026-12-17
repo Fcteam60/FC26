@@ -8140,3 +8140,31 @@ button.rec-tile:active{transform:scale(.985)}
 .row.tb.kr.p1,.row.tb.kr.p2,.row.tb.kr.p3{--pc:var(--c-gold);border:1px solid color-mix(in srgb,var(--pc) 65%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--pc) 20%,transparent),color-mix(in srgb,var(--pc) 5%,transparent));border-radius:14px}
 .row.tb.kr.p2{--pc:#a9b4bd}.row.tb.kr.p3{--pc:#c47a45}
 .row.tb.kr[class*=" p"] .kr-rk{background:var(--pc);color:#14100a;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border:0}
+
+/* v30.51 · Premium lider kartı ve sezon MVP'si: iki temada da koyu altın zemin, açık yazı */
+.pset .lead,.awd.mvp{color:#fff;border:1px solid #c9a24a;background:radial-gradient(75% 120% at 100% 0%,rgba(242,201,100,.26),transparent 60%),linear-gradient(135deg,#2c2411,#17150d 55%,#0d100c);box-shadow:0 10px 24px rgba(0,0,0,.34),inset 0 0 0 3px #15120a,inset 0 0 0 4px rgba(226,188,92,.28)}
+.pset .lead{min-height:108px;padding:16px 16px 16px 14px;border-radius:18px}
+.pset .lead::before{animation:none;background:linear-gradient(112deg,transparent 56%,rgba(255,226,150,.1) 56.3% 70%,transparent 70.3%)}
+.pset .lead::after{content:"";position:absolute;right:14px;bottom:-12px;width:118px;height:88px;pointer-events:none;background:#f2c964;opacity:.07;clip-path:polygon(0 18%,27% 52%,50% 0,73% 52%,100% 18%,86% 100%,14% 100%)}
+.pset .lead .lcr{fill:#f2c964;filter:none}
+.pset .lead .ln b{color:#fff;font-size:25px;line-height:1.15;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.pset .lead .ln small{color:#cfc8b4;font-size:13px}
+.pset .lead .ln .lsub{color:#f5d682;font-weight:700;margin-top:4px}
+.pset .lead .lnum b,.pset .lead .lnum i{color:#f5d682;text-shadow:none}
+.awd.mvp{padding:18px 16px;gap:14px;align-items:flex-start}
+.awd.mvp::after{content:"";position:absolute;right:-8px;top:16px;width:128px;height:96px;pointer-events:none;background:#f2c964;opacity:.07;clip-path:polygon(0 18%,27% 52%,50% 0,73% 52%,100% 18%,86% 100%,14% 100%)}
+.awd.mvp .awic{width:54px;height:54px;border-radius:50%;color:#2b2000;border:2px solid #fff0b8;background:linear-gradient(145deg,#fbe7a2,#c8961f);box-shadow:0 0 0 4px rgba(242,201,100,.18)}
+.awd.mvp .awic svg{width:27px;height:27px}
+.awd.mvp .awi{color:#f5d682}
+.awd.mvp b{color:#fff;font-size:29px}
+.awd.mvp .aw-sub{color:#d8d1bd;font-size:13px}
+.awd.mvp .awps{margin-top:10px;gap:7px}
+.awd.mvp .awp{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+.awd.mvp .awp b{color:#fff;font-size:22px}
+.awd.mvp .awp em{color:#cfc8b4}
+.awd.mvp .awp.gld{background:rgba(242,201,100,.16);border-color:rgba(242,201,100,.5)}
+.awd.mvp .awp.gld b,.awd.mvp .awp.gld em{color:#f5d682}
+/* Küçük ödüller: metin kesilmesin, tek kalan kart satırı doldursun */
+.awg .awd:not(.mvp) .awst{white-space:normal}
+.awg .awd:nth-child(odd):has(+ .awd.teal){grid-column:1/-1}
+.awd.mvp,.awd.mvp .awm{text-align:left}.awd.mvp .awm>b{width:100%;text-align:left}
