@@ -1,4 +1,4 @@
-const CACHE = "fc27-lig-v30-49";
+const CACHE = "fc27-lig-v30-50";
 const LOGO_CACHE = "fc27-logos-v1";
 const OPT_ASSETS = [
   "./cups/ucl.png?v=30.49",

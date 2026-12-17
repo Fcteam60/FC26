@@ -8105,3 +8105,38 @@ button.rec-tile:active{transform:scale(.985)}
 .lux .lx-champ .lx-duo{margin:7px 0 0;text-align:center}
 .card.pset.lux.lx-ad .pset-t b{font-size:19px}
 .lux .vz-adm>svg{overflow:visible}
+
+/* v30.50 · Kariyer Karnesi, MVP/Gol podyumu, grup tablosu görsel yenilemesi */
+.pset:has(.kr-grid) .xfpill,.pset .xfpill.gold{border:1px solid color-mix(in srgb,var(--c-gold) 60%,transparent);color:var(--c-gold);background:color-mix(in srgb,var(--c-gold) 10%,transparent)}
+.kr-grid{gap:10px}
+.kr-grid .vz-kr,.kr-grid .vz-kr:last-of-type{background:color-mix(in srgb,var(--tx) 4%,transparent);border-color:color-mix(in srgb,var(--tx) 14%,transparent);box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.kr-grid .vz-krh{flex-wrap:nowrap;align-items:center}
+.kr-grid .vz-krh b{text-transform:uppercase;font-size:16px}
+.kr-grid em{white-space:nowrap;padding:3px 7px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 50%,transparent);background:color-mix(in srgb,currentColor 10%,transparent)}
+.kr-grid em.dn{color:var(--c-loss)}
+.kr-grid strong{font-size:42px}
+.kr-grid .kr-avg{text-transform:uppercase}
+.kr-grid .vz-krb{height:9px;overflow:visible;margin:10px 0 8px}
+.kr-grid .vz-krb::after{top:-4px;bottom:-4px}
+.kr-grid .vz-krb i{position:relative}
+.kr-grid .t-g .vz-krb i{background:linear-gradient(90deg,#14a68a,#4ee59a)}
+.kr-grid .t-g .vz-krb i::after{content:"";position:absolute;right:-7px;top:-3px;width:15px;height:15px;border-radius:50%;background:#4ee59a;border:2px solid #d9ffe9;box-sizing:border-box;box-shadow:0 0 8px #4ee59a}
+.kr-grid .t-r .vz-krb i{background:linear-gradient(90deg,#c9324e,#ff5a72)}
+.kr-grid .t-a .vz-krb i{background:linear-gradient(90deg,#e04a68,#f5c56a)}
+.kr-grid .t-n .vz-krb i{background:#64757f}
+.pset:has(.kr-grid) .vz-cap{text-align:center}
+.vz-hero .vz-hv{position:relative}
+.vz-hp{position:absolute;right:-12px;bottom:-6px;width:40px;height:40px;border-radius:50%;display:grid;place-content:center;text-align:center;font-size:14px;line-height:1;background:linear-gradient(145deg,#fff0b8,#d9a62a);color:#2b2000;border:1px solid #7a5a10}
+.vz-hp i{font:600 7px system-ui,sans-serif}
+/* Podyum */
+.pset .lead{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--c-gold) 60%,transparent);background:linear-gradient(115deg,color-mix(in srgb,var(--c-gold) 22%,transparent) 0 62%,color-mix(in srgb,var(--c-gold) 34%,transparent) 62.3%,color-mix(in srgb,var(--c-gold) 9%,transparent) 76%);box-shadow:0 8px 18px rgba(0,0,0,.22)}
+.pset .lead .lnum b{font-size:52px;line-height:1;color:var(--c-gold)}
+.pset .lead .lnum i{font-style:normal;text-transform:uppercase;letter-spacing:.12em;color:var(--c-gold)}
+.pset .row .mdl{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border-radius:0;width:24px;height:27px;display:grid;place-items:center}
+.pset .row .g:has(.mvpd){display:flex;flex-direction:row;align-items:center;gap:8px;padding:5px 9px;border:1px solid color-mix(in srgb,var(--tx) 16%,transparent);border-radius:11px;font-size:19px;white-space:nowrap}
+.pset .row .g .mvpd{display:inline;margin:0;padding:0 0 0 8px;border:0;border-left:1px solid color-mix(in srgb,var(--tx) 22%,transparent);font-size:12px}
+.pset .row.myrow{box-shadow:inset 3px 0 0 var(--c-gold);background:color-mix(in srgb,var(--c-gold) 10%,transparent)}
+/* Grup tablosu ilk üç */
+.row.tb.kr.p1,.row.tb.kr.p2,.row.tb.kr.p3{--pc:var(--c-gold);border:1px solid color-mix(in srgb,var(--pc) 65%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--pc) 20%,transparent),color-mix(in srgb,var(--pc) 5%,transparent));border-radius:14px}
+.row.tb.kr.p2{--pc:#a9b4bd}.row.tb.kr.p3{--pc:#c47a45}
+.row.tb.kr[class*=" p"] .kr-rk{background:var(--pc);color:#14100a;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border:0}

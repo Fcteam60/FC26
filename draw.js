@@ -55,7 +55,7 @@ function grpCard(g,gi){
       const rkCls=isQ?(qr===0?" q1":" q"):"";
       const tName=isMe?`<i class="pt-st">★</i> ${esc(ti.n)}`:esc(ti.n);
       const mx=Math.max(ti.a,ti.o,ti.d);
-      return `<button class="row tb kr${isQ?" qrow":""}${isMe?" kme":""}${isCut?" qcut":""}${isElim?" elim":""}" data-a="tinfo" data-i="${i}" aria-label="${esc(ti.n)} kadrosunu incele">`+
+      return `<button class="row tb kr${isQ?" qrow":""}${isQ&&idx<3?" p"+(idx+1):""}${isMe?" kme":""}${isCut?" qcut":""}${isElim?" elim":""}" data-a="tinfo" data-i="${i}" aria-label="${esc(ti.n)} kadrosunu incele">`+
         `<span class="kr-rk${rkCls}">${idx+1}</span>`+
         `<span class="kr-cr">${badge(i,32)}</span>`+
         `<span class="n kn">`+

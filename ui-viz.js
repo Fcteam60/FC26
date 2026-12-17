@@ -262,12 +262,13 @@ const krPrelimTxt=d=>`Yalnızca ${d.cur.n} maç var; not en az ${KR_MIN} maçta 
 function careerReportHero(){
   const d=careerReport();if(!d)return "";
   return d.prelim?heroCard(d.grade,"Ön not",`${d.cur.x.name}: ${krPrelimTxt(d)}`,"prelim")
-    :heroCard(d.grade,"Kariyer notu",`${d.cur.x.name}, ${d.scope} kıyaslandı · ortalama %${d.mean}`);
+    :heroCard(`${d.grade}<span class="vz-hp">%${d.mean}<i>ortalama</i></span>`,"Kariyer notu",`${d.cur.x.name}, ${d.scope} kıyaslandı · ortalama %${d.mean}`);
 }
 function careerReportCard(){
   const d=careerReport();if(!d)return "";
   const rows=`<div class="kr-grid">`+d.rows.map(r=>{const now=r.fm(r.v),avg=r.fm(r.avg),low=r.lbl==="Savunma",tone=now===avg?"":(low?r.v<r.avg:r.v>r.avg)?"up":"dn",num=t=>String(t).split(" ")[0],unit=String(now).split(" ").slice(1).join(" ");
-    return `<div class="vz-kr"><div class="vz-krh"><b>${r.lbl}</b><em class="${tone}">${tone?(tone==="up"?"▲ daha iyi":"▼ geride"):"= aynı"}</em></div><strong>${num(now)}${unit?`<small>${unit}</small>`:""}</strong><i class="kr-avg">geçmiş ort. ${num(avg)}</i>`+
+    const bt=tone==="up"?"g":!r.v?"n":r.p<40?"r":"a";
+    return `<div class="vz-kr t-${bt}"><div class="vz-krh"><b>${r.lbl}</b><em class="${tone}">${tone?(tone==="up"?"▲ daha iyi":"▼ geride"):"= aynı"}</em></div><strong>${num(now)}${unit?`<small>${unit}</small>`:""}</strong><i class="kr-avg">geçmiş ort. ${num(avg)}</i>`+
     `<div class="vz-krb" role="img" aria-label="${esc(krTxt(r))}"><i style="width:${Math.max(3,r.p)}%"></i></div><small>${esc(krTxt(r))}</small></div>`}).join("")+`</div>`;
   return psetCard("chart","sky","Kariyer Karnesi",`${esc(d.cur.x.name)} · ${d.scope} kıyas`,d.prelim?"Ön not":`${d.past.length} sezon`,rows+
     (d.prelim?`<div class="note" style="margin:8px 0 0"><b>${krPrelimTxt(d)}</b></div>`:"")+
