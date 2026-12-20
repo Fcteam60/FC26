@@ -1071,8 +1071,8 @@ function coopKoDet(S,rd,p){
     parts.push(`1.M: ${p.leg1[0]}–${p.leg1[1]} · 2.M: ${p.leg2[0]}–${p.leg2[1]}`);
   }
   const gStr1=fmtGoalList(p.t1,p.s1,p.a1),gStr2=fmtGoalList(p.t2,p.s2,p.a2);
-  if(gStr1)parts.push(`⚽ ${esc(T[p.t1].n)}: ${gStr1}`);
-  if(gStr2)parts.push(`⚽ ${esc(T[p.t2].n)}: ${gStr2}`);
+  if(gStr1)parts.push(`${uiIco("ball")} ${esc(T[p.t1].n)}: ${gStr1}`);
+  if(gStr2)parts.push(`${uiIco("ball")} ${esc(T[p.t2].n)}: ${gStr2}`);
   let mom="";
   const hasH=S.hTi!=null&&(p.t1===S.hTi||p.t2===S.hTi);
   const hasG=S.gTi!=null&&(p.t1===S.gTi||p.t2===S.gTi);
@@ -1547,14 +1547,14 @@ function coopHistCard(S){
     );
   }
   const kpi=`<div class="car-kpi" style="margin-bottom:10px">`+
-    `<div class="ck emr"><b>${hs.hCh}</b><span>${esc(hs.hName)} 🏆</span></div>`+
-    `<div class="ck sky"><b>${hs.gCh}</b><span>${esc(hs.gName)} 🏆</span></div>`+
-    `<div class="ck gold"><b>${hs.aiCh}</b><span>YZ 🏆</span></div>`+
+    `<div class="ck emr"><b>${hs.hCh}</b><span>${esc(hs.hName)} ${uiIco("trophy")}</span></div>`+
+    `<div class="ck sky"><b>${hs.gCh}</b><span>${esc(hs.gName)} ${uiIco("trophy")}</span></div>`+
+    `<div class="ck gold"><b>${hs.aiCh}</b><span>YZ ${uiIco("trophy")}</span></div>`+
   `</div>`;
   const h2hBar=hs.h2h.tot?`<div class="cp-h2h" style="margin-bottom:10px"><b>${esc(hs.hName)} ${hs.h2h.hw}G</b><span>${hs.h2h.d}B</span><b class="cp-g">${hs.h2h.gw}G ${esc(hs.gName)}</b><em>Toplam Gol: ${hs.h2h.hgf}–${hs.h2h.ggf}</em></div>`:"";
   const tl=hs.hist.map(x=>`<div class="cp-tl">`+
     `<div class="cp-tlh"><b>${esc(x.name)}</b><small>${esc(x.date||"")}</small></div>`+
-    `<div class="cp-tlc">🏆 <b>${x.ch!=null&&T[x.ch]?esc(T[x.ch].n):"?"}</b>${x.ch===x.hTi&&x.hSt===7?` (${esc(hs.hName)})`:x.ch===x.gTi&&x.gSt===7?` (${esc(hs.gName)})`:" (YZ)"}</div>`+
+    `<div class="cp-tlc">${uiIco("trophy")} <b>${x.ch!=null&&T[x.ch]?esc(T[x.ch].n):"?"}</b>${x.ch===x.hTi&&x.hSt===7?` (${esc(hs.hName)})`:x.ch===x.gTi&&x.gSt===7?` (${esc(hs.gName)})`:" (YZ)"}</div>`+
     `<div class="cp-tls"><span>★ ${esc(hs.hName)}: ${x.hTi!=null&&T[x.hTi]?esc(T[x.hTi].n):"?"}</span><span>◆ ${esc(hs.gName)}: ${x.gTi!=null&&T[x.gTi]?esc(T[x.gTi].n):"?"}</span></div>`+
   `</div>`).join("");
   return psetCard("trophy","gold","Ortak Kupa Geçmişi",`${esc(hs.hName)} vs ${esc(hs.gName)} · Tüm Zamanlar`,`${hs.cnt} sezon`,

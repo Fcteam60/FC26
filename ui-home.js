@@ -560,7 +560,7 @@ function sbRow(s,m,isFirst){
   const sbCol=` style="--c1:${me!=null?bspec(me).c1:"var(--ac)"};--c2:${oi!=null&&oi>=0&&T[oi]?bspec(oi).c1:"#f97316"}"`;
   return `<div class="sbcard sb-${r}${des&&(des.k=="unlucky"||des.k=="undeserved")?" "+des.k:""}"${sbCol}><div class="sbtop"><div class="sbtop-l"><span class="sbrd">${esc(m.rd==="Grup"?(isUcl(s.cfg)?"Lig Aşaması":isLg(s.cfg)?"Lig":"Grup"):m.rd)}${m.lg?" · "+m.lg+". maç":""}</span>${mSub?`<span class="sbdt">${esc(mSub)}</span>`:""}</div>${act}</div><div class="sbmain"><div class="sbtm hm">${crest(me)}<span class="n">${myN}</span></div><div class="sbsc ${r}" aria-label="${{w:"Galibiyet",d:"Beraberlik",l:"Mağlubiyet"}[r]}">${m.gf} – ${m.ga}${sub}</div><div class="sbtm aw">${crest(oi)}<span class="n">${esc(m.on)}</span></div></div>${panel}${impHtml}${callout}${evHtml}</div>`}
 function matchLog(s){const ms=s.mt||[],showM=st.mall?ms.slice().reverse():ms.slice(-8).reverse();
-  return `<div class="card pglass" style="margin-top:0"><h3>Maç günlüğü<span class="fm">${dotsOf(ms)}</span></h3>`+
+  return `<div class="card pglass mlog"><h3>Maç günlüğü<span class="fm">${dotsOf(ms)}</span></h3>`+
   (ms.length?`<div class="rt sbhd"><span>${st.mall?"Tüm maçlar ("+ms.length+")":"Son maçlar"}</span></div>`+vzBtn()+showM.map((m,idx)=>vzIsC()?vzRow(m):sbRow(s,m,idx===0)).join("")+(ms.length>8?`<div class="bar" style="margin:8px 0 0"><button class="chip" data-a="mall" style="width:100%">${st.mall?"Daha az göster":"Tüm maçları göster ("+ms.length+")"}</button></div>`:""):emp("Maç sonuçlarını Turnuva › Gruplar ekranından girebilirsin. G-B-M, gol ve oyuncu golleri otomatik güncellenir."))+`</div>`}
 const sheetHtml=(s,fresh)=>`<button class="qbk${fresh?" in":""}" data-a="qx" aria-label="Kapat"></button><div class="sheet${fresh?" in":""}" role="dialog" aria-label="Maç sonucu">${matchCard(s,true)}</div>`;
 function grpState(s){
@@ -743,7 +743,7 @@ function homeView(s){
   const playIc='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
   const flagIc='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5h11l-2 3.5L16 12H5"/></svg>';
   if(!s.lk){
-    ey="ADIM 1 · KURULUM";ttl="Turnuvayı Kur";txt="Hazır bir şablon seç veya kendi lig kurallarını belirle.";
+    ttl="Turnuvayı Kur";txt="Hazır bir şablon seç veya kendi lig kurallarını belirle.";
     mid=`<div class="ph-head"><span class="ph-em">${UICO.sliders}</span><div><div class="rs">${esc(ttl)}</div><div class="hn">${esc(txt)}</div></div></div>`;
     main=`<button class="btn p ph-cta" data-t="0">${playIc}<span>Kurulumu Başlat</span></button>`;
   }else if(!has){
@@ -835,7 +835,8 @@ function homeView(s){
   }
   const cupWm=!fin?activeCupOf(s):"";
   const wmHtml=cupWm&&CUP_SVGS[cupWm]?`<span class="ph-wm" aria-hidden="true">${CUP_SVGS[cupWm]}</span>`:"";
-  const topBar=`<div class="ph-top"><span class="ph-ey"><i class="ph-dot"></i>${esc(ey)}</span><div class="ph-topr">${!fin?stkPill():""}${mdBtn}</div></div>`;
+  const topR=`${!fin?stkPill():""}${mdBtn}`;
+  const topBar=ey||topR?`<div class="ph-top">${ey?`<span class="ph-ey"><i class="ph-dot"></i>${esc(ey)}</span>`:""}<div class="ph-topr">${topR}</div></div>`:"";
   const acts=`<div class="ph-acts${sec?" two":""}">${main}${sec}</div>`;
   h+=`<div class="big hero phero${fin&&s.res.st==7?" gold":""}${opCol?" has-vs":""}"${opCol}>${wmHtml}${topBar}${mid}${acts}</div>`;h+=lockerStrip(s,st.lk)+goalCard(s);st.lk=null;
   if(!s.lk)h+=PITCH_ART;h+=iosPwaRemind()+bkRemind();

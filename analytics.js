@@ -1613,7 +1613,7 @@ function uvPlayerDlg(){
     `<span class="dnam pos"><b>${ga}</b><em>Toplam G+A</em></span>`+
     `<span class="dnam"><b>${seasons.length}</b><em>Sezon</em></span>`+
     (totsCnt?`<span class="dnam pos"><b>${totsCnt}×</b><em>TOTS</em></span>`:"")+
-    (ch?`<span class="dnam pos"><b>${ch}🏆</b><em>Şampiyonluk</em></span>`:"")+
+    (ch?`<span class="dnam pos"><b>${ch}${uiIco("trophy")}</b><em>Şampiyonluk</em></span>`:"")+
   `</div>`;
   const snHtml=seasons.length?`<div class="pl-sec"><div class="pset-lbl">Evren Sezon Geçmişi</div>`+
     seasons.map(x=>`<div class="row">${x.ti!=null&&T[x.ti]?badge(x.ti,20):""}<span class="n"><b>${esc(x.sName)}</b>${x.ti!=null&&T[x.ti]?` <small class="pm">${esc(T[x.ti].n)}</small>`:""}</span><span class="sqst">${x.g||x.a||x.mom?`<i class="sg">${x.g}G</i>${x.a?`<i class="sa">${x.a}A</i>`:""}${x.mom?`<i class="sm">${x.mom}★</i>`:""}`:`<i class="sg">${x.m}M</i>${x.cs?`<i class="sa">${x.cs} TK</i>`:""}`}</span></div>`).join("")+`</div>`:"";
@@ -1868,8 +1868,8 @@ function universeView(){
       return `<span class="uv-cb cup-${m.cls}" title="${esc(m.name)}${meC?` (${meC} senin)`:""}">${m.short} <b>${cnt}</b>${meC?`<i>★</i>`:""}</span>`;
     }).join("");
     const rightCol=isSingleTier
-      ? `<span class="hof-v">${c.ch} 🏆</span>`
-      : `<span class="hof-v stacked"><b>${c.ch} 🏆</b><small>${fmtCupPts(c.pts)}p</small></span>`;
+      ? `<span class="hof-v">${c.ch} ${uiIco("trophy")}</span>`
+      : `<span class="hof-v stacked"><b>${c.ch} ${uiIco("trophy")}</b><small>${fmtCupPts(c.pts)}p</small></span>`;
     return `<button class="hof-r tap${i===0?" r1":""}" data-a="tinfo" data-i="${c.ti}" aria-label="${esc(c.n)} kadrosunu incele">`+
       `${i<3?`<span class="mdl m${i+1}">${i+1}</span>`:`<span class="hof-rk">${i+1}</span>`}`+
       `${badge(c.ti,26)}`+
@@ -2063,7 +2063,7 @@ function seasonPaceStrip(s){
   const leadTxt=parts.length?`Geçmiş ortalamana göre ${parts.join(", ")}.`:(pDiff>=0.25?`Kariyer ortalamanın +${pDiff.toFixed(2).replace(".",",")} puan/maç üstündesin.`:pDiff<=-0.25?`Kariyer ortalamanın ${pDiff.toFixed(2).replace(".",",")} puan/maç altındasın.`:"Geçmiş kariyer ortalamanla dengeli tempodasın.");
 
   return `<div class="card pglass pace-strip" role="region" aria-label="Sezon kıyas şeridi">`+
-    `<div class="pace-hd"><span class="pace-ic">${UICO.up}</span><div class="pace-ht"><b>Kariyer Kıyas</b><small>Bu sezon (${curM.length}M) vs. geçmiş ortalama</small></div><span class="xfpill">${prevM.length}M ort.</span></div>`+
+    `<div class="pset-h"><span class="aci">${UICO.up}</span><div class="pset-t"><b>Kariyer Kıyas</b><small>Bu sezon (${curM.length}M) vs. geçmiş ortalama</small></div><span class="xfpill">${prevM.length}M ort.</span></div>`+
     `<div class="pace-grid">`+
       kTile("Gol / Maç",f2c(c.gf),gDlt,gCls,f2c(p.gf))+
       kTile("Yenen / Maç",f2c(c.ga),aDlt,aCls,f2c(p.ga))+
@@ -2147,9 +2147,9 @@ function mcLiveInner(s,o){
   if(o.done){
     let lbl="";
     if(o.lg){
-      lbl=o.ch>=100?"Şampiyon 🏆":(o.myRk===2||o.fin>=100?"İkincilik":(o.myRk?`Lig Tamamlandı · #${o.myRk}. Sıra`:"Lig Tamamlandı"));
+      lbl=o.ch>=100?`Şampiyon ${uiIco("trophy")}`:(o.myRk===2||o.fin>=100?"İkincilik":(o.myRk?`Lig Tamamlandı · #${o.myRk}. Sıra`:"Lig Tamamlandı"));
     }else{
-      lbl=o.ch>=100?"Şampiyon 🏆":(o.fin>=100?"Finalist":o.q>=100?"Turnuva Tamamlandı":"Elendi");
+      lbl=o.ch>=100?`Şampiyon ${uiIco("trophy")}`:(o.fin>=100?"Finalist":o.q>=100?"Turnuva Tamamlandı":"Elendi");
     }
     const tagCls=o.ch>=100||o.fin>=100||(o.lg&&o.myRk&&o.myRk<=3)?"done":(o.elim?"dead":"");
     return `<div class="mc-hd"><span class="mc-ttl">${uiIco("chart")}<span>Turnuva Sonucu</span></span><span class="mc-tag ${tagCls}">${lbl}</span></div>`;

@@ -58,7 +58,7 @@ function spin(s){
 
 /* ---------- BİLDİRİM (yeni rozet) ---------- */
 const ntf=m=>{st.snap=null;$("toast").innerHTML=`<span>${esc(m)}</span><button class="btn" data-a="tx">Tamam</button>`;$("toast").hidden=false;clearTimeout(tmr);tmr=setTimeout(hideToast,5000)};
-const ntfReload=m=>{st.snap=null;const el=$("toast");if(!el)return;el.innerHTML=`<span>⚠️ ${esc(m)}</span><button class="btn" data-a="reload">Sayfayı Yenile</button>`;el.hidden=false;clearTimeout(tmr)};
+const ntfReload=m=>{st.snap=null;const el=$("toast");if(!el)return;el.innerHTML=`<span>${uiIco("bug")} ${esc(m)}</span><button class="btn" data-a="reload">Sayfayı Yenile</button>`;el.hidden=false;clearTimeout(tmr)};
 const flush=(un,snap)=>{const nb=st.nb||[];st.nb=[];if(un)toast(un,snap);if(nb.length)badgeCard(nb)};
 /* Rozet kartı: bildirimden ayrı, altta durur; kullanıcı kapatana kadar kalır */
 const badgeClose=()=>{st.bq=[];document.querySelector(".bdg-pop")?.remove()};

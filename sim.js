@@ -433,8 +433,8 @@ function simMetaLine(t1,t2,g1,g2,s1,s2,a1,a2,leg1,leg2){
     parts.push(`1.M: ${leg1[0]}–${leg1[1]} · 2.M: ${leg2[0]}–${leg2[1]}`);
   }
   const gStr1=fmtGoalList(t1,s1,a1),gStr2=fmtGoalList(t2,s2,a2);
-  if(gStr1)parts.push(`⚽ ${esc(T[t1].n)}: ${gStr1}`);
-  if(gStr2)parts.push(`⚽ ${esc(T[t2].n)}: ${gStr2}`);
+  if(gStr1)parts.push(`${uiIco("ball")} ${esc(T[t1].n)}: ${gStr1}`);
+  if(gStr2)parts.push(`${uiIco("ball")} ${esc(T[t2].n)}: ${gStr2}`);
   const mk=pickSimMom(t1,t2,g1,g2,s1,s2,a1,a2);
   if(mk){const sp=mk.lastIndexOf("|");parts.push(`★ ${esc(sp>0?mk.slice(0,sp):mk)}`)}
   return parts.join(" · ")}

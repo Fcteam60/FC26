@@ -1019,7 +1019,7 @@ function duelRecentFormPanel(me,opp,mode){
   const pills=arr=>arr.slice().reverse().map(s=>{
     const cls=s.st==7?"ch":s.st>=5?"hi":s.fin?"fn":"lv";
     const snm=String(s.n||"").replace(/^Sezon\s*/i,"S").slice(0,5)||"S";
-    const tag=s.st==7?"🏆":s.st==6?"Final":s.st==5?"YF":s.fin?"Bitti":"Devam";
+    const tag=s.st==7?uiIco("trophy"):s.st==6?"Final":s.st==5?"YF":s.fin?"Bitti":"Devam";
     return `<span class="dl-trp ${cls}" title="${esc(s.n)} · ${esc(s.tm||"")} · ${esc(s.res)}"><b>${esc(snm)}</b><em>${tag}</em></span>`;
   }).join("");
 

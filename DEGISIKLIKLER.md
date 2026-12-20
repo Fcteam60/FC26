@@ -1,5 +1,78 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.63
+- Bakım (uygulama kodu ve görünüm değişmedi): eski testler güncel yapıya uyduruldu. `smoke` 3 ve `features` 4 test, Aşama 2–5 temizliklerinde bilerek değişen şeyleri (CSS değerlerinin token olması, `vz-kr` sınıfı, 5A'da kaldırılan üst MVP hero'su) arıyordu; artık geçerli yapıyı doğruluyor. `npm test`: 4 dosyanın hepsi geçiyor.
+- Paket temizliği: boş `x/` klasörü, `arac/_tmp_diyalog.py` ve kök dizindeki `DEGISIKLIKLER-ARSIV.md` (`arsiv/` içindekiyle birebir aynı kopya) silindi. README ve KILAVUZ'daki eski sabit sürüm yazıları kaldırıldı, `KURALLAR.md` bilinen durumlardan çözülen üst çubuk maddesi çıkarıldı.
+- Hâlâ açık: 2P ekranında "Senin Adın" alanı kayıtlı ad yokken `undefined` ile doluyor.
+
+## v30.62
+- Aşama 5C: **boş ekranlar sadeleşti.** Kura (kura hazırlanmamış): sekiz adet "0 takım" grup kutusu kaldırıldı; ekranda yalnızca açıklama kartı (torbalı/rastgele kura) ve üstteki eylem düğmeleri (`new` Yeni kura hazırla, `bal` En dengeli kurayı kur) kaldı. Kupa Dolabı (kupa yokken): üç boş raf ve soluk "Boş raf" yazıları yerine kısa açıklama ve tek düğme; düğme kurulum yapılmamışsa "Turnuvayı Kur" (`data-t="0"`), yapılmışsa "Sezona Dön" (`data-t="7"`). Kupa varken kalan boş raf yuvalarında "Boş raf" yazısı kalktı.
+- **Kurulum etiketi**: Sezon ekranında adım çubuğunu tekrarlayan "ADIM 1 · KURULUM" hapı kaldırıldı (Takım ve Kura adımlarının etiketlerine dokunulmadı). Etiket yoksa boş üst şerit çizilmez.
+- `.grid.dr-empty` CSS kuralları silindi (artık kullanılmıyor). Yeni `!important` yok. Veri anahtarı, hesap ve `data-a` davranışı değişmedi.
+
+## v30.61
+- Aşama 5B: arayüzdeki emojiler mevcut çizgi ikon setiyle (`UICO`) değiştirildi. Değişenler: 🏆 → kupa (Hall of Fame, kariyer/evren özeti, Şampiyon etiketi, 2P ortak sezon sayaçları, düello sezon etiketi, takım profili çipi), ⚽ → top (maç detay satırı, 2P maç detayı), 👥 → ikili (Kurulum, "Arkadaşla (2P)"), ⚠️/⚠ → uyarı (yenileme bildirimi, Viz uyarı notu).
+- Dokunulmadı: bildirim metinleri (`ntf` düz metin basar), kayıtlı `autoNote`, rozet tanımlarındaki `ic` alanı (ekranda çizilmiyor), `<option>` içindeki ⚽, 🤝, ⏳, ☠, ❚❚ ve ★ ✓ ✕ → gibi yazı simgeleri. Posterler ve paylaşım metinleri kapsam dışı.
+- Veri anahtarı, hesap ve `data-a` davranışı değişmedi.
+
+## v30.59
+- Aşama 4: **`!important` temizliği**, 280 → 160 bildirim. Görünüm değişmedi: 393px ve 360px'te 54'er görüntü (koyu, açık, kupa) önceki sürümle birebir aynı (tek fark Ayarlar'daki sürüm etiketi).
+- Yöntem: her bildirim için, kaldırılınca hesaplanmış stilin değişip değişmediği ölçüldü (3 tema × 21 sezon × sekmeler × 4 palet × 3 kupa teması × otomatik tema × hareket kapalı, 1170 durum). 126 bildirim hiçbir durumda fark yaratmadı; bunlardan 120'si 30'arlık 4 grupla kaldırıldı, her gruptan sonra görüntüler karşılaştırıldı (hepsi sıfır fark). Hareket kuralına bağlı 6'sı bilerek bırakıldı.
+- Kalanlar: 65 çift gerçekten bir kuralı eziyor (özgüllük sorunu, bu aşamada dokunulmadı); 85 çift ölçülen hiçbir ekranda görünmedi (kurulum sihirbazı, düello seçimi, 2P turnuva, `:hover`), test edilemediği için dokunulmadı. Hareketi azalt / Hareket kapalı, poster görseli uzun basma ve kota modu (`body.qo`) için kalanlara gerekçe yorumu eklendi.
+- Araçlar: `arac/goruntu.py` `--kanca` ve `--goruntusuz`; `arac/onem_kanca.py` (ölçüm), `arac/onem_say.py` (sayım ve liste).
+
+## v30.58
+- Aşama 3, bileşen 4/4: **lider ve ödül kartları** üç düzeye indi: kahraman (`.awd.mvp`, `.lead`: 14px köşe, `--pad-hero` 16px, ad 28px) · karo (`.awd`, `.rec-tile`, `.rec-best`: `--r-in` köşe, `--pad-in`, şeritlide `--pad-stripe`, ana metin 24px) · satır (`.hof-r`, `.ach-c`: `--r-in`, `--pad-in`, başlık 15px). Podyum (`.vz-pod`) kendi geometrisinde kaldı.
+- Kahraman dolguları 18/16 ve 16/16/16/14 karışıklığından tek `--pad-hero`ya indi; `.awd.mvp` için 4 kopya dolgu tanımı ve `.lead` için 2 kopya tanım silindi, son kazanan tokena bağlandı. Karo dolgusu 12/12/11/14'ten `--pad-stripe` (10 12 10 14) oldu.
+- Ödül karosu alt satırı 13→12px: `.awd span{font-size:--fs-md}` genel kuralı `.awst`'ı eziyordu, `.awd .awst` ile düzeltildi; "Sezonun en golcü ismi" artık tek satıra sığıyor.
+- Kontrast: karo ve satırlarda ikincil yazı ve etiketler (`.awi`, `.awst`, `.recl`, `.recm small`, `.hof-nm small`, `.ach-ds`) `--sec-fg` (= mut %72 + tx %28) ile açık temada ≈5.9–6.8:1 oldu (hesaplanmış renk; önceden tahmini ≈3:1). Başarım durum hapları (`.ach-st.pr` ve `.ok`, 11px) açık temada 1.8–3.0:1'den ≈5.6:1'e çıktı: renk `color-mix(... tx)` ile koyulaştırıldı.
+- Sol şerit yalnızca ödül/lider anlamı taşıyanda kaldı (`.awd`, `.awd.mvp`, `.lead`, `.hof-r.r1`); `.rec-tile` ve `.ach-c` şeritsiz.
+- `arac/goruntu.py`: `--envanter lider` (lider/ödül kartlarının kutu biçimi, yazı hiyerarşisi ve metin dikdörtgenleri). Yeni `!important` yok (280, değişmedi).
+
+## v30.57
+- Aşama 3, bileşen 3/4: **kart yüzeyi** üç düzeye indi, değerler `:root` değişkenlerinden geliyor: taban kart `--pad-card` 15px dolgu ve `--gap-card` 12px aralık · şerit (`mc-bar`, `simbar`, `wbul`, `pace-strip`, `fdr-card`) `--pad-strip` 10px 12px ve `--gap-strip` 8px · iç yüzey `--r-in` 10px köşe ve `--pad-in` 10px 12px.
+- Taban kart dolguları 10 ayrı değerden (16/18, 15/13, 13/11, 16/14, 11/12 ...) 15px'e indi: hero, grup kartı (`kgc`), puan tablosu (`ptbl`), pgrp/pstat/hedef, lux, `sf-box`. Hero sol vurgu şeridi payı (20px) korundu; lux yalnızca laciverti-altın görünümünü koruyor.
+- Kartlar arası boşluk 12px: `.grid` aralığı 10→12, `.pfold` 10 ve `.pfold+.pfold` 8→12, hero sonrası 10→12. Maç günlüğü kartındaki satır içi `margin-top:0` (hero ile arasında 0px boşluk bırakıyordu) kalktı; yerine `.mlog` sınıfı yalnızca sekme çubuğunun hemen altındayken boşluğu sıfırlıyor.
+- İç yüzeyler (28 kural: `ach-c`, `sbv`, `uv-row`, `opx`, `rec-tile`, `pset-row`, `details.xfold` vb.) 14px yerine 10px köşe aldı; tek-iki değerli dolgular 10px 12px oldu. Sol vurgu şeridi payı olan asimetrik dolgular (`awd`, `rv-t`, `sx-r`, `sbcard`, `svgbox`) bilerek korundu.
+- `details.xfold` için 4 kopya tanım tek tanıma indi. Şeritlerdeki `!important` dolgu/boşluk kuralları (`.simbar`, `.card.wbul`, `.grp-wrap` ×3) silindi; `!important` sayısı 289→280.
+- Kapsam dışı (bilerek): sistem sayfası kartları (`.sys-body>.card`), segment kapları (`.stabs`), grafik yüzeyleri (`tots-pitch`, `bkt-wrap`, `shelf`), boş durum grup kartı (`.dr-empty .kgc`), sezon kartı kimlik kartı.
+- `arac/goruntu.py`: `--envanter yuzey` (üst düzey ve iç içe kart yüzeylerinin hesaplanmış biçimi).
+
+## v30.56
+- Aşama 3, bileşen 2/4: **sekme ve seçim düğmeleri** üç role indi, boyutlar `:root` değişkenlerinden geliyor: sayfa sekmesi `--tab-h` 44px (`.ptabs`, alt çizgili) · segment `--seg-h` 40px (`.stabs`, `.hx-tabs`) · çip `--chip-h` 36px hap (`.chip-pill`, `.backpill`, `.uv-tots`).
+- Segmentler 31/32/28px'ten 40px'e, sayfa sekmeleri 40px'ten 44px'e çıktı; varyantlar (`dl-lvtbs`, `htabs`, `leg-flt`, `su-mrow`, `cp-simrow`, `sf-v`) yalnızca sütun/genişlik belirliyor, boyut ve yazı istisnaları silindi. Filtre çipleri (`.sf-chips`) 34→36px.
+- `hx-tabs` (lux): yerleşim 40px standart segmentten, yalnızca altın dolgu aktif görünümü korundu (radius `--r-sm`).
+- Kontrast: aktif segment etiketi `color-mix(ac 72%, tx)`, pasif segment etiketi `color-mix(mut 72%, tx)` ile 4.5:1'e çekildi (koyu, açık, kupa ve palet temaları). Ölçüm: 41 etiket grubunda yalnızca alt gezinme seçili etiketi 4.5:1 altında (kapsam dışı).
+- "Değiştir" çipi (`main.js`) inline `min-height` yerine `.chip-pill` kullanıyor. Yeni `!important` yok (289, değişmedi).
+- Kapsam dışı (bilerek): alt gezinme (`.nav`), `vz-tg` "Kompakt görünüm" anahtarı, `.glc-btn` (28px kadro eylemi), `.wktabs` hafta çipleri, palet örnek daireleri.
+- `arac/goruntu.py`: her ekranda `.stabs/.ptabs/.hx-tabs/çip` etiketlerinde metin kesilmesini denetleyen `rapor.json › kesik` eklendi (bu sürümde 0 kesik).
+
+## v30.55
+- Aşama 3, bileşen 1/4: **kart başlığı** tek standarda indi. 10 ayrı biçim (12/17/20/24px, çizgili/çizgisiz, 4 farklı boşluk) yerine tek görünüm: FC Sayı 20px (`--fs-n1`) 700, alt satır 12px `--mut`, altında 1px `--bd` çizgi, 12px boşluk. İkon rozeti 34px ve nötr; altın yalnızca `.gold` (ödül/efsane) kartlarında. Durum renkleri rozet/pill'de kaldı.
+- Üç yazım, tek kural bloğu (`style.css`, "KART BAŞLIĞI"): ikonlu `.pset-h`, düz `.card>h3` / `.psh`, açılır özet `details>summary` (çizgi yalnızca açıkken).
+- Standarda geçenler: düz `h3` (24px→20px, çizgi eklendi), Kariyer Kıyas (17px), Hafta Bülteni (17px), Sezon Hedefi ve Soyunma Odası (12px büyük harf), simbar (sıkı boşluk kaldırıldı). Bu üçü ve Soyunma Odası artık `.pset-h` markup'ı kullanıyor (`ui-viz.js`, `analytics.js`, `ui-setup.js`).
+- Lux kartlar (Skor Matrisi vb.): yerleşim ve 20px standarttan, yalnızca gece laciverti zemin ve altın çizgi/rozet görünümü korundu.
+- Silinen eski kurallar: `.card h3` (5 dağınık kural), `.psh h3`, `.vzs-h/.vzs-ic`, `.pace-hd/.pace-ic/.pace-ht`, `.wb-hd/.wb-ic`, simbar ve `.grp-wrap` boşluk istisnaları, lux 24px/42px istisnaları. Yeni `!important` yok (289, değişmedi).
+- Kapsam dışı (bilerek): sezon kartı (`.scard`, kimlik kartı), grup harfi rozetleri (`.kgl/.pgl`), `.mc-bar` durum şeridi, büyük sayı kartları.
+- `tests/features.mjs`: Soyunma Odası denetimi `vzs-h` yerine `pset-h` arıyor. `arac/goruntu.py`: `--envanter` (kart başlıklarının hesaplanmış biçimini `rapor.json › envanter`'e yazar).
+
+## v30.54
+- Aşama 2, Adım B: yakın değerler birleştirildi. Yazı: `--fs-xs` 11, `--fs-sm` 12, `--fs-md` 13, `--fs-lg` 15, `--fs-xl` 17; büyük rakamlar için `--fs-n1…n6` (20, 24, 28, 34, 44, 56). Köşe: `--r-sm` 8, `--r-card` 14, `--r-pill` 99 (`50%`, `0`, `1px` aynen). 11px altı metin kalmadı (153 yer yukarı çekildi). Boşluk ve renk değişkenlerine dokunulmadı.
+- Birleştirmenin yol açtığı 4 kesik metin bileşen bloklarında düzeltildi (harf aralığı): `.tots-nm.long`, `.px-top .px-lbl`, `.uv-kpi .ck span`, `.sbtm .n`.
+- Hiçbir etkisi olmayan 17 geçersiz `font:… inherit` bildirimi silindi.
+- Kullanılmayan değişkenler tanım bloğundan çıkarıldı. `!important` sayısı değişmedi (289).
+- `arac/goruntu.py`: her ekran için taşan/kesilen metin ölçümü (`rapor.json › tasma`) eklendi.
+
+## v30.53
+- Aşama 2, Adım A: `style.css` en üstüne "ORTAK TASARIM DEĞERLERİ" bloğu eklendi (180 değişken: `--fs-*` yazı boyutu, `--r-*` köşe, `--sp-*` boşluk, `--k-*` sık kullanılan renk). Birebir aynı değerler değişkene bağlandı, hiçbir değer değişmedi: önceki ve sonraki 54 görüntü (3 tema, 393px) ile 36 görüntü (2 tema, 360px) birebir aynı.
+- Değişkenler değer adıyla anılıyor (ör. `--fs-12p5` = 12.5px). Adım B'de yakın değerler birleştirilirken anlamlı adlara taşınacak.
+- Tarayıcının zaten geçersiz sayıp yok saydığı 34 `font:… inherit` bildirimi (ör. `font:600 12.5px inherit`) değişkene çevrilmedi, olduğu gibi bırakıldı. Değişkenle yazılsaydı geçersizlikleri uygulama anına kayar ve önceki geçerli değeri ezip görünümü bozardı.
+- `arac/token_cevir.py` eklendi (dönüştürücü, geçerlilik ön kontrolüyle). `arac/guncelleme.py`: dosya kopyalama artık değişiklik saatini korumuyor; eski saat yeni dosyayı 304 "değişmedi" gösterebiliyordu (yalnızca test düzeneği sorunu, uygulama etkilenmiyordu).
+
+## v30.52
+- Sürüm tek dosyada (`version.js`) tutuluyor; Ayarlar ekranı, yedek, hata raporu ve servis çalışanı oradan okuyor. Ayarlar'da v30.49, önbellekte v30-51 yazması giderildi.
+- Not: v30.50 ve v30.51 için günlük kaydı tutulmamıştı.
+
 ## v30.49
 - Isı Haritası posteri, kartla aynı gece laciverti + şampanya altını görünüme geçti; en rahat / en zorlandığın rakip iki kutuda.
 

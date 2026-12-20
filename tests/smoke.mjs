@@ -30,7 +30,7 @@ for (const jf of ["package.json", "manifest.webmanifest"]) {
 
 // 2. JS Sözdizimi (Node vm.Script derleme kontrolü)
 const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "ui-viz.js", "main.js"];
-const JS_FILES = ["data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES, "sw.js"];
+const JS_FILES = ["version.js", "data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES, "sw.js"];
 for (const fn of JS_FILES) {
   let ok = false, err = "";
   try { new vm.Script(read(fn), { filename: fn }); ok = true; } catch (e) { err = e.message; }
@@ -98,9 +98,11 @@ check(`Tüm data-a aksiyonları karşılıklı (${usedA.size} aksiyon)`, unhandl
 
 // 7. Sürüm Tutarlılığı
 const pkgVer = JSON.parse(read("package.json")).version.replace(/\.0$/, "");
-const appVer = (read("core.js").match(/const VER="([^"]+)"/) || [])[1];
-const swCache = (read("sw.js").match(/const CACHE = "([^"]+)"/) || [])[1];
-check(`Sürüm tutarlılığı (v${pkgVer})`, pkgVer === appVer && swCache === `fc27-lig-v${pkgVer.replace(/\./g, "-")}`, `pkg=${pkgVer}, app=${appVer}, sw=${swCache}`);
+const appVer = (read("version.js").match(/const VER="([^"]+)"/) || [])[1];
+const swSrc = read("sw.js");
+const idxVers = [...read("index.html").matchAll(/\?v=([0-9.]+)"/g)].map(m => m[1]);
+check(`Sürüm tutarlılığı (v${pkgVer})`, pkgVer === appVer && idxVers.length > 0 && idxVers.every(v => v === appVer), `pkg=${pkgVer}, version.js=${appVer}, index.html=${[...new Set(idxVers)].join("/")}`);
+check("Sürüm tek yerde tanımlı: core.js ve sw.js kendi sürümünü tutmaz, version.js'ten okur", !/const VER=/.test(read("core.js")) && swSrc.includes('importScripts("./version.js")') && swSrc.includes('const CACHE = "fc27-lig-v" + VER.replace(') && !/\?v=\d/.test(swSrc) && !/fc27-lig-v\d/.test(swSrc));
 
 // 8. Rastgele Takım 9-Takım Bekleme Kuralı & Light-Mode 2P Koruması
 check("Rastgele seçimde son 10 takım bekleme kuralı (Solo + 2P)", appSrc.includes("const TEAM_COOLDOWN=10;") && coopSrc.includes("coopRecentCooldownList"));
@@ -148,13 +150,13 @@ check("v29.3 iOS Safari Düello logo görünmeme düzeltmesi (eager badge, LOGO_
 
 check("v29.3 Video Denetimi Final (deplasman fikstür renk/golcü, .lit yıldız, 2P lobi teması, koyu arma halesi, xG/radar/buton cilası)", appSrc.includes("myHome=t1===s.my") && simSrc.includes("function fxUserDet(s,m,away)") && appSrc.includes('class="lit"') && appSrc.includes("DARK_CRESTS") && appSrc.includes("activeCup=cs&&cs.t?activeCupOf(cs.t):soloCup") && anaSrc.includes("const W=320,H=222,cx=160,cy=111,R=60;"));
 
-check("v29.3 Grafik & Özgüllük Finali (bd-dk :is() koruması, drawBadge poster halesi, 2 satırlı DNA radarı, açık tema .sc-qi.sky & t1/t3 mini foil)", read("style.css").includes(".dl-lvcrest) .bd-img.bd-dk") && appSrc.includes("const isDk=!!(t&&DARK_CRESTS.has(t.n));") && anaSrc.includes("const W=320,H=222,cx=160,cy=111,R=60;") && read("style.css").includes(':root[data-theme="light"] .sc-qi.sky{border-left-color:#0284c7}') && read("style.css").includes(".tmini.ptmini.t1 .ptm-ovr{background:linear-gradient(145deg,#3b2b08,#140f04)"));
+check("v29.3 Grafik & Özgüllük Finali (bd-dk :is() koruması, drawBadge poster halesi, 2 satırlı DNA radarı, açık tema .sc-qi.sky & t1/t3 mini foil)", read("style.css").includes(".dl-lvcrest) .bd-img.bd-dk") && appSrc.includes("const isDk=!!(t&&DARK_CRESTS.has(t.n));") && anaSrc.includes("const W=320,H=222,cx=160,cy=111,R=60;") && read("style.css").includes(':root[data-theme="light"] .sc-qi.sky{border-left-color:var(--k-0284c7)}') && read("style.css").includes(".tmini.ptmini.t1 .ptm-ovr{background:linear-gradient(145deg,#3b2b08,#140f04)"));
 
 check("v29.3 Ultimate Final (Efsaneler 11'i + Poster, Saç Kılı De-Boxing, Düello Zirve Elo, Gruplar Ferahlık, Sezonlar Arama/10'lu Katlama)", anaSrc.includes("function careerLegendsXi(") && anaSrc.includes("function careerLegendsCard(") && read("posters.js").includes("async function efsanelerCv(") && read("duel.js").includes("dl-elo-peak") && appSrc.includes("grp-wrap") && anaSrc.includes('id="sfq"') && read("style.css").includes("--hair:"));
 
-check("v29.3 Derin Denetim Finali (simbar özgüllüğü, seenInSeason o.k, plProfileData TK, kompakt .dl-felo & temiz efsaneler adı)", read("style.css").includes(".grp-wrap .card.pglass.simbar{padding:8px 11px!important") && anaSrc.includes("seenInSeason.add(k);seenInSeason.add(o.k);") && anaSrc.includes("let totCs=0;") && read("duel.js").includes("<em>↑${c1.peakElo}</em>") && !appSrc.includes('name:"efsaneler-11"'));
+check("v29.3 Derin Denetim Finali (simbar özgüllüğü, seenInSeason o.k, plProfileData TK, kompakt .dl-felo & temiz efsaneler adı)", /\.card\.pglass\.simbar[^{]*\{padding:var\(--pad-strip\)\}/.test(read("style.css")) && anaSrc.includes("seenInSeason.add(k);seenInSeason.add(o.k);") && anaSrc.includes("let totCs=0;") && read("duel.js").includes("<em>↑${c1.peakElo}</em>") && !appSrc.includes('name:"efsaneler-11"'));
 
-check("v29.3 Final Mühür (pxp-r sol boşluk + gap:0, .hof-sec tekdüze sınır, plDlg boş grafik koruması & yedek profil yedeği)", read("style.css").includes(".pxp-r{padding:10px 2px 10px 12px}") && read("style.css").includes(".tier-list,.pxp-list{gap:0}") && anaSrc.includes("d.seasons.length>=2&&d.totGA>0") && anaSrc.includes("if(!seasons.length)scanSq(false);"));
+check("v29.3 Final Mühür (pxp-r sol boşluk + gap:0, .hof-sec tekdüze sınır, plDlg boş grafik koruması & yedek profil yedeği)", read("style.css").includes(".pxp-r{padding:var(--sp-10) var(--sp-2) var(--sp-10) var(--sp-12)}") && read("style.css").includes(".tier-list,.pxp-list{gap:0}") && anaSrc.includes("d.seasons.length>=2&&d.totGA>0") && anaSrc.includes("if(!seasons.length)scanSq(false);"));
 
 check("v29.3 Nihai Cila (iOS/Chrome çift ✕ engeli, efsanelerCv tekrar temizliği & sync sfq sıfırlama)", read("style.css").includes("::-webkit-search-cancel-button") && !read("posters.js").includes("KUPA EFSANELERİ") && appSrc.includes('st.mall=false;st.sall=false;st.sfq="";'));
 
@@ -184,7 +186,7 @@ check("v30.6 Kod Sağlığı (0 boş catch bloğu, birleşik .stabs & sürüm ar
 const idxHtml = read("index.html");
 const loadOrder = [...idxHtml.matchAll(/<script src="([^"?]+)\?v=[^"]+" defer>/g)].map(m => m[1]);
 const swFiles = [...read("sw.js").matchAll(/"\.\/([^"?]+)(?:\?v=[^"]+)?"/g)].map(m => m[1]);
-check("index.html betik sırası beklenen sırada", loadOrder.join() === ["data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES].join(), loadOrder.join());
+check("index.html betik sırası beklenen sırada", loadOrder.join() === ["version.js", "data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES].join(), loadOrder.join());
 check("Tüm betikler sw.js önbellek listesinde ve diskte mevcut", loadOrder.every(f => swFiles.includes(f) && fs.existsSync(path.join(ROOT, f))), loadOrder.filter(f => !swFiles.includes(f) || !fs.existsSync(path.join(ROOT, f))).join(", "));
 check("Eski app.js kalıntısı yok", !fs.existsSync(path.join(ROOT, "app.js")) && !idxHtml.includes("app.js") && !read("sw.js").includes("app.js"));
 {

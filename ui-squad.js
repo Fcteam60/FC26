@@ -177,8 +177,8 @@ function tiCareerStrip(i){
     const finM=managed.filter(x=>x.res);
     const chN=finM.filter(x=>x.res.st===7).length;
     const bestS=finM.slice().sort((a,b)=>b.res.st-a.res.st)[0];
-    const bestTxt=chN?`${chN} 🏆`:(bestS?stTxt(bestS.cfg,bestS.res.st).trim():"Aktif");
-    chips.push(`<span class="ti-mc"><em>Yönettiğin</em><b>${managed.length} sezon</b><i>${esc(bestTxt)}</i></span>`);
+    const bestHtml=chN?`${chN} ${uiIco("trophy")}`:esc(bestS?stTxt(bestS.cfg,bestS.res.st).trim():"Aktif");
+    chips.push(`<span class="ti-mc"><em>Yönettiğin</em><b>${managed.length} sezon</b><i>${bestHtml}</i></span>`);
   }
   if(hh){
     const o=hh.o;

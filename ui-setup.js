@@ -75,7 +75,7 @@ function setupView(s){
   const capO=[[0,"Sınırsız"]].concat([1,2,3,4,5,6,8,10,12].map(v=>[v,"En fazla "+v]));
   const uclMode=isUcl(c),lgMode=isLg(c),isDefRl=JSON.stringify(r)==JSON.stringify(DEFR);
   const gcO=uclMode?[[1,"UEFA Ülke Koruması (Aynı ülke yok)"],[0,"Sınırsız"]]:c.gs?[[0,"Sınırsız"],[1,"En fazla 1"],[2,"En fazla 2"],[3,"En fazla 3"],[4,"En fazla 4"],[5,"En fazla 5"]]:[[0,"Sınırsız"],[1,"Aynı ülke eşleşmesin"]];
-  const modeBar=`<div class="stabs seg2" style="margin:0 0 10px" role="tablist" aria-label="Turnuva modu"><button class="chip on" role="tab" aria-selected="true">Bireysel</button><button class="chip" role="tab" aria-selected="false" data-a="cpopen">👥 Arkadaşla (2P)</button></div>`;
+  const modeBar=`<div class="stabs seg2" style="margin:0 0 10px" role="tablist" aria-label="Turnuva modu"><button class="chip on" role="tab" aria-selected="true">Bireysel</button><button class="chip" role="tab" aria-selected="false" data-a="cpopen">${uiIco("duo")} Arkadaşla (2P)</button></div>`;
   const hero=modeBar+`<div class="su-hero"><div class="su-htop"><span class="ph-ey"><i class="ph-dot"></i>TURNUVA MİMARI</span><span class="xfpill emr">${esc(s.name)}</span></div><h2>Turnuvanı Tasarla</h2><p>Hazır bir şablon seç veya formatı ve havuz kurallarını dilediğin gibi özelleştir.</p></div>`;
 
   // 1) Turnuva Formatı Kartı
@@ -216,7 +216,7 @@ function weekBulletinCard(s){
   }
   if(!items.length)return "";
   return `<div class="card pglass wbul" role="region" aria-label="${b.w}. Hafta Bülteni">`+
-    `<div class="wb-hd"><span class="wb-ic">${UICO.spark}</span><b>${b.w}. Hafta Bülteni</b><span class="xfpill">${b.cnt} maç</span><button class="wb-x" data-a="bulx" data-v="${esc(key)}" aria-label="Bülteni kapat">✕</button></div>`+
+    `<div class="pset-h"><span class="aci">${UICO.spark}</span><div class="pset-t"><b>${b.w}. Hafta Bülteni</b></div><span class="xfpill">${b.cnt} maç</span><button class="wb-x" data-a="bulx" data-v="${esc(key)}" aria-label="Bülteni kapat">✕</button></div>`+
     `<div class="wb-list">${items.join("")}</div>`+
   `</div>`;
 }
@@ -282,7 +282,7 @@ function drawView(s){
   const allEmpty=G.every(g=>!g.length);
   return (s.G&&!d?lockDraw(s):`<div class="bar dr-acts"><button class="btn p pset-pri" data-a="new" style="flex:1">Yeni kura hazırla</button><button class="btn pset-sec" data-a="bal" style="flex:1">En dengeli kurayı kur</button></div>`)+(s.dn&&!(s.G&&!d)?`<div class="note" style="margin:0 0 8px">Bu sezon hazırlanan kura sayısı: <b>${s.dn}</b></div>`:"")+
   (d?`<div class="dock"><div class="big ${last?"":"pop"}">${last?stage(s,k,N,Gn,pot,last):`<div>Kura hazır. Takımları tek tek çek.</div>`}</div><div class="bar dr-acts">${done?`<button class="btn p pset-pri" data-a="use" style="flex:1">Bu kurayı kullan</button>`:`<button class="btn p pset-pri" data-a="next" style="flex:1">Sıradaki takımı çek</button><button class="btn pset-sec" data-a="all" style="flex:1">Hepsini göster</button>`}</div></div>`:kInfo(s,c,Gn,N,pot))+
-  `<div class="grid${allEmpty?" dr-empty":""}">${G.map((g,i)=>grpCard(g,i)).join("")}</div>`}
+  (allEmpty?"":`<div class="grid">${G.map((g,i)=>grpCard(g,i)).join("")}</div>`)}
 function kInfo(s,c,Gn,N,pot){
   const gp=s.rl.gcap,un=c.gs?"grup":"eşleşme",lg=isLg(c);
   const chips=[`<span class="kchip"><b>${N}</b> takım</span>`];
@@ -542,10 +542,12 @@ function vitrinCard(){
     `</button>`;
   });
   const solo=ch.length==1,tot=solo?1:Math.max(3,Math.ceil(its.length/3)*3);
-  while(its.length<tot)its.push(`<div class="it gh"><span class="cupw">${cupSvg(false)}</span><div class="plq"><span>Boş raf</span></div></div>`);
+  while(its.length<tot)its.push(`<div class="it gh" aria-hidden="true"><span class="cupw">${cupSvg(false)}</span></div>`);
   let rows="";for(let i=0;i<its.length;i+=3)rows+=`<div class="shelf pshelf vzp${solo?" solo":""}">${(r=>solo?r:[r[1],r[0],r[2]])(its.slice(i,i+3)).join("")}</div>`;
   const moreBtn=ch.length>3?`<div class="bar" style="margin:10px 0 0"><button class="btn pset-sec" data-a="vitall" style="width:100%">${st.vitall?"Sadece ilk 3 kupayı göster":"Tüm kupaları göster ("+ch.length+" kupa)"}</button></div>`:"";
-  return psetCard("trophy","gold","Kupa Dolabı","Kariyer şampiyonluk vitrini",`${ch.length} kupa`,rows+moreBtn+(ch.length?"":`<div class="note" style="margin:8px 0 0">İlk şampiyonlukta kupa buraya dizilir.</div>`))}
+  if(!ch.length){const ts=cur(),go=ts&&!ts.lk?["0","Turnuvayı Kur"]:["7","Sezona Dön"];
+    return psetCard("trophy","gold","Kupa Dolabı","Kariyer şampiyonluk vitrini","",`<div class="note" style="margin:0 0 10px">İlk şampiyonlukta kupa buraya dizilir.</div><div class="bar"><button class="btn p pset-pri" data-t="${go[0]}" style="width:100%">${go[1]}</button></div>`)}
+  return psetCard("trophy","gold","Kupa Dolabı","Kariyer şampiyonluk vitrini",`${ch.length} kupa`,rows+moreBtn)}
 function histView(){
   const ss=store.seasons.slice().reverse(),hmod=st.hmod||"all",ht=(st.ht&&st.ht!="b")?st.ht:"o";
   const filtS=ss.filter(x=>hmod=="all"||(hmod=="lg"?isLg(x.cfg):!isLg(x.cfg)));

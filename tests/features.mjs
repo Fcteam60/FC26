@@ -50,7 +50,7 @@ ev("st.ht='o'");
 const inBox = (svg, W, H) => [...svg.matchAll(/<circle[^>]*cx="([\d.\-]+)"[^>]*cy="([\d.\-]+)"/g)].every(m => +m[1] >= 0 && +m[1] <= W && +m[2] >= 0 && +m[2] <= H);
 /* Kariyer Karnesi */
 const kr = ev("careerReportCard()"), krp = plain(kr), kh = plain(ev("careerReportHero()"));
-check("Karne: dört kıyas satırı (gol, savunma, galibiyet, temiz kasa)", /Gol[\s\S]*Savunma[\s\S]*Galibiyet[\s\S]*Temiz kasa/.test(krp) && (kr.match(/class="vz-kr"/g) || []).length === 4);
+check("Karne: dört kıyas satırı (gol, savunma, galibiyet, temiz kasa)", /Gol[\s\S]*Savunma[\s\S]*Galibiyet[\s\S]*Temiz kasa/.test(krp) && (kr.match(/class="vz-kr[ "]/g) || []).length === 4);
 check("Karne: 'sezonlarının %N’inden iyi' okunur ve tek harf+ not var", /sezonlarının %\d+’(?:inden|sinden|ünden|ından|undan|sından) iyi|tüm sezonlarından iyi|hiçbirinden iyi değil/.test(krp) && /^[A-DF][+]? Ön not/.test(kh), kh);
 check("Karne: yüzdelik hesabı (savunma: 4. sezon en az yiyen → tüm sezonlardan iyi)", /Savunman tüm sezonlarından iyi/.test(krp));
 check("Karne: 3 sezondan azında üretilmez", ev("(()=>{const sv=store.seasons;store.seasons=sv.slice(0,2);const r=careerReportCard()+careerReportHero();store.seasons=sv;return r})()") === "");
@@ -105,10 +105,12 @@ ev("st.ht='d'");
 check("Hero: tepede, ayrıntılardan önce (Özet: Kupa Dolabı < hero < Karne < filtre)", (() => { const o = ev("st.ht='o';histView()"); return o.indexOf("Kupa Dolabı") < o.indexOf("vz-hero") && o.indexOf("vz-hero") < o.indexOf("Kariyer Karnesi") && o.indexOf("Kariyer Karnesi") < o.indexOf("hmod-grp"); })());
 check("Hero tonları: Rekorlar galibiyet=yeşil, Koleksiyon=altın, Özet=nötr", /vz-hero win/.test(ev("st.ht='r';histView()")) && /vz-hero gold/.test(ev("st.ht='k';histView()")) && /class="card pglass vz-hero( prelim)?" /.test(ev("st.ht='o';histView()")));
 ev("st.ht='o'");
-for (const [k, re] of [["m", /%\d+ Galibiyet oranın/], ["a", /[A-DF]\+? (Ön not|Sezon notu)/], ["w", /\d+ MVP katkısı/]]) {
+for (const [k, re] of [["m", /%\d+ Galibiyet oranın/], ["a", /[A-DF]\+? (Ön not|Sezon notu)/]]) {
   const h = plain(ev(`st.stab='${k}';statView(cur())`)); check(`İstat hero (${k})`, re.test(h), h.slice(0, 120));
 }
-check("İstat hero: Ödüller altın, Maçlar yeşil", /vz-hero gold/.test(ev("st.stab='w';statView(cur())")) && /vz-hero win/.test(ev("st.stab='m';statView(cur())")));
+/* Ödüller: MVP katkısı "Sezonun MVP’si" kartında var, üstte hero tekrarı yok (Aşama 5A) */
+check("İstat hero (w): üstte MVP katkısı tekrarı yok, MVP kartı duruyor", !/vz-hero/.test(ev("st.stab='w';statView(cur())")) && ev("st.stab='w';statView(cur())").includes("Sezonun MVP"));
+check("İstat hero: Maçlar yeşil", /vz-hero win/.test(ev("st.stab='m';statView(cur())")));
 ev("st.stab='m'");
 check("Hero: boş kariyerde güvenli (hata/NaN yok)", (() => { const r = ev("(()=>{const sv=store;store={v:4,tn:TN,cur:0,nx:1,seasons:[]};let o='';try{for(const h of ['o','r','k','e','s','p','m']){st.ht=h;o+=histHero(h)}}catch(e){o='ERR '+e.message}store=sv;st.ht='o';return o})()"); return !/ERR|NaN|undefined/.test(r); })());
 /* Renk sözleşmesi: altın yalnızca kupa/ödül */
@@ -160,7 +162,7 @@ check("Yıldız: Altın 1, Gümüş 1, Bronz 2", /Altın · 1/.test(stars[1]) &&
 check("Rekor kartları varsayılan kapalı", (() => { const h = ev("st.fo={};st.ht='r';histView()"); ev("st.ht='o'"); return /<details class="card pglass prec pfold" /.test(h) || /<details class="card pglass prec pfold" ontoggle/.test(h); })());
 /* v30.26: premium sezon ana ekranı — Soyunma Odası ve Sezon Hedefi */
 const lockH = ev("lockerStrip(store.seasons[3],ixOf('PSG'))");
-check("Soyunma Odası: ikonlu başlık ve en az bir satır", /vzs-h/.test(lockH) && /Soyunma Odası/.test(lockH) && (lockH.match(/class="vzl-i /g) || []).length >= 1);
+check("Soyunma Odası: ikonlu başlık ve en az bir satır", /pset-h/.test(lockH) && /Soyunma Odası/.test(lockH) && (lockH.match(/class="vzl-i /g) || []).length >= 1);
 check("Soyunma Odası: rakip yıldızı gösterilir", /Rakipte dikkat/.test(lockH));
 check("Soyunma Odası: rakip yoksa boş döner", ev("lockerStrip(store.seasons[3],null)") === "");
 const goalH = ev("(function(){const s=store.seasons[3];s.P=[0,1,2,3,4,5];s.res=null;return goalCard(s)})()");
@@ -194,7 +196,7 @@ check("Takım seçimi kartları: tek sütun minmax(0,1fr) ile taşmaz, açıklam
 ev(`store={v:4,tn:TN,cur:1,nx:2,seasons:[mk(1,1)]}`);
 const heads = ev(`(function(){const x=store.seasons[0];x.my=0;x.mt=[1,2,3].map(id=>({id,on:T[1].n,gf:3,ga:0,rd:"Grup"}));return x.mt.map(m=>headline({m,x}))})()`);
 check("Manşet: art arda farklı galibiyetler aynı cümleyi kurmaz", new Set(heads).size === 3, heads.join(" | "));
-check("MVP başlığı: gol + asist yoksa maçın adamı sayısı", ev(`(function(){const o=seasonAwards;seasonAwards=()=>({mvp:{n:"K",g:0,a:0,mom:14,m:14}});const h=statHero("w",store.seasons[0]);seasonAwards=o;return /maçın adamı/.test(h)&&/>14</.test(h)})()`));
+check("MVP katkısı: Ödüller sekmesinin tepesinde hero yok (kartta zaten var)", ev(`(function(){const o=seasonAwards;seasonAwards=()=>({mvp:{n:"K",g:0,a:0,mom:14,m:14}});const h=statHero("w",store.seasons[0]);seasonAwards=o;return h===""})()`));
 check("Kılavuz: 10 takım beklemesi", /son 10 sezonun/.test(ev("guideDlg()")) && !/son 9/.test(ev("guideDlg()")));
 
 /* ---- v30.33 ---- */

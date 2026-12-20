@@ -111,7 +111,7 @@ function lockerStrip(s,opp){
   const rv=rivalry(s,opp);
   const rows=[rv&&["flame","Maçın havası",rv],star&&["radar","Rakipte dikkat",`${star.n} (${star.o})`],hot&&["bolt","Formdaki adamın",`${hot.n} · ${hot.g||0}G ${hot.a||0}A`],
     run>=2&&["up","Seri",run>=best?`${run} galibiyet, rekoru büyütebilirsin`:`${run} galibiyet, rekora ${best-run} maç`]].filter(Boolean);
-  return rows.length?`<div class="card pglass vz-sec vz-lock"><div class="vzs-h"><span class="vzs-ic">${UICO.duo}</span><h3>Soyunma Odası</h3></div>`+
+  return rows.length?`<div class="card pglass vz-sec vz-lock"><div class="pset-h"><span class="aci">${UICO.duo}</span><div class="pset-t"><b>Soyunma Odası</b></div></div>`+
     `<div class="vzl-g">${rows.map(r=>`<div class="vzl-i k-${r[0]}"><span class="vzl-ic">${UICO[r[0]]}</span><small>${r[1]}</small><b>${esc(r[2])}</b></div>`).join("")}</div></div>`:"";
 }
 
@@ -176,7 +176,7 @@ function goalCard(s){
     st0=!s.res?["Sürüyor","go"]:g.done?["Başarıldı","ok"]:["Tutmadı","no"],
     row=(n,v,goal)=>{const c=Math.min(v,goal),ok=v>=goal;
       return `<div class="vzg-r${ok?" ok":""}"><span class="vzg-ck">${ok?UICO.check:""}</span><span class="vzg-n">${n}</span><b>${c}<small>/${goal}</small></b><i class="vzg-b"><u style="width:${Math.round(c/goal*100)}%"></u></i></div>`};
-  return `<div class="card pglass vz-sec vz-goal${g.done?" ok":""}"><div class="vzs-h"><span class="vzs-ic">${UICO.boot}</span><h3>Sezon Hedefi</h3><em class="vzs-pill ${st0[1]}">${st0[0]}</em></div>`+
+  return `<div class="card pglass vz-sec vz-goal${g.done?" ok":""}"><div class="pset-h"><span class="aci">${UICO.boot}</span><div class="pset-t"><b>Sezon Hedefi</b></div><em class="vzs-pill ${st0[1]}">${st0[0]}</em></div>`+
     `<div class="vzg-main"><div><small>Ana hedef</small><b>${g.txt}</b></div><span class="vzg-tr">${UICO.trophy}</span></div>`+
     `<div class="vzg-list">`+row("5 galibiyet al",w,5)+row("3 maçta gol yeme",cs,3)+row("15 gol at",gf,15)+`</div></div>`;
 }
@@ -364,7 +364,7 @@ function goalLoadCard(list){
   const warn=Lst[0].g/tot>=.5;
   return psetCard("boot","sky","Gol Yükü","Gollerin oyunculara dağılımı",`${tot} gol`,
     `<div class="vz-podium">${pod}</div>${rows}${others}`+
-    `<div class="note vz-glw${warn?" warn":""}" style="margin:8px 0 0">${warn?"<span aria-hidden=\"true\">⚠ </span>":""}${msg}</div>`);
+    `<div class="note vz-glw${warn?" warn":""}" style="margin:8px 0 0">${warn?`<span aria-hidden="true">${uiIco("bug")} </span>`:""}${msg}</div>`);
 }
 
 /* Veri bekleyen kartlar: tek ince satır, sayfanın en altında */
@@ -402,10 +402,7 @@ function statHero(sub,s){
     if(!L.length)return "";const o=tally(L),ad=o.gf-o.ga;
     return heroCard((ad>0?"+":ad<0?"−":"")+Math.abs(ad),"Gol farkı",`${o.gf} attın, ${o.ga} yedin`,ad>0?"win":ad<0?"loss":"");
   }
-  if(sub=="w"){const aw=typeof seasonAwards=="function"?seasonAwards(s):null;
-    const v=aw&&aw.mvp;if(!v)return "";
-    const ga=v.g+v.a,[val,lbl]=ga?[ga,"MVP katkısı (gol + asist)"]:v.mom?[v.mom,"MVP’nin maçın adamı ödülü"]:[v.m,"MVP’nin oynadığı maç"];
-    return heroCard(String(val),lbl,v.n,"gold")}
+  /* Ödüller: MVP katkısı aşağıdaki "Sezonun MVP’si" kartında zaten var, üstte tekrar edilmez */
   return "";
 }
 
