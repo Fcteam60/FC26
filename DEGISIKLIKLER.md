@@ -1,5 +1,11 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.73
+- Geçmiş › Rekorlar: “Oynanan Takımlar” kartı da katlanabilir (varsayılan kapalı).
+
+## v30.72
+- Geçmiş › Rekorlar › Kariyer Yıldızları: listeler katlanabilir ve İstatistik kartlarıyla aynı başlık görünümünde (varsayılan kapalı). Üstteki üç toplam açık kalır.
+
 ## v30.71
 - Turnuva › İstatistik: liste kartları katlanabilir oldu (varsayılan kapalı, kapalıyken lider görünür) ve başlıklar yenilendi. En İyi 11 açık kalır. Veri ve hesaplar aynı.
 

@@ -1362,13 +1362,6 @@ details.xfold .xfb{margin-top:var(--sp-12);padding-top:var(--sp-10);border-top:1
 .hk.g{--hc:var(--ac)}.hk.a{--hc:#38bdf8}.hk.m{--hc:var(--gold)}.hk.z{opacity:.48}
 .hk b{display:block;font-family:var(--num);font-size:var(--fs-n3);line-height:1;color:var(--hc);font-variant-numeric:tabular-nums}
 .hk span{display:block;font-size:var(--fs-xs);font-weight:700;color:var(--mut);margin-top:var(--sp-4);text-transform:uppercase;letter-spacing:.04em}
-.hof-sec{
-  margin-top:var(--sp-10);padding:var(--pad-in);border-radius:var(--r-in);
-  border:1px solid var(--gbd);background:var(--k-127-150-140-a05);
-}
-.hof-sh{display:flex;align-items:center;gap:var(--sp-10);margin-bottom:var(--sp-8);padding-bottom:var(--sp-7);border-bottom:1px solid var(--bd)}
-.hof-sh b{display:block;font-family:var(--num);font-size:var(--fs-xl);line-height:1.1;color:var(--tx)}
-.hof-sh small{display:block;font-size:var(--fs-sm);color:var(--mut);margin-top:1px}
 .hof-r{
   position:relative;overflow:hidden;
   display:flex;align-items:center;gap:var(--sp-9);padding:var(--pad-in);border-radius:var(--r-in);
@@ -1569,6 +1562,7 @@ details.xfold .xfb{margin-top:var(--sp-12);padding-top:var(--sp-10);border-top:1
 .tsf[open] .tsf-ch{transform:rotate(180deg);background:color-mix(in srgb,var(--fc) 16%,transparent)}
 .tsf-b{padding:var(--sp-12) var(--sp-14);border-top:1px solid color-mix(in srgb,var(--fc) 24%,var(--bd))}
 .tsf-n{font-size:var(--fs-xs);color:var(--mut);margin:0 0 var(--sp-8)}
+.card.pglass.phof>.tsf{margin:var(--sp-10) 0 0}
 .pset-lbl{font-size:var(--fs-sm);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:0 0 var(--sp-6)}
 .pset-stat{padding:var(--pad-in);border-radius:var(--r-in);background:var(--k-127-150-140-a08);border:1px solid var(--gbd);font-size:var(--fs-md);line-height:1.45;color:var(--mut);margin-bottom:var(--sp-10)}
 .pset-stat.warn{border-color:color-mix(in srgb,var(--gold) 36%,var(--gbd));background:rgba(240,194,75,.07)}
@@ -7197,10 +7191,6 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
 /* Kesikli gürültülü ayırıcılar yerine 1px saç kılı çizgiler */
 .px-grid,.sbchips,.sc-dftr{
   border-top:1px solid var(--hair);
-}
-.hof-sec{
-  background:var(--sub-bg);
-  border-color:var(--hair);
 }
 .wls-list{gap:0}
 .wls-r{padding:var(--sp-7) 0}

@@ -547,20 +547,20 @@ function histView(){
   const topGpm=gpmList.slice(0,5).map((p,i)=>hofRow(p.n,`${p.g}G / ${p.m}M`,fx(p.g/p.m),i)).join("")||`<div class="note" style="margin:4px 0">En az 3 maç oynayan golcü yok.</div>`;
   const TM=nob();ss.filter(x=>x.res).forEach(x=>{if(x.my==null)return;const o=TM[x.my]=TM[x.my]||{i:x.my,n:T[x.my].n,k:0,b:-1,lg:isLg(x.cfg)};o.k++;if(x.res.st>=o.b){o.b=x.res.st;o.lg=isLg(x.cfg)}});
   const totG=sum(pl,"g"),totA=sum(pl,"a"),totM=sum(pl,"mom");
-  const hofBlk=(ttl,sub,ic,body)=>`<div class="hof-sec"><div class="hof-sh"><span class="xshi">${XGI[ic]||XGI.pts}</span><div><b>${ttl}</b>${sub?`<small>${sub}</small>`:""}</div></div>${body}</div>`;
+  const lead=(l,val)=>l.length?`${esc(l[0].n)} · ${val(l[0])}`:"Henüz kayıt yok";
   const A4=`<div class="card pglass phof"><h3>Kariyer Yıldızları<small>tüm sezonlar</small></h3>`+
     `<div class="hof-kpi"><div class="hk g"><b>${totG}</b><span>Toplam Gol</span></div><div class="hk a"><b>${totA}</b><span>Toplam Asist</span></div><div class="hk m${totM?"":" z"}"><b>${totM}</b><span>Toplam MOTM</span></div></div>`+
-    hofBlk("Skor Katkısı Krallığı","Gol + Asist toplamı","pts",topGA)+
-    hofBlk("Gol Krallığı","En çok gol atanlar","fin",topG)+
-    hofBlk("Asist Krallığı","En çok asist yapanlar","ctrl",topA)+
-    xgSec("Clutch Yıldızları","Eleme ve final maçları katkısı",topClutch,true,"shot",clL.length?`${clL[0].n.split(" ").pop()} (${clL[0].ga})`:"0")+
-    xgSec("Altın İkililer","Aynı maçta gol + asist işbirliği",topDuos,true,"ctrl",ds.duos.length?`${ds.duos[0].tot} gol`:"0")+
-    xgSec("Çift Yönlü Yıldızlar","Aynı maçta hem gol hem asist",topBoth,true,"pts",ds.both.length?`${ds.both[0].c} maç`:"0")+
-    xgSec("Maçın Adamı (MOTM)","En çok MOTM seçilenler",topMom,true,"pts",mL.length?`${mL[0].mom}★`:"0")+
-    xgSec("Maç Başı Verimlilik","G+A/Maç (2+M) ve Gol/Maç (3+M)",`<div class="hof-sub">G+A / Maç (en az 2 maç)</div>${topGAPM}<div class="hof-sub" style="margin-top:10px">Gol / Maç (en az 3 maç)</div>${topGpm}`,true,"tr",gapmList.length?fx(gapmList[0].ga/gapmList[0].m):"")+
+    tsFold("hfGa","spark","emr","Skor Katkısı Krallığı",lead(gaList,p=>`${p.ga} gol + asist`),topGA)+
+    tsFold("hfGol","boot","gold","Gol Krallığı",lead(gL,p=>`${p.g} gol`),topG)+
+    tsFold("hfAsi","play","sky","Asist Krallığı",lead(aL,p=>`${p.a} asist`),topA)+
+    tsFold("hfClutch","flame","emr","Clutch Yıldızları",lead(clL,p=>`${p.ga} eleme katkısı`),topClutch)+
+    tsFold("hfDuo","play","sky","Altın İkililer",lead(ds.duos,d=>`${d.tot} gol`),topDuos)+
+    tsFold("hfBoth","bolt","emr","Çift Yönlü Yıldızlar",lead(ds.both,p=>`${p.c} maç`),topBoth)+
+    tsFold("hfMom","trophy","gold","Maçın Adamı (MOTM)",lead(mL,p=>`${p.mom}★`),topMom)+
+    tsFold("hfEff","radar","sky","Maç Başı Verimlilik",lead(gapmList,p=>`maç başı ${fx(p.ga/p.m)}`),`<div class="hof-sub">G+A / Maç (en az 2 maç)</div>${topGAPM}<div class="hof-sub" style="margin-top:10px">Gol / Maç (en az 3 maç)</div>${topGpm}`)+
     `</div>`;
   const tmList=Object.values(TM).sort((a,b)=>b.k-a.k);
-  const A5=`<div class="card pglass ptms"><h3>Oynanan takımlar<small>${tmList.length} kulüp</small></h3>`+(tmList.length?tmList.map(o=>`<button class="row tb ptms-r" data-a="tinfo" data-i="${o.i}">${badge(o.i,26)}<span class="n"><b>${esc(o.n)}</b><small class="pm">${o.lg?(SNL[o.b]||SN[o.b]):SN[o.b]}</small></span><span class="xfpill">${o.k} sezon</span></button>`).join(""):`<div class="note">Henüz tamamlanan sezon yok.</div>`)+`</div>`;
+  const A5=tsFold("hfTeams","shield","emr","Oynanan Takımlar",tmList.length?`${tmList.length} kulüp · en çok ${esc(tmList[0].n)} (${tmList[0].k} sezon)`:"Henüz kayıt yok",(tmList.length?tmList.map(o=>`<button class="row tb ptms-r" data-a="tinfo" data-i="${o.i}">${badge(o.i,26)}<span class="n"><b>${esc(o.n)}</b><small class="pm">${o.lg?(SNL[o.b]||SN[o.b]):SN[o.b]}</small></span><span class="xfpill">${o.k} sezon</span></button>`).join(""):`<div class="note">Henüz tamamlanan sezon yok.</div>`));
   return [A4,A5]};
   const [A4,A5]=ht=="r"?hofCards():["",""];
   const A6c=x=>{
