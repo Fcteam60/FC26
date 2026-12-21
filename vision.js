@@ -1,5 +1,5 @@
 /* Fotoğraftan maç girişi (tek oyunculu). Formu doldurur, kaydetmez. Anahtar yalnızca bu cihazda tutulur, yedeğe girmez. */
-const VIS_KEY="fc26lig4_gkey",VIS_MODEL="gemini-3.8-flash";
+const VIS_KEY="fc26lig4_gkey",VIS_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
 let visMsg="",visBusy=false;
 const visGetKey=()=>{try{return localStorage.getItem(VIS_KEY)||""}catch(e){return ""}};
 function visUI(){
@@ -15,8 +15,16 @@ async function visAsk(files,key,squad){
 players: Oyuncu Performansı listesi. events: yalnızca Etkinlikler ekranı varsa. Oyuncu adlarını mümkünse bu listedeki yazımla ver: ${squad.join(", ")}`;
   const parts=[{text:prompt}];
   for(const f of files)parts.push({inline_data:{mime_type:"image/jpeg",data:await visShrink(f)}});
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${VIS_MODEL}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json"}})});
-  if(!r.ok)throw new Error(r.status==429?"Kota doldu, biraz sonra tekrar dene":r.status==400||r.status==403?"Anahtar veya istek reddedildi ("+r.status+")":"Servis hatası ("+r.status+")");
+  const body=JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json"}});
+  let r,m;
+  /* Model bulunamaz, kotası dolu veya meşgulse sıradaki model denenir. */
+  for(m of VIS_MODELS){
+    r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body});
+    if(r.ok||![404,429,500,503].includes(r.status))break;
+  }
+  if(!r.ok){
+    let why="";try{why=String((await r.json()).error.message).slice(0,140)}catch(e){why=""}
+    throw new Error((r.status==429?"Kota doldu":r.status==503?"Servis meşgul, biraz sonra tekrar dene":r.status==400||r.status==403?"Anahtar veya istek reddedildi":"Servis hatası")+" ("+r.status+" · "+m+")"+(why?": "+why:""))}
   const d=await r.json();
   return JSON.parse(d.candidates[0].content.parts.map(p=>p.text||"").join(""))}
 /* Asistleri gollere dağıtır: kimse kendi golüne asist yapamaz. */

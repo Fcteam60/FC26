@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.65
+- Fotoğraf okuma: model bulunamaz, meşgul veya kotası doluysa Flash-Lite denenir; hata mesajı kodu ve nedeni gösterir.
+
 ## v30.64
 - Yeni: maç formunda fotoğraftan doldurma (`vision.js`, Gemini anahtarı gerekir). Skor, istatistikler, golcü/asist ve maçın adamı dolar; kayıt elle yapılır. Asist eşleşmesi Etkinlikler ekranı yoksa tahmindir. 2P formu kapsam dışı.
 
