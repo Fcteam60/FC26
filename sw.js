@@ -38,6 +38,7 @@ const FILES = [
   "./ui-heat.js" + V,
   "./ui-story.js" + V,
   "./ui-viz.js" + V,
+  "./vision.js" + V,
   "./main.js" + V,
   "./manifest.webmanifest"
 ];

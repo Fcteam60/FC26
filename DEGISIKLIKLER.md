@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.64
+- Yeni: maç formunda fotoğraftan doldurma (`vision.js`, Gemini anahtarı gerekir). Skor, istatistikler, golcü/asist ve maçın adamı dolar; kayıt elle yapılır. Asist eşleşmesi Etkinlikler ekranı yoksa tahmindir. 2P formu kapsam dışı.
+
 ## v30.63
 - Bakım (uygulama kodu ve görünüm değişmedi): eski testler güncel yapıya uyduruldu. `smoke` 3 ve `features` 4 test, Aşama 2–5 temizliklerinde bilerek değişen şeyleri (CSS değerlerinin token olması, `vz-kr` sınıfı, 5A'da kaldırılan üst MVP hero'su) arıyordu; artık geçerli yapıyı doğruluyor. `npm test`: 4 dosyanın hepsi geçiyor.
 - Paket temizliği: boş `x/` klasörü, `arac/_tmp_diyalog.py` ve kök dizindeki `DEGISIKLIKLER-ARSIV.md` (`arsiv/` içindekiyle birebir aynı kopya) silindi. README ve KILAVUZ'daki eski sabit sürüm yazıları kaldırıldı, `KURALLAR.md` bilinen durumlardan çözülen üst çubuk maddesi çıkarıldı.
