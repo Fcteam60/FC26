@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.67
+- Fotoğraftan maç girişi (v30.64–30.66) tamamen kaldırıldı: `vision.js`, maç formundaki Çek / Yükle / Anahtar düğmeleri ve Gemini bağlantısı. Maç girişi yine elle. Kayıtlı maçlar ve veri yapısı değişmedi.
+
 ## v30.66
 - Fotoğraf okuma hızlandırıldı: önce Flash-Lite (düşünme en düşük), olmazsa 3.8 Flash; görsel 1600 piksele küçültülüyor.
 
