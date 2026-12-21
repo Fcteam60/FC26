@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.66
+- Fotoğraf okuma hızlandırıldı: önce Flash-Lite (düşünme en düşük), olmazsa 3.8 Flash; görsel 1600 piksele küçültülüyor.
+
 ## v30.65
 - Fotoğraf okuma: model bulunamaz, meşgul veya kotası doluysa Flash-Lite denenir; hata mesajı kodu ve nedeni gösterir.
 

@@ -1,12 +1,12 @@
 /* Fotoğraftan maç girişi (tek oyunculu). Formu doldurur, kaydetmez. Anahtar yalnızca bu cihazda tutulur, yedeğe girmez. */
-const VIS_KEY="fc26lig4_gkey",VIS_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
+const VIS_KEY="fc26lig4_gkey",VIS_MODELS=[["gemini-3.5-flash-lite","minimal"],["gemini-3.8-flash","low"]];
 let visMsg="",visBusy=false;
 const visGetKey=()=>{try{return localStorage.getItem(VIS_KEY)||""}catch(e){return ""}};
 function visUI(){
   const inp=(t,x)=>`<label class="chip">${t}<input type="file" accept="image/*" ${x} data-vis="1" hidden></label>`;
   return `<div class="cw" style="justify-content:center;margin:4px 0 8px">${visBusy?`<span class="note">Fotoğraf okunuyor…</span>`:inp("📷 Çek",'capture="environment"')+inp("🖼️ Yükle","multiple")}<button type="button" class="chip" data-vis="key">🔑 Anahtar</button></div>${visMsg?`<div class="note" style="text-align:center;margin-bottom:8px">${esc(visMsg)}</div>`:""}`}
 async function visShrink(f){
-  const im=await createImageBitmap(f),k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  const im=await createImageBitmap(f),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   return c.toDataURL("image/jpeg",.85).split(",")[1]}
 async function visAsk(files,key,squad){
@@ -15,10 +15,11 @@ async function visAsk(files,key,squad){
 players: Oyuncu Performansı listesi. events: yalnızca Etkinlikler ekranı varsa. Oyuncu adlarını mümkünse bu listedeki yazımla ver: ${squad.join(", ")}`;
   const parts=[{text:prompt}];
   for(const f of files)parts.push({inline_data:{mime_type:"image/jpeg",data:await visShrink(f)}});
-  const body=JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json"}});
   let r,m;
   /* Model bulunamaz, kotası dolu veya meşgulse sıradaki model denenir. */
-  for(m of VIS_MODELS){
+  for(const [name,level] of VIS_MODELS){
+    m=name;
+    const body=JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json",thinkingConfig:{thinkingLevel:level}}});
     r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body});
     if(r.ok||![404,429,500,503].includes(r.status))break;
   }
