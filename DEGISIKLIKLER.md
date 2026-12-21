@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.78
+- Turnuvanın En İyi 11’i ekranı ve posteri artık “4-5-1” yerine “4-2-3-1” yazıyor. Diziliş çizimi aynı.
+
 ## v30.77
 - Düzeltme: Evren Efsaneleri 11’inde mevkilerin doldurulma sırası düzeltildi.
 - Düzeltme: Kariyer Efsaneleri 11’i ile Evren TOTS, golcü ve MVP listelerinde aynı isimli farklı oyuncular artık birleşmiyor.

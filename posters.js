@@ -650,7 +650,7 @@ async function totsCv(s){
   c.font="700 52px "+NUMF;tx(c,fit(c,s.name.upN()+" · TOTS",796),48,114,52,"#f8fafc","left",700);
   tx(c,s.date||today(),W-48,70,25,"#94a3b8","right",600);
   const fmtStr=totsFmtOf(xi);
-  drawPill(c,fmtStr+" DİZİLİŞ",W-206,94,158,34,"rgba(217,184,106,.16)",null,"rgba(217,184,106,.45)","#e9cd80",19);
+  drawPill(c,totsDispFmt(xi)+" DİZİLİŞ",W-206,94,158,34,"rgba(217,184,106,.16)",null,"rgba(217,184,106,.45)","#e9cd80",19);
 
   // Perspective Pitch Canvas Stage
   const px=44,py=176,pw=992,ph=1178;
@@ -762,7 +762,7 @@ async function totsCv(s){
   D.forEach((p,i)=>{const q=lay.D[i]||[540,950,210];drawPlayer(p,q[0],q[1],q[2])});
   K.forEach((p,i)=>{const q=lay.K[i]||[540,1212,242];drawPlayer(p,q[0],q[1],q[2])});
 
-  drawPosterFooter(c,W,H,s.name.upN()+" · TURNUVANIN EN İYİ 11'İ ("+fmtStr+")");
+  drawPosterFooter(c,W,H,s.name.upN()+" · TURNUVANIN EN İYİ 11'İ ("+totsDispFmt(xi)+")");
   return cv}
 async function koCv(s){
   if(isLg(s.cfg)||!s.G)throw new Error("Eleme ağacı yok");

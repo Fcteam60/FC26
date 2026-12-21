@@ -20,6 +20,7 @@ const TOTS_ALT={
   ST:["CF","LF","RF","LW","RW"]
 };
 const totsFmtOf=xi=>xi?(xi.fmt||`${(xi.D||[]).length}-${(xi.M||[]).length}-${(xi.F||[]).length}`):"4-3-3";
+const totsDispFmt=xi=>{const f=totsFmtOf(xi);return f==="4-5-1"?"4-2-3-1":f};
 function tourneyTots(s,st2){
   if(s&&s.res&&s.res.tots&&["F","M","D","K"].every(k=>Array.isArray(s.res.tots[k])&&s.res.tots[k].length&&s.res.tots[k].every(p=>p&&T[p.ti]))){
     const t=s.res.tots;
@@ -150,7 +151,7 @@ function totsKpiHtml(xi){
   `</div>`;
 }
 function totsPitchHtml(xi,sid,gTi){
-  const mvpP=totsFindMvp(xi),fmtStr=totsFmtOf(xi);
+  const mvpP=totsFindMvp(xi),fmtStr=totsDispFmt(xi);
   const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
   const bSz=n=>n===4?34:n===5?35:38;
   const node=(p,cols)=>{
@@ -353,14 +354,14 @@ function tpDlg(){
 }
 function totsPitchCard(s,st2){
   const xi=tourneyTots(s,st2);if(!xi)return "";
-  const fmtStr=totsFmtOf(xi);
+  const fmtStr=totsDispFmt(xi);
   const pitch=totsKpiHtml(xi)+totsPitchHtml(xi,s.id)+`<div class="bar" style="margin:10px 0 0"><button class="btn pset-sec" data-a="totsg" data-id="${s.id}" style="width:100%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>En İyi 11’i Görsel Olarak Paylaş</span></button></div><div class="note" style="margin:8px 0 0">Rol uyumlu ve mevki dengeli performans puanına göre en uygun formasyon otomatik seçilir. Oyuncuya dokunarak kime gol/asist attığını görebilirsin.</div>`;
   return psetCard("trophy","gold","Turnuvanın En İyi 11’i",(s.res&&s.res.tots?"Sezon arşivi":"Canlı performans seçkisi")+" · "+fmtStr,"TOTS",pitch);
 }
 function totsDlg(){
   const x=store.seasons.find(y=>y.id==st.totsv);if(!x)return "";
   const xi=tourneyTots(x,tourneyStats(x));if(!xi)return "";
-  const mvp=x.res&&x.res.mvp,fmtStr=totsFmtOf(xi);
+  const mvp=x.res&&x.res.mvp,fmtStr=totsDispFmt(xi);
   return `<div class="dlg ti"><button class="tibk" data-a="no" aria-label="Kapat"></button><div class="dbox tisheet" role="dialog" aria-modal="true" aria-label="${esc(x.name)} En İyi 11">`+
     `<div class="tots-dlg-hd"><div><b>${esc(x.name)} · En İyi 11 (${esc(fmtStr)})</b><small>${mvp?`Turnuva MVP: ${esc(mvp.n)} (${mvp.g}G ${mvp.a}A ${mvp.mom}★)`:esc(fmt(x.cfg))}</small></div><button class="mb sc-ic" data-a="no" aria-label="Kapat">✕</button></div>`+
     totsKpiHtml(xi)+totsPitchHtml(xi,x.id)+
