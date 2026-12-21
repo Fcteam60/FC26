@@ -225,8 +225,9 @@ function heroCard(val,lbl,sub,tone,extra){
 }
 function collectionView(){
   const A=achList(),done=A.filter(a=>a.done).length;
-  return psetCard("trophy","gold","Rozetler","Kariyer başarımları",`${done}/${A.length}`,achCard())+
-    passportCard()+albumCard()+starsCard();
+  return starsCard()+albumCard()+passportCard()+
+    heroCard(`${done}/${A.length}`,"Rozet kazandın",A.length&&done==A.length?"Koleksiyon tamam":"Ayrıntılar aşağıda","gold")+
+    psetCard("trophy","gold","Rozetler","Kariyer başarımları",`${done}/${A.length}`,achCard());
 }
 
 /* ===== v30.17 · Yeni istatistikler (kayıt tutmaz, mevcut maç ve oyuncu verisinden anlık hesaplanır) ===== */
@@ -382,8 +383,6 @@ function histHero(ht){
     let b=null;A.forEach(e=>{const d=e.m.gf-e.m.ga;if(d>0&&(!b||d>b.d||(d==b.d&&e.m.gf>b.m.gf)))b={d,m:e.m,x:e.x}});
     return b?heroCard(`${b.m.gf}–${b.m.ga}`,"En büyük galibiyetin",`${b.m.on} · ${b.x.name}`,"win"):"";
   }
-  if(ht=="k"){const L=achList(),n=L.filter(a=>a.done).length;
-    return heroCard(`${n}/${L.length}`,"Rozet kazandın",L.length&&n==L.length?"Koleksiyon tamam":"Pasaport, albüm ve yıldız kartların aşağıda","gold")}
   if(ht=="e"){const u=universeData("all","pts");
     return u&&u.finCnt?heroCard(String(u.finCnt),"Evren sezonu",`${u.myCh} kupa sende, ${u.aiCh} kupa yapay zekâda`):""}
   if(ht=="s"){const n=store.seasons.length,ch=store.seasons.filter(x=>x.res&&x.res.st==7).length;

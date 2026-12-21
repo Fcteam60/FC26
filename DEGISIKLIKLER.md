@@ -1,5 +1,11 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.75
+- Geçmiş › Rekorlar: Rekorlar, Seri, Sezon ve Rakip Rekorları kartları Kariyer Yıldızları'ndaki krallık kartlarıyla aynı başlık görünümünde; kapalıyken öne çıkan rekor görünür. Veri ve hesaplar aynı.
+
+## v30.74
+- Geçmiş › Koleksiyon sırası: Yıldız Kartların, Arma Albümü, Menajer Pasaportu, Rozetler. Rozet sayısı kartı sayfa tepesinden Rozetler'in hemen üstüne indi. Veri ve hesaplar aynı.
+
 ## v30.73
 - Geçmiş › Rekorlar: “Oynanan Takımlar” kartı da katlanabilir (varsayılan kapalı).
 
