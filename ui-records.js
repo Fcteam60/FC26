@@ -73,6 +73,9 @@ function recCard(){
   const opp=ot?tsFold("opp","radar","emr","Rakip Rekorları",kur?`Kurbanın ${esc(kur.n)} · ${kur.w}G`:"Bir rakibe dokun, dosyasını aç",`<div class="tsf-n">Bir rakibe dokun, dosyasını aç</div><div class="rec-list">${ot}</div>`):"";
   return main+strk+seas+opp}
 
+/* Açık/kapalı durumu yeniden çizimde korunur; varsayılan kapalı */
+const recFold=(key,cls,head,body)=>`<details class="${cls} pfold"${st.fo&&st.fo[key]?" open":""} ontoggle="(st.fo=st.fo||{}).${key}=this.open"><summary>${head}</summary>${body}</details>`;
+
 /* ---------- RAKİP DOSYASI (diyalog) ---------- */
 function rdosData(name,scope){
   const cs=store.seasons.find(x=>x.id==store.cur),all=allM().filter(e=>e.m.on===name);

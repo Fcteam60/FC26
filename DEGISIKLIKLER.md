@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.76
+- Düzeltme: Geçmiş › Maçlar sekmesi v30.75'te "recFold is not defined" hatası veriyordu; giderildi.
+
 ## v30.75
 - Geçmiş › Rekorlar: Rekorlar, Seri, Sezon ve Rakip Rekorları kartları Kariyer Yıldızları'ndaki krallık kartlarıyla aynı başlık görünümünde; kapalıyken öne çıkan rekor görünür. Veri ve hesaplar aynı.
 
