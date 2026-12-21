@@ -367,6 +367,8 @@ function totsDlg(){
     `<div class="bar" style="margin:10px 0 0"><button class="btn p pset-pri" data-a="totsg" data-id="${x.id}" style="flex:1">Görsel Olarak Paylaş</button><button class="btn pset-sec" data-a="no">Kapat</button></div>`+
   `</div></div>`;
 }
+/* Turnuva › İstatistik: katlanabilir kart. Kapalıyken başlığın altında liderin adı görünür. Açık/kapalı durumu st.fo'da. */
+const tsFold=(key,ic,tone,ttl,lead,body)=>`<details class="card pglass tsf ${tone}"${st.fo&&st.fo[key]?" open":""} ontoggle="(st.fo=st.fo||{}).${key}=this.open"><summary><span class="tsf-em"><i>${UICO[ic]}</i></span><span class="tsf-t"><b>${ttl}</b><small>${lead}</small></span><span class="tsf-ch" aria-hidden="true">${UICO.chev}</span></summary><div class="tsf-b">${body}</div></details>`;
 function tstatView(s){
   if(!s.G||!s.G.length)return `<div class="card pglass">${emp("Turnuva istatistikleri kura sonrası burada görünür.")}</div>`;
   const st2=tourneyStats(s);
@@ -393,15 +395,15 @@ function tstatView(s){
   const hi=M.slice().sort((a,b)=>(b.g1+b.g2)-(a.g1+a.g2))[0];
   const mline=m=>`<div class="simm"><button class="tl" data-a="tinfo" data-i="${m.t1}">${esc(T[m.t1].n)}</button><b>${m.g1}–${m.g2}</b><button class="tl" data-a="tinfo" data-i="${m.t2}">${esc(T[m.t2].n)}</button></div>`;
   let h=totsPitchCard(s,st2);
-  if(mvp.length)h+=psetCard("trophy","gold","Turnuva MVP’si","3×gol + 2×asist + 2×MOTM",`ilk ${mvp.length}`,podium(mvp,o=>o.mvp,"puan",o=>`${o.g}G · ${o.a}A · ${o.mom}★`,o=>`${o.mvp}p<small class="mvpd">${o.g}G · ${o.a}A · ${o.mom}★</small>`));
-  if(gol.length)h+=psetCard("boot","gold","Gol Krallığı","Turnuvanın en golcü oyuncuları",`ilk ${gol.length}`,podium(gol,o=>o.g,"gol",o=>`${o.a} asist`,o=>`${o.g}G`));
-  h+=psetCard("play","sky","Asist Krallığı","En çok gol pası verenler",asi.length?`ilk ${asi.length}`:"0",asi.length?podium(asi,o=>o.a,"asist",o=>`${o.g} gol`,o=>`${o.a}A`):`<div class="note" style="margin:0">Asist verisi oynanan maçlardan toplanır; henüz asist kaydı yok.</div>`);
-  if(ht.length)h+=psetCard("spark","sky","Hat-Trick Yapanlar","Tek maçta 3+ gol atanlar",`${ht.length} oyuncu`,ht.map((o,i)=>prow(o,i,`${o.ht}×`)).join(""));
-  h+=psetCard("bolt","emr","En Golcü Takımlar","Toplam atılan gol liderleri","ilk 5",topGf.map((o,i)=>trow(o,i,`${o.gf} gol`)).join(""));
-  h+=psetCard("shield","sky","En Az Gol Yiyen Takımlar","Savunma liderleri","maç başı",topDef.map((o,i)=>trow(o,i,`${(o.ga/o.o).toFixed(2)} <small>(${o.ga})</small>`)).join(""));
-  h+=psetCard("flame","emr","En Çok Kazanan Takımlar","Galibiyet sayısı liderleri","ilk 5",topW.map((o,i)=>trow(o,i,`${o.w} G`)).join(""));
-  if(topCs.length)h+=psetCard("shield","emr","En Çok Temiz Kasa","Gol yemeden bitirilen maçlar",`ilk ${topCs.length}`,topCs.map((o,i)=>trow(o,i,`${o.cs} maç <small>(${o.o}M)</small>`)).join(""));
-  if(topAv.length)h+=psetCard("bolt","sky","En İyi Averaj","Atılan − yenen gol farkı","ilk 5",topAv.map((o,i)=>{const av=o.gf-o.ga;return trow(o,i,`${av>0?"+":""}${av} <small>(${o.gf}/${o.ga})</small>`)}).join(""));
+  if(mvp.length)h+=tsFold("tsMvp","trophy","gold","Turnuva MVP’si",`${esc(mvp[0].n)} · ${mvp[0].mvp} puan`,`<div class="tsf-n">Puan: 3×gol + 2×asist + 2×MOTM</div>`+podium(mvp,o=>o.mvp,"puan",o=>`${o.g}G · ${o.a}A · ${o.mom}★`,o=>`${o.mvp}p<small class="mvpd">${o.g}G · ${o.a}A · ${o.mom}★</small>`));
+  if(gol.length)h+=tsFold("tsGol","boot","gold","Gol Krallığı",`${esc(gol[0].n)} · ${gol[0].g} gol`,podium(gol,o=>o.g,"gol",o=>`${o.a} asist`,o=>`${o.g}G`));
+  h+=tsFold("tsAsi","play","sky","Asist Krallığı",asi.length?`${esc(asi[0].n)} · ${asi[0].a} asist`:"Henüz asist yok",asi.length?podium(asi,o=>o.a,"asist",o=>`${o.g} gol`,o=>`${o.a}A`):`<div class="note" style="margin:0">Asist verisi oynanan maçlardan toplanır; henüz asist kaydı yok.</div>`);
+  if(ht.length)h+=tsFold("tsHt","spark","sky","Hat-Trick Yapanlar",`${ht.length} oyuncu · tek maçta 3+ gol`,ht.map((o,i)=>prow(o,i,`${o.ht}×`)).join(""));
+  h+=tsFold("tsGf","bolt","emr","En Golcü Takımlar",topGf.length?`${esc(T[topGf[0].ti].n)} · ${topGf[0].gf} gol`:"",topGf.map((o,i)=>trow(o,i,`${o.gf} gol`)).join(""));
+  h+=tsFold("tsDef","shield","sky","En Az Gol Yiyen Takımlar",topDef.length?`${esc(T[topDef[0].ti].n)} · maç başı ${(topDef[0].ga/topDef[0].o).toFixed(2).replace(".",",")}`:"",topDef.map((o,i)=>trow(o,i,`${(o.ga/o.o).toFixed(2)} <small>(${o.ga})</small>`)).join(""));
+  h+=tsFold("tsWin","flame","emr","En Çok Kazanan Takımlar",topW.length?`${esc(T[topW[0].ti].n)} · ${topW[0].w} galibiyet`:"",topW.map((o,i)=>trow(o,i,`${o.w} G`)).join(""));
+  if(topCs.length)h+=tsFold("tsCs","shield","emr","En Çok Temiz Kasa",`${esc(T[topCs[0].ti].n)} · ${topCs[0].cs} maç`,topCs.map((o,i)=>trow(o,i,`${o.cs} maç <small>(${o.o}M)</small>`)).join(""));
+  if(topAv.length)h+=tsFold("tsAv","bolt","sky","En İyi Averaj",`${esc(T[topAv[0].ti].n)} · ${topAv[0].gf-topAv[0].ga>0?"+":""}${topAv[0].gf-topAv[0].ga}`,topAv.map((o,i)=>{const av=o.gf-o.ga;return trow(o,i,`${av>0?"+":""}${av} <small>(${o.gf}/${o.ga})</small>`)}).join(""));
   h+=surpriseTeamsCard(s,st2);
   const sumBody=`<div class="pset-kpi" style="margin-bottom:10px">`+
     `<div class="pk2 sky"><b>${M.length}</b><span>Toplam Maç</span></div>`+
@@ -410,7 +412,7 @@ function tstatView(s){
     `</div>`+
     (big?`<div class="pset-lbl" style="margin-top:4px">En Farklı Skor · ${esc(big.rd)}</div>${mline(big)}`:"")+
     (hi?`<div class="pset-lbl" style="margin-top:8px">En Gollü Maç · ${esc(hi.rd)}</div>${mline(hi)}`:"");
-  h+=psetCard("radar","emr","Turnuva Özeti","Genel tempo ve rekor skorlar",`${M.length} maç`,sumBody);
+  h+=tsFold("tsSum","radar","emr","Turnuva Özeti",`${M.length} maç · ${totG} gol`,sumBody);
   return h+`<p class="note">Rakip ve yapay zekâ maçlarındaki golcü ve asistçiler kadro gücüne göre simüle edilir; senin takımının verileri girdiğin maçlardan gelir.</p>`}
 function fixtureView(s){
   if(!s.G||!s.G.length)return emp("Henüz kura çekilmedi. Fikstür kura sonrası burada görünür.");
@@ -736,12 +738,11 @@ function seasonStatBox(s){
 const PITCH_ART=`<div class="pitchart" aria-hidden="true"><svg viewBox="0 0 320 190" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="308" height="178" rx="10"/><path d="M160 6V184"/><circle cx="160" cy="95" r="28"/><circle cx="160" cy="95" r="2.5" fill="currentColor"/><path d="M6 52H52V138H6M314 52H268V138H314"/><path d="M6 76H24V114H6M314 76H296V114H314"/></svg><p>Maçları girdikçe istatistikler ve rozetler kendiliğinden oluşur.</p></div>`;
 function homeView(s){
   const ms=s.mt||[],has=s.my!=null,fin=!!s.res;
-  const S=[["Kurulum",s.lk,"t",0],["Takım",has,"t",1],["Kura",!!s.G,"t",2],["Oyna",ms.length>0||fin,"t",3],["Bitir",fin,"a","gofin"]];
+  const S=[["Kurulum",s.lk,"t",0],["Takım",has,"t",1],["Kura",!!s.G,"t",2],["Oyna",ms.length>0||fin,"t",3],["Bitir",fin,...(fin?["a","gofin"]:["t",3])]];
   const ci=S.findIndex(x=>!x[1]);
   let h=`<div class="prog pprog">${S.map((x,i)=>`<button class="stp ${x[1]?"dn":i==ci?"cu":""}" data-${x[2]}="${x[3]}"><i>${x[1]?"✓":i+1}</i><span>${x[0]}</span></button>`).join("")}</div>`;
   let ey="",ttl="",txt="",mid="",main="",sec="",opCol="",mdBtn="";
   const playIc='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
-  const flagIc='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5h11l-2 3.5L16 12H5"/></svg>';
   if(!s.lk){
     ttl="Turnuvayı Kur";txt="Hazır bir şablon seç veya kendi lig kurallarını belirle.";
     mid=`<div class="ph-head"><span class="ph-em">${UICO.sliders}</span><div><div class="rs">${esc(ttl)}</div><div class="hn">${esc(txt)}</div></div></div>`;
@@ -798,11 +799,11 @@ function homeView(s){
       }else if(isLg(s.cfg)){
         ey="LİG TAMAMLANDI";
         ttl="Lig Maçları Bitti";
-        txt="Son haftaları simüle et veya lig dereceni kaydedip sezonu tamamla.";
+        txt="Son haftaları simüle edip turnuvayı sonlandır.";
       }else{
         ey="SAHAYA ÇIK";
         ttl="Sahaya Çık";
-        txt="Sıradaki maçı Turnuva ekranından gir veya sezonu bitir.";
+        txt="Sıradaki maçı Turnuva ekranından gir.";
       }
       mid=`<div class="ph-head"><div class="ph-crest">${badge(out0&&out0.done?out0.ch:s.my,46)}</div><div><div class="rs">${esc(ttl)}</div><div class="hn">${esc(txt)}</div></div></div>`;
     }
@@ -822,7 +823,6 @@ function homeView(s){
       const isDE=!s.cfg.gs&&!isLg(s.cfg)&&!isUcl(s.cfg);
       main=`<button class="btn p ph-cta" data-t="${isDE?8:3}">${playIc}<span>${isDE?"Eleme Ağacı · Skoru Gir":"Maç Merkezi · Skoru Gir"}</span></button>`;
     }
-    sec=`<button class="btn ph-sec" data-a="gofin">${flagIc}<span>Sezonu Bitir</span></button>`;
   }else{
     const ch=s.res.st==7,ts=s.ts||{};
     ey=ch?"ŞAMPİYONLUK SEZONU":"SEZON TAMAMLANDI";

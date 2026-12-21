@@ -1,5 +1,17 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.71
+- Turnuva › İstatistik: liste kartları katlanabilir oldu (varsayılan kapalı, kapalıyken lider görünür) ve başlıklar yenilendi. En İyi 11 açık kalır. Veri ve hesaplar aynı.
+
+## v30.70
+- Gruplar ekranındaki “Hafta Bülteni” kartı kaldırıldı. Kayıtlı veriler değişmedi.
+
+## v30.69
+- Simülasyon yalnız Gerçekçi modda: mod seçici tek kişilik ve 2P ekranlarından kaldırıldı. Eski sezon ve odalardaki mod değeri Gerçekçi sayılır. Oynanmış sonuçlar değişmez.
+
+## v30.68
+- “Sezonu Bitir” formu (aşama/sıra/puan/not) ve ana ekrandaki “Sezonu Bitir” düğmesi kaldırıldı. Sezon artık yalnızca “Turnuvayı Sonlandır” ile kapanır. Biten sezonda “Sezon Sonucu” kartı (Karne, sil) duruyor; “Düzenle” düğmesi kalktı. Kayıtlı veriler değişmedi.
+
 ## v30.67
 - Fotoğraftan maç girişi (v30.64–30.66) tamamen kaldırıldı: `vision.js`, maç formundaki Çek / Yükle / Anahtar düğmeleri ve Gemini bağlantısı. Maç girişi yine elle. Kayıtlı maçlar ve veri yapısı değişmedi.
 

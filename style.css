@@ -1293,8 +1293,8 @@ details.xfold .xfb{margin-top:var(--sp-12);padding-top:var(--sp-10);border-top:1
    Üç düzey: taban kart (15px dolgu, kartlar arası 12px) · şerit (10px 12px, yığılırken 8px) · iç yüzey (10px köşe, 10px 12px).
    Tonlu kartlar (hero, grup kartı, sezon kartı, lux) geometriyi tabandan alır; yalnızca çerçeve/gradyan rengi değişir. */
 :root{--pad-card:var(--sp-15);--gap-card:var(--sp-12);--pad-strip:var(--sp-10) var(--sp-12);--gap-strip:var(--sp-8);--r-in:10px;--pad-in:var(--sp-10) var(--sp-12);--pad-hero:var(--sp-16);--pad-stripe:var(--sp-10) var(--sp-12) var(--sp-10) var(--sp-14);--sec-fg:color-mix(in srgb,var(--mut) 72%,var(--tx))}
-.card.pglass.pace-strip,.card.pglass.mc-bar,.card.pglass.simbar,.card.pglass.fdr-card,.card.pglass.wbul{padding:var(--pad-strip)}
-.card.pglass.simbar,.card.pglass.fdr-card,.card.pglass.wbul,.card.pglass.mc-bar{margin:0 0 var(--gap-strip)}
+.card.pglass.pace-strip,.card.pglass.mc-bar,.card.pglass.simbar,.card.pglass.fdr-card{padding:var(--pad-strip)}
+.card.pglass.simbar,.card.pglass.fdr-card,.card.pglass.mc-bar{margin:0 0 var(--gap-strip)}
 .ptabs-wrap+.card.pglass.mlog,.ptabs+.card.pglass.mlog{margin-top:0}
 .card.pglass{
   margin-top:var(--gap-card);padding:var(--pad-card);border-radius:var(--r-card);
@@ -1551,6 +1551,24 @@ details.xfold .xfb{margin-top:var(--sp-12);padding-top:var(--sp-10);border-top:1
 .xfpill.gold{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 42%,var(--gbd));background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .xfpill.sky{color:var(--k-38bdf8);border-color:rgba(56,189,248,.36);background:rgba(56,189,248,.13)}
 .xfpill.org{color:var(--k-f97316);border-color:rgba(249,115,22,.36);background:rgba(249,115,22,.13)}
+/* Turnuva › İstatistik katlanabilir kartları (.tsf): altıgen arma, ton renginde üst ışık, lider önizlemesi */
+.card.pglass.tsf{--fc:var(--ac);padding:0;overflow:hidden;position:relative;border-color:color-mix(in srgb,var(--fc) 26%,var(--gbd))}
+.card.pglass.tsf.gold{--fc:var(--gold)}
+.card.pglass.tsf.sky{--fc:var(--k-38bdf8)}
+.tsf::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--fc),transparent)}
+.tsf>summary{display:flex;align-items:center;gap:var(--sp-12);padding:var(--sp-12) var(--sp-14);min-height:68px;cursor:pointer;list-style:none;background:radial-gradient(90% 140% at 0% 50%,color-mix(in srgb,var(--fc) 17%,transparent),transparent 70%)}
+.tsf>summary::-webkit-details-marker{display:none}
+.tsf-em{flex:0 0 auto;width:40px;height:44px;padding:2px;display:grid;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 55%,#fff),var(--fc) 45%,color-mix(in srgb,var(--fc) 45%,#000))}
+.tsf-em i{display:grid;place-items:center;clip-path:inherit;color:var(--fc);background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 22%,var(--card)),var(--card) 70%)}
+.tsf-em svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tsf-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-2)}
+.tsf-t b{font-family:var(--num);font-size:var(--fs-n1);line-height:1.1;letter-spacing:.01em;color:var(--tx)}
+.tsf-t small{font-size:var(--fs-sm);font-weight:700;line-height:1.3;color:color-mix(in srgb,var(--fc) 72%,var(--tx))}
+.tsf-ch{flex:0 0 auto;width:30px;height:30px;border-radius:var(--r-pill);display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--fc) 36%,var(--gbd));color:var(--fc)}
+.tsf-ch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tsf[open] .tsf-ch{transform:rotate(180deg);background:color-mix(in srgb,var(--fc) 16%,transparent)}
+.tsf-b{padding:var(--sp-12) var(--sp-14);border-top:1px solid color-mix(in srgb,var(--fc) 24%,var(--bd))}
+.tsf-n{font-size:var(--fs-xs);color:var(--mut);margin:0 0 var(--sp-8)}
 .pset-lbl{font-size:var(--fs-sm);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:0 0 var(--sp-6)}
 .pset-stat{padding:var(--pad-in);border-radius:var(--r-in);background:var(--k-127-150-140-a08);border:1px solid var(--gbd);font-size:var(--fs-md);line-height:1.45;color:var(--mut);margin-bottom:var(--sp-10)}
 .pset-stat.warn{border-color:color-mix(in srgb,var(--gold) 36%,var(--gbd));background:rgba(240,194,75,.07)}
@@ -2101,7 +2119,7 @@ html[data-club] .ptbl .gtbl.row.tb.pt-r.myrow::after{display:none}
 .pfx-l svg{width:16px;height:16px;fill:none;stroke:var(--ac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pfx-r{font-size:var(--fs-xl);color:var(--mut);line-height:1}
 
-/* 2) Takımım: Kadro Butonu, Kilit Kartı & Sezonu Bitir (#fincard) */
+/* 2) Takımım: Kadro Butonu, Kilit Kartı & Sezon Sonucu (#fincard) */
 .tm-sqbtn{
   width:100%;display:flex;align-items:center;gap:var(--sp-11);margin:var(--sp-10) 0 0;padding:var(--sp-11) var(--sp-13);
   border-radius:var(--r-card);border:1px solid color-mix(in srgb,var(--club1,var(--ac)) 34%,var(--gbd));
@@ -2140,8 +2158,6 @@ html[data-club] .ptbl .gtbl.row.tb.pt-r.myrow::after{display:none}
 .fin-bm{flex:1;min-width:0}
 .fin-bm b{display:block;font-family:var(--num);font-size:var(--fs-n1);line-height:1.1;color:var(--tx)}
 .fin-bm small{display:block;font-size:var(--fs-sm);color:var(--mut);margin-top:var(--sp-2)}
-.fin-inp{width:100%;margin:0;background:var(--card)}
-.fin-hint{font-size:var(--fs-sm);color:var(--ac);margin:0 0 var(--sp-10);line-height:1.35}
 .fin-acts{display:flex;align-items:center;gap:var(--sp-8)}
 .fin-save{flex:1.4;font-family:var(--num);font-size:var(--fs-n1);letter-spacing:.02em;min-height:46px}
 .fin-acts .pset-sec{flex:1;min-height:46px}
@@ -5035,7 +5051,7 @@ details.su-limfold > summary::-webkit-details-marker{display:none}
 
 /* ==========================================================================
    v21.2: Semantik Galibiyet/Pozitif Yeşili (--ok) Ayrımı, Ölüm Grubu Rozeti,
-   TOTS Uzun İsim Uyumu, Haftanın Bülteni & Kadro Kariyer Hafızası
+   TOTS Uzun İsim Uyumu, Kadro Kariyer Hafızası
    ========================================================================== */
 
 /* 1) Semantik Başarı / Galibiyet Yeşili (--ok): Renk Paletinden Bağımsız! */
@@ -5091,43 +5107,6 @@ details.su-limfold > summary::-webkit-details-marker{display:none}
   letter-spacing:-.07em;
 }
 
-/* 4) Haftanın Bülteni Kartı (.card.wbul) */
-.card.wbul{
-  border-radius:var(--r-card);
-  border-color:color-mix(in srgb,var(--ac) 28%,var(--gbd))!important;
-}
-.wb-x{
-  width:28px;height:28px;min-height:28px;padding:0;border-radius:var(--r-sm);flex:0 0 auto;
-  border:1px solid var(--gbd);background:var(--hi);color:var(--mut);
-  font-size:var(--fs-sm);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
-}
-.wb-list{display:grid;gap:var(--sp-6)}
-.wb-row{
-  display:flex;align-items:center;gap:var(--sp-8);padding:var(--sp-6) var(--sp-8);border-radius:var(--r-sm);
-  background:var(--hi);border:1px solid var(--gbd);font-size:var(--fs-md);min-width:0;
-}
-.wb-row.up{border-color:rgba(249,115,22,.32);background:rgba(249,115,22,.08)}
-.wb-row.ht{border-color:var(--k-240-194-75-a38);background:rgba(240,194,75,.09)}
-.wb-tag{
-  flex:0 0 auto;font-size:var(--fs-xs);font-weight:800;letter-spacing:.05em;text-transform:uppercase;
-  padding:var(--sp-2) var(--sp-7);border-radius:var(--r-pill);background:var(--gcard);border:1px solid var(--gbd);color:var(--mut);
-}
-.wb-tag.up{color:var(--k-f97316);border-color:rgba(249,115,22,.38);background:rgba(249,115,22,.14)}
-.wb-tag.ht{color:var(--gold);border-color:var(--k-240-194-75-a45);background:var(--k-240-194-75-a16)}
-.wb-val{
-  flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;
-  flex-wrap:wrap;gap:var(--sp-4) var(--sp-8);
-}
-.wb-val small{font-size:var(--fs-xs);font-weight:700;color:var(--mut);white-space:nowrap}
-.wb-m{display:inline-flex;align-items:center;gap:var(--sp-5);min-width:0;flex-wrap:wrap}
-.wb-m b{
-  font-family:var(--num);font-size:var(--fs-lg);padding:1px var(--sp-7);border-radius:var(--r-sm);
-  background:var(--gcard);border:1px solid var(--gbd);color:var(--tx);
-}
-.wb-tm{
-  background:none;border:0;padding:0;min-height:0;color:var(--tx);;cursor:pointer;text-align:left;
-}
-.wb-tm:active{color:var(--ac)}
 
 /* 5) Kadro İnceleme Modalı: Kariyer Hafızası Şeridi (.ti-mem, .ti-mc) */
 .ti-mem{
@@ -5460,14 +5439,6 @@ details.su-limfold > summary::-webkit-details-marker{display:none}
   fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
 }
 .ptabs.cp-tabs.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.cp-simrow{
-  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);
-  margin-top:var(--sp-8);padding:var(--sp-6) var(--sp-8);border-radius:var(--r-card);
-  background:var(--hi);border:1px solid var(--gbd);
-}
-.cp-simrow>span{font-size:var(--fs-sm);font-weight:700;color:var(--mut);white-space:nowrap}
-.cp-simrow .stabs{flex:1;max-width:240px}
-.cp-simrow .chip{padding:var(--sp-5) var(--sp-4);font-size:var(--fs-sm)}
 
 .cp-dot{
   display:inline-block;width:7px;height:7px;border-radius:var(--r-pill);
@@ -7911,7 +7882,7 @@ button.rec-tile:active{transform:scale(.985)}
 .bdg-act{display:flex;gap:var(--sp-8)}
 .bdg-act .btn{flex:1}
 /* En küçük yazı 11 px */
-.ptbl .gtbl.pt-col,.ptbl .gtbl.pt-col .gpts,.ptbl .gtbl.hd.pt-col span,.wb-row .wb-tag,.mc-hd .mc-tag,.mc-cell span{font-size:var(--fs-xs)}
+.ptbl .gtbl.pt-col,.ptbl .gtbl.pt-col .gpts,.ptbl .gtbl.hd.pt-col span,.mc-hd .mc-tag,.mc-cell span{font-size:var(--fs-xs)}
 /* Ağaçta elenen takım: soluk ama okunur */
 .bkt-tm.l .bkt-cr{opacity:.8;filter:grayscale(.2)}
 .bkt-tm.l .n{color:color-mix(in srgb,var(--tx) 45%,var(--mut))}

@@ -61,7 +61,7 @@ function render(){
   const focusEl=aeId?$(aeId):null;
   if(focusEl&&document.activeElement!==focusEl){focusEl.focus();if(aeSel!=null&&typeof focusEl.setSelectionRange=="function")safeCall(()=>focusEl.setSelectionRange(aeSel,aeSel))}}
 
-const UI_ONLY=new Set(["stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","fined","ptdet","umod","uvsort","uvleg","caleg","uhon","bulx","sfopen","hm","tropen","trclose","bkadv","madv","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","rdos","rdsc","hxm","hxt","story","stp","stvid","stpng","stvsh","stpsh","stback","tpinfo","tpclose","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
+const UI_ONLY=new Set(["stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","ptdet","umod","uvsort","uvleg","caleg","uhon","sfopen","hm","tropen","trclose","bkadv","madv","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","rdos","rdsc","hxm","hxt","story","stp","stvid","stpng","stvsh","stpsh","stback","tpinfo","tpclose","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button,[data-a]");if(!b)return;
   if(b.dataset.t!==undefined){hideToast();st.coopMode=false;st.cpM=null;st.cpRoomDlg=false;st.tab=+b.dataset.t;if(st.tab==6)refreshQuota(true);render();scrollTo(0,0);return}
@@ -82,7 +82,6 @@ document.addEventListener("click",async e=>{
   else if(a=="iosok"){store.iosok=1;st.iosWarnDismissed=true}
   else if(a=="rstopen")st.rstopen=!st.rstopen;
   else if(a=="sysopen")st.sysopen=!st.sysopen;
-  else if(a=="fined")st.fined=!st.fined;
   else if(a=="ptdet")st.ptdet=!st.ptdet;
   else if(a=="bksnooze"){store.bksn=Date.now()+7*864e5;un="Yedek hatırlatması 7 gün ertelendi"}
   else if(a=="hm"){st.hm=st.hm||nob();st.hm[dk]=!st.hm[dk]}
@@ -91,14 +90,12 @@ document.addEventListener("click",async e=>{
   else if(a=="uvleg"){st.uvleg=dv||"all"}
   else if(a=="caleg"){st.caleg=dv||"all"}
   else if(a=="uhon"){st.uhon=dv||"sc"}
-  else if(a=="bulx"){st.bulHide=st.bulHide||nob();st.bulHide[dv]=1}
 
   else if(a=="fxw"){st.fxw=+dv}
   else if(a=="fxv"){st.fxv=dv}
   else if(a=="bkv"){st.bkv=dv}
   else if(a=="stab"){st.stab=dv}
   else if(a=="mexp"){st.mexp=st.mexp||nob();const curOpen=(id in st.mexp)?!!st.mexp[id]:(b.dataset.def==="1");st.mexp[id]=!curOpen}
-  else if(a=="simm"){ensureSim(s).m=+dv}
   else if(a=="simw"){const msg=simNextWeek(s);if(msg&&msg.startsWith("Önce")){ask(msg);render();return}un=msg}
   else if(a=="simu"){const sim0=ensureSim(s),hasKo0=Object.keys(sim0.ko||{}).some(rd=>Array.isArray(sim0.ko[rd])&&sim0.ko[rd].length);if(hasKo0){ask(`${sim0.w}. hafta simülasyonunu geri alırsan kurulu olan eleme ağacı da sıfırlanacak. Devam edilsin mi?`,()=>simUndoWeek(s));render();return}un=simUndoWeek(s)}
   else if(a=="simko"){const msg=simKoStage(s,true);if(msg&&msg.startsWith("Önce")){ask(msg);render();return}un=msg}
@@ -422,8 +419,7 @@ document.addEventListener("click",async e=>{
   else if(a=="mman")st.mode="man";
   else if(a=="ns"){const mkNew=()=>{st.coopMode=false;st.cpM=null;store.nx=nextNo();const n=mk(Date.now(),store.nx,s);store.seasons.push(n);store.cur=n.id;sync();st.mode=null;st.tab=7;return n.name+" başlatıldı"};if(!s.res&&(s.lk||(s.mt||[]).length)){ask(`Aktif sezon («${s.name}») henüz bitmedi. Yine de yeni bir sezon açmak istiyor musun?`,mkNew);render();return}if(!s.res&&!s.lk&&!(s.mt||[]).length&&s.my==null){ask(`«${s.name}» zaten boş ve kuruluma hazır. Yine de yeni bir boş sezon açılsın mı?`,mkNew);render();return}un=mkNew()}
   else if(a=="pick"){if(tmLock(s)||st.dr){ask("Takım kilitli. Değiştirmek için önce Takımı değiştir ya da Kurayı iptal et’i kullan.");render();return}withSn(s,()=>spin(s));return}
-  else if(a=="fin"){const c=+$("stg").value,p=$("pts").value,fg=$("fgrk"),prevR=s.res||{},was=prevR.st==7,lg=isLg(s.cfg),rk=c==0&&!lg&&fg?+fg.value:(s.grk||null);if(c==0&&rk)s.grk=rk;const out=getTourneyOutcome(s),snap=snapshotSeasonAwards(s);s.res={st:c,grk:c==0&&!lg?rk:null,pts:(c==0||lg)&&p!==""&&Number.isFinite(+p)?+p:null,ch:prevR.ch!=null?prevR.ch:(out&&out.ch!=null?out.ch:(c==7?s.my:null)),ru:prevR.ru!=null?prevR.ru:(out&&out.ru!=null?out.ru:null),topG:snap.topG||prevR.topG,mvp:snap.mvp||prevR.mvp,tots:snap.tots||prevR.tots,note:$("note").value.trim().slice(0,200),date:today()};if(c==0){s.gq=null;if(s.G&&s.my!=null){const gi=s.G.findIndex(g=>g.includes(s.my));if(gi>=0&&s.gqs&&s.gqs[gi])s.gqs[gi]=s.gqs[gi].filter(x=>x!==s.my)}}pruneSimDetails(s);st.fined=false;if(c==7&&!was){st.cel=1;st.tab=7}}
-  else if(a=="unfin"){ask(`«${s.name}» için kaydedilen sezon sonucu silinsin mi? (Maç kayıtların korunur, sezonu tekrar bitirebilirsin.)`,()=>{s.res=null;st.fined=false;return "Sezon sonucu silindi"});render();return}
+  else if(a=="unfin"){ask(`«${s.name}» için kaydedilen sezon sonucu silinsin mi? (Maç kayıtların korunur, turnuvayı tekrar sonlandırabilirsin.)`,()=>{s.res=null;return "Sezon sonucu silindi"});render();return}
   else if(a=="skip"){if(st.slot&&st.slot.done)st.slot.done();return}
   else if(a=="open"){store.cur=id;sync();st.mode=null;st.tab=7}
   else if(a=="del"){const x=store.seasons.find(q=>q.id==id);if(!x)return;
@@ -542,7 +538,7 @@ function guideDlg(){
     sec("1. Hızlı Başlangıç (5 Adım)",
       `<ol class="glist"><li><b>Kurulum:</b> Hazır şablonlardan (Dünya Kupası, Klasik 64, Mini Lig, Direkt Eleme, Lig veya 36 takımlı Şampiyonlar Ligi) birini seç veya gelişmiş kurallarla özelleştirip onayla.</li><li><b>Takım Seçimi:</b> Rastgele çekiliş (hazır kupalarda o kupadaki, diğer formatlarda son 10 sezonun takımları tekrar gelmez) veya manuel seçimle kulübünü belirle.</li><li><b>Kura:</b> Torbalı veya rastgele kurayı tek tek çek ya da en dengeli kurayı otomatik kur.</li><li><b>Oyna:</b> <i>Turnuva › Gruplar</i> ekranındaki Maç Merkezinden skorlarını gir ve haftaları simüle et.</li><li><b>Bitir:</b> Turnuva bittiğinde <b>Turnuvayı Sonlandır</b> ile şampiyonu, MVP’yi ve En İyi 11’i arşive kaydet.</li></ol>`,true)+
     sec("2. Simülasyon & Eleme Ağacı",
-      `<ul class="glist"><li><b>3 Simülasyon Modu:</b> <i>Gerçekçi</i> (gerçek futbol skorları ve İlk 11/kaleci etkisi), <i>Dengeli</i> ve <i>Sürprizli</i>.</li><li><b>Haftalık İlerleme:</b> Kendi hafta maçını girdikten sonra <b>Haftayı Simüle Et</b> açılır; hata yaparsan <b>↩ Geri Al</b> ile son haftayı geri alabilirsin.</li><li><b>Eleme Ağacı:</b> Gruplar bitince çapraz eşleşmeler otomatik kurulur. Elensen bile <b>Finale Kadar Simüle Et</b> ile turnuvanın şampiyonunu görebilirsin.</li><li><b>Görünüm:</b> <i>Ağaç Görünümü</i> yatay kaydırılabilir diyagram sunar; gol/asist detayları için <i>Detaylı Liste</i>’ye geçebilirsin.</li></ul>`)+
+      `<ul class="glist"><li><b>Simülasyon:</b> Gerçek futbol skorları ve İlk 11/kaleci etkisiyle çalışır.</li><li><b>Haftalık İlerleme:</b> Kendi hafta maçını girdikten sonra <b>Haftayı Simüle Et</b> açılır; hata yaparsan <b>↩ Geri Al</b> ile son haftayı geri alabilirsin.</li><li><b>Eleme Ağacı:</b> Gruplar bitince çapraz eşleşmeler otomatik kurulur. Elensen bile <b>Finale Kadar Simüle Et</b> ile turnuvanın şampiyonunu görebilirsin.</li><li><b>Görünüm:</b> <i>Ağaç Görünümü</i> yatay kaydırılabilir diyagram sunar; gol/asist detayları için <i>Detaylı Liste</i>’ye geçebilirsin.</li></ul>`)+
     sec("3. Maç Girişi & Gelişmiş Analitik",
       `<ul class="glist"><li><b>Gol & Asist:</b> Her gol için golcüyü ve isteğe bağlı asistçiyi seç; rakibin kendi kalesine golü için <b>KK</b> kullan.</li><li><b>5 Altın Veri (Opsiyonel):</b> Topla Oynama, Toplam/İsabetli Şut, Pas İsabeti ve xG girerek <b>xG/xPts</b>, <b>Hak Ediş</b> ve <b>Taktiksel DNA</b> radarını aç.</li><li><b>Otomatik MOTM:</b> Kendi takımından Maçın Adamı seçmezsen sistem rakipten en etkili oyuncuyu otomatik belirler.</li></ul>`)+
     sec("4. Paylaşılabilir PNG Posterler (9 Tür)",

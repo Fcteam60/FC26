@@ -257,7 +257,7 @@ function coopNormSim(t){
     t.gqs=ng;
   }
   const sim=t.sim&&typeof t.sim==="object"?t.sim:{m:0,w:0,gm:nob(),ko:nob(),sc:nob(),as:nob(),mom:nob()};
-  sim.m=+sim.m||0;sim.w=+sim.w||0;
+  sim.m=0;sim.w=+sim.w||0;
   // Normalize sim.gm (Firebase strips empty weeks [] and turns sparse weeks into objects {"1":[...]})
   const ngm=nob();
   if(sim.gm&&typeof sim.gm==="object"){
@@ -336,7 +336,7 @@ function coopState(){
   }
   const sim=t.sim||{m:0,w:0,gm:nob(),ko:nob(),sc:nob(),as:nob(),mom:nob()};
   if(!sim.gm)sim.gm=nob();if(!sim.ko)sim.ko=nob();if(!sim.sc)sim.sc=nob();if(!sim.as)sim.as=nob();if(!sim.mom)sim.mom=nob();
-  t.sim=sim;
+  sim.m=0;t.sim=sim;
   return{cfg,host,guest,t,role,hName,gName,hTi,gTi,myTi,opTi,hMt,gMt,myMt:role==="host"?hMt:gMt,hist:Array.isArray(host.hist)?host.hist:[],lastSync:cache.lastSync||0};
 }
 
@@ -1008,10 +1008,8 @@ function coopSetupView(S){
   const poolNote=ok
     ? `<div class="pgmath ok" style="margin:0 0 10px"><span>${fmt(c)} · Uygun: <b>${M}</b> · Havuz: <b>${A}/${c.N}</b> kulüp</span></div>`
     : `<div class="pgmath dead" style="margin:0 0 10px"><span>Yetersiz havuz: <b>${A}/${c.N}</b> kulüp (Uygun: ${M}). GEN veya ülke sınırını gevşet.</span></div>`;
-  const simM=(t.sim&&t.sim.m)||0;
-  const simBar=`<div class="su-mgrid" style="margin:0 0 10px"><div class="su-mrow"><span>YZ Simülasyon</span><div class="stabs seg3">${[["0","Dengeli"],["1","Gerçekçi"],["2","Sürpriz"]].map(([v,l])=>`<button class="chip ${simM===+v?"on":""}" data-a="cpsimm" data-v="${v}">${l}</button>`).join("")}</div></div></div>`;
   const confirmCard=psetCard("trophy",ok?"emr":"org","Kurulumu Onayla",ok?"Takım seçimine geçmeye hazır":"Havuz sayısını en az "+c.N+" kulüp yap",`${A}/${c.N}`,
-    simBar+poolNote+`<button class="btn p pset-pri" data-a="cplock" ${ok?"":"disabled"} style="width:100%">Kurulumu Onayla ve Takım Seçimine Geç ›</button>`
+    poolNote+`<button class="btn p pset-pri" data-a="cplock" ${ok?"":"disabled"} style="width:100%">Kurulumu Onayla ve Takım Seçimine Geç ›</button>`
   );
   return card1+advFold+confirmCard;
 }
@@ -1341,12 +1339,9 @@ function coopPlayView(S){
       const undoM=coopCanUndoLast(S);
       const undoBtn=undoM?`<button class="btn pset-sec" data-a="cpmundo" style="width:100%;margin-top:6px">↩ Son Girdiğim Maçı Sil (${esc(undoM.on)} ${undoM.gf}–${undoM.ga})</button>`:"";
       let hostSim="";
-      const simModeStrip=(S.role==="host"&&((inGrpStage&&simW<totW)||(!inGrpStage&&!lg)))
-        ? `<div class="cp-simrow"><span>YZ Modu</span><div class="stabs seg3">${[["0","Dengeli"],["1","Gerçekçi"],["2","Sürpriz"]].map(([v,l])=>`<button class="chip ${(t.sim.m||0)===+v?"on":""}" data-a="cpsimm" data-v="${v}">${l}</button>`).join("")}</div></div>`
-        : "";
       if(S.role==="host"){
         if(inGrpStage&&simW<totW){
-          hostSim=simModeStrip+`<button class="btn p ui-btn" data-a="cpsimw" style="width:100%;margin-top:6px">${UICO.bolt}<span>${simW+1}. Hafta Diğer (YZ) Maçlarını Simüle Et</span></button>`;
+          hostSim=`<button class="btn p ui-btn" data-a="cpsimw" style="width:100%;margin-top:6px">${UICO.bolt}<span>${simW+1}. Hafta Diğer (YZ) Maçlarını Simüle Et</span></button>`;
         }else if(inGrpStage&&simW>=totW&&!lg){
           if(coopAllHumanGrpDone(S)){
             hostSim=`<button class="btn p cta ui-btn" data-a="cpbuildko" style="width:100%;margin-top:8px">${UICO.trophy}<span>Eleme Ağacını Kur</span></button>`;
@@ -1362,7 +1357,7 @@ function coopPlayView(S){
             const pairs=t.sim.ko[activeRd]||[];
             const blocked=pairs.some(p=>p.w==null&&((p.t1===S.hTi||p.t2===S.hTi)||(p.t1===S.gTi||p.t2===S.gTi))&&p.t1!=null&&p.t2!=null);
             const bothElim=![S.hTi,S.gTi].some(ti=>RDs.some(rd=>(t.sim.ko[rd]||[]).some(p=>p.w==null&&(p.t1===ti||p.t2===ti))));
-            hostSim=simModeStrip+`<div class="bar" style="margin:6px 0 0"><button class="btn p ui-btn" data-a="cpsimko" ${blocked?"disabled":""} style="flex:1">${UICO.bolt}<span>${blocked?`${activeRd} İnsan Maçları Bekleniyor`:`${activeRd} Turunu Simüle Et`}</span></button>`+
+            hostSim=`<div class="bar" style="margin:6px 0 0"><button class="btn p ui-btn" data-a="cpsimko" ${blocked?"disabled":""} style="flex:1">${UICO.bolt}<span>${blocked?`${activeRd} İnsan Maçları Bekleniyor`:`${activeRd} Turunu Simüle Et`}</span></button>`+
               (bothElim&&RDs.indexOf(activeRd)<RDs.length-1?`<button class="btn ui-btn" data-a="cpsimall" style="flex:1">${uiIco("ff")}<span>Finale Kadar</span></button>`:"")+`</div>`;
           }
         }
@@ -1707,7 +1702,7 @@ async function coopSetRuleNum(k,val){
 }
 
 /* ---------- CO-OP ACTION HANDLER (All data-a="cp...") ---------- */
-const COOP_NET_ACTS=new Set(["cpcreate","cpjoin","cprejoin","cptpl","cpcup","cpcfg","cprl","cpxc","cpxcall","cprlrst","cpsimm","cplock","cpbacksetup","cppick","cpdraw","cpmsave","cpsimw","cpbuildko","cpsimko","cpsimall","cpfin","cpnew"]);
+const COOP_NET_ACTS=new Set(["cpcreate","cpjoin","cprejoin","cptpl","cpcup","cpcfg","cprl","cpxc","cpxcall","cprlrst","cplock","cpbacksetup","cppick","cpdraw","cpmsave","cpsimw","cpbuildko","cpsimko","cpsimall","cpfin","cpnew"]);
 async function handleCoopAction(a,dv,dk,i,b){
   if(COOP_NET_ACTS.has(a)){
     if(st.cpLock)return true;
@@ -1880,18 +1875,6 @@ async function handleCoopActionInner(a,dv,dk,i,b){
   if(a==="cpxcall"&&S.role==="host"&&S.t.phase==="setup"){
     S.t.rl.xc=[];if(typeof syncCupTag==="function")syncCupTag(S.t);
     await coopPushHost(S.host);render();return true;
-  }
-  if(a==="cpsimm"&&S.role==="host"){
-    const nm=+dv;
-    if(nm===0||nm===1||nm===2){
-      await coopPull(true);
-      const S2=coopState();
-      if(!S2||S2.t.id!==S.t.id||(S2.t.phase!=="setup"&&S2.t.phase!=="play")){ntf("Turnuva durumu değişti, ekran yenilendi.");render();return true}
-      S2.t.sim.m=nm;
-      const ok=await coopPushHost(S2.host);
-      if(ok)ntf("YZ simülasyon modu: "+(nm===0?"Dengeli":nm===1?"Gerçekçi":"Sürpriz"));
-    }
-    render();return true;
   }
   if(a==="cprlrst"&&S.role==="host"&&S.t.phase==="setup"){
     S.t.rl=cp(DEFR);if(typeof syncCupTag==="function")syncCupTag(S.t);

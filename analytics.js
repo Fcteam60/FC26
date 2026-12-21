@@ -2115,7 +2115,7 @@ function surpriseTeamsCard(s,st2){
       `<span class="g"><span class="xfpill emr">+${o.diff}</span></span>`+
     `</button>`;
   }).join("");
-  return psetCard("flame","emr","Sürpriz Takımlar","Güç sırasının üstünde performans gösterenler",`ilk ${sur.length}`,rows);
+  return tsFold("tsSur","flame","emr","Sürpriz Takımlar",`${esc(T[sur[0].ti].n)} · beklenenden ${sur[0].diff} sıra yukarıda`,rows);
 }
 
 function seasonSigMatch(x){

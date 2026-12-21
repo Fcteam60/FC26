@@ -1,6 +1,6 @@
 /* FC 27 Grup Ligi — 4 Katmanlı Gerçekçi Simülasyon, Puan Tablosu ve Eleme Ağacı Motoru (sim.js · v30.11) */
 /* ---------- AŞAMA 1, 2 & 3: HAFTALIK SİMÜLASYON, ELEME AĞACI (BRACKET), GOL KRALLIĞI VE TURNUVA BİTİŞİ ---------- */
-const SIM_MODES=[[0,"Gerçekçi","Güç farkı ve gerçek futbol skorları (1-0, 2-1, 1-1 ağırlıklı)"],[1,"Dengeli","Standart güç ve günlük form dengesi"],[2,"Sürprizli","Yüksek şans faktörü, kupa sürprizlerine açık"]];
+const SIM_MODES=[[0,"Gerçekçi","Güç farkı ve gerçek futbol skorları (1-0, 2-1, 1-1 ağırlıklı)"]];
 
 /* ---------- v22.0: GERÇEK 36 TAKIMLI ŞAMPİYONLAR LİGİ (4 TORBA · 8 HAFTA · PLAY-OFF) ---------- */
 const UCL_TPL_RAW="18-0,1-15,4-2,30-3,6-5,7-19,8-32,23-9,21-10,28-11,12-13,14-22,20-16,26-17,24-34,33-25,35-27,31-29;0-12,1-27,2-9,17-3,13-4,11-5,6-34,7-35,28-8,16-10,19-14,15-29,23-18,20-22,32-21,30-24,26-25,33-31;0-24,1-18,2-22,21-3,4-17,34-5,35-6,16-7,12-8,9-26,32-10,15-11,33-13,29-14,28-19,25-20,23-31,27-30;0-1,20-2,7-3,29-4,26-5,6-11,24-8,13-9,10-12,14-16,18-15,17-31,22-19,21-27,34-23,25-30,28-35,32-33;27-0,22-1,2-33,3-20,8-4,5-13,19-6,25-7,9-15,10-30,11-32,34-12,17-14,31-16,35-18,21-26,24-23,29-28;15-0,9-1,2-6,3-31,4-30,5-7,8-25,10-23,11-21,24-12,13-34,14-33,16-18,27-17,19-35,20-28,22-32,29-26;0-28,33-1,31-2,3-14,23-4,5-29,6-26,7-10,8-16,30-9,11-17,12-25,22-13,35-15,18-21,19-24,27-20,34-32;3-0,1-8,14-2,4-21,5-23,10-6,32-7,9-27,25-11,12-28,13-24,15-19,16-35,17-20,18-29,31-22,26-33,30-34";
@@ -98,7 +98,7 @@ function uclHasPlayedWeek(s,w){
 
 function ensureSim(s){
   if(!s.sim||typeof s.sim!=="object")s.sim={m:0,w:0,gm:nob(),ko:nob(),sc:nob(),as:nob(),mom:nob()};
-  if(![0,1,2].includes(s.sim.m))s.sim.m=0;
+  s.sim.m=0; /* v30.69: yalnız Gerçekçi mod */
   if(!Number.isInteger(s.sim.w)||s.sim.w<0)s.sim.w=0;
   s.sim.gm=toNob(s.sim.gm);
   s.sim.ko=toNob(s.sim.ko);
@@ -1257,70 +1257,6 @@ function koBracketCard(s){
 
 
 /* ---------- v21.2: HAFTANIN BÜLTENİ (Simülasyon Sonrası Kompakt Özet) ---------- */
-function weekBulletinData(s){
-  if(!s||!s.G||(!s.cfg.gs&&!isLg(s.cfg)))return null;
-  const sim=ensureSim(s),w=sim.w||0;
-  if(w<=0)return null;
-  const lg=isLg(s.cfg)||isUcl(s.cfg);
-  const myGi=s.my!=null?s.G.findIndex(g=>g.includes(s.my)):-1;
-  const groupMatches=[],allMatches=[],hatTricks=[];
-  const nmOf=(ti,v)=>{const q=squadOf(ti);return typeof v==="number"?(q[v]&&q[v].n):v};
-  Object.entries(sim.gm||{}).forEach(([giStr,wkList])=>{
-    const gi=+giStr,wk=Array.isArray(wkList)?wkList[w-1]:null;
-    if(!Array.isArray(wk))return;
-    wk.forEach(m=>{
-      if(!Array.isArray(m)||m.length<4)return;
-      const [t1,t2,g1,g2,s1,s2]=m;
-      if(!T[t1]||!T[t2])return;
-      const r1=RT(s,t1),r2=RT(s,t2);
-      const obj={gi,t1,t2,g1:+g1||0,g2:+g2||0,r1,r2,tot:(+g1||0)+(+g2||0)};
-      allMatches.push(obj);
-      if(!lg&&gi===myGi)groupMatches.push(obj);
-      const checkHt=(ti,scL)=>{
-        if(!Array.isArray(scL)||scL.length<3)return;
-        const cnt=nob();
-        scL.forEach(v=>{const n=nmOf(ti,v);if(n&&!isKK(n))cnt[n]=(cnt[n]||0)+1});
-        Object.entries(cnt).forEach(([n,c])=>{if(c>=3)hatTricks.push({n,ti,g:c})});
-      };
-      checkHt(t1,s1);checkHt(t2,s2);
-    });
-  });
-  // Kullanıcının o haftadaki kendi maçını da sürpriz, hat-trick ve en gollü maç taramasına kat
-  if(s.my!=null&&T[s.my]){
-    const myGm=(s.mt||[]).filter(m=>m.rd==="Grup");
-    const uIt=isUcl(s.cfg)?uclMySchedule(s).find(x=>x.w===w):null;
-    const um=uIt?(myGm.find(m=>m.opp===uIt.opp)||null):myGm[w-1];
-    if(um&&um.opp!=null&&T[um.opp]){
-      const r1=RT(s,s.my),r2=RT(s,um.opp);
-      allMatches.push({gi:myGi,t1:s.my,t2:um.opp,g1:+um.gf||0,g2:+um.ga||0,r1,r2,tot:(+um.gf||0)+(+um.ga||0),mine:true});
-      const mySc=Array.isArray(um.gls)&&um.gls.length?um.gls.map(g=>g&&g.sc):Object.entries(um.sc||{}).flatMap(([n,c])=>Array.from({length:+c||0},()=>n));
-      const cntMy=nob();mySc.forEach(n=>{if(n&&!isKK(n))cntMy[n]=(cntMy[n]||0)+1});
-      Object.entries(cntMy).forEach(([n,c])=>{if(c>=3)hatTricks.push({n,ti:s.my,g:c,mine:true})});
-      const cntOp=nob();(um.og||[]).forEach(o=>{if(o&&o.sc&&!isKK(o.sc))cntOp[o.sc]=(cntOp[o.sc]||0)+1});
-      Object.entries(cntOp).forEach(([n,c])=>{if(c>=3)hatTricks.push({n,ti:um.opp,g:c,mine:false})});
-    }
-  }
-  if(!allMatches.length)return null;
-  let upset=null,upScore=0;
-  allMatches.forEach(m=>{
-    const gap=m.r1.g-m.r2.g;
-    if(gap>=2&&m.g2>m.g1){
-      const sc=gap+(m.g2-m.g1)*1.2;
-      if(sc>upScore){upScore=sc;upset={m,dog:m.t2,fav:m.t1,gap,draw:false}}
-    }else if(gap<=-2&&m.g1>m.g2){
-      const sc=(-gap)+(m.g1-m.g2)*1.2;
-      if(sc>upScore){upScore=sc;upset={m,dog:m.t1,fav:m.t2,gap:-gap,draw:false}}
-    }else if(Math.abs(gap)>=5&&m.g1===m.g2){
-      const sc=Math.abs(gap)*0.55;
-      if(sc>upScore){upScore=sc;upset={m,dog:gap>0?m.t2:m.t1,fav:gap>0?m.t1:m.t2,gap:Math.abs(gap),draw:true}}
-    }
-  });
-  const hiMatch=allMatches.slice().sort((a,b)=>b.tot-a.tot||Math.abs(b.g1-b.g2)-Math.abs(a.g1-a.g2))[0]||null;
-  const topClash=lg?allMatches.slice().sort((a,b)=>(b.r1.g+b.r2.g)-(a.r1.g+a.r2.g)||b.tot-a.tot).slice(0,2):[];
-  hatTricks.sort((a,b)=>b.g-a.g);
-  return{w,lg,myGi,groupMatches,topClash,upset,hatTrick:hatTricks[0]||null,hiMatch,cnt:allMatches.length};
-}
-
 function resetUclR16Results(s){
   const ko=ensureSim(s).ko;
   if(!Array.isArray(ko["Son 16"])||!ko["Son 16"].length){

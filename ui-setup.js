@@ -164,7 +164,6 @@ function simBarHtml(s){
   const totW=totWeeks(s.cfg);
   const myGm=(s.mt||[]).filter(m=>m.rd==="Grup").length;
   const nextW=sim.w+1,myReady=ucl?uclHasPlayedWeek(s,nextW):(myGm>=nextW),canSim=hasGrp&&sim.w<totW&&(myReady||!!s.res),allGrpDone=!hasGrp||sim.w>=totW;
-  const modeDesc=(SIM_MODES.find(x=>x[0]===sim.m)||SIM_MODES[0])[2];
   const out=getTourneyOutcome(s);
   let btnHtml="";
   if(out&&out.done){
@@ -181,8 +180,7 @@ function simBarHtml(s){
   }
   const needMe=!(out&&out.done)&&!allGrpDone&&!canSim;
   return `<div class="card pglass pset ${needMe?"sky":"emr"} simbar${needMe?" needme":""}" style="margin:0 0 10px">`+
-    `<div class="pset-h"><span class="aci">${UICO.bolt}</span><div class="pset-t"><b>Turnuva Simülasyon Merkezi</b><small>${esc(modeDesc)}</small></div>${hasGrp?`<span class="xfpill ${needMe?"sky":"emr"}">${sim.w}/${totW} Hafta</span>`:""}</div>`+
-    `<div class="stabs seg3" style="margin:0 0 10px" role="radiogroup" aria-label="Simülasyon modu">${SIM_MODES.map(([k,l])=>`<button class="chip ${sim.m===k?"on":""}" data-a="simm" data-v="${k}">${l}</button>`).join("")}</div>`+
+    `<div class="pset-h"><span class="aci">${UICO.bolt}</span><div class="pset-t"><b>Turnuva Simülasyon Merkezi</b><small>${esc(SIM_MODES[0][2])}</small></div>${hasGrp?`<span class="xfpill ${needMe?"sky":"emr"}">${sim.w}/${totW} Hafta</span>`:""}</div>`+
     `<div class="bar" style="margin:0;align-items:center">${btnHtml}${hasGrp&&sim.w>0&&(!out||!s.res)?`<button class="btn pset-sec" data-a="simu" title="Son haftayı geri al">↩ Geri Al</button>`:""}</div>`+
   `</div>`;
 }
@@ -192,34 +190,6 @@ const koLink=s=>{
   const ko=ensureSim(s).ko;if(!Object.keys(ko).some(rd=>Array.isArray(ko[rd])&&ko[rd].length))return "";
   const done=!!s.res||!!getTourneyOutcome(s)?.done;
   return `<div class="bar" style="margin-bottom:10px"><button class="btn ${done?"":"p qgo "}ui-btn" data-t="8" style="flex:1">${uiIco("trophy")}<span>${done?"Eleme Ağacını Gör":"Eleme Ağacı ve Maç Girişi"} › Fikstür</span></button></div>`};
-function weekBulletinCard(s){
-  if(typeof weekBulletinData!=="function")return "";
-  const b=weekBulletinData(s);if(!b)return "";
-  const key=s.id+"_"+b.w;
-  if(st.bulHide&&st.bulHide[key])return "";
-  const items=[];
-  const mScore=m=>`<span class="wb-m"><button class="wb-tm" data-a="tinfo" data-i="${m.t1}">${m.t1===s.my?"★ ":""}${esc(T[m.t1].n)}</button><b>${m.g1}–${m.g2}</b><button class="wb-tm" data-a="tinfo" data-i="${m.t2}">${m.t2===s.my?"★ ":""}${esc(T[m.t2].n)}</button></span>`;
-  if(!b.lg&&b.groupMatches.length){
-    items.push(`<div class="wb-row"><span class="wb-tag">${esc(gname(s,b.myGi))}</span><div class="wb-val">${b.groupMatches.slice(0,2).map(mScore).join("")}</div></div>`);
-  }else if(b.lg&&b.topClash.length){
-    items.push(`<div class="wb-row"><span class="wb-tag">Öne Çıkan</span><div class="wb-val">${b.topClash.slice(0,1).map(mScore).join("")}</div></div>`);
-  }
-  if(b.upset){
-    const u=b.upset,m=u.m;
-    items.push(`<div class="wb-row up"><span class="wb-tag up">Sürpriz</span><div class="wb-val">${mScore(m)}<small>+${u.gap} GEN farkı</small></div></div>`);
-  }
-  if(b.hatTrick){
-    const ht=b.hatTrick;
-    items.push(`<div class="wb-row ht"><span class="wb-tag ht">Hat-Trick</span><div class="wb-val"><button class="wb-tm" data-a="tpinfo" data-n="${esc(ht.n)}" data-i="${ht.ti}" data-s="${s.id}"><b>${esc(ht.n)}</b> (${esc(T[ht.ti].n)})</button><small>${ht.g} gol</small></div></div>`);
-  }else if(b.hiMatch&&b.hiMatch.tot>=4){
-    items.push(`<div class="wb-row"><span class="wb-tag">En Gollü</span><div class="wb-val">${mScore(b.hiMatch)}<small>${b.hiMatch.tot} gol</small></div></div>`);
-  }
-  if(!items.length)return "";
-  return `<div class="card pglass wbul" role="region" aria-label="${b.w}. Hafta Bülteni">`+
-    `<div class="pset-h"><span class="aci">${UICO.spark}</span><div class="pset-t"><b>${b.w}. Hafta Bülteni</b></div><span class="xfpill">${b.cnt} maç</span><button class="wb-x" data-a="bulx" data-v="${esc(key)}" aria-label="Bülteni kapat">✕</button></div>`+
-    `<div class="wb-list">${items.join("")}</div>`+
-  `</div>`;
-}
 const groupsView=s=>{
   if(!s.lk)return `<div class="big">Önce turnuvayı kur.<br><button class="btn p" data-t="0" style="margin-top:10px">Kuruluma git</button></div>`;
   if(!s.G)return `<div class="big">${isLg(s.cfg)?"Lig tablosu":"Gruplar"} henüz belirlenmedi.<br><button class="btn p" data-t="${s.my==null?1:2}" style="margin-top:10px">${s.my==null?"Takım seç":"Kuraya git"}</button></div>`;
@@ -227,7 +197,7 @@ const groupsView=s=>{
   const shareBar=`<div class="bar grp-share"><button class="btn pset-sec ui-btn" data-a="kurag" style="width:100%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>${hasTbl?(ucl?"ŞL Puan Durumunu Paylaş (PNG)":lg?"Lig Puan Durumunu Paylaş (PNG)":"Puan Durumunu Paylaş (PNG)"):(ucl?"ŞL Kurasını ve 8 Rakibini Paylaş":lg?"Lig Tablosunu Paylaş (PNG)":"Kurayı Paylaş (PNG)")}</span></button></div>`;
   const ruleNote=`<div class="note grp-rules">${fmt(s.cfg)}${hasTbl?(ucl?" · Eşitlikte: Averaj (AV), Atılan Gol (AG), Galibiyet (G) ve takım gücü.":" · Puan eşitliğinde sırasıyla genel averaj (AV), atılan gol (AG) ve takım gücü baz alınır."):""}</div>`;
   const tables=`<div class="grid${hasTbl||ucl?" tblgrid":""}">${s.G.map((g,i)=>[g,i]).sort((a,b)=>b[0].includes(s.my)-a[0].includes(s.my)).map(([g,i])=>grpCard(g,i)).join("")}</div>`;
-  return `<div class="grp-wrap">`+simBarHtml(s)+mcLiveBar(s)+weekBulletinCard(s)+koLink(s)+tables+shareBar+qualSummary(s)+ruleNote+`</div>`};
+  return `<div class="grp-wrap">`+simBarHtml(s)+mcLiveBar(s)+koLink(s)+tables+shareBar+qualSummary(s)+ruleNote+`</div>`};
 
 function stage(s,k,N,Gn,pot,last){
   const mine=last[0]===s.my,t=T[last[0]];
@@ -349,34 +319,14 @@ function teamView(s){
       `<div class="note" style="margin:10px 0 0">${dk?`Rastgele seçimde en güçlü ${dk} takım hariç tutulur.`:`${s.P.length} katılımcının tamamı arasından çekilir.`}${cdNames.length?` <b>Bu havuzdan hariç (son ${TEAM_COOLDOWN} kuralı):</b> ${esc(cdNames.join(", "))}.`:""}</div>`;
     h+=psetCard("shield","emr","Kulüp Seçimi","Kuradan önce takımını belirle",`${s.P.length} aday`,pickBody);
   }
-  if(!(s.G||s.res||(s.mt||[]).length))return h;
-  if(s.my==null){
-    return h+`<div id="fincard">${psetCard("trophy","sky","Sezonu Bitir",esc(s.name),null,`<div class="note" style="margin:0">Önce bir takım seç.</div>`)}</div>`;
-  }
-  const ro=resRanks(s.cfg),lg=isLg(s.cfg);if(s.res&&!ro.includes(s.res.st)){ro.push(s.res.st);ro.sort((a,b)=>a-b)}
-  const c=s.res?s.res.st:(lg?7:ro[0]),isChamp=s.res&&s.res.st==7,hasPtsAuto=!(s.res&&s.res.pts!=null)&&grpPts(s)!=="";
-  const savedBanner=s.res?`<div class="fin-ban${isChamp?" gold":""}"><span class="fin-bic">${UICO.trophy}</span><div class="fin-bm"><b>${esc(rlb(s.res,s.cfg,s.grk))}</b><small>Kaydedildi · ${esc(s.res.date||"")}</small></div></div>`:"";
-  if(s.res&&!st.fined){
-    const noteBox=s.res.note?`<div class="sc-note" style="margin:0 0 12px">${esc(s.res.note)}</div>`:"";
-    const sumBody=savedBanner+noteBox+
-      `<div class="fin-acts saved">`+
-        `<button class="btn p pset-pri fin-save" data-a="karne">${UICO.trophy}<span>Karneyi Paylaş</span></button>`+
-        `<button class="btn pset-sec" data-a="fined">${SBI.edit}<span>Düzenle</span></button>`+
-        `<button class="mb sc-ic dl fin-del" data-a="unfin" aria-label="Sonucu sil" title="Sonucu sil">${SBI.del}</button>`+
-      `</div>`;
-    return h+`<div id="fincard" class="fin-wrap">${psetCard("trophy",isChamp?"gold":"emr","Sezon Sonucu","Kariyer kaydı tamamlandı",esc(s.name),sumBody)}</div>`;
-  }
-  const rkSel=!lg&&(s.cfg.gs||isUcl(s.cfg))?`<div class="su-fld"><label for="fgrk">${isUcl(s.cfg)?"Lig Aşaması Sıran":"Gruptaki Sıran"}</label><select id="fgrk" class="sel">${rg(s.cfg.gs||4).map(i=>{const rk=(s.res&&s.res.grk)||s.grk||Math.min(s.cfg.gs||4,(s.cfg.q||2)+1);return `<option value="${i+1}" ${rk===i+1?"selected":""}>${i+1}. sıra</option>`}).join("")}</select></div>`:"";
-  const ptsFld=`<div class="su-fld${!rkSel?" full":""}"><label for="pts">${lg?"Lig Puanı":"Grup Puanı"}</label><input id="pts" class="sel fin-inp" inputmode="numeric" maxlength="3" placeholder="${lg?"Toplam puan":"Grup puanı"}" value="${s.res&&s.res.pts!=null?s.res.pts:grpPts(s)}"></div>`;
-  const finBody=savedBanner+
-    `<div class="su-fld" style="margin-bottom:10px"><label for="stg">${lg?"Ligi Hangi Sırada Tamamladın?":"Turnuva Senin İçin Nerede Bitti?"}</label><select id="stg" class="sel">${ro.map(i=>`<option value="${i}" ${c==i?"selected":""}>${stTxt(s.cfg,i)}</option>`).join("")}</select></div>`+
-    `<div id="ptw" style="display:${c==0||lg?"block":"none"}"><div class="su-fgrid" style="margin-bottom:${hasPtsAuto?"6px":"10px"}">${rkSel}${ptsFld}</div>${hasPtsAuto?`<div class="fin-hint">✓ ${lg?"Ligdeki":"Gruptaki"} puanın maç kayıtlarından otomatik hesaplandı, dilersen değiştirebilirsin.</div>`:""}</div>`+
-    `<div class="su-fld" style="margin-bottom:12px"><label for="note">Sezon Notu <small style="font-weight:400">(isteğe bağlı)</small></label><input id="note" class="sel fin-inp" maxlength="200" placeholder="Örn: Penaltılarla elendik, harika sezondu…" value="${s.res?esc(s.res.note||""):""}"></div>`+
-    `<div class="fin-acts${s.res?" saved":""}">`+
-      `<button class="btn p pset-pri fin-save" data-a="fin">✓ ${s.res?"Sonucu Güncelle":"Sezonu Kaydet"}</button>`+
-      (s.res?`<button class="btn pset-sec" data-a="fined">Vazgeç</button><button class="mb sc-ic dl fin-del" data-a="unfin" aria-label="Sonucu sil" title="Sonucu sil">${SBI.del}</button>`:"")+
+  if(!s.res||s.my==null)return h;
+  const isChamp=s.res.st==7,noteBox=s.res.note?`<div class="sc-note" style="margin:0 0 12px">${esc(s.res.note)}</div>`:"";
+  const sumBody=`<div class="fin-ban${isChamp?" gold":""}"><span class="fin-bic">${UICO.trophy}</span><div class="fin-bm"><b>${esc(rlb(s.res,s.cfg,s.grk))}</b><small>Kaydedildi · ${esc(s.res.date||"")}</small></div></div>`+noteBox+
+    `<div class="fin-acts saved">`+
+      `<button class="btn p pset-pri fin-save" data-a="karne">${UICO.trophy}<span>Karneyi Paylaş</span></button>`+
+      `<button class="mb sc-ic dl fin-del" data-a="unfin" aria-label="Sonucu sil" title="Sonucu sil">${SBI.del}</button>`+
     `</div>`;
-  return h+`<div id="fincard" class="fin-wrap">${psetCard("trophy",isChamp?"gold":"emr","Sezonu Bitir","Sonucu ve kariyer kaydını onayla",esc(s.name),finBody)}</div>`}
+  return h+`<div id="fincard" class="fin-wrap">${psetCard("trophy",isChamp?"gold":"emr","Sezon Sonucu","Kariyer kaydı tamamlandı",esc(s.name),sumBody)}</div>`}
 
 const rds=c=>{if(isUcl(c))return["Grup","Play-Off","Son 16","Çeyrek final","Yarı final","Final"];const o=c.gs?["Grup"]:[];for(let t=adv(c);t>=2;t/=2)o.push(RN[t]);return o};
 function getOrAddPl(s,n){
