@@ -1264,6 +1264,11 @@ function canonUniversePlayer(ti,name,hintGrp){
   return null;
 }
 
+/* Oyuncu kimliği isim + kulüp: aynı isimli farklı oyuncular birleşmez */
+function uvUid(ti,name,grp){
+  const c=canonUniversePlayer(ti,name,grp);
+  return c?c.uid:`${nz(name)}@${ti}`;
+}
 function seasonLegComp(s){
   if(!s||!s.cfg)return "";
   if(s.cup&&/^(ucl|uel|uecl)$/.test(s.cup))return s.cup;
@@ -1556,7 +1561,7 @@ function universeLegendsXi(mode){
     dSlots.forEach((pref,idx)=>reqs.push({line:"D",idx,pref,grp:"D"}));
     mSlots.forEach((pref,idx)=>reqs.push({line:"M",idx,pref,grp:"M"}));
     fSlots.forEach((pref,idx)=>reqs.push({line:"F",idx,pref,grp:"F"}));
-    reqs.sort((a,b)=>a.pref.length-b.pref.length||(a.line==="D"?0:a.line==="F"?1:2)-(b.line==="D"?0:a.line==="F"?1:2));
+    reqs.sort((a,b)=>a.pref.length-b.pref.length||(a.line==="D"?0:a.line==="F"?1:2)-(b.line==="D"?0:b.line==="F"?1:2));
     const res={F:new Array(fSlots.length),M:new Array(mSlots.length),D:new Array(dSlots.length)};
     let pen=0,ok=true;
     for(const rq of reqs){
@@ -1754,11 +1759,11 @@ function universeData(mode,sortMode){
       if(c){c.ru++;if(ruIsMe)c.ruMe++;else c.ruAi++}
     }
     if(r.topG&&r.topG.n){
-      const k=nz(r.topG.n),o=scorers[k]=scorers[k]||{n:r.topG.n,cnt:0,totG:0,ti:r.topG.ti,sid:x.id,mineCnt:0,seasons:[]};
+      const k=uvUid(r.topG.ti,r.topG.n),o=scorers[k]=scorers[k]||{n:r.topG.n,cnt:0,totG:0,ti:r.topG.ti,sid:x.id,mineCnt:0,seasons:[]};
       o.cnt++;o.totG+=+r.topG.g||0;if(r.topG.ti!=null&&T[r.topG.ti]){o.ti=r.topG.ti;o.sid=x.id}if(r.topG.ti!=null&&r.topG.ti===x.my)o.mineCnt++;o.seasons.push(x.name);
     }
     if(r.mvp&&r.mvp.n){
-      const k=nz(r.mvp.n),o=mvps[k]=mvps[k]||{n:r.mvp.n,cnt:0,g:0,a:0,mom:0,ti:r.mvp.ti,sid:x.id,mineCnt:0,seasons:[]};
+      const k=uvUid(r.mvp.ti,r.mvp.n),o=mvps[k]=mvps[k]||{n:r.mvp.n,cnt:0,g:0,a:0,mom:0,ti:r.mvp.ti,sid:x.id,mineCnt:0,seasons:[]};
       o.cnt++;o.g+=+r.mvp.g||0;o.a+=+r.mvp.a||0;o.mom+=+r.mvp.mom||0;if(r.mvp.ti!=null&&T[r.mvp.ti]){o.ti=r.mvp.ti;o.sid=x.id}if(r.mvp.ti!=null&&r.mvp.ti===x.my)o.mineCnt++;o.seasons.push(x.name);
     }
     if(r.tots&&typeof r.tots==="object"){
@@ -1766,7 +1771,7 @@ function universeData(mode,sortMode){
       ["F","M","D","K"].forEach(grp=>{
         (Array.isArray(r.tots[grp])?r.tots[grp]:[]).forEach(p=>{
           if(!p||!p.n)return;
-          const k=nz(p.n);if(seenInS.has(k))return;seenInS.add(k);
+          const k=uvUid(p.ti,p.n,p.grp||grp);if(seenInS.has(k))return;seenInS.add(k);
           const o=totsM[k]=totsM[k]||{n:p.n,cnt:0,g:0,a:0,mom:0,pos:p.pos||"",grp:p.grp||grp,ti:p.ti,sid:x.id,clubs:new Set(),mineCnt:0};o.sid=x.id;
           o.cnt++;o.g+=+p.g||0;o.a+=+p.a||0;o.mom+=+p.mom||0;
           if(p.pos)o.pos=p.pos;
@@ -2686,7 +2691,8 @@ function careerLegendsXi(mode){
   let totMatches=0,nChamps=0;
   const pool=nob();
   const ensurePl=(name,ti,pos,grp,ovr)=>{
-    const k=nz(name);if(!k||isKK(name))return null;
+    if(!nz(name)||isKK(name))return null;
+    const k=uvUid(ti,name,grp);
     let o=pool[k];
     if(!o){
       o=pool[k]={k,n:String(name).trim(),pos:pos||"CM",grp:grp||"M",ovr:ovr||76,g:0,a:0,mom:0,m:0,cs:0,ch:0,sCnt:0,wrSum:0,wrN:0,clubs:nob(),mine:true};
@@ -2748,7 +2754,7 @@ function careerLegendsXi(mode){
       });
       cands.forEach(p=>{
         const k=nz(p.n);
-        if(seenInSeason.has(k))return;
+        if(seenInSeason.has(k)||seenInSeason.has(uvUid(s.my,p.n,p.g)))return;
         seenInSeason.add(k);
         const o=ensurePl(p.n,s.my,p.p,p.g,p.o);
         if(!o)return;

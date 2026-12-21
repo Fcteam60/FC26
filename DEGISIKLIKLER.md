@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.77
+- Düzeltme: Evren Efsaneleri 11’inde mevkilerin doldurulma sırası düzeltildi.
+- Düzeltme: Kariyer Efsaneleri 11’i ile Evren TOTS, golcü ve MVP listelerinde aynı isimli farklı oyuncular artık birleşmiyor.
+
 ## v30.76
 - Düzeltme: Geçmiş › Maçlar sekmesi v30.75'te "recFold is not defined" hatası veriyordu; giderildi.
 
