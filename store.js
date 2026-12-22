@@ -315,7 +315,7 @@ function cmpCard(){
     const tm=x.my!=null&&T[x.my]?RT(x,x.my):null,cb=tm?bspec(x.my):null;
     const stCls=x.res?(x.res.st==7?"gold":"fin"):"live";
     const stShort=x.res?rlb(x.res,x.cfg,x.grk).split(" · ")[0]:"Devam ediyor";
-    const fmtShort=isUcl(x.cfg)?"36T · Şamp. Ligi":isLg(x.cfg)?`${x.cfg.N}T · Lig`:`${x.cfg.N}T`+(x.cfg.gs?` · ${x.cfg.gs}’lü Grup`:" · Eleme");
+    const fmtShort=isUcl(x.cfg)?"36T · "+swName(x.cfg):isLg(x.cfg)?`${x.cfg.N}T · Lig`:`${x.cfg.N}T`+(x.cfg.gs?` · ${x.cfg.gs}’lü Grup`:" · Eleme");
     return{x,w,d,l,n,gf,ga,gd,pts,wr,ppm,gfm,gam,pg,pa,pga,topP,xgAvg,tm,cb,stCls,stShort,fmtShort,oy:oyTxt(x)};
   };
   const A=info(a),B=info(b);

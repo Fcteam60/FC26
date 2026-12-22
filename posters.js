@@ -23,9 +23,9 @@ async function kuraCv(s){
       const cv=mkCv(W,H),c=cv.getContext("2d");
       dkBg(c,W,H,cb?cb.c1:"#38bdf8",cb?cb.c2:"#f0c24b",false,pCup);
       const maxW=s._maxW!==undefined?s._maxW:Math.max(sim.w||0,(s.mt||[]).filter(m=>m.rd==="Grup").length);
-      drawPill(c,"ŞAMPİYONLAR LİGİ · LİG AŞAMASI",44,40,348,38,"rgba(56,189,248,.18)","rgba(56,189,248,.06)","rgba(56,189,248,.52)","#7dd3fc",19);
+      drawPill(c,swUp(s.cfg)+" · LİG AŞAMASI",44,40,348,38,"rgba(56,189,248,.18)","rgba(56,189,248,.06)","rgba(56,189,248,.52)","#7dd3fc",19);
       c.font="700 48px "+NUMF;tx(c,fit(c,s.name.upN()+" · PUAN DURUMU",610),44,114,48,"#f8fafc","left",700);
-      drawPill(c,(maxW?maxW+"/8 HAFTA":"CANLI"),W-44-142,42,142,34,"rgba(16,185,129,.18)",null,"rgba(62,230,168,.48)","#3ee6a8",19);
+      drawPill(c,(maxW?maxW+"/"+lmW(s.cfg)+" HAFTA":"CANLI"),W-44-142,42,142,34,"rgba(16,185,129,.18)",null,"rgba(62,230,168,.48)","#3ee6a8",19);
       tx(c,"36 TAKIM · İLK 8 SON 16 · 9–24 PLAY-OFF",W-44,112,20,"#94a3b8","right",600);
       const tbl=s._calcTbl?s._calcTbl(0):withSn(s,()=>calcGroupTable(s,0));
       const colDef=[{k:"o",l:"O",x:cw-188},{k:"w",l:"G",x:cw-156},{k:"d",l:"B",x:cw-126},{k:"l",l:"M",x:cw-96},{k:"gd",l:"AV",x:cw-62},{k:"pts",l:"P",x:cw-26}];
@@ -79,26 +79,26 @@ async function kuraCv(s){
       drawPill(c,"1–8 · DOĞRUDAN SON 16",44,ly,260,32,"rgba(16,185,129,.16)",null,"rgba(62,230,168,.45)","#3ee6a8",16);
       drawPill(c,"9–24 · PLAY-OFF",318,ly,210,32,"rgba(56,189,248,.16)",null,"rgba(56,189,248,.45)","#7dd3fc",16);
       drawPill(c,"25–36 · ELENİR",542,ly,190,32,"rgba(255,255,255,.06)",null,"rgba(255,255,255,.16)","#94a3b8",16);
-      drawPosterFooter(c,W,H,s.name.upN()+" · ŞAMPİYONLAR LİGİ PUAN DURUMU");
+      drawPosterFooter(c,W,H,s.name.upN()+" · "+swUp(s.cfg)+" PUAN DURUMU");
       return cv;
     }
     // UCL Draw Poster: User's 8 Opponents + 4 Pots (2x2)
-    const pots=(s.ucl&&s.ucl.pots)||[G[0].slice(0,9),G[0].slice(9,18),G[0].slice(18,27),G[0].slice(27,36)];
+    const pots=(s.ucl&&s.ucl.pots)||potsOf(G[0],s.cfg);
     const sched=typeof uclMySchedule==="function"?uclMySchedule(s):[];
-    const myBoxH=sched.length?258:0,cw=(W-2*P-gap)/2,rh=44,hh=58,ch=hh+9*rh+16,HH=184;
-    const potTop=HH+(myBoxH?myBoxH+20:0),H=potTop+2*ch+gap+96;
+    const nr=Math.ceil(pots.length/2),myBoxH=sched.length?82+Math.ceil(sched.length/2)*44:0,cw=(W-2*P-gap)/2,rh=44,hh=58,ch=hh+pots[0].length*rh+16,HH=184;
+    const potTop=HH+(myBoxH?myBoxH+20:0),H=potTop+nr*ch+(nr-1)*gap+96;
     const cv=mkCv(W,H),c=cv.getContext("2d");
     dkBg(c,W,H,cb?cb.c1:"#38bdf8",cb?cb.c2:"#f0c24b",false,pCup);
-    drawPill(c,"ŞAMPİYONLAR LİGİ KURASI",44,40,290,38,"rgba(56,189,248,.18)","rgba(56,189,248,.06)","rgba(56,189,248,.52)","#7dd3fc",19);
-    c.font="700 48px "+NUMF;tx(c,fit(c,s.name.upN()+" · 4 TORBA & 8 RAKİP",680),44,114,48,"#f8fafc","left",700);
+    drawPill(c,swUp(s.cfg)+" KURASI",44,40,290,38,"rgba(56,189,248,.18)","rgba(56,189,248,.06)","rgba(56,189,248,.52)","#7dd3fc",19);
+    c.font="700 48px "+NUMF;tx(c,fit(c,s.name.upN()+" · "+pots.length+" TORBA & "+lmW(s.cfg)+" RAKİP",680),44,114,48,"#f8fafc","left",700);
     tx(c,s.date,W-44,66,24,"#94a3b8","right",600);
-    tx(c,"36 TAKIM · 4 EV · 4 DEPLASMAN",W-44,112,21,"#3ee6a8","right",600);
+    tx(c,"36 TAKIM · "+lmW(s.cfg)/2+" EV · "+lmW(s.cfg)/2+" DEPLASMAN",W-44,112,21,"#3ee6a8","right",600);
     const imgs=nob();
     await Promise.all([...new Set(G[0].map(i=>T[i].c))].map(async k=>{imgs[k]=await flagImg(k)}));
     if(myBoxH&&s.my!=null&&T[s.my]){
       glassBox(c,P,HH,W-2*P,myBoxH,22,"rgba(240,194,75,.58)","#f0c24b");
       drawBadge(c,s.my,P+18,HH+14,34);
-      tx(c,(T[s.my].n+" · 8 MAÇLIK LİG FİKSTÜRÜ").upN(),P+64,HH+33,28,"#fbeaa8","left",700);
+      tx(c,(T[s.my].n+" · "+lmW(s.cfg)+" MAÇLIK LİG FİKSTÜRÜ").upN(),P+64,HH+33,28,"#fbeaa8","left",700);
       sched.forEach((m,idx)=>{
         const col=idx%2,row=Math.floor(idx/2),rx=P+16+col*488,ry=HH+68+row*44;
         c.fillStyle="rgba(255,255,255,.045)";rr(c,rx,ry,472,38,9);c.fill();
@@ -134,7 +134,7 @@ async function kuraCv(s){
         tx(c,t.g,x+cw-34,yy+1,18,tc[2],"center",700);
       });
     }));
-    drawPosterFooter(c,W,H,s.name.upN()+" · ŞAMPİYONLAR LİGİ KURASI");
+    drawPosterFooter(c,W,H,s.name.upN()+" · "+swUp(s.cfg)+" KURASI");
     return cv;
   }
   if(hasTbl){
@@ -454,7 +454,7 @@ async function karneCv(x,p,targetCv){p=p==null?1:p;const cu=n=>Math.round(n*p);
   drawPill(c,champ?"🏆 ŞAMPİYONLUK KARNESİ":"SEZON KARNESİ",48,40,champ?268:198,38,"rgba(240,194,75,.18)","rgba(240,194,75,.06)","rgba(240,194,75,.52)","#fbeaa8",20);
   c.font="700 56px "+NUMF;tx(c,fit(c,x.name.upN(),780),48,114,56,"#f8fafc","left",700);
   tx(c,x.date,W-48,66,25,"#94a3b8","right",600);
-  const fmtTag=isUcl(x.cfg)?"ŞAMPİYONLAR LİGİ":isLg(x.cfg)?"PUAN LİGİ":"KUPA TURNUVASI";
+  const fmtTag=isUcl(x.cfg)?swName(x.cfg).toLocaleUpperCase("tr"):isLg(x.cfg)?"PUAN LİGİ":"KUPA TURNUVASI";
   drawPill(c,fmtTag,W-48-174,92,174,32,"rgba(16,185,129,.16)",null,"rgba(62,230,168,.42)","#3ee6a8",18);
 
   // Hero Club Showcase Card
@@ -1226,7 +1226,7 @@ async function mkImg(kind,x){
     };
     const baseSlug=x.name.replace(/[^\wÀ-ɏ]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase();
     const kuraLive=kind=="kura"&&x&&(x._hasTbl!==undefined?!!x._hasTbl:((x.sim&&x.sim.w>0)||(x.mt||[]).some(m=>m.rd==="Grup")));
-    const mainTitle=kind=="kariyer"?"Kariyer özeti":kind=="isi"?"Karşılaşma Isı Haritası":kind=="mac"?"Maç kartı":kind=="matchday"?"Maç Günü Afişi":kind=="efsaneler"?"Kariyer Efsaneleri 11'i":kind=="uvefsaneler"?"Evren Efsaneleri 11'i":kind=="duello"?"Menajer Düellosu (1v1)":kind=="duello-sezon"?"Sezon vs. Sezon Posteri":kind=="duello-kulup"?"Kulüp vs. Kulüp Posteri":kind=="coop-hist"?"Ortak Kupa Geçmişi Posteri":kind=="tots"?x.name+" · En İyi 11 (TOTS)":kind=="ko"?x.name+" · Eleme Ağacı":x.name+(kind=="kura"?(kuraLive?(isUcl(x.cfg)?" ŞL puan durumu":isLg(x.cfg)?" lig puan durumu":" puan durumu"):(isUcl(x.cfg)?" ŞL kurası":" kurası")):" karnesi");
+    const mainTitle=kind=="kariyer"?"Kariyer özeti":kind=="isi"?"Karşılaşma Isı Haritası":kind=="mac"?"Maç kartı":kind=="matchday"?"Maç Günü Afişi":kind=="efsaneler"?"Kariyer Efsaneleri 11'i":kind=="uvefsaneler"?"Evren Efsaneleri 11'i":kind=="duello"?"Menajer Düellosu (1v1)":kind=="duello-sezon"?"Sezon vs. Sezon Posteri":kind=="duello-kulup"?"Kulüp vs. Kulüp Posteri":kind=="coop-hist"?"Ortak Kupa Geçmişi Posteri":kind=="tots"?x.name+" · En İyi 11 (TOTS)":kind=="ko"?x.name+" · Eleme Ağacı":x.name+(kind=="kura"?(kuraLive?(isUcl(x.cfg)?" "+swShort(x.cfg)+" puan durumu":isLg(x.cfg)?" lig puan durumu":" puan durumu"):(isUcl(x.cfg)?" "+swShort(x.cfg)+" kurası":" kurası")):" karnesi");
     const mainName="fc27-"+kind+"-"+baseSlug+".png";
     const p1Task=toImgObj(cv,mainTitle,mainName);
     let p2Task=null;

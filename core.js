@@ -56,10 +56,15 @@ const SNL={0:"Ligde alt sıralar",4:"Ligde orta sıralar",5:"Ligi 3. bitirdi",6:
 const SNU={0:"Lig aşamasında elendi",2:"Play-Off’ta elendi"};
 const RSU={0:"Lig",2:"PO"};
 const LGN=[4,6,8,10,12,14,16,18,20,22,24];
+const lmW=c=>c.lm||8,potsOf=(a,c)=>{const n=lmW(c)===6?6:4,z=36/n;return Array.from({length:n},(_,i)=>a.slice(i*z,i*z+z))};
+const swName=c=>c.sw==="uel"?"Avrupa Ligi":c.sw==="uecl"?"Konferans Ligi":"Şampiyonlar Ligi";
+/* AL/KL eşitlik: deplasman golü, galibiyet, rakip puanı */
+function swTie(a,b,tbl,fx){const H=new Set((fx||[]).flat().map(p=>p[0]+"-"+p[1])),ag=r=>(r.x||[]).reduce((n,[o,g])=>n+(H.has(o+"-"+r.ti)?g:0),0),op=r=>(r.x||[]).reduce((n,[o])=>n+(tbl[o]?tbl[o].pts:0),0);return ag(b)-ag(a)||b.w-a.w||op(b)-op(a)}
+const swShort=c=>c.sw==="uel"?"AL":c.sw==="uecl"?"KL":"ŞL",swUp=c=>swName(c).toLocaleUpperCase("tr");
 const isUcl=c=>!!(c&&c.ucl);
 const isLg=c=>!!(c&&!c.ucl&&(c.lg||(c.q===0&&c.gs>0)));
 const stTxt=(c,st)=>isLg(c)?(SNL[st]||SN[st]):isUcl(c)?(SNU[st]||SN[st]):SN[st];
-const totWeeks=c=>isUcl(c)?8:(isLg(c)?(c.N-1)*(c.gl||1):(c.gs?(c.gs-1)*(c.gl||1):0));
+const totWeeks=c=>isUcl(c)?lmW(c):(isLg(c)?(c.N-1)*(c.gl||1):(c.gs?(c.gs-1)*(c.gl||1):0));
 const RN={64:"Son 64",32:"Son 32",16:"Son 16",8:"Çeyrek final",4:"Yarı final",2:"Final"};
 const RKM={64:1,32:2,16:3,8:4,4:5};
 const DEFC={N:32,gs:4,q:2,gl:1,kl:1,fl:1};
@@ -77,7 +82,7 @@ const qOpts=(N,gs)=>{const G=N/gs,o=[];for(let q=1;q<gs;q++)if(pw(G*q))o.push(q)
 function fixC(c){
   ["N","gs","q","gl","kl","fl"].forEach(k=>{if(k in c)c[k]=+c[k]||0});["gl","kl","fl"].forEach(k=>{if(k in c)c[k]=c[k]===2?2:1});
   if(isUcl(c)){c.N=36;c.gs=36;c.q=24;c.gl=1;if(c.kl!==1&&c.kl!==2)c.kl=2;if(c.fl!==1&&c.fl!==2)c.fl=1;c.ucl=1;delete c.lg;return c}
-  delete c.ucl;
+  delete c.ucl;delete c.sw;delete c.lm;
   if(isLg(c)){if(!LGN.includes(c.N))c.N=16;c.gs=c.N;c.q=0;c.lg=1;return c}
   delete c.lg;
   if(![4,8,16,32,64].includes(c.N))c.N=16;
@@ -89,20 +94,20 @@ const leg=n=>n==2?"çift maç":"tek maç";
 function koPath(c){if(isLg(c))return "Eleme yok (puan usulü lig)";if(isUcl(c))return "Play-Off (9–24) → Son 16 → Çeyrek final → Yarı final → Final";const o=[];for(let t=adv(c);t>=2;t/=2)o.push(RN[t]);return o.join(" → ")}
 function matchInfo(c){
   let gm=0,pt=0,km=0;
-  if(isUcl(c)){gm=144;pt=8;km=8*c.kl+8*c.kl+4*c.kl+2*c.kl+c.fl;return{gm,pt,km,tot:gm+km}}
+  if(isUcl(c)){gm=18*lmW(c);pt=lmW(c);km=8*c.kl+8*c.kl+4*c.kl+2*c.kl+c.fl;return{gm,pt,km,tot:gm+km}}
   if(isLg(c)){gm=(c.N*(c.N-1)/2)*c.gl;pt=(c.N-1)*c.gl;return{gm,pt,km:0,tot:gm}}
   if(c.gs){gm=nG(c)*(c.gs*(c.gs-1)/2)*c.gl;pt=(c.gs-1)*c.gl}
   for(let t=adv(c);t>=2;t/=2)km+=(t/2)*(t==2?c.fl:c.kl);
   return{gm,pt,km,tot:gm+km}}
-const fmt=c=>isUcl(c)?"36 takım · 4 torba · 8 lig maçı · ilk 8 Son 16, 9–24 Play-Off":c.N+" takım · "+(isLg(c)?"puan usulü lig · "+(c.gl==2?"çift devre":"tek devre")+" · eleme yok":(c.gs?nG(c)+" grup × "+c.gs+" takım · gruptan "+c.q+" çıkar":"direkt eleme"));
-const gname=(s,i)=>isUcl(s.cfg)?"Şampiyonlar Ligi Tablosu":isLg(s.cfg)?"Lig Tablosu":(s.cfg.gs?"Grup "+GL(i):"Eşleşme "+(i+1));
+const fmt=c=>isUcl(c)?"36 takım · "+(lmW(c)===6?6:4)+" torba · "+lmW(c)+" lig maçı · ilk 8 Son 16, 9–24 Play-Off":c.N+" takım · "+(isLg(c)?"puan usulü lig · "+(c.gl==2?"çift devre":"tek devre")+" · eleme yok":(c.gs?nG(c)+" grup × "+c.gs+" takım · gruptan "+c.q+" çıkar":"direkt eleme"));
+const gname=(s,i)=>isUcl(s.cfg)?swName(s.cfg)+" Tablosu":isLg(s.cfg)?"Lig Tablosu":(s.cfg.gs?"Grup "+GL(i):"Eşleşme "+(i+1));
 const hasKO=c=>isUcl(c)||(!isLg(c)&&adv(c)>=4);
 
 /* ---------- KURALLAR ---------- */
 const rgOk=(r,t)=>r.rg=="all"||(r.rg=="eu")==EU.has(t.c);
 const elig=r=>T.map((_,i)=>i).filter(i=>{const t=T[i];
   return rgOk(r,t)&&!r.xc.includes(t.c)&&t.g>=r.gmin&&t.g<=r.gmax&&t.a>=r.amin&&t.o>=r.mmin&&t.d>=r.dmin});
-const lim=s=>Math.min(s.rl.cap||99,(!isLg(s.cfg)&&!isUcl(s.cfg)&&nG(s.cfg)>1&&s.rl.gcap)?nG(s.cfg)*s.rl.gcap:99);
+const lim=s=>s.cfg.sw?99:Math.min(s.rl.cap||99,(!isLg(s.cfg)&&!isUcl(s.cfg)&&nG(s.cfg)>1&&s.rl.gcap)?nG(s.cfg)*s.rl.gcap:99);
 function avail(s){const cnt=nob();elig(s.rl).forEach(i=>cnt[T[i].c]=(cnt[T[i].c]||0)+1);const l=lim(s);
   return Object.values(cnt).reduce((a,n)=>a+Math.min(n,l),0)}
 const V=t=>t.g*10+(t.a+t.o+t.d)/3;

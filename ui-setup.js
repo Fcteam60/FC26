@@ -21,7 +21,7 @@ const TPLI=[
 ];
 function setupBlueprint(s){
   const c=s.cfg,mi=matchInfo(c),lg=isLg(c),ucl=isUcl(c);
-  const kpi2=ucl?["4 Torba","8 Lig Maçı"]:lg?["Tek Lig","Puan Usulü"]:c.gs?[`${nG(c)}×${c.gs}`,"Grup Yapısı"]:["Eleme","Grup Yok"];
+  const kpi2=ucl?[(lmW(c)===6?6:4)+" Torba",lmW(c)+" Lig Maçı"]:lg?["Tek Lig","Puan Usulü"]:c.gs?[`${nG(c)}×${c.gs}`,"Grup Yapısı"]:["Eleme","Grup Yok"];
   const kpis=`<div class="pset-kpi">`+
     `<div class="pk2 emr"><b>${c.N}</b><span>Takım</span></div>`+
     `<div class="pk2 sky"><b>${kpi2[0]}</b><span>${kpi2[1]}</span></div>`+
@@ -30,7 +30,7 @@ function setupBlueprint(s){
   let specs=[];
   if(ucl){
     specs=[
-      ["Lig Aşaması","4 torba · 8 maç (4 ev · 4 deplasman)"],
+      ["Lig Aşaması",(lmW(c)===6?6:4)+" torba · "+lmW(c)+" maç ("+lmW(c)/2+" ev · "+lmW(c)/2+" deplasman)"],
       ["Yükselme","İlk 8 Son 16 · 9–24 Play-Off"],
       ["Play-Off & Eleme",leg(c.kl)],
       ["Final Maçı",leg(c.fl)]
@@ -83,7 +83,7 @@ function setupView(s){
   const segBtn=(a,k,v,l,on)=>`<button class="chip ${on?"on":""}" data-a="${a}" data-k="${k}" data-v="${v}">${l}</button>`;
   let dt=`<div class="su-div"></div>`;
   if(uclMode){
-    dt+=`<div class="ucl-note"><b>Gerçek UEFA Formatı:</b> 36 takım 4 torbaya ayrılır; her takım 4 ev + 4 deplasman toplam 8 maç oynar. İlk 8 doğrudan Son 16’ya, 9–24. sıralar Play-Off’a çıkar.</div>`;
+    dt+=`<div class="ucl-note"><b>Gerçek UEFA Formatı:</b> 36 takım ${lmW(c)===6?6:4} torbaya ayrılır; her takım ${lmW(c)/2} ev + ${lmW(c)/2} deplasman toplam ${lmW(c)} maç oynar. İlk 8 doğrudan Son 16’ya, 9–24. sıralar Play-Off’a çıkar.</div>`;
     dt+=`<div class="su-mgrid">`+
       `<div class="su-mrow"><span>Play-Off & Eleme</span><div class="stabs seg2">${segBtn("cfg","kl",1,"Tek maç",c.kl==1)}${segBtn("cfg","kl",2,"Çift maç",c.kl==2)}</div></div>`+
       `<div class="su-mrow"><span>Final Maçı</span><div class="stabs seg2">${segBtn("cfg","fl",1,"Tek maç",c.fl==1)}${segBtn("cfg","fl",2,"Çift maç",c.fl==2)}</div></div>`+
@@ -176,7 +176,7 @@ function simBarHtml(s){
   }else if(!hasGrp){
     btnHtml=`<span class="gd" style="font-size:13px;flex:1">✓ Direkt eleme eşleşmeleri hazır · Fikstür’den maçları gir</span>`;
   }else{
-    btnHtml=`<span class="gd" style="font-size:13px;flex:1">✓ ${ucl?"Lig Aşaması (8/8)":(lg?"Lig":"Grup")+" haftaları ("+totW+"/"+totW+")"} tamamlandı · ${ucl?"Play-Off & Son 16 hazır":"Eleme ağacı hazır"}</span>`;
+    btnHtml=`<span class="gd" style="font-size:13px;flex:1">✓ ${ucl?"Lig Aşaması ("+totW+"/"+totW+")":(lg?"Lig":"Grup")+" haftaları ("+totW+"/"+totW+")"} tamamlandı · ${ucl?"Play-Off & Son 16 hazır":"Eleme ağacı hazır"}</span>`;
   }
   const needMe=!(out&&out.done)&&!allGrpDone&&!canSim;
   return `<div class="card pglass pset ${needMe?"sky":"emr"} simbar${needMe?" needme":""}" style="margin:0 0 10px">`+
@@ -194,7 +194,7 @@ const groupsView=s=>{
   if(!s.lk)return `<div class="big">Önce turnuvayı kur.<br><button class="btn p" data-t="0" style="margin-top:10px">Kuruluma git</button></div>`;
   if(!s.G)return `<div class="big">${isLg(s.cfg)?"Lig tablosu":"Gruplar"} henüz belirlenmedi.<br><button class="btn p" data-t="${s.my==null?1:2}" style="margin-top:10px">${s.my==null?"Takım seç":"Kuraya git"}</button></div>`;
   const lg=isLg(s.cfg),ucl=isUcl(s.cfg),hasTbl=(s.sim&&s.sim.w>0)||(s.mt||[]).some(m=>m.rd==="Grup");
-  const shareBar=`<div class="bar grp-share"><button class="btn pset-sec ui-btn" data-a="kurag" style="width:100%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>${hasTbl?(ucl?"ŞL Puan Durumunu Paylaş (PNG)":lg?"Lig Puan Durumunu Paylaş (PNG)":"Puan Durumunu Paylaş (PNG)"):(ucl?"ŞL Kurasını ve 8 Rakibini Paylaş":lg?"Lig Tablosunu Paylaş (PNG)":"Kurayı Paylaş (PNG)")}</span></button></div>`;
+  const shareBar=`<div class="bar grp-share"><button class="btn pset-sec ui-btn" data-a="kurag" style="width:100%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>${hasTbl?(ucl?swShort(s.cfg)+" Puan Durumunu Paylaş (PNG)":lg?"Lig Puan Durumunu Paylaş (PNG)":"Puan Durumunu Paylaş (PNG)"):(ucl?swShort(s.cfg)+" Kurasını ve "+lmW(s.cfg)+" Rakibini Paylaş":lg?"Lig Tablosunu Paylaş (PNG)":"Kurayı Paylaş (PNG)")}</span></button></div>`;
   const ruleNote=`<div class="note grp-rules">${fmt(s.cfg)}${hasTbl?(ucl?" · Eşitlikte: Averaj (AV), Atılan Gol (AG), Galibiyet (G) ve takım gücü.":" · Puan eşitliğinde sırasıyla genel averaj (AV), atılan gol (AG) ve takım gücü baz alınır."):""}</div>`;
   const tables=`<div class="grid${hasTbl||ucl?" tblgrid":""}">${s.G.map((g,i)=>[g,i]).sort((a,b)=>b[0].includes(s.my)-a[0].includes(s.my)).map(([g,i])=>grpCard(g,i)).join("")}</div>`;
   return `<div class="grp-wrap">`+simBarHtml(s)+mcLiveBar(s)+koLink(s)+tables+shareBar+qualSummary(s)+ruleNote+`</div>`};
@@ -205,23 +205,23 @@ function stage(s,k,N,Gn,pot,last){
   return `${cf}<div class="lb">${k}/${N} · ${pot?"Torba":"Tur"} ${Math.floor((k-1)/Gn)+1}</div><div class="rv"><span class="ball">${badge(last[0],24)}</span><span class="rn"><b>${esc(t.n)}</b><span>${fl(t.c)} → ${gname(s,last[1])}</span>${mine?`<b class="gd">★ Senin takımın!</b>`:""}</span></div>`}
 function uclDrawView(s){
   const d=st.dr&&st.dr.ucl?st.dr:null,k=st.k||0,locked=!!(s.G&&!d);
-  const pots=locked?((s.ucl&&s.ucl.pots)||[s.G[0].slice(0,9),s.G[0].slice(9,18),s.G[0].slice(18,27),s.G[0].slice(27,36)]):d?d.pots:(()=>{const src=s.rl.dm!=="rnd"?s.P.slice().sort((a,b)=>V(T[b])-V(T[a])):s.P.slice();return[src.slice(0,9),src.slice(9,18),src.slice(18,27),src.slice(27,36)]})();
+  const pots=locked?((s.ucl&&s.ucl.pots)||potsOf(s.G[0],s.cfg)):d?d.pots:(()=>{const src=s.rl.dm!=="rnd"?s.P.slice().sort((a,b)=>V(T[b])-V(T[a])):s.P.slice();returnpotsOf(src,s.cfg)})();
   const drawn=locked?uclMySchedule(s).map(x=>[x.opp,x.pot,x.home?1:0,x.w]):(d?d.seq.slice(0,k):[]);
   const oppMap=new Map(drawn.map(q=>[q[0],q]));
   const last=d&&k>0?d.seq[k-1]:null,done=d&&k>=d.seq.length;
   let stageHtml="";
   if(d){
     const stgBody=last
-      ? `<div class="lb">${k}/8 · Torba ${last[1]+1} · ${last[3]}. Hafta</div><div class="rv"><span class="ball">${badge(last[0],24)}</span><span class="rn"><b>${esc(T[last[0]].n)}</b><span>${fl(T[last[0]].c)} · <b class="${last[2]?"gd":"sky-t"}">${last[2]?"İç Saha (EV)":"Deplasman (DEP)"}</b></span></span></div>`
-      : `<div>Şampiyonlar Ligi kurası hazır. 4 torbadan 8 rakibini tek tek çek!</div>`;
-    stageHtml=`<div class="dock"><div class="big ${last?"":"pop"}">${stgBody}</div><div class="bar dr-acts">${done?`<button class="btn p pset-pri" data-a="use" style="flex:1">Bu kurayı kullan</button>`:`<button class="btn p pset-pri" data-a="next" style="flex:1">Sıradaki rakibi çek (${k}/8)</button><button class="btn pset-sec" data-a="all" style="flex:1">8 Rakibi Göster</button>`}</div></div>`;
+      ? `<div class="lb">${k}/${lmW(s.cfg)} · Torba ${last[1]+1} · ${last[3]}. Hafta</div><div class="rv"><span class="ball">${badge(last[0],24)}</span><span class="rn"><b>${esc(T[last[0]].n)}</b><span>${fl(T[last[0]].c)} · <b class="${last[2]?"gd":"sky-t"}">${last[2]?"İç Saha (EV)":"Deplasman (DEP)"}</b></span></span></div>`
+      : `<div>${swName(s.cfg)} kurası hazır. ${lmW(s.cfg)===6?6:4} torbadan 8 rakibini tek tek çek!</div>`;
+    stageHtml=`<div class="dock"><div class="big ${last?"":"pop"}">${stgBody}</div><div class="bar dr-acts">${done?`<button class="btn p pset-pri" data-a="use" style="flex:1">Bu kurayı kullan</button>`:`<button class="btn p pset-pri" data-a="next" style="flex:1">Sıradaki rakibi çek (${k}/${lmW(s.cfg)})</button><button class="btn pset-sec" data-a="all" style="flex:1">8 Rakibi Göster</button>`}</div></div>`;
   }else if(!locked){
-    stageHtml=`<div class="kinfo"><div class="kih"><span class="kii">${KI.pot}</span><div class="kit"><b>UEFA Şampiyonlar Ligi Kurası</b><small>36 takım 9’arlı 4 torbaya ayrılır. Her torbadan 1 ev, 1 deplasman toplam 8 rakip çekilir.</small></div></div><div class="kchips"><span class="kchip"><b>36</b> takım</span><span class="kchip"><b>4</b> torba</span><span class="kchip"><b>8</b> hafta</span>${s.rl.gcap?`<span class="kchip kchip-w">Aynı ülke eşleşmez</span>`:""}</div></div>`;
+    stageHtml=`<div class="kinfo"><div class="kih"><span class="kii">${KI.pot}</span><div class="kit"><b>UEFA ${swName(s.cfg)} Kurası</b><small>36 takım ${lmW(s.cfg)===6?"6’şarlı 6":"9’arlı 4"} torbaya ayrılır. Her torbadan 1 ev, 1 deplasman toplam 8 rakip çekilir.</small></div></div><div class="kchips"><span class="kchip"><b>36</b> takım</span><span class="kchip"><b>4</b> torba</span><span class="kchip"><b>8</b> hafta</span>${s.rl.gcap?`<span class="kchip kchip-w">Aynı ülke eşleşmez</span>`:""}</div></div>`;
   }
   let mySchedHtml="";
   if(drawn.length){
     const byWk=drawn.slice().sort((a,b)=>a[3]-b[3]);
-    mySchedHtml=psetCard("cal","sky",`${esc(T[s.my].n)} · 8 Maçlık Fikstür`,"4 İç Saha · 4 Deplasman",`${drawn.length}/8 rakip`,
+    mySchedHtml=psetCard("cal","sky",`${esc(T[s.my].n)} · ${lmW(s.cfg)} Maçlık Fikstür`,"${lmW(s.cfg)/2} İç Saha · ${lmW(s.cfg)/2} Deplasman",`${drawn.length}/${lmW(s.cfg)} rakip`,
       `<div class="ucl-fx">${byWk.map(([ti,pt,hm,wk])=>`<button class="ucl-fxr" data-a="tinfo" data-i="${ti}"><span class="ucl-wk">H${wk}</span>${badge(ti,22)}<span class="n">${esc(T[ti].n)}</span><span class="ucl-pt">T${pt+1}</span><span class="ucl-ha ${hm?"h":"a"}">${hm?"EV":"DEP"}</span>${rb(RT(s,ti).g)}</button>`).join("")}</div>`
     );
   }
@@ -231,7 +231,7 @@ function uclDrawView(s){
       const t=RT(s,ti),isMe=ti===s.my,op=oppMap.get(ti);
       return `<button class="row tb ucl-pr${isMe?" kme":""}${op?" qrow":""}" data-a="tinfo" data-i="${ti}">${badge(ti,22)}<span class="n">${isMe?"★ ":""}${esc(t.n)}</span>${op?`<span class="ucl-ha ${op[2]?"h":"a"}">${op[2]?"EV":"DEP"} · H${op[3]}</span>`:""}${rb(t.g)}</button>`;
     }).join("");
-    return `<div class="card kgc${hasMe?" mine":""}"><div class="kgh"><span class="kgl">${pi+1}</span><div class="kgt"><b>Torba ${pi+1}</b><small>9 takım · Ort ${fx(pt.reduce((a,i)=>a+RT(s,i).g,0)/pt.length)}</small></div></div>${rows}</div>`;
+    return `<div class="card kgc${hasMe?" mine":""}"><div class="kgh"><span class="kgl">${pi+1}</span><div class="kgt"><b>Torba ${pi+1}</b><small>${pt.length} takım · Ort ${fx(pt.reduce((a,i)=>a+RT(s,i).g,0)/pt.length)}</small></div></div>${rows}</div>`;
   }).join("")}</div>`;
   return (locked?lockDraw(s):`<div class="bar dr-acts"><button class="btn p pset-pri" data-a="new" style="flex:1">Yeni kura hazırla</button><button class="btn pset-sec" data-a="bal" style="flex:1">Hızlı kura kur</button></div>`)+(s.dn&&!locked?`<div class="note" style="margin:0 0 8px">Bu sezon hazırlanan kura sayısı: <b>${s.dn}</b></div>`:"")+stageHtml+mySchedHtml+potCards;
 }
@@ -427,7 +427,7 @@ function matchCard(s,sheet){
   const cnt=(a,v)=>`<div class="ct"><button class="mb" data-a="${a}" data-d="-1">−</button><b class="sc2${st.bump===a?(st.bumpUp?" bump up":" bump"):""}">${v}</b><button class="mb" data-a="${a}" data-d="1">+</button></div>`;
   const FD=dotsOf(ms);
   const oppSelHtml=uclGrp
-    ? (edM?`<optgroup label="Bu haftanın fikstür rakibi">${opt(edM.opp)}</optgroup>`:(uclNext?`<optgroup label="${uclNext.w}. Hafta Fikstür Rakibin">${opt(uclNext.opp)}</optgroup>`:`<optgroup label="8 Lig Rakibin">${riv.map(opt).join("")}</optgroup>`))
+    ? (edM?`<optgroup label="Bu haftanın fikstür rakibi">${opt(edM.opp)}</optgroup>`:(uclNext?`<optgroup label="${uclNext.w}. Hafta Fikstür Rakibin">${opt(uclNext.opp)}</optgroup>`:`<optgroup label=lmW(c)+" Lig Rakibin">${riv.map(opt).join("")}</optgroup>`))
     : `${riv.length?`<optgroup label="${isUcl(c)?"8 Lig Rakibin":"Grup rakipleri"}">${riv.map(opt).join("")}</optgroup>`:""}${qList.length?`<optgroup label="Gruptan çıkanlar (${qList.length})">${qList.map(opt).join("")}</optgroup>`:""}<optgroup label="Diğer takımlar">${oth.map(opt).join("")}</optgroup>`;
   let h=`<div class="qh"><span class="rs">${edM?"Maçı Düzenle":"Maç Sonucu"}</span><span class="fm">${FD}</span>${!edM&&st.mop!=null?`<button class="chip qs-mdb" data-a="mdpos" data-i="${st.mop}" data-v="${esc(st.mrd)}" data-k="${LG.lg||0}" aria-label="Maç günü afişi oluştur">Afiş</button>`:""}<button class="mb sc-ic" data-a="qx" aria-label="Kapat">✕</button></div>
   <div class="qs-meta"><div class="qs-row"><select id="mop" class="sel" aria-label="Rakip">${oppSelHtml}</select><button class="btn pset-sec qs-sq" data-a="tinfo" data-i="${st.mop}" aria-label="Rakip kadrosunu incele">Kadro</button></div><div class="qs-row qs-rd"><select id="mrd" class="sel" aria-label="Aşama">${RD.map(x=>`<option value="${esc(x)}" ${st.mrd==x?"selected":""}>${x==="Grup"&&isUcl(c)?"Lig Aşaması":x}</option>`).join("")}</select>${LG.L>1?`<select id="mlg" class="sel qs-lg" aria-label="Maç ayağı">${[1,2].map(n=>`<option value="${n}" ${LG.lg==n?"selected":""}>${n}. maç</option>`).join("")}</select>`:""}</div>${LG.L>1&&pv.length?`<div class="note" style="margin:4px 0 0">Önceki maç: <b>${pv.map(m=>m.gf+"–"+m.ga).join(", ")}</b></div>`:""}</div>
@@ -601,7 +601,7 @@ function histView(){
   return nav+(ht=="o"?vitrinCard():"")+histHero(ht)+(ht=="o"?careerReportCard():"")+body}
 
 const TPL=[["Dünya Kupası","32T · 8×4 grup",32,4,2,0],["Klasik 64","64T · 8×8 grup",64,8,2,0],["Mini Lig","16T · 4×4 grup",16,4,2,0],["Direkt Eleme","8T · Eleme",8,0,0,0],["Puan Ligi","4–24T · Lig",16,16,0,0],["Şamp. Ligi","36T · 8 maç + PO",36,36,24,1]];
-const tplOn=(c,p)=>p[5]?isUcl(c):(p[4]===0&&p[2]===p[3]?isLg(c):(c.N==p[2]&&(c.gs||0)==p[3]&&(!p[3]||c.q==p[4])&&!isLg(c)&&!isUcl(c)));
+const tplOn=(c,p)=>p[5]?isUcl(c)&&!c.sw:(p[4]===0&&p[2]===p[3]?isLg(c):(c.N==p[2]&&(c.gs||0)==p[3]&&(!p[3]||c.q==p[4])&&!isLg(c)&&!isUcl(c)));
 const CUP_SVGS={
   uecl:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.4c0 4.5-3 8.1-7 9.6-4-1.5-7-5.1-7-9.6V6l7-3z"/><path d="M9.2 11.8l2 2 3.8-4.2"/></svg>',
   uel:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5.5a4 4 0 0 1-8 0V4z"/><path d="M8 6.5H5.5a2 2 0 0 0 0 4H8M16 6.5h2.5a2 2 0 0 1 0 4H16"/><path d="M12 13.5V18M8.5 20h7M10 18h4"/></svg>',
@@ -612,15 +612,15 @@ const CUP_SVGS={
 const CUP_PRESETS=[
   {
     id:"uecl",code:"UECL · KONFERANS",name:"Konferans Ligi",tier:"emr",
-    specs:[["32T · 4×8 · İlk 4",1],["≤76 GEN",1],["Ülke 8 · Grup 2",0],["Rastgele",0]],
-    cfg:{N:32,gs:8,q:4,gl:1,kl:2,fl:1},
-    rl:{rg:"all",xc:[],gmin:0,gmax:76,amin:0,mmin:0,dmin:0,cap:8,gcap:2,pick:"rnd",dm:"pot"}
+    specs:[["36T · 6 Maç + PO",1],["≤76 GEN",1],["Ülke sınırı yok",0],["6 Torba",0]],
+    cfg:{N:36,gs:36,q:24,gl:1,kl:2,fl:1,ucl:1,sw:"uecl",lm:6},
+    rl:{rg:"all",xc:[],gmin:0,gmax:76,amin:0,mmin:0,dmin:0,cap:0,gcap:0,pick:"rnd",dm:"pot"}
   },
   {
     id:"uel",code:"UEL · AVRUPA",name:"Avrupa Ligi",tier:"org",
-    specs:[["32T · 4×8 · İlk 4",1],["75–78 GEN",1],["Ülke 8 · Grup 2",0],["Rastgele",0]],
-    cfg:{N:32,gs:8,q:4,gl:1,kl:2,fl:1},
-    rl:{rg:"all",xc:[],gmin:75,gmax:78,amin:0,mmin:0,dmin:0,cap:8,gcap:2,pick:"rnd",dm:"pot"}
+    specs:[["36T · 8 Maç + PO",1],["75–78 GEN",1],["Ülke sınırı yok",0],["4 Torba",0]],
+    cfg:{N:36,gs:36,q:24,gl:1,kl:2,fl:1,ucl:1,sw:"uel"},
+    rl:{rg:"all",xc:[],gmin:75,gmax:78,amin:0,mmin:0,dmin:0,cap:0,gcap:0,pick:"rnd",dm:"pot"}
   },
   {
     id:"ucl",code:"UCL · ŞAMPİYONLAR",name:"Şampiyonlar Ligi",tier:"sky",
@@ -632,14 +632,14 @@ const CUP_PRESETS=[
 function cupPresetOn(c,r,p){
   if(!c||!r||!p)return false;
   const q=p.cfg,pr=p.rl;
-  const cfgOk=!!c.ucl===!!q.ucl&&!!c.lg===!!q.lg&&c.N===q.N&&(c.gs||0)===(q.gs||0)&&(c.q||0)===(q.q||0)&&(c.gl||1)===(q.gl||1)&&(c.kl||1)===(q.kl||1)&&(c.fl||1)===(q.fl||1);
+  const cfgOk=(c.sw||"")===(q.sw||"")&&!!c.ucl===!!q.ucl&&!!c.lg===!!q.lg&&c.N===q.N&&(c.gs||0)===(q.gs||0)&&(c.q||0)===(q.q||0)&&(c.gl||1)===(q.gl||1)&&(c.kl||1)===(q.kl||1)&&(c.fl||1)===(q.fl||1);
   if(!cfgOk)return false;
   return (r.rg||"all")===pr.rg&&!(r.xc&&r.xc.length)&&(+r.gmin||0)===pr.gmin&&(r.gmax==null?99:+r.gmax)===pr.gmax&&(+r.amin||0)===0&&(+r.mmin||0)===0&&(+r.dmin||0)===0&&(+r.cap||0)===pr.cap&&(+r.gcap||0)===pr.gcap&&(r.pick||"top")===pr.pick&&(r.dm||"pot")===pr.dm;
 }
 function activeCupOf(s){
   if(!s||!s.cfg)return "";
   if(s.cup&&/^(ucl|uel|uecl)$/.test(s.cup))return s.cup;
-  if(isUcl(s.cfg))return "ucl";
+  if(isUcl(s.cfg))return s.cfg.sw||"ucl";
   const m=CUP_PRESETS.find(p=>cupPresetOn(s.cfg,s.rl,p));
   return m?m.id:"";
 }
@@ -647,7 +647,7 @@ function syncCupTag(s){
   if(!s||!s.cfg)return;
   const m=CUP_PRESETS.find(p=>cupPresetOn(s.cfg,s.rl,p));
   if(m)s.cup=m.id;
-  else if(isUcl(s.cfg))s.cup="ucl";
+  else if(isUcl(s.cfg))s.cup=s.cfg.sw||"ucl";
   else delete s.cup;
 }
 function cupPresetsHtml(c,r,act){

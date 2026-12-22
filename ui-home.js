@@ -418,7 +418,7 @@ function tstatView(s){
 function fixtureView(s){
   if(!s.G||!s.G.length)return emp("Henüz kura çekilmedi. Fikstür kura sonrası burada görünür.");
   const sim=ensureSim(s),gl=s.cfg.gl||1,ucl=isUcl(s.cfg),myGm=(s.mt||[]).filter(m=>m.rd==="Grup");
-  const totW=ucl?8:(Math.max(0,...s.G.map(g=>Math.max(0,g.length-1)))*gl);
+  const totW=ucl?lmW(s.cfg):(Math.max(0,...s.G.map(g=>Math.max(0,g.length-1)))*gl);
   const maxW=Math.min(totW||Infinity,Math.max(sim.w||0,myGm.length));
   const koHtml=koBracketCard(s);
   if(!totW)return koHtml?(mcLiveBar(s)+koHtml):emp("Bu turnuvada oynanacak grup/lig maçı bulunamadı.");
@@ -588,8 +588,8 @@ function grpBox(s){
     <div class="pgh">
       <span class="pgl">${gl}</span>
       <div class="pgt">
-        <b>${ucl?"Şampiyonlar Ligi Durumu":lg?"Lig Durumu":"Grubum"}</b>
-        <small>${ucl?"<span>36 takım · 8 maç</span> <span>İlk 8 Son 16 · 9–24 Play-Off</span>":lg?`${s.cfg.N} takımlı lig`:`${gname(s,g.gi)} · ${gs} takım`}</small>
+        <b>${ucl?swName(s.cfg)+" Durumu":lg?"Lig Durumu":"Grubum"}</b>
+        <small>${ucl?"<span>36 takım · "+lmW(s.cfg)+" maç</span> <span>İlk 8 Son 16 · 9–24 Play-Off</span>":lg?`${s.cfg.N} takımlı lig`:`${gname(s,g.gi)} · ${gs} takım`}</small>
       </div>
       ${myRk?`<span class="pgrk${rkCls}">${myRk}. Sıra</span>`:""}
     </div>
@@ -644,7 +644,7 @@ function grpBox(s){
     h+=`<div class="pgmath ${myRk<=8?"ok":myRk<=24?"info":"dead"}">${zMsg}</div>`;
   }
   if(g.done&&sim.w<totW&&!s.res){
-    h+=`<div class="pgmath info">${uiIco("bolt")}<span>${ucl?"8 lig maçını tamamladın":"Grup maçlarını tamamladın"} · sıralamayı ve eleme ağacını kesinleştirmek için son haftayı simüle et</span></div>`;
+    h+=`<div class="pgmath info">${uiIco("bolt")}<span>${ucl?lmW(s.cfg)+" lig maçını tamamladın":"Grup maçlarını tamamladın"} · sıralamayı ve eleme ağacını kesinleştirmek için son haftayı simüle et</span></div>`;
   }else if(g.gq&&!s.res){
     h+=`<div class="pgst ok">✓ ${ucl?(s.grk<=8?`Lig aşamasını ${s.grk}. bitirdin · Doğrudan Son 16’dasın`:`Lig aşamasını ${s.grk}. bitirdin · Play-Off turundasın`):`Gruptan ${s.grk?s.grk+". sırada ":""}çıktın · Eleme turundasın`}</div>`;
   }else if(g.done&&sim.w>=totW&&!g.gq&&!s.res){
@@ -768,7 +768,7 @@ function homeView(s){
       const mdLg=stg!=="Grup"&&lgs(s.cfg,stg)>1?Math.min(2,ms.filter(m=>m.rd===stg&&m.opp===opp).length+1):0;
       mdBtn=`<button class="ph-mdbtn" data-a="mdpos" data-i="${opp}" data-v="${esc(stg)}" data-k="${mdLg}" aria-label="Maç günü afişi oluştur">${uiIco("spark")}<span>Afiş</span></button>`;
       const uclM=isUcl(s.cfg)&&stg==="Grup"?uclNextMatch(s):null;
-      ey=stg==="Grup"?(uclM?`ŞAMPİYONLAR LİGİ · ${uclM.w}. HAFTA · ${uclM.home?"İÇ SAHA":"DEPLASMAN"}`:isLg(s.cfg)?"SIRADAKİ LİG MAÇI":`SIRADAKİ MAÇ · ${gname(s,gi).upN()}`):`SIRADAKİ MAÇ · ${stg.upN()}`;
+      ey=stg==="Grup"?(uclM?`${swUp(s.cfg)} · ${uclM.w}. HAFTA · ${uclM.home?"İÇ SAHA":"DEPLASMAN"}`:isLg(s.cfg)?"SIRADAKİ LİG MAÇI":`SIRADAKİ MAÇ · ${gname(s,gi).upN()}`):`SIRADAKİ MAÇ · ${stg.upN()}`;
       st.lk=opp;const vsSub=hh?`${hh.o.w}G ${hh.o.d}B ${hh.o.l}M`:(df===0?"Eşit güç":(df>0?`+${df} GEN`:`${df} GEN`));
       mid=`<div class="ph-vs">`+
         `<div class="ph-tm">${badge(s.my,50)}<b>${esc(me.n)}</b><span class="ph-g">${me.g} GEN</span></div>`+
@@ -780,7 +780,7 @@ function homeView(s){
       const out0=getTourneyOutcome(s),elim0=isUserEliminated(s);
       const needSimEnd=gz&&gz.done&&sim0.w<totW0;
       const poPairs0=isUcl(s.cfg)&&sim0.ko&&Array.isArray(sim0.ko["Play-Off"])?sim0.ko["Play-Off"]:[];
-      const uclWaitPo=isUcl(s.cfg)&&!elim0&&sim0.w>=8&&poPairs0.length>0&&poPairs0.some(p=>p.w==null)&&!poPairs0.some(p=>p.t1===s.my||p.t2===s.my);
+      const uclWaitPo=isUcl(s.cfg)&&!elim0&&sim0.w>=totWeeks(s.cfg)&&poPairs0.length>0&&poPairs0.some(p=>p.w==null)&&!poPairs0.some(p=>p.t1===s.my||p.t2===s.my);
       if(out0&&out0.done){
         ey="TURNUVA TAMAMLANDI";
         ttl=`Şampiyon: ${T[out0.ch].n}`;
@@ -811,7 +811,7 @@ function homeView(s){
     const sim1=ensureSim(s),totW1=totWeeks(s.cfg),out1=getTourneyOutcome(s),elim1=isUserEliminated(s);
     const needSimCta=opp==null&&gz&&gz.done&&sim1.w<totW1;
     const poPairs1=isUcl(s.cfg)&&sim1.ko&&Array.isArray(sim1.ko["Play-Off"])?sim1.ko["Play-Off"]:[];
-    const uclWaitPo1=opp==null&&isUcl(s.cfg)&&!elim1&&sim1.w>=8&&poPairs1.length>0&&poPairs1.some(p=>p.w==null)&&!poPairs1.some(p=>p.t1===s.my||p.t2===s.my);
+    const uclWaitPo1=opp==null&&isUcl(s.cfg)&&!elim1&&sim1.w>=totWeeks(s.cfg)&&poPairs1.length>0&&poPairs1.some(p=>p.w==null)&&!poPairs1.some(p=>p.t1===s.my||p.t2===s.my);
     if(opp==null&&out1&&out1.done){
       main=`<button class="btn p ph-cta" data-a="fintrn">${UICO.trophy}<span>Turnuvayı Sonlandır</span></button>`;
     }else if(needSimCta){

@@ -7,11 +7,28 @@ const UCL_TPL_RAW="18-0,1-15,4-2,30-3,6-5,7-19,8-32,23-9,21-10,28-11,12-13,14-22
 const UCL_TPL=UCL_TPL_RAW.split(";").map(r=>r.split(",").map(p=>{const q=p.split("-");return[+q[0],+q[1]]}));
 const UCL_ADJ=(()=>{const a=Array.from({length:36},()=>[]);UCL_TPL.forEach(r=>r.forEach(([h,aw])=>{a[h].push(aw);a[aw].push(h)}));return a})();
 
+/* 6 torba: her torbadan 1 rakip, 3 iç + 3 dış (Euler yönlendirmesi); ülke kısıtı yok */
+function genSix(s,pots,src){
+  const p=pots.map(x=>sh(x)),ord=sh([0,1,2,3,4,5]),E=[],R=[];
+  for(let r=0;r<5;r++){
+    const pp=[[ord[5],ord[r]],[ord[(r+1)%5],ord[(r+4)%5]],[ord[(r+2)%5],ord[(r+3)%5]]],k=(Math.random()*6)|0;
+    R.push(pp.flatMap(([a,b])=>p[a].map((t,i)=>[t,p[b][(i+k)%6]])));
+  }
+  R.push(p.flatMap(x=>[[x[0],x[1]],[x[2],x[3]],[x[4],x[5]]]));
+  const rounds=R.map(r=>r.map(m=>{const e={m,u:0,f:null};E.push(e);return e})),adj={};
+  E.forEach(e=>e.m.forEach(t=>(adj[t]=adj[t]||[]).push(e)));
+  for(const start of src){let t=start,e;while((e=adj[t].find(x=>!x.u))){e.u=1;const o=e.m[0]===t?e.m[1]:e.m[0];e.f=[t,o];t=o}}
+  const fx=sh(rounds).map(r=>r.map(e=>e.f)),seq=[];
+  if(s.my!=null)fx.forEach((r,w)=>{const m=r.find(x=>x.includes(s.my)),h=m[0]===s.my,o=h?m[1]:m[0];seq.push([o,pots.findIndex(x=>x.includes(o)),h?1:0,w+1])});
+  seq.sort((a,b)=>a[1]-b[1]);
+  return{ucl:true,G:[src],pots,rounds:fx,seq,pen:0};
+}
 function genUclDraw(s){
   const P=s.P;if(!P||P.length!==36)return null;
-  const potMode=s.rl.dm!=="rnd",cProt=!!s.rl.gcap;
+  const potMode=s.rl.dm!=="rnd",cProt=!s.cfg.sw&&!!s.rl.gcap;
   const src=potMode?P.slice().sort((a,b)=>V(T[b])-V(T[a])):sh(P);
   const pots=[src.slice(0,9),src.slice(9,18),src.slice(18,27),src.slice(27,36)];
+  if(lmW(s.cfg)===6)return genSix(s,potsOf(src,s.cfg),src);
   const calcPen=arr=>{
     let pen=0;
     for(let u=0;u<36;u++){
@@ -64,7 +81,7 @@ function genUclDraw(s){
 
 function uclMySchedule(s){
   if(!isUcl(s.cfg)||!s.ucl||!Array.isArray(s.ucl.fx)||s.my==null)return [];
-  const potOf=ti=>{if(!s.ucl.pots)return 0;for(let k=0;k<4;k++)if(s.ucl.pots[k]&&s.ucl.pots[k].includes(ti))return k;return 0};
+  const potOf=ti=>{if(!s.ucl.pots)return 0;for(let k=0;k<s.ucl.pots.length;k++)if(s.ucl.pots[k]&&s.ucl.pots[k].includes(ti))return k;return 0};
   const out=[];
   s.ucl.fx.forEach((rnd,wIdx)=>{
     if(!Array.isArray(rnd))return;
@@ -682,7 +699,8 @@ function simWeekPairs(s,gi,w){
 function calcGroupTable(s,gi){
   const g=(s.G&&s.G[gi])||[],tbl=nob();
   g.forEach(ti=>{tbl[ti]={ti,o:0,w:0,d:0,l:0,gf:0,ga:0,gd:0,pts:0}});
-  const addM=(t1,t2,g1,g2)=>{
+  const addM=(t1,t2,g1,g2)=>{if(tbl[t1]&&tbl[t2]){(tbl[t1].x=tbl[t1].x||[]).push([t2,g1]);(tbl[t2].x=tbl[t2].x||[]).push([t1,g2])}
+
     const r1=tbl[t1],r2=tbl[t2];
     if(r1){r1.o++;r1.gf+=g1;r1.ga+=g2;r1.gd=r1.gf-r1.ga;if(g1>g2){r1.w++;r1.pts+=3}else if(g1===g2){r1.d++;r1.pts+=1}else r1.l++}
     if(r2){r2.o++;r2.gf+=g2;r2.ga+=g1;r2.gd=r2.gf-r2.ga;if(g2>g1){r2.w++;r2.pts+=3}else if(g1===g2){r2.d++;r2.pts+=1}else r2.l++}
@@ -696,7 +714,7 @@ function calcGroupTable(s,gi){
   }
   const sim=ensureSim(s),gSim=sim.gm[gi]||[];
   gSim.forEach(wkList=>{if(Array.isArray(wkList))wkList.forEach(arr=>{if(Array.isArray(arr)&&arr.length>=4)addM(arr[0],arr[1],+arr[2]||0,+arr[3]||0)})});
-  return g.map(ti=>tbl[ti]).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||(isUcl(s.cfg)?(b.w-a.w):0)||V(RT(s,b.ti))-V(RT(s,a.ti)))}
+  return g.map(ti=>tbl[ti]).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||(s.cfg.sw?swTie(a,b,tbl,s.ucl&&s.ucl.fx):isUcl(s.cfg)?(b.w-a.w):0)||V(RT(s,b.ti))-V(RT(s,a.ti)))}
 function simNextWeek(s){
   if(!s.G||(!s.cfg.gs&&!isLg(s.cfg)&&!isUcl(s.cfg)))return null;
   const sim=ensureSim(s),totW=totWeeks(s.cfg);
@@ -1029,7 +1047,7 @@ function simKoStage(s,onlyCurrentRd){
   if(s.cfg.gs||isUcl(s.cfg)){
     const sim=ensureSim(s),totW=totWeeks(s.cfg);
     const qCnt=Object.values(s.gqs||{}).reduce((a,l)=>a+(l?l.length:0),0),totQ=isUcl(s.cfg)?24:(s.G.length*(s.cfg.q||2));
-    if(sim.w<totW&&qCnt<totQ)return isUcl(s.cfg)?"Önce 8 haftalık Lig Aşamasını tamamlamalısın":"Önce grup aşaması maçlarını tamamlamalısın";
+    if(sim.w<totW&&qCnt<totQ)return isUcl(s.cfg)?"Önce "+lmW(s.cfg)+" haftalık Lig Aşamasını tamamlamalısın":"Önce grup aşaması maçlarını tamamlamalısın";
   }
   initKoBracket(s,false);
   const sim=ensureSim(s),ko=sim.ko,RDs=rds(s.cfg).filter(r=>r!=="Grup");

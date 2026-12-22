@@ -1,5 +1,14 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.81
+- Düzeltme: Avrupa/Konferans Ligi seçiliyken format listesinde “Şamp. Ligi” seçili görünmüyor; 2P odasında ve takım seçiminde ülke sınırı uygulanmıyor.
+
+## v30.80
+- Avrupa/Konferans Ligi: ekran ve posterlerde kalan "Şampiyonlar Ligi/ŞL" ve 8 maç/4 torba yazıları düzeltildi; 6 torbalı kura posteri uyarlandı; şablon değiştirince eski format ayarı kalmıyor.
+
+## v30.79
+- Avrupa Ligi (8 maç, 4 torba) ve Konferans Ligi (6 maç, 6 torba) şablonları 36 takımlı lig formatında; ülke sınırı yok. Eski sezonlar değişmez.
+
 ## v30.78
 - Turnuvanın En İyi 11’i ekranı ve posteri artık “4-5-1” yerine “4-2-3-1” yazıyor. Diziliş çizimi aynı.
 

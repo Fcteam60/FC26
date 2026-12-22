@@ -72,7 +72,7 @@ document.addEventListener("click",async e=>{
   if(a!="undo")hideToast();
   const s=cur(),id=+b.dataset.id,i=+b.dataset.i,dv=b.dataset.v,dk=b.dataset.k,uiOnly=UI_ONLY.has(a);let un=null;const snap=uiOnly?null:(lastSavedRaw||JSON.stringify(store));
   if(a=="cfg"){s.cfg[dk]=+dv;if(isLg(s.cfg)&&dk=="N")s.cfg.gs=s.cfg.N;if(dk=="N"||dk=="gs")s.G=null;fixC(s.cfg);syncCupTag(s)}
-  else if(a=="tmpl"){const p=TPL[+dv],wasUcl=isUcl(s.cfg),wasPre=CUP_PRESETS.some(x=>cupPresetOn(s.cfg,s.rl,x));if(p[5]){delete s.cfg.lg;s.cfg.ucl=1;s.cup="ucl";s.cfg.N=36;s.cfg.gs=36;s.cfg.q=24;s.cfg.gl=1;s.cfg.kl=2;s.cfg.fl=1;if(!wasUcl||wasPre){s.rl=Object.assign(cp(DEFR),{rg:"eu",cap:4,gcap:1,dm:"pot"})}st.cust=true}else{delete s.cfg.ucl;delete s.cup;if(wasPre||wasUcl){s.rl=cp(DEFR)}if(p[4]===0&&p[2]===p[3]){s.cfg.lg=1;if(!LGN.includes(s.cfg.N))s.cfg.N=p[2];s.cfg.gs=s.cfg.N;s.cfg.q=0;st.cust=true}else{delete s.cfg.lg;s.cfg.N=p[2];s.cfg.gs=p[3];s.cfg.q=p[4];if(wasUcl||wasPre){s.cfg.gl=1;s.cfg.kl=1;s.cfg.fl=1}}}s.G=null;s.ucl=null;fixC(s.cfg)}
+  else if(a=="tmpl"){const p=TPL[+dv],wasUcl=isUcl(s.cfg),wasPre=CUP_PRESETS.some(x=>cupPresetOn(s.cfg,s.rl,x));if(p[5]){delete s.cfg.sw;delete s.cfg.lm;delete s.cfg.lg;s.cfg.ucl=1;s.cup="ucl";s.cfg.N=36;s.cfg.gs=36;s.cfg.q=24;s.cfg.gl=1;s.cfg.kl=2;s.cfg.fl=1;if(!wasUcl||wasPre){s.rl=Object.assign(cp(DEFR),{rg:"eu",cap:4,gcap:1,dm:"pot"})}st.cust=true}else{delete s.cfg.ucl;delete s.cfg.sw;delete s.cfg.lm;delete s.cup;if(wasPre||wasUcl){s.rl=cp(DEFR)}if(p[4]===0&&p[2]===p[3]){s.cfg.lg=1;if(!LGN.includes(s.cfg.N))s.cfg.N=p[2];s.cfg.gs=s.cfg.N;s.cfg.q=0;st.cust=true}else{delete s.cfg.lg;s.cfg.N=p[2];s.cfg.gs=p[3];s.cfg.q=p[4];if(wasUcl||wasPre){s.cfg.gl=1;s.cfg.kl=1;s.cfg.fl=1}}}s.G=null;s.ucl=null;fixC(s.cfg)}
   else if(a=="cpreset"){const p=CUP_PRESETS[+dv];if(p){s.cfg=cp(p.cfg);fixC(s.cfg);s.rl=Object.assign(cp(DEFR),cp(p.rl));s.cup=p.id;s.G=null;s.ucl=null;un=p.name+" şablonu uygulandı"}}
   else if(a=="adv")st.adv=!st.adv;
   else if(a=="cust")st.cust=!st.cust;
@@ -134,7 +134,7 @@ document.addEventListener("click",async e=>{
       if(playedVsOp>=maxGl){ask(`${T[op].n} ile bu aşamadaki ${maxGl} maç hakkını zaten tamamladın. Sıradaki rakibini seç veya mevcut maçı düzenle.`);render();return}
       if(isUcl(s.cfg)&&!st.med){
         const nxU=uclNextMatch(s);
-        if(nxU&&op!==nxU.opp){ask(`Şampiyonlar Ligi ${nxU.w}. hafta fikstüründeki rakibin ${T[nxU.opp].n}. Tablonun kaymaması için maçları hafta sırasıyla girmelisin.`);render();return}
+        if(nxU&&op!==nxU.opp){ask(`${swName(s.cfg)} ${nxU.w}. hafta fikstüründeki rakibin ${T[nxU.opp].n}. Tablonun kaymaması için maçları hafta sırasıyla girmelisin.`);render();return}
       }
     }else{
       const LG0=legInfo(s);
@@ -354,7 +354,7 @@ document.addEventListener("click",async e=>{
     const curP=(Array.isArray(im.pages)&&im.pages[im.pg||0])||im;
     try{const f=new File([curP.blob],curP.name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}catch(e){elog("paylas",e&&e.message,"shimg")}
     im.msg="Bu tarayıcı doğrudan paylaşmayı desteklemiyor. İndir düğmesini kullan ya da görsele basılı tutup kaydet.";render();return}
-  else if(a=="gmode"){const m=+dv;delete s.cfg.ucl;delete s.cup;s.ucl=null;if(m==2){s.cfg.lg=1;if(!LGN.includes(s.cfg.N))s.cfg.N=16;s.cfg.gs=s.cfg.N;s.cfg.q=0}else{delete s.cfg.lg;if(![4,8,16,32,64].includes(s.cfg.N))s.cfg.N=16;s.cfg.gs=m?(s.cfg.gs&&s.cfg.gs<s.cfg.N?s.cfg.gs:4):0;if(!s.cfg.q)s.cfg.q=2}s.G=null;fixC(s.cfg)}
+  else if(a=="gmode"){const m=+dv;delete s.cfg.ucl;delete s.cfg.sw;delete s.cfg.lm;delete s.cup;s.ucl=null;if(m==2){s.cfg.lg=1;if(!LGN.includes(s.cfg.N))s.cfg.N=16;s.cfg.gs=s.cfg.N;s.cfg.q=0}else{delete s.cfg.lg;if(![4,8,16,32,64].includes(s.cfg.N))s.cfg.N=16;s.cfg.gs=m?(s.cfg.gs&&s.cfg.gs<s.cfg.N?s.cfg.gs:4):0;if(!s.cfg.q)s.cfg.q=2}s.G=null;fixC(s.cfg)}
   else if(a=="rl"){s.rl[dk]=dv;syncCupTag(s)}
   else if(a=="xc"){const x=s.rl.xc,j=x.indexOf(dv);if(j<0)x.push(dv);else x.splice(j,1);syncCupTag(s)}
   else if(a=="xcall"){s.rl.xc=[];syncCupTag(s)}
@@ -386,7 +386,7 @@ document.addEventListener("click",async e=>{
   else if(a=="next"){st.k++;const q=st.dr&&st.dr.seq[st.k-1];if(q&&q[0]===s.my){safeCall(()=>navigator.vibrate&&navigator.vibrate([70,50,140]))}}
   else if(a=="all"&&st.dr)st.k=st.dr.seq.length;
   else if(a=="use"){if(!st.dr||s.G)return;if(st.dr.ucl){s.G=st.dr.G;s.ucl={pots:st.dr.pots,fx:st.dr.rounds};s.fxMix=1}else{s.G=mixG(s,st.dr.G);s.fxMix=1}const isDE=!s.cfg.gs&&!isLg(s.cfg)&&!isUcl(s.cfg);if(isDE)initKoBracket(s,true);sync();st.tab=isDE?8:3}
-  else if(a=="bal"){if(s.G){ask("Kura onaylandı. Yeniden çekmek için önce kurayı sıfırla.");render();return}if(isLg(s.cfg)){s.dn=(s.dn||0)+1;s.G=[sh(s.P)];s.fxMix=1;sync();st.tab=3;un="Lig fikstürü ve tablosu oluşturuldu"}else{const d=withSn(s,()=>isUcl(s.cfg)?genUclDraw(s):genDraw(s,4000,.4,1500));if(d){s.dn=(s.dn||0)+1;if(d.ucl){s.G=d.G;s.ucl={pots:d.pots,fx:d.rounds};s.fxMix=1;un="Şampiyonlar Ligi kurası kuruldu"}else{s.G=mixG(s,d.G);s.fxMix=1;un=!s.cfg.gs?"Eleme eşleşmeleri oluşturuldu":"Gruplar otomatik kuruldu"}const isDE=!s.cfg.gs&&!isUcl(s.cfg);if(isDE)initKoBracket(s,true);sync();st.tab=isDE?8:3}else ask("Bu kurallarla kura üretilemedi. Kurulumda ülke sınırını gevşetip tekrar dene.")}}
+  else if(a=="bal"){if(s.G){ask("Kura onaylandı. Yeniden çekmek için önce kurayı sıfırla.");render();return}if(isLg(s.cfg)){s.dn=(s.dn||0)+1;s.G=[sh(s.P)];s.fxMix=1;sync();st.tab=3;un="Lig fikstürü ve tablosu oluşturuldu"}else{const d=withSn(s,()=>isUcl(s.cfg)?genUclDraw(s):genDraw(s,4000,.4,1500));if(d){s.dn=(s.dn||0)+1;if(d.ucl){s.G=d.G;s.ucl={pots:d.pots,fx:d.rounds};s.fxMix=1;un=swName(s.cfg)+" kurası kuruldu"}else{s.G=mixG(s,d.G);s.fxMix=1;un=!s.cfg.gs?"Eleme eşleşmeleri oluşturuldu":"Gruplar otomatik kuruldu"}const isDE=!s.cfg.gs&&!isUcl(s.cfg);if(isDE)initKoBracket(s,true);sync();st.tab=isDE?8:3}else ask("Bu kurallarla kura üretilemedi. Kurulumda ülke sınırını gevşetip tekrar dene.")}}
   else if(a=="yes"){const f=st.ask&&st.ask.fn,isCoopAsk=!!(st.ask&&st.ask.coop);st.ask=null;if(isCoopAsk)render();if(f){const r=await f();if(typeof r=="string")un=r}if(isCoopAsk){render();if(un)ntf(un);return}}
   else if(a=="no"){if(typeof storyClose==="function")storyClose();st.rdos=null;st.ask=null;if(typeof clrImg==="function")clrImg();else st.img=null;st.ren=null;st.imp=null;st.ti=null;st.pi=null;st.tpi=null;st.uvpi=null;st.totsv=null;st.dlLive=null;st.cpRoomDlg=false;st.guide=false;st.gs=false;st.tiq=""}
   else if(a=="uvpclose"){st.uvpi=null}
