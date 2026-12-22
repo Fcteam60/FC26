@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.94
+- Sesler açılışta hazırlanır, tuşa basınca beklemeden başlar.
+
 ## v30.93
 - Düzeltme (olası): uygulama arka plandan dönünce ses motoru yenilenir. Düdükler daha yüksek çalar.
 

@@ -268,16 +268,20 @@ function confetti(){if(rm())return;
 
 /* Maç sesleri: üç kayıt dosyası Web Audio ile çalınır. */
 const SFX_FILES={kickoff:"duduk-baslama.wav",goal:"gol.mp3",full:"duduk-bitis.wav"};
-let sfxCtx=null,sfxBus=null;const sfxBufs={};
+let sfxCtx=null,sfxBus=null;const sfxBufs={},sfxDone={}; /* sfxDone: çözülmüş, hemen çalınabilir sesler */
 function sfxLoad(c,kind){
   sfxBufs[kind]=sfxBufs[kind]||fetch(SFX_FILES[kind]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
     .then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no)))
+    .then(buf=>{
+      const d=buf.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<0.02)i++;
+      return sfxDone[kind]={buf,at:i<d.length?i/buf.sampleRate:0}; /* at: baştaki sessizlik atlanır */
+    })
     .catch(()=>{sfxBufs[kind]=null;return null}); /* yüklenemezse sonraki basışta yeniden dener */
   return sfxBufs[kind];
 }
 /* Telefon uygulamayı arka plana alınca ses motoru sessiz kalabiliyor: bir sonraki dokunuşta yenisi açılır */
 function sfxReset(){
-  const c=sfxCtx;sfxCtx=sfxBus=null;Object.keys(sfxBufs).forEach(k=>delete sfxBufs[k]);
+  const c=sfxCtx;sfxCtx=sfxBus=null;Object.keys(sfxBufs).forEach(k=>{if(!sfxDone[k])delete sfxBufs[k]});
   if(c)safeCall(()=>c.close().catch(()=>{}));
 }
 if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(document.hidden)sfxReset()});
@@ -290,6 +294,7 @@ function sfxReady(){
     return sfxCtx;
   },null);
 }
+if(typeof window!=="undefined")sfxReady(); /* sesler açılışta hazırlanır */
 /* "kickoff": başlama düdüğü · "goal": gol sesi · "full": bitiş düdüğü */
 function sfx(kind){
   const c=sfxReady();if(!c)return;
@@ -297,9 +302,11 @@ function sfx(kind){
     if(sfxBus)sfxBus.disconnect(); /* art arda basışta sesler üst üste binmesin */
     const out=sfxBus=c.createGain();out.connect(c.destination);
     out.gain.value=kind==="goal"?1:2.5; /* düdük kayıtları gol sesinden kısık */
-    sfxLoad(c,kind).then(buf=>{
-      if(!buf||sfxBus!==out)return;
-      const s=c.createBufferSource();s.buffer=buf;s.connect(out);s.start();
-    }).catch(()=>{});
+    const play=x=>{
+      if(!x||sfxBus!==out)return;
+      const s=c.createBufferSource();s.buffer=x.buf;s.connect(out);s.start(0,x.at);
+    };
+    /* hazır ses aynı anda başlar; beklenirse ekran yeniden çizilene kadar gecikir */
+    if(sfxDone[kind])play(sfxDone[kind]);else sfxLoad(c,kind).then(play).catch(()=>{});
   });
 }
