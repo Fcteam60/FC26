@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.93
+- Düzeltme (olası): uygulama arka plandan dönünce ses motoru yenilenir. Düdükler daha yüksek çalar.
+
 ## v30.92
 - Maç giriş ekranında skor en üstte. Rakip/aşama seçimi “Değiştir”, tahmin ve senaryolar “Maç Analizi” altında kapalı gelir.
 

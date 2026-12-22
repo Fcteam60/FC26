@@ -275,9 +275,16 @@ function sfxLoad(c,kind){
     .catch(()=>{sfxBufs[kind]=null;return null}); /* yüklenemezse sonraki basışta yeniden dener */
   return sfxBufs[kind];
 }
+/* Telefon uygulamayı arka plana alınca ses motoru sessiz kalabiliyor: bir sonraki dokunuşta yenisi açılır */
+function sfxReset(){
+  const c=sfxCtx;sfxCtx=sfxBus=null;Object.keys(sfxBufs).forEach(k=>delete sfxBufs[k]);
+  if(c)safeCall(()=>c.close().catch(()=>{}));
+}
+if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(document.hidden)sfxReset()});
 function sfxReady(){
   return safeCall(()=>{
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    if(sfxCtx&&(sfxCtx.state==="closed"||sfxCtx.state==="interrupted"))sfxReset();
     sfxCtx=sfxCtx||new AC();if(sfxCtx.state!=="running")sfxCtx.resume().catch(()=>{});
     Object.keys(SFX_FILES).forEach(k=>sfxLoad(sfxCtx,k));
     return sfxCtx;
@@ -289,6 +296,7 @@ function sfx(kind){
   safeCall(()=>{
     if(sfxBus)sfxBus.disconnect(); /* art arda basışta sesler üst üste binmesin */
     const out=sfxBus=c.createGain();out.connect(c.destination);
+    out.gain.value=kind==="goal"?1:2.5; /* düdük kayıtları gol sesinden kısık */
     sfxLoad(c,kind).then(buf=>{
       if(!buf||sfxBus!==out)return;
       const s=c.createBufferSource();s.buffer=buf;s.connect(out);s.start();
