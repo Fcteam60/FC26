@@ -79,7 +79,7 @@ function setupView(s){
   const hero=modeBar+`<div class="su-hero"><div class="su-htop"><span class="ph-ey"><i class="ph-dot"></i>TURNUVA MİMARI</span><span class="xfpill emr">${esc(s.name)}</span></div><h2>Turnuvanı Tasarla</h2><p>Hazır bir şablon seç veya formatı ve havuz kurallarını dilediğin gibi özelleştir.</p></div>`;
 
   // 1) Turnuva Formatı Kartı
-  const tplGrid=`<div class="su-tpl">${TPL.map((p,i)=>`<button class="su-tcard${p[5]?" ucl":""}${tplOn(c,p)?" on":""}" data-a="tmpl" data-v="${i}"><span class="su-tic">${TPLI[i]}</span><span class="su-tm"><b>${p[0]}</b><small>${p[1]}</small></span></button>`).join("")}</div>`;
+  const tplGrid=`<div class="su-tpl">${TPL.map((p,i)=>`<button class="su-tcard${tplOn(c,p)?" on":""}" data-a="tmpl" data-v="${i}"><span class="su-tic">${TPLI[i]}</span><span class="su-tm"><b>${p[0]}</b><small>${p[1]}</small></span></button>`).join("")}</div>`;
   const segBtn=(a,k,v,l,on)=>`<button class="chip ${on?"on":""}" data-a="${a}" data-k="${k}" data-v="${v}">${l}</button>`;
   let dt=`<div class="su-div"></div>`;
   if(uclMode){
@@ -600,8 +600,8 @@ function histView(){
   const body=ht=="k"?collectionView():ht=="r"?nickCard()+barcodeCard()+matrixCard()+atkDefMapCard()+recCard()+(typeof heatCard==="function"?heatCard():"")+A4+posDistCard(store.seasons)+A5+cmpCard():ht=="e"?(typeof universeView==="function"?universeView():""):ht=="s"?seasonsView(ss,A6c):ht=="p"?oppCard():ht=="m"?matchTab():ht=="d"?(typeof duelView==="function"?duelView():""):`<div class="hmod-grp">${modBar}${ovBody}</div>`;
   return nav+(ht=="o"?vitrinCard():"")+histHero(ht)+(ht=="o"?careerReportCard():"")+body}
 
-const TPL=[["Dünya Kupası","32T · 8×4 grup",32,4,2,0],["Klasik 64","64T · 8×8 grup",64,8,2,0],["Mini Lig","16T · 4×4 grup",16,4,2,0],["Direkt Eleme","8T · Eleme",8,0,0,0],["Puan Ligi","4–24T · Lig",16,16,0,0],["Şamp. Ligi","36T · 8 maç + PO",36,36,24,1]];
-const tplOn=(c,p)=>p[5]?isUcl(c)&&!c.sw:(p[4]===0&&p[2]===p[3]?isLg(c):(c.N==p[2]&&(c.gs||0)==p[3]&&(!p[3]||c.q==p[4])&&!isLg(c)&&!isUcl(c)));
+const TPL=[["Dünya Kupası","32T · 8×4 grup",32,4,2,0],["Klasik 64","64T · 8×8 grup",64,8,2,0],["Mini Lig","16T · 4×4 grup",16,4,2,0],["Direkt Eleme","8T · Eleme",8,0,0,0],["Puan Ligi","4–24T · Lig",16,16,0,0]];
+const tplOn=(c,p)=>(p[4]===0&&p[2]===p[3]?isLg(c):(c.N==p[2]&&(c.gs||0)==p[3]&&(!p[3]||c.q==p[4])&&!isLg(c)&&!isUcl(c)));
 const CUP_SVGS={
   uecl:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.4c0 4.5-3 8.1-7 9.6-4-1.5-7-5.1-7-9.6V6l7-3z"/><path d="M9.2 11.8l2 2 3.8-4.2"/></svg>',
   uel:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5.5a4 4 0 0 1-8 0V4z"/><path d="M8 6.5H5.5a2 2 0 0 0 0 4H8M16 6.5h2.5a2 2 0 0 1 0 4H16"/><path d="M12 13.5V18M8.5 20h7M10 18h4"/></svg>',

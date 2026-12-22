@@ -133,7 +133,7 @@ function chooseP(s){
   /* 4 İngiliz: son oynanan ŞL'de olan AL'ye alınmaz, olmayan kesin alınır (2P'de sezon geçmişi yok, dördü de alınır) */
   const hi=store.seasons.indexOf(s);
   if(id==="uel"){const eng=["Newcastle","Nottingham Forest","Sunderland","Crystal Palace"];
-    const cl=store.seasons.slice(0,Math.max(0,hi)).reverse().find(x=>x.P&&activeCupOf(x)==="ucl"),inCl=new Set(cl?cl.P:[]),isE=i=>eng.includes(T[i].n);
+    const cl=store.seasons.slice(0,Math.max(0,hi)).reverse().find(x=>x.P&&((x.mt&&x.mt.length)||(x.sim&&x.sim.w>0))&&activeCupOf(x)==="ucl"),inCl=new Set(cl?cl.P:[]),isE=i=>eng.includes(T[i].n);
     el=el.filter(i=>isE(i)&&!inCl.has(i)).concat(el.filter(i=>!isE(i)))}
   take(el,N,l);
   return P}

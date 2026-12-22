@@ -1,5 +1,12 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.88
+- Düzeltme: 2P’de kayıtlı ad yokken “Senin Adın” alanı `undefined` ile doluyordu; daha önce kaydedilmiş `undefined` ad da yok sayılır.
+- Düzeltme: Konferans Ligi’nde rakip ortalaması satırı 6 yerine 8 rakip yazıyordu.
+- Düzeltme: 4 İngiliz kuralı yalnızca en az bir maçı oynanmış ya da simüle edilmiş ŞL’yi sayar.
+- Format listesinden “Şamp. Ligi” kaldırıldı (bireysel ve 2P). Şampiyonlar Ligi hazır kupa kartından kurulur. Mevcut sezonlar değişmez.
+- Uygulama içi kılavuz ve README güncellendi; kökteki kopya `DEGISIKLIKLER-ARSIV.md` silindi.
+
 ## v30.87
 - Düzeltme: 2P’de format listesinden Avrupa/Konferans Ligi seçilince şablon kuralları siliniyordu.
 - Düzeltme: 4 İngiliz kuralı 2P’de de uygulanır (geçmiş olmadığı için dördü de seçilir).

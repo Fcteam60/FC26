@@ -181,7 +181,7 @@ function gInfo(s){
       return[av,ti];
     }).sort((a,b)=>b[0]-a[0]);
     const rk=all36.findIndex(x=>x[1]===s.my)+1;
-    return `8 rakip ort. ${fx(myAvg)} · Fikstür zorluğu ${rk}/${all36.length}`;
+    return `${lmW(s.cfg)} rakip ort. ${fx(myAvg)} · Fikstür zorluğu ${rk}/${all36.length}`;
   }
   const gi=s.G.findIndex(g=>g.includes(s.my));if(gi<0)return "";
   const rv=s.G[gi].filter(i=>i!==s.my);if(!rv.length)return "";

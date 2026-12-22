@@ -39,7 +39,6 @@ const COOP_TPL=[
   ["Mini Lig","16T · 4×4 grup",{N:16,gs:4,q:2,gl:1,kl:1,fl:1}],
   ["Avrupa Ligi","36T · 8 maç + PO",{N:36,gs:36,q:24,gl:1,kl:2,fl:1,ucl:1,sw:"uel"}],
   ["Konferans","36T · 6 maç + PO",{N:36,gs:36,q:24,gl:1,kl:2,fl:1,ucl:1,sw:"uecl",lm:6}],
-  ["Şamp. Ligi","36T · 8 maç + PO",{N:36,gs:36,q:24,gl:1,kl:2,fl:1,ucl:1}],
   ["Puan Ligi","16T · 1–2 devre",{N:16,gs:16,q:0,gl:1,kl:1,fl:1,lg:1}],
   ["Direkt Eleme","16T · Eleme",{N:16,gs:0,q:0,gl:1,kl:1,fl:1}]
 ];
@@ -57,7 +56,7 @@ function coopLoadCfg(){
   return{
     room:String(c.room||"").trim().toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,16),
     role:c.role==="guest"?"guest":c.role==="host"?"host":"",
-    name:String(c.name||dcfg.name||"").trim().slice(0,20)
+    name:String([c.name,dcfg.name].find(n=>n&&n!=="undefined")||"").trim().slice(0,20)
   };
 }
 function coopSaveCfg(c){
@@ -895,7 +894,7 @@ function coopMatchDlg(S){
 /* ---------- CO-OP SCREENS ---------- */
 function coopLobbyView(){
   const cfg=coopLoadCfg();
-  const dname=cfg.name||(typeof duelLoadCfg==="function"?duelLoadCfg().name:"");
+  const dname=cfg.name;
   const hVal=st.cpHName!==undefined?st.cpHName:dname;
   const gVal=st.cpGName!==undefined?st.cpGName:dname;
   const cVal=st.cpCode||"";
@@ -1773,7 +1772,7 @@ async function handleCoopActionInner(a,dv,dk,i,b){
     const room=coopNormRoom(dv||"");
     if(room.length<6){st.cpErr="Geçersiz oda kodu.";render();return true}
     const wantRole=(dk||((rec&&rec.role)||"guest"))==="host"?"host":"guest";
-    const nmIn=(rec&&rec.name)||coopLoadCfg().name||(wantRole==="host"?"Kurucu":"Misafir");
+    const nmIn=(rec&&rec.name!=="undefined"&&rec.name)||coopLoadCfg().name||(wantRole==="host"?"Kurucu":"Misafir");
     coopSaveCfg({room,role:wantRole,name:nmIn});
     const ok=await coopPull(false);
     if(!ok){coopSaveCfg({room:"",role:"",name:nmIn});render();return true}
@@ -1845,9 +1844,7 @@ async function handleCoopActionInner(a,dv,dk,i,b){
     const wasPre=typeof CUP_PRESETS!=="undefined"&&typeof cupPresetOn==="function"&&CUP_PRESETS.some(x=>cupPresetOn(S.t.cfg,S.t.rl,x));
     S.t.cfg=cp(p[2]);fixC(S.t.cfg);
     if(isUcl(S.t.cfg)){
-      S.t.cup=S.t.cfg.sw||"ucl";if(S.t.cfg.sw)S.t.rl=Object.assign(cp(DEFR),cp(CUP_PRESETS.find(x=>x.id===S.t.cfg.sw).rl));
-      else
-      S.t.rl=Object.assign(cp(DEFR),{rg:"eu",cap:4,gcap:1,dm:"pot"});
+      S.t.cup=S.t.cfg.sw||"ucl";S.t.rl=Object.assign(cp(DEFR),cp(CUP_PRESETS.find(x=>x.id===S.t.cfg.sw).rl));
     }else{
       delete S.t.cup;
       if(wasPre||wasUcl)S.t.rl=cp(DEFR);

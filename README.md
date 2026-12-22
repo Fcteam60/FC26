@@ -42,7 +42,7 @@ Proje derleyici veya harici SDK gerektirmez; doğrudan statik dosya olarak çal�
 
 ## Öne Çıkan Özellikler
 
-* **3 Hazır Kupa Şablonu & Yayın Atmosferi:** Tek dokunuşla *Konferans Ligi* (`≤76 GEN`), *Avrupa Ligi* (`75–78 GEN`) ve *Şampiyonlar Ligi* (`36T İsviçre, 77+ GEN`) kurulumu; seçilen şablona göre tam ekran arka plan, koyu buzlu cam kartlar ve turnuva renk vurguları otomatik devreye girer (`Ayarlar › Görünüm` üzerinden istenildiğinde kapatılabilir).
+* **3 Hazır Kupa Şablonu & Yayın Atmosferi:** Tek dokunuşla *Konferans Ligi* (`≤76 GEN`), *Avrupa Ligi* (`75–79 GEN`) ve *Şampiyonlar Ligi* (`36T İsviçre, 77+ GEN`) kurulumu; seçilen şablona göre tam ekran arka plan, koyu buzlu cam kartlar ve turnuva renk vurguları otomatik devreye girer (`Ayarlar › Görünüm` üzerinden istenildiğinde kapatılabilir).
 * **2 Kişilik Ortak Turnuva (2P):** Arkadaşınla aynı grupta, puan liginde veya 36T Şampiyonlar Ligi’nde yarış; **Son Odalar** ile tek dokunuşla geri bağlan, ortak sezon adını özelleştir ve 4 özel 2P posteri üret.
 * **11 Broadcast PNG Poster:** Kura, Grup/Lig Tablosu, Eleme Ağacı, Maç Kartı, 2 Sayfalık Sezon Karnesi, Kariyer Özeti, Turnuvanın En İyi 11’i (TOTS), Menajer Düellosu ve 2P Ortak Turnuva posterleri.
 * **Uzun Kariyer Ergonomisi:** Katlanabilir Evren/Performans/Kronoloji/Sezon/Rakip listeleri, `Gol Kralları | MVP’ler` 2’li sekmesi ve doğrudan oyuncu profili açılışı.

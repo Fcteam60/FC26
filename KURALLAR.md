@@ -46,4 +46,4 @@ python3 arac/karsilastir.py arac/cikti/once arac/cikti/sonra --fark arac/cikti/f
 
 ## Bilinen durumlar (henüz düzeltilmedi)
 
-- 2P ekranında "Senin Adın" alanı `undefined` ile doluyor.
+- Bilinen açık durum yok.
