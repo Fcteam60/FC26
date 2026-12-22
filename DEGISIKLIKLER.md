@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.82
+- Düzeltme: kura ekranı “returnpotsOf is not defined” hatası veriyordu; fikstür başlığının altında ham kod metni görünüyordu.
+
 ## v30.81
 - Düzeltme: Avrupa/Konferans Ligi seçiliyken format listesinde “Şamp. Ligi” seçili görünmüyor; 2P odasında ve takım seçiminde ülke sınırı uygulanmıyor.
 

@@ -205,7 +205,7 @@ function stage(s,k,N,Gn,pot,last){
   return `${cf}<div class="lb">${k}/${N} · ${pot?"Torba":"Tur"} ${Math.floor((k-1)/Gn)+1}</div><div class="rv"><span class="ball">${badge(last[0],24)}</span><span class="rn"><b>${esc(t.n)}</b><span>${fl(t.c)} → ${gname(s,last[1])}</span>${mine?`<b class="gd">★ Senin takımın!</b>`:""}</span></div>`}
 function uclDrawView(s){
   const d=st.dr&&st.dr.ucl?st.dr:null,k=st.k||0,locked=!!(s.G&&!d);
-  const pots=locked?((s.ucl&&s.ucl.pots)||potsOf(s.G[0],s.cfg)):d?d.pots:(()=>{const src=s.rl.dm!=="rnd"?s.P.slice().sort((a,b)=>V(T[b])-V(T[a])):s.P.slice();returnpotsOf(src,s.cfg)})();
+  const pots=locked?((s.ucl&&s.ucl.pots)||potsOf(s.G[0],s.cfg)):d?d.pots:(()=>{const src=s.rl.dm!=="rnd"?s.P.slice().sort((a,b)=>V(T[b])-V(T[a])):s.P.slice();return potsOf(src,s.cfg)})();
   const drawn=locked?uclMySchedule(s).map(x=>[x.opp,x.pot,x.home?1:0,x.w]):(d?d.seq.slice(0,k):[]);
   const oppMap=new Map(drawn.map(q=>[q[0],q]));
   const last=d&&k>0?d.seq[k-1]:null,done=d&&k>=d.seq.length;
@@ -221,7 +221,7 @@ function uclDrawView(s){
   let mySchedHtml="";
   if(drawn.length){
     const byWk=drawn.slice().sort((a,b)=>a[3]-b[3]);
-    mySchedHtml=psetCard("cal","sky",`${esc(T[s.my].n)} · ${lmW(s.cfg)} Maçlık Fikstür`,"${lmW(s.cfg)/2} İç Saha · ${lmW(s.cfg)/2} Deplasman",`${drawn.length}/${lmW(s.cfg)} rakip`,
+    mySchedHtml=psetCard("cal","sky",`${esc(T[s.my].n)} · ${lmW(s.cfg)} Maçlık Fikstür`,`${lmW(s.cfg)/2} İç Saha · ${lmW(s.cfg)/2} Deplasman`,`${drawn.length}/${lmW(s.cfg)} rakip`,
       `<div class="ucl-fx">${byWk.map(([ti,pt,hm,wk])=>`<button class="ucl-fxr" data-a="tinfo" data-i="${ti}"><span class="ucl-wk">H${wk}</span>${badge(ti,22)}<span class="n">${esc(T[ti].n)}</span><span class="ucl-pt">T${pt+1}</span><span class="ucl-ha ${hm?"h":"a"}">${hm?"EV":"DEP"}</span>${rb(RT(s,ti).g)}</button>`).join("")}</div>`
     );
   }
