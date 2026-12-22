@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.86
+- Avrupa Ligi: Newcastle, Nottingham Forest, Sunderland, Crystal Palace son oynanan ŞL’de yer aldıysa seçilmez, almadıysa kesin seçilir.
+- v30.85’teki “AL’de oynayan hemen sonraki ŞL’ye giremez” kuralı kaldırıldı.
+
 ## v30.85
 - Newcastle, Nottingham Forest, Sunderland, Crystal Palace: AL’de oynayan takım hemen sonraki ŞL’ye seçilmez.
 

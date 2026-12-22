@@ -127,12 +127,14 @@ function chooseP(s){
   el=r.pick=="rnd"?sh(el):el.sort((a,b)=>V(T[b])-V(T[a]));
   const cnt=nob(),P=[];
   const take=(list,max,cap)=>{for(const i of list){if(P.length>=max)break;const k=T[i].c;if(P.includes(i)||(cnt[k]||0)>=cap||(id==="uel"&&T[i].g===79&&!["Newcastle","Nottingham Forest","Sunderland","Crystal Palace"].includes(T[i].n)))continue;cnt[k]=(cnt[k]||0)+1;P.push(i)}};
-  /* Hemen önceki sezon AL'de oynayan 4 İngiliz, peşindeki ŞL'ye giremez */
-  if(id==="ucl"){const i=store.seasons.indexOf(s),p=i>0?store.seasons[i-1]:null;
-    if(p&&p.P&&activeCupOf(p)==="uel")el=el.filter(t=>!(p.P.includes(t)&&["Newcastle","Nottingham Forest","Sunderland","Crystal Palace"].includes(T[t].n)))}
   if(id==="ucl"){take(el,UCL_CORE,Math.min(l,UCL_CORE_CAP));take(sh(el),N,l);return P.sort((a,b)=>V(T[b])-V(T[a]))}
   const old=prevCupTeams(s,id);
   if(old.size)el=el.filter(i=>!old.has(i)).concat(el.filter(i=>old.has(i)));
+  /* 4 İngiliz: son oynanan ŞL'de olan AL'ye alınmaz, olmayan kesin alınır (2P'de sezon geçmişi yok) */
+  const hi=store.seasons.indexOf(s);
+  if(id==="uel"&&hi>=0){const eng=["Newcastle","Nottingham Forest","Sunderland","Crystal Palace"];
+    const cl=store.seasons.slice(0,hi).reverse().find(x=>x.P&&activeCupOf(x)==="ucl"),inCl=new Set(cl?cl.P:[]),isE=i=>eng.includes(T[i].n);
+    el=el.filter(i=>isE(i)&&!inCl.has(i)).concat(el.filter(i=>!isE(i)))}
   take(el,N,l);
   return P}
 /* Torba sırası: KL/AL'de GEN ± küçük sapma, diğerlerinde katı güç sırası */
