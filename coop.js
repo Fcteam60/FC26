@@ -1944,7 +1944,7 @@ async function handleCoopActionInner(a,dv,dk,i,b){
     const act=coopNextActionFor(S,S.myTi,wPick);
     if(!act||act.waitPo){ntf("Şu an girilecek maçın yok.");render();return true}
     if(act.h2h&&S.role==="guest"){ask("Doğrudan karşılaşma skorunu Kurucu girer.");render();return true}
-    coopOpenMatchModal(act);render();return true;
+    coopOpenMatchModal(act);sfx("kickoff");render();return true;
   }
   if(a==="cpmundo"){
     const lm=coopCanUndoLast(S);
@@ -1976,8 +1976,8 @@ async function handleCoopActionInner(a,dv,dk,i,b){
     });if(st.ask)st.ask.coop=1;
     render();return true;
   }
-  if(a==="cpmg"&&st.cpM){st.cpM.gf=Math.max(0,(st.cpM.gf||0)+ +b.dataset.d);render();return true}
-  if(a==="cpmo"&&st.cpM){st.cpM.ga=Math.max(0,(st.cpM.ga||0)+ +b.dataset.d);render();return true}
+  if(a==="cpmg"&&st.cpM){st.cpM.gf=Math.max(0,(st.cpM.gf||0)+ +b.dataset.d);if(+b.dataset.d>0)sfx("goal");render();return true}
+  if(a==="cpmo"&&st.cpM){st.cpM.ga=Math.max(0,(st.cpM.ga||0)+ +b.dataset.d);if(+b.dataset.d>0)sfx("goal");render();return true}
   if(a==="cpmu"&&st.cpM){st.cpM.mu=st.cpM.mu?0:1;render();return true}
   if(a==="cpmp"&&st.cpM){st.cpM.mp=st.cpM.mp?0:1;if(st.cpM.mp)st.cpM.mu=1;render();return true}
   if(a==="cpmpf"&&st.cpM){st.cpM.mpf=Math.max(0,(st.cpM.mpf||0)+ +b.dataset.d);render();return true}
@@ -2016,6 +2016,7 @@ async function handleCoopActionInner(a,dv,dk,i,b){
       stats:csr.s,h2h:m.h2h?1:0,dt:today()
     };
     let koBuilt=false;
+    sfxReady(); /* ses motoru dokunuş anında açılır, düdük kayıt başarılı olunca çalar */
     await coopPull(true);
     const S2=coopState();
     if(!S2||S2.t.id!==S.t.id||S2.t.phase!=="play"){
@@ -2042,6 +2043,7 @@ async function handleCoopActionInner(a,dv,dk,i,b){
       ok=await coopPushGuest({v:1,ut:Date.now(),name:S2.cfg.name||S2.gName,tourId:S2.t.id,ti:S2.gTi,mt:gMtClean});
     }
     if(!ok){render();return true}
+    sfx("full");
     st.cpM=null;st.cpPickW=0;await coopPull(true);
     const wNote=csr.warns&&csr.warns.length?` · (${csr.warns[0]})`:"";
     ntf((koBuilt?`Maç kaydedildi · Eleme ağacı kuruldu 🏆`:`Maç kaydedildi: ${T[m.opp].n} ${m.gf}–${m.ga}`)+wNote);render();return true;

@@ -1,5 +1,14 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.91
+- Başlama ve bitiş düdüğü ile gol sesi artık gönderilen kayıtlardan çalınır.
+
+## v30.90
+- Gol sesi artık gönderilen kayıttan (gol.mp3, baş ve sondaki boşluk kesildi). Düdükler aynı.
+
+## v30.89
+- Maç sesleri: maç giriş ekranı açılırken başlama düdüğü, skorda + ile gol sesi, yeni maç kaydedilince bitiş düdüğü (bireysel ve 2P). Sesler cihazda üretilir, ses dosyası eklenmedi.
+
 ## v30.88
 - Düzeltme: 2P’de kayıtlı ad yokken “Senin Adın” alanı `undefined` ile doluyordu; daha önce kaydedilmiş `undefined` ad da yok sayılır.
 - Düzeltme: Konferans Ligi’nde rakip ortalaması satırı 6 yerine 8 rakip yazıyordu.

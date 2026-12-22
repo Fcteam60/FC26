@@ -106,14 +106,14 @@ document.addEventListener("click",async e=>{
   else if(a=="tradd"){const inp=$("trinp"),v=inp?inp.value.trim().slice(0,30):"";if(!v)return;const fnd=sqFindAny(v),nm=fnd?fnd.p.n:v;getOrAddPl(s,nm);ensureMgls(st.mg||0);if(dk&&dk.startsWith("sc:")){const gi=+dk.split(":")[1];if(st.mgls[gi]){st.mgls[gi].sc=nm;st.mgls[gi].as=""}}else if(dk&&dk.startsWith("as:")){const gi=+dk.split(":")[1];if(st.mgls[gi]&&nz(st.mgls[gi].sc)!==nz(nm))st.mgls[gi].as=nm}else if(dk=="mom")st.mmom=nm;syncGlsToMaps();st.trm=null;st.glsel=null}
   else if(a=="bkadv")st.bkadv=!st.bkadv;
   else if(a=="madv"){st.madv=!st.madv}
-  else if(a=="qs"){if(!qOk(s)){ask("Maç girmek için önce kurulumu, takım seçimini ve kurayı tamamla.");render();return}const nxtRd=autoStage(s);if(isUcl(s.cfg)&&nxtRd==="Son 16"&&getAutoKoOpponent(s,"Son 16")==null){const po=(s.sim&&s.sim.ko&&s.sim.ko["Play-Off"])||[];if(po.length&&po.some(p=>p.w==null)){ask("Son 16 rakibin henüz belli değil. Önce Play-Off turunu simüle etmelisin.");render();return}}st.qs=true;st.med=null;st.mrd=nxtRd;st.mg=0;st.mo=0;st.mgls=[];st.msc=nob();st.mas=nob();st.mmom="";st.mop=null;st.mlg=null;st.mu=0;st.mp=undefined;st.mpf=0;st.mpa=0;st.trm=null;st.glsel=null;st.madv=false;st.mst=defMst()}
+  else if(a=="qs"){if(!qOk(s)){ask("Maç girmek için önce kurulumu, takım seçimini ve kurayı tamamla.");render();return}const nxtRd=autoStage(s);if(isUcl(s.cfg)&&nxtRd==="Son 16"&&getAutoKoOpponent(s,"Son 16")==null){const po=(s.sim&&s.sim.ko&&s.sim.ko["Play-Off"])||[];if(po.length&&po.some(p=>p.w==null)){ask("Son 16 rakibin henüz belli değil. Önce Play-Off turunu simüle etmelisin.");render();return}}st.qs=true;st.med=null;st.mrd=nxtRd;st.mg=0;st.mo=0;st.mgls=[];st.msc=nob();st.mas=nob();st.mmom="";st.mop=null;st.mlg=null;st.mu=0;st.mp=undefined;st.mpf=0;st.mpa=0;st.trm=null;st.glsel=null;st.madv=false;st.mst=defMst();sfx("kickoff")}
   else if(a=="medit"){const m=s.mt.find(x=>x.id==id);if(!m)return;st.med=m.id;st.qs=true;st.mrd=m.rd;st.mop=m.opp!=null&&T[m.opp]?m.opp:ixOf(m.on);st.mlg=m.lg||null;st.mg=m.gf||0;st.mo=m.ga||0;st.mu=m.et?1:0;st.mp=m.pf!=null&&m.pa!=null?1:0;st.mpf=m.pf||0;st.mpa=m.pa||0;st.mgls=glsFromLegacy(m,m.gf||0);syncGlsToMaps();st.mmom=m.mom||"";st.trm=null;st.glsel=null;st.madv=!!m.stats;st.mst=Object.assign(defMst(),m.stats?Object.fromEntries(Object.entries(m.stats).map(([k,v])=>[k,v!=null?String(v):""])):{})}
   else if(a=="mall")st.mall=!st.mall;
   else if(a=="qx"){st.qs=false;st.med=null;st.glsel=null}
   else if(a=="gofin")st.tab=1;
   else if(a=="undo"){badgeClose();if(st.snap){lastSavedRaw=st.snap;store=JSON.parse(st.snap);norm();sync()}hideToast()}
-  else if(a=="mg"){st.mg=Math.max(0,(st.mg||0)+ +b.dataset.d);st.bump="mg";st.bumpUp=+b.dataset.d>0;ensureMgls(st.mg)}
-  else if(a=="mo"){st.mo=Math.max(0,(st.mo||0)+ +b.dataset.d);st.bump="mo";st.bumpUp=+b.dataset.d>0}
+  else if(a=="mg"){st.mg=Math.max(0,(st.mg||0)+ +b.dataset.d);st.bump="mg";st.bumpUp=+b.dataset.d>0;ensureMgls(st.mg);if(+b.dataset.d>0)sfx("goal")}
+  else if(a=="mo"){st.mo=Math.max(0,(st.mo||0)+ +b.dataset.d);st.bump="mo";st.bumpUp=+b.dataset.d>0;if(+b.dataset.d>0)sfx("goal")}
   else if(a=="mu")st.mu=st.mu?0:1;
   else if(a=="mp"){st.mp=st.mp?0:1;if(st.mp)st.mu=1}
   else if(a=="mpf")st.mpf=Math.max(0,(st.mpf||0)+ +b.dataset.d);
@@ -289,7 +289,7 @@ document.addEventListener("click",async e=>{
       st.med=null;st.mg=0;st.mo=0;st.mu=0;st.mp=undefined;st.mpf=0;st.mpa=0;st.mgls=[];st.msc=nob();st.mas=nob();st.mmom="";st.mop=null;st.mlg=null;st.qs=false;st.glsel=null;st.madv=false;st.mst=defMst();
       const msg=(oldM?"Güncellendi · ":"Kaydedildi · ")+m.on+" "+mscTxt(m)+noteExtra+leg1TieNote+mcNote+(des&&des.k!="fair"?" · "+des.t:"")+(st.stwarn?" ("+st.stwarn+")":"");
       st.stwarn=null;
-      if(!oldM){const df=m.gf-m.ga,pw=pf!=null&&pa!=null&&pf>pa;st.fw=df>0?(df>=3?3:df==2?2:1):(pw?2:0);st.end={s,m}}
+      if(!oldM){sfx("full");const df=m.gf-m.ga,pw=pf!=null&&pa!=null&&pf>pa;st.fw=df>0?(df>=3?3:df==2?2:1):(pw?2:0);st.end={s,m}}
       return msg;
     };
     if(!warnMsg&&s.res){warnMsg=`${s.name} tamamlanmış bir sezon. Bu maçı değiştirirsen sezon ödülleri ve arşiv özetleri güncellenecek. Devam edilsin mi?`}

@@ -15,6 +15,9 @@ const OPT_ASSETS = [
   "./apple-touch-icon.png" + V
 ];
 const FILES = [
+  "./gol.mp3",
+  "./duduk-baslama.wav",
+  "./duduk-bitis.wav",
   "./",
   "./index.html",
   "./style.css" + V,

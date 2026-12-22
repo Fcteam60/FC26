@@ -265,3 +265,33 @@ function confetti(){if(rm())return;
   document.body.appendChild(d);
   safeCall(()=>navigator.vibrate&&navigator.vibrate([80,40,80,40,200]))
   setTimeout(()=>d.remove(),3800)}
+
+/* Maç sesleri: üç kayıt dosyası Web Audio ile çalınır. */
+const SFX_FILES={kickoff:"duduk-baslama.wav",goal:"gol.mp3",full:"duduk-bitis.wav"};
+let sfxCtx=null,sfxBus=null;const sfxBufs={};
+function sfxLoad(c,kind){
+  sfxBufs[kind]=sfxBufs[kind]||fetch(SFX_FILES[kind]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+    .then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no)))
+    .catch(()=>{sfxBufs[kind]=null;return null}); /* yüklenemezse sonraki basışta yeniden dener */
+  return sfxBufs[kind];
+}
+function sfxReady(){
+  return safeCall(()=>{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    sfxCtx=sfxCtx||new AC();if(sfxCtx.state!=="running")sfxCtx.resume().catch(()=>{});
+    Object.keys(SFX_FILES).forEach(k=>sfxLoad(sfxCtx,k));
+    return sfxCtx;
+  },null);
+}
+/* "kickoff": başlama düdüğü · "goal": gol sesi · "full": bitiş düdüğü */
+function sfx(kind){
+  const c=sfxReady();if(!c)return;
+  safeCall(()=>{
+    if(sfxBus)sfxBus.disconnect(); /* art arda basışta sesler üst üste binmesin */
+    const out=sfxBus=c.createGain();out.connect(c.destination);
+    sfxLoad(c,kind).then(buf=>{
+      if(!buf||sfxBus!==out)return;
+      const s=c.createBufferSource();s.buffer=buf;s.connect(out);s.start();
+    }).catch(()=>{});
+  });
+}
