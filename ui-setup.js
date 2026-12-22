@@ -618,9 +618,9 @@ const CUP_PRESETS=[
   },
   {
     id:"uel",code:"UEL · AVRUPA",name:"Avrupa Ligi",tier:"org",
-    specs:[["36T · 8 Maç + PO",1],["75–78 GEN",1],["Ülke sınırı yok",0],["4 Torba",0]],
+    specs:[["36T · 8 Maç + PO",1],["75–79 GEN · 79’dan 4 İngiliz",1],["Ülke sınırı yok",0],["4 Torba",0]],
     cfg:{N:36,gs:36,q:24,gl:1,kl:2,fl:1,ucl:1,sw:"uel"},
-    rl:{rg:"all",xc:[],gmin:75,gmax:78,amin:0,mmin:0,dmin:0,cap:0,gcap:0,pick:"rnd",dm:"pot"}
+    rl:{rg:"all",xc:[],gmin:75,gmax:79,amin:0,mmin:0,dmin:0,cap:0,gcap:0,pick:"rnd",dm:"pot"}
   },
   {
     id:"ucl",code:"UCL · ŞAMPİYONLAR",name:"Şampiyonlar Ligi",tier:"sky",

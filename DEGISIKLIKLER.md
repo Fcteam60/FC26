@@ -1,5 +1,14 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.85
+- Newcastle, Nottingham Forest, Sunderland, Crystal Palace: AL’de oynayan takım hemen sonraki ŞL’ye seçilmez.
+
+## v30.84
+- Avrupa Ligi: 79 güçten yalnızca Newcastle, Nottingham Forest, Sunderland ve Crystal Palace seçilebilir.
+
+## v30.83
+- Avrupa Ligi: güç aralığı 75–79; 79 güçten en fazla 4 takım.
+
 ## v30.82
 - Düzeltme: kura ekranı “returnpotsOf is not defined” hatası veriyordu; fikstür başlığının altında ham kod metni görünüyordu.
 

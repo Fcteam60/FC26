@@ -126,7 +126,10 @@ function chooseP(s){
   const r=s.rl,N=s.cfg.N,l=lim(s),id=tplOf(s);let el=elig(r);
   el=r.pick=="rnd"?sh(el):el.sort((a,b)=>V(T[b])-V(T[a]));
   const cnt=nob(),P=[];
-  const take=(list,max,cap)=>{for(const i of list){if(P.length>=max)break;const k=T[i].c;if(P.includes(i)||(cnt[k]||0)>=cap)continue;cnt[k]=(cnt[k]||0)+1;P.push(i)}};
+  const take=(list,max,cap)=>{for(const i of list){if(P.length>=max)break;const k=T[i].c;if(P.includes(i)||(cnt[k]||0)>=cap||(id==="uel"&&T[i].g===79&&!["Newcastle","Nottingham Forest","Sunderland","Crystal Palace"].includes(T[i].n)))continue;cnt[k]=(cnt[k]||0)+1;P.push(i)}};
+  /* Hemen önceki sezon AL'de oynayan 4 İngiliz, peşindeki ŞL'ye giremez */
+  if(id==="ucl"){const i=store.seasons.indexOf(s),p=i>0?store.seasons[i-1]:null;
+    if(p&&p.P&&activeCupOf(p)==="uel")el=el.filter(t=>!(p.P.includes(t)&&["Newcastle","Nottingham Forest","Sunderland","Crystal Palace"].includes(T[t].n)))}
   if(id==="ucl"){take(el,UCL_CORE,Math.min(l,UCL_CORE_CAP));take(sh(el),N,l);return P.sort((a,b)=>V(T[b])-V(T[a]))}
   const old=prevCupTeams(s,id);
   if(old.size)el=el.filter(i=>!old.has(i)).concat(el.filter(i=>old.has(i)));
