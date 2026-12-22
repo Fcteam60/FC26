@@ -1846,6 +1846,7 @@ async function handleCoopActionInner(a,dv,dk,i,b){
     S.t.cfg=cp(p[2]);fixC(S.t.cfg);
     if(isUcl(S.t.cfg)){
       S.t.cup=S.t.cfg.sw||"ucl";if(S.t.cfg.sw)S.t.rl=Object.assign(cp(DEFR),cp(CUP_PRESETS.find(x=>x.id===S.t.cfg.sw).rl));
+      else
       S.t.rl=Object.assign(cp(DEFR),{rg:"eu",cap:4,gcap:1,dm:"pot"});
     }else{
       delete S.t.cup;

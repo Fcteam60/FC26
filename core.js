@@ -130,10 +130,10 @@ function chooseP(s){
   if(id==="ucl"){take(el,UCL_CORE,Math.min(l,UCL_CORE_CAP));take(sh(el),N,l);return P.sort((a,b)=>V(T[b])-V(T[a]))}
   const old=prevCupTeams(s,id);
   if(old.size)el=el.filter(i=>!old.has(i)).concat(el.filter(i=>old.has(i)));
-  /* 4 İngiliz: son oynanan ŞL'de olan AL'ye alınmaz, olmayan kesin alınır (2P'de sezon geçmişi yok) */
+  /* 4 İngiliz: son oynanan ŞL'de olan AL'ye alınmaz, olmayan kesin alınır (2P'de sezon geçmişi yok, dördü de alınır) */
   const hi=store.seasons.indexOf(s);
-  if(id==="uel"&&hi>=0){const eng=["Newcastle","Nottingham Forest","Sunderland","Crystal Palace"];
-    const cl=store.seasons.slice(0,hi).reverse().find(x=>x.P&&activeCupOf(x)==="ucl"),inCl=new Set(cl?cl.P:[]),isE=i=>eng.includes(T[i].n);
+  if(id==="uel"){const eng=["Newcastle","Nottingham Forest","Sunderland","Crystal Palace"];
+    const cl=store.seasons.slice(0,Math.max(0,hi)).reverse().find(x=>x.P&&activeCupOf(x)==="ucl"),inCl=new Set(cl?cl.P:[]),isE=i=>eng.includes(T[i].n);
     el=el.filter(i=>isE(i)&&!inCl.has(i)).concat(el.filter(i=>!isE(i)))}
   take(el,N,l);
   return P}
@@ -152,5 +152,6 @@ function ruleLines(s){
   if(r.cap)o.push("Turnuvada ülke başına en fazla "+r.cap+" takım");
   o.push(isUcl(s.cfg)?(r.gcap?"Lig aşamasında aynı ülke eşleşmesin (en fazla 2 yabancı rakip)":"Lig aşamasında ülke koruması kapalı"):(isLg(s.cfg)||nG(s.cfg)<=1)?(r.cap?"Tek tabloda ülke başına en fazla "+r.cap+" takım":"Tek tabloda ülke sınırı yok"):s.cfg.gs?(r.gcap?"Aynı grupta aynı ülkeden en fazla "+r.gcap+" takım":"Gruplarda ülke sınırı yok"):(r.gcap?"İlk turda aynı ülke eşleşmesin":"Eşleşmelerde ülke sınırı yok"));
   o.push("Katılımcılar: "+(r.pick=="rnd"?"rastgele seçilir":tplOf(s)==="ucl"?"en güçlü 26 sabit, 10 takım rotasyonla":"en güçlü takımlar"));
+  if(tplOf(s)==="uel")o.push("79 güçten yalnızca Newcastle, Nottingham Forest, Sunderland, Crystal Palace; son ŞL'de yer alan seçilmez, almayan kesin seçilir");
   o.push("Kura: "+(r.dm=="rnd"?"tamamen rastgele":"torbalı (güç dengeli)"));
   return o}

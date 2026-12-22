@@ -1,5 +1,12 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.87
+- Düzeltme: 2P’de format listesinden Avrupa/Konferans Ligi seçilince şablon kuralları siliniyordu.
+- Düzeltme: 4 İngiliz kuralı 2P’de de uygulanır (geçmiş olmadığı için dördü de seçilir).
+- Düzeltme: Avrupa/Konferans Ligi torbalarında GEN ± 0,75 sapma uygulanmıyordu.
+- Düzeltme: Konferans Ligi kura ekranında 8 rakip / 4 torba yazıyordu.
+- Avrupa Ligi kural listesine 4 İngiliz kuralı eklendi; KILAVUZ güncellendi.
+
 ## v30.86
 - Avrupa Ligi: Newcastle, Nottingham Forest, Sunderland, Crystal Palace son oynanan ŞL’de yer aldıysa seçilmez, almadıysa kesin seçilir.
 - v30.85’teki “AL’de oynayan hemen sonraki ŞL’ye giremez” kuralı kaldırıldı.

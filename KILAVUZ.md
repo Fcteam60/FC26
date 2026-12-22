@@ -14,8 +14,8 @@ FC 27 Grup Ligi; 108 kulüplü güncel kadro veritabanı, çevrimdışı PWA des
 ---
 
 ## 2. Hazır Kupa Şablonları & Dinamik Turnuva Arka Planı
-* **Konferans Ligi (UECL):** 32T · 4×8 grup · İlk 4 · `≤76 GEN` · Zümrüt arka plan & koyu cam atmosferi.
-* **Avrupa Ligi (UEL):** 32T · 4×8 grup · İlk 4 · `75–78 GEN` · Amber-turuncu arka plan & koyu cam atmosferi.
+* **Konferans Ligi (UECL):** 36T İsviçre · 6 maç + Play-Off · 6 torba · `≤76 GEN` · Zümrüt arka plan & koyu cam atmosferi.
+* **Avrupa Ligi (UEL):** 36T İsviçre · 8 maç + Play-Off · 4 torba · `75–79 GEN` (79’dan yalnızca Newcastle, Nottingham Forest, Sunderland, Crystal Palace; son ŞL’de olan seçilmez, olmayan kesin seçilir) · Amber-turuncu arka plan & koyu cam atmosferi.
 * **Şampiyonlar Ligi (UCL):** 36T İsviçre · 8 maç + Play-Off · `77+ GEN` · Buz mavisi arka plan & koyu cam atmosferi.
 * Bu şablonlardan biri aktifken yüksek okunurluk için koyu buzlu cam devreye girer; diğer formatlara geçince kişisel teman geri döner. İstersen **Ayarlar › Görünüm ve Deneyim › Turnuva Arka Planı** üzerinden tek dokunuşla kapatıp açabilirsin.
 

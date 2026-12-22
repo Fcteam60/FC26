@@ -26,7 +26,7 @@ function genSix(s,pots,src){
 function genUclDraw(s){
   const P=s.P;if(!P||P.length!==36)return null;
   const potMode=s.rl.dm!=="rnd",cProt=!s.cfg.sw&&!!s.rl.gcap;
-  const src=potMode?P.slice().sort((a,b)=>V(T[b])-V(T[a])):sh(P);
+  const src=potMode?potOrder(s):sh(P);
   const pots=[src.slice(0,9),src.slice(9,18),src.slice(18,27),src.slice(27,36)];
   if(lmW(s.cfg)===6)return genSix(s,potsOf(src,s.cfg),src);
   const calcPen=arr=>{
