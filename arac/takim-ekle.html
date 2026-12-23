@@ -15,12 +15,13 @@ a.d{display:block;padding:12px;margin:6px 0;background:#15803d;color:#fff;border
 <input type="file" id="teams" multiple accept=".html,.htm">
 <div id="list"></div>
 <button id="go" disabled>Takımları ekle</button>
+<p id="why" class="e"></p>
 <div id="out"></div>
 <script>
 const $=id=>document.getElementById(id);
 const CODES={ENG:"İngiltere",SCO:"İskoçya",ESP:"İspanya",ITA:"İtalya",GER:"Almanya",FRA:"Fransa",POR:"Portekiz",TUR:"Türkiye",KSA:"Suudi Arabistan",NED:"Hollanda",ARG:"Arjantin",GRE:"Yunanistan",CZE:"Çekya",BEL:"Belçika",UKR:"Ukrayna",CRO:"Hırvatistan",DEN:"Danimarka",USA:"ABD",URU:"Uruguay",MEX:"Meksika",BUL:"Bulgaristan",SUI:"İsviçre"};
 const LG=[["england","ENG"],["scot","SCO"],["spain","ESP"],["ital","ITA"],["german","GER"],["france","FRA"],["portugal","POR"],["turk","TUR"],["saudi","KSA"],["netherland","NED"],["holland","NED"],["argentin","ARG"],["greece","GRE"],["czech","CZE"],["belgi","BEL"],["ukrain","UKR"],["croatia","CRO"],["denmark","DEN"],["usa","USA"],["united-states","USA"],["uruguay","URU"],["mexico","MEX"],["bulgaria","BUL"],["switzerland","SUI"],["swiss","SUI"]];
-const POS={KL:"GK",STP:"CB",SLMB:"CB","SĞMB":"CB","SĞB":"RB",SLB:"LB","SĞKB":"RWB",SLKB:"LWB",MDO:"CDM",SLMDO:"CDM","SĞMDO":"CDM",MO:"CM",SLMO:"CM","SĞMO":"CM",MOO:"CAM",SLMOO:"CAM","SĞMOO":"CAM","SĞO":"RM",SLO:"LM","SĞK":"RW",SLK:"LW",SNT:"ST",ST:"ST",SLST:"ST","SĞST":"ST","SĞF":"RW",SLF:"LW"};
+const POS={KL:"GK",DO:"CDM",SLDO:"CDM","SĞDO":"CDM",OO:"CAM",SLOO:"CAM","SĞOO":"CAM",STP:"CB",SLMB:"CB","SĞMB":"CB","SĞB":"RB",SLB:"LB","SĞKB":"RWB",SLKB:"LWB",MDO:"CDM",SLMDO:"CDM","SĞMDO":"CDM",MO:"CM",SLMO:"CM","SĞMO":"CM",MOO:"CAM",SLMOO:"CAM","SĞMOO":"CAM","SĞO":"RM",SLO:"LM","SĞK":"RW",SLK:"LW",SNT:"ST",ST:"ST",SLST:"ST","SĞST":"ST","SĞF":"RW",SLF:"LW"};
 const EN=new Set("GK CB LB RB LWB RWB CDM CM CAM LM RM LW RW ST CF".split(" "));
 const EN2={LCB:"CB",RCB:"CB",LCM:"CM",RCM:"CM",LDM:"CDM",RDM:"CDM",LAM:"CAM",RAM:"CAM",LS:"ST",RS:"ST",LF:"LW",RF:"RW"};
 let app={},found=[];
@@ -36,13 +37,15 @@ function parse(html,file){
   const h=d.querySelector("h1"); if(!h) throw new Error("takım adı bulunamadı");
   const spans=[...d.querySelectorAll("span")];
   const stat=(...labels)=>{for(const s of spans){if(labels.includes(s.textContent.trim())){const v=+(s.previousElementSibling||{}).textContent;if(v>0&&v<100)return v}}return 0};
-  const stats=[stat("GEN","OVR"),stat("HÜC","ATT"),stat("ORT","MID"),stat("DEF")];
+  const stats=[stat("GEN","OVR"),stat("HÜC","ATT","ATK"),stat("ORT","MID"),stat("DEF")];
   if(stats.some(v=>!v)) throw new Error("takım güçleri okunamadı");
-  const table=[...d.querySelectorAll("table")].find(t=>/GEN|OVR/.test((t.querySelector("thead")||{}).textContent||""));
-  if(!table) throw new Error("kadro tablosu bulunamadı");
+  // Kadro tek tabloda (ara başlıklı) ya da birkaç ayrı tabloda (ilk 11, yedek, rezerv) olabilir
+  const tables=[...d.querySelectorAll("table")].filter(t=>/GEN|OVR/.test((t.querySelector("thead")||{}).textContent||""));
+  if(!tables.length) throw new Error("kadro tablosu bulunamadı");
   let sec=-1,players=[],seen=new Set(),nums=new Set(),odd=[];
-  for(const tr of table.querySelectorAll("tbody tr")){
-    const c=[...tr.children];
+  const rows=tables.flatMap(t=>{const r=[...t.querySelectorAll("tbody tr")];if(r.length&&r[0].children.length>1)r.unshift(null);return r});
+  for(const tr of rows){
+    const c=tr?[...tr.children]:[tr];
     if(c.length===1){sec++;continue}
     const tx=c.map(x=>x.textContent.trim());
     const tr_=tx[3],pos=POS[tr_]||(EN.has(tr_)?tr_:EN2[tr_]);
@@ -76,7 +79,9 @@ function render(){
 }
 function check(){
   const ok=found.filter(t=>!t.err);
-  $("go").disabled=!(app["data.js"]&&app["index.html"]&&app["version.js"]&&rawOf()&&sqOf()&&ok.length&&ok.every(t=>t.code||t.target));
+  const miss=["data.js","index.html","version.js"].filter(n=>!app[n]);
+  const why=miss.length?"Eksik dosya: "+miss.join(", ")+" (üçünü birlikte seç)":!rawOf()||!sqOf()?"data.js okunamadı":!ok.length?"Okunabilen takım sayfası yok":!ok.every(t=>t.code||t.target)?"Ülkesi seçilmemiş takım var":"";
+  $("go").disabled=!!why; $("why").textContent=why;
 }
 $("app").onchange=async e=>{
   app={};
