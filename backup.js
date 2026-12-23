@@ -204,7 +204,7 @@ function delSeason(id){
   store.trash=[{s:x,t:Date.now()}].concat(store.trash||[]).slice(0,10);
   store.seasons=store.seasons.filter(q=>q.id!=id);
   const fresh=!store.seasons.length;
-  if(fresh){store.nx=1;store.seasons.push(mk(Date.now(),1))}else store.nx=Math.max(0,...store.seasons.map(q=>{const m=/^Sezon (\d+)$/.exec(q.name||"");return m?+m[1]:0}))
+  if(fresh){store.nx=1;store.seasons.push(mk(Date.now(),1))}else store.nx=Math.max(0,...store.seasons.map(q=>{const m=/^Sezon (\d+)(?: \(d\))?$/.exec(q.name||"");return m?+m[1]:0}))
   if(fresh||store.cur==id)store.cur=store.seasons[store.seasons.length-1].id;
   sync();st.mode=null;
   return fresh?"Sezon silindi, boş yeni sezon açıldı":"Sezon silindi · Ayarlar › Son silinenler’den geri getirilebilir"}

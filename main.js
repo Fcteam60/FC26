@@ -74,6 +74,8 @@ document.addEventListener("click",async e=>{
   if(a=="cfg"){s.cfg[dk]=+dv;if(isLg(s.cfg)&&dk=="N")s.cfg.gs=s.cfg.N;if(dk=="N"||dk=="gs")s.G=null;fixC(s.cfg);syncCupTag(s)}
   else if(a=="tmpl"){const p=TPL[+dv],wasUcl=isUcl(s.cfg),wasPre=CUP_PRESETS.some(x=>cupPresetOn(s.cfg,s.rl,x));delete s.cfg.ucl;delete s.cfg.sw;delete s.cfg.lm;delete s.cup;if(wasPre||wasUcl){s.rl=cp(DEFR)}if(p[4]===0&&p[2]===p[3]){s.cfg.lg=1;if(!LGN.includes(s.cfg.N))s.cfg.N=p[2];s.cfg.gs=s.cfg.N;s.cfg.q=0;st.cust=true}else{delete s.cfg.lg;s.cfg.N=p[2];s.cfg.gs=p[3];s.cfg.q=p[4];if(wasUcl||wasPre){s.cfg.gl=1;s.cfg.kl=1;s.cfg.fl=1}}s.G=null;s.ucl=null;fixC(s.cfg)}
   else if(a=="loopgo")un=loopGo();
+  else if(a=="loopclean"){const ids=store.seasons.filter(x=>isBlank(x)&&x.id!==store.cur).map(x=>x.id);
+    ask(ids.length+" boş sezon silinsin mi? Çöp kutusuna taşınır, kalan sezonlar yeniden numaralanır.",()=>{ids.forEach(i=>delSeason(i));loopRenumber();save();render();return"Boş sezonlar temizlendi"});render();return}
   else if(a=="cpreset"){const p=CUP_PRESETS[+dv];if(p){s.cfg=cp(p.cfg);fixC(s.cfg);s.rl=Object.assign(cp(DEFR),cp(p.rl));s.cup=p.id;s.G=null;s.ucl=null;un=p.name+" şablonu uygulandı"}}
   else if(a=="adv")st.adv=!st.adv;
   else if(a=="cust")st.cust=!st.cust;
@@ -602,6 +604,7 @@ async function initApp(){
     safeCall(()=>{const th=localStorage.getItem("fc26lig4_theme"),pa=localStorage.getItem("fc26lig4_pal"),mo=localStorage.getItem("fc26lig4_motion");if(th)store.theme=th;if(pa)store.pal=pa;if(mo!==null&&mo!=="")store.motion=+mo})
   }
   norm();sync();
+  if(store.seasons.some(x=>x.loop&&/^D\d+ · /.test(x.name||"")))loopRenumber();
   st.tab=7;
   const hsh=location.hash;
   if(hsh=="#kura")st.tab=2;

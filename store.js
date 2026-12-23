@@ -1,7 +1,7 @@
 /* ---------- VERİ ---------- */
 const today=()=>new Date().toLocaleDateString("tr-TR");
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const nextNo=()=>{const L=store.seasons.map(x=>{const m=/^Sezon (\d+)$/.exec(x.name||"");return m?+m[1]:0});return Math.max(0,...L)+1};
+const nextNo=()=>{const L=store.seasons.map(x=>{const m=/^Sezon (\d+)(?: \(d\))?$/.exec(x.name||"");return m?+m[1]:0});return Math.max(0,...L)+1};
 const mk=(id,n,prev)=>({id,name:"Sezon "+n,date:today(),G:null,my:null,res:null,pl:[],mt:[],ts:nob(),cfg:prev?cp(prev.cfg):cp(DEFC),rl:prev?cp(prev.rl):cp(DEFR),P:null,lk:false,oy:prev&&prev.oy?cp(prev.oy):Object.assign(nob(),{d:"",h:"",c:""})});
 /* Eski kurulumlarda ilk sezonun kimliği her cihazda 1'di: bu kimlikler tek başına ayırt edici değildir */
 const sKey=s=>s.id+"|"+s.date+"|"+s.name;

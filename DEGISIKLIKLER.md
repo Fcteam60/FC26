@@ -1,5 +1,10 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.2
+- Döngü turnuvaları "Sezon N (d)" adıyla kaydedilir; kartta kupa adı yazar. Eski "D…" adları çevrilir.
+- Geçmiş › Sezonlar: Döngü Geçmişi (şampiyon, yükselen, düşen) ve boş sezon temizleme.
+- Döngü, açık olan boş sezonu kullanır.
+
 ## v31.1
 - Döngü: üç kupada ülke başına en fazla 10 takım (fazlalık alt listeyle yer değiştirir).
 - Döngü: oynadığın takım 10 döngü sezonu boyunca rastgele seçimde gelmez.
