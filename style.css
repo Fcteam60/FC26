@@ -8108,3 +8108,34 @@ button.rec-tile:active{transform:scale(.985)}
 .awg .awd:not(.mvp) .awst{white-space:normal}
 .awg .awd:nth-child(odd):has(+ .awd.teal){grid-column:1/-1}
 .awd.mvp,.awd.mvp .awm{text-align:left}.awd.mvp .awm>b{width:100%;text-align:left}
+
+/* ---------- Döngü Geçmişi ---------- */
+.lh-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.lh-tabs .chip{flex:0 0 auto}
+.lh-cup{--lc:#22c55e;border:1px solid color-mix(in srgb,var(--lc) 32%,var(--gbd));border-radius:16px;margin-top:10px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--lc) 14%,transparent),transparent 62%)}
+.lh-cup.uel{--lc:#f97316}
+.lh-cup.ucl{--lc:#38bdf8}
+.lh-hd{display:flex;align-items:center;gap:10px;width:100%;padding:12px;background:none;border:0;color:inherit;font:inherit;text-align:left}
+.lh-ic{width:30px;height:36px;flex:0 0 30px;display:grid;place-items:center;color:var(--lc)}
+.lh-ic svg,.lh-ic img{max-width:100%;max-height:100%}
+.lh-t,.lh-ch>span{display:flex;flex-direction:column;min-width:0}
+.lh-t{flex:1}
+.lh-t b{font-size:16px;line-height:1.2}
+.lh-t small,.lh-ch small{font-size:12px;color:var(--mut)}
+.lh-ch{display:flex;align-items:center;gap:8px;max-width:46%}
+.lh-ch b{font-size:14px;color:var(--gold);line-height:1.2}
+.lh-live{font-size:12px;color:var(--lc);border:1px solid currentColor;border-radius:99px;padding:3px 10px}
+.lh-chev{width:16px;flex:0 0 16px;color:var(--mut);transition:transform .2s}
+.lh-chev svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.lh-cup.open .lh-chev{transform:rotate(180deg)}
+.lh-body{padding:0 12px 12px}
+.lh-grp h4{display:flex;align-items:center;gap:6px;margin:10px 0 6px;font-size:13px}
+.lh-grp h4 i{font-style:normal;font-size:10px}
+.lh-grp.up h4{color:var(--ac)}
+.lh-grp.down h4{color:var(--wr)}
+.lh-grp ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.lh-grp li{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--card);border:1px solid var(--gbd);font-size:13px}
+.lh-grp li span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lh-sw{margin:10px 0 0;font-size:12px;color:var(--mut)}
+.lh-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lh-foot .btn{flex:1}

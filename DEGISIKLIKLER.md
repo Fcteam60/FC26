@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.3
+- Döngüde «Yeni Sezon» yerine «Sıradaki Turnuvaya Geç».
+- Döngü Geçmişi kapanır açılır, kupa kartlarıyla yeniden tasarlandı.
+
 ## v31.2
 - Döngü turnuvaları "Sezon N (d)" adıyla kaydedilir; kartta kupa adı yazar. Eski "D…" adları çevrilir.
 - Geçmiş › Sezonlar: Döngü Geçmişi (şampiyon, yükselen, düşen) ve boş sezon temizleme.

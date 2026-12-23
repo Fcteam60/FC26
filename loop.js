@@ -17,20 +17,34 @@ function loopRenumber(){
   store.seasons.slice(first).forEach(x=>{if(auto.test(x.name||""))x.name="Sezon "+(++n)+(x.loop?" (d)":"")});
   store.nx=n;
 }
-/* Geçmiş › Sezonlar: döngü sezonu bazında şampiyon, yükselen ve düşen */
+/* Geçmiş › Sezonlar: kapanır açılır döngü geçmişi (döngü seç → kupaya dokun) */
 function loopHistoryHtml(){
   const L=store.seasons.filter(x=>x.loop);
   if(!L.length)return"";
+  const hm=st.hm||{},cs=[...new Set(L.map(x=>x.loop.c))],sel=cs.includes(st.lhc)?st.lhc:cs[cs.length-1];
   const blanks=store.seasons.filter(x=>isBlank(x)&&x.id!==store.cur).length;
-  const line=(t,a)=>`<p style="margin:6px 0"><b>${t}:</b> ${a.map(esc).join(", ")}</p>`;
-  const one=s=>{
-    const k=s.loop.k,head=`<b>${esc(loopNm(k))}</b> · ${esc(s.name)}`;
-    if(!s.res)return`<p style="margin:10px 0">${head} · devam ediyor</p>`;
-    const m=withSn(s,()=>loopMoves(s)),ch=s.res.ch!=null&&T[s.res.ch];
-    return`<div style="margin:10px 0"><p style="margin:6px 0">${head}${ch?` · Şampiyon: ${esc(ch.n)}`:""}</p>${k<2?line("⬆ "+loopNm(k+1)+"’ne yükselen",m.up):""}${line(k===0?"⬇ Rezerve düşen":k===1?"⬇ Konferans’a düşen":"⬇ Avrupa’ya düşen",m.down)}${(s.loop.sw||[]).length?`<p style="margin:6px 0">Ülke sınırı: ${esc(loopSwapTxt(s.loop))}</p>`:""}</div>`;
-  };
-  const cs=[...new Set(L.map(x=>x.loop.c))].reverse();
-  return`<div class="card pglass"><div class="pset-lbl">Döngü Geçmişi</div>${cs.map((c,i)=>`<details${i?"":" open"}><summary style="padding:8px 0;cursor:pointer"><b>Döngü ${c}</b></summary>${L.filter(x=>x.loop.c===c).map(one).join("")}</details>`).join("")}${blanks?`<button class="btn pset-sec" data-a="loopclean" style="width:100%;margin-top:10px">${blanks} boş sezonu temizle</button>`:""}</div>`;
+  const team=n=>{const i=ixOf(n);return`<li>${i!=null&&T[i]?badge(i,18):""}<span>${esc(n)}</span></li>`};
+  const group=(cls,ic,t,a)=>`<div class="lh-grp ${cls}"><h4><i aria-hidden="true">${ic}</i>${t}</h4><ul>${a.map(team).join("")}</ul></div>`;
+  const list=L.filter(x=>x.loop.c===sel);
+  const lastDone=[...list].reverse().find(x=>x.res);
+  const cups=list.map(s=>{
+    const k=s.loop.k,key=LOOP_KEYS[k],done=!!s.res;
+    const ch=done&&s.res.ch!=null&&T[s.res.ch]?s.res.ch:null;
+    /* "lhx": açık/kapalı durumu varsayılandan farklı */
+    const open=done&&((s===lastDone)!==!!hm["lhx"+s.id]);
+    const icon=`<img src="./cups/${key}.png?v=${VER}" alt="">`;
+    const head=`<span class="lh-ic">${icon}</span><span class="lh-t"><b>${esc(loopNm(k))}</b><small>${esc(s.name)}</small></span>`+
+      (ch!=null?`<span class="lh-ch">${badge(ch,30)}<span><small>Şampiyon</small><b>${esc(T[ch].n)}</b></span></span>`:`<span class="lh-live">${done?"Tamamlandı":"Devam ediyor"}</span>`);
+    let body="";
+    if(open){
+      const m=withSn(s,()=>loopMoves(s));
+      body=`<div class="lh-body">${k<2?group("up","▲",loopNm(k+1)+"’ne yükselen",m.up):""}${group("down","▼",k===0?"Rezerve düşen":k===1?"Konferans’a düşen":"Avrupa’ya düşen",m.down)}${(s.loop.sw||[]).length?`<p class="lh-sw">Ülke sınırı: ${esc(loopSwapTxt(s.loop))}</p>`:""}</div>`;
+    }
+    return`<section class="lh-cup ${key}${open?" open":""}">${done?`<button class="lh-hd" data-a="hm" data-k="lhx${s.id}" aria-expanded="${open}">${head}<span class="lh-chev" aria-hidden="true">${UICO.chev}</span></button>`:`<div class="lh-hd">${head}</div>`}${body}</section>`;
+  }).join("");
+  const tabs=cs.length>1?`<div class="lh-tabs">${[...cs].reverse().map(c=>`<button class="chip ${c===sel?"on":""}" data-a="lhc" data-v="${c}">Döngü ${c}</button>`).join("")}</div>`:"";
+  const foot=`<div class="lh-foot">${blanks?`<button class="btn pset-sec" data-a="loopclean">${blanks} boş sezonu temizle</button>`:""}<button class="btn pset-sec" data-a="ns">Döngü dışı yeni sezon</button></div>`;
+  return uvFold("lh","gold","trophy","Döngü Geçmişi","Yükselen ve düşenler",`Döngü ${cs[cs.length-1]}`,tabs+cups+foot);
 }
 /* Üç kupada da ülke başına en fazla 10 takım: fazlalık, alt listedeki en güçlü uygun takımla yer değiştirir.
    Yeni yükselenler korunur; önce ülkenin en zayıf eski takımı çıkar. */
@@ -74,7 +88,7 @@ function loopNext(s){
 }
 function loopGo(){
   const last=loopLast();
-  if(last&&!last.res){store.cur=last.id;sync();st.tab=last.lk?1:0;return"Devam eden döngü turnuvasına geçildi"}
+  if(last&&!last.res){if(store.cur===last.id)return"Önce bu turnuvayı bitir";store.cur=last.id;sync();st.tab=last.lk?1:0;return"Devam eden döngü turnuvasına geçildi"}
   const w=loopCap(last?loopNext(last):loopStart()),P=w[LOOP_LBL[w.k]].map(n=>ixOf(n));
   if(P.length!==36||P.some(i=>i===undefined))return"Döngü kurulamadı: takım listesi uyuşmuyor";
   const p=CUP_PRESETS.find(x=>x.id===LOOP_KEYS[w.k]),cur0=cur(),reuse=isBlank(cur0);

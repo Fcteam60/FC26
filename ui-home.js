@@ -831,7 +831,7 @@ function homeView(s){
     txt=`${ts.w||0}G · ${ts.d||0}B · ${ts.l||0}M · ${ts.gf||0}/${ts.ga||0} gol`;
     const chCup=ch?((activeCupOf(s)||(isLg(s.cfg)?"lg":"cup"))):"";
     mid=`<div class="ph-head"><div class="ph-crest">${badge(s.my,48)}</div><div class="ph-htxt"><div class="rs">${esc(ttl)}</div><div class="hn">${esc(txt)}</div></div>${chCup?`<span class="ph-chcup cup-${chCup}" aria-hidden="true">${cupSvg(true,chCup,"hero")}</span>`:""}</div>`;
-    main=`<button class="btn p ph-cta" data-a="ns">${UICO.spark}<span>Yeni Sezon Başlat</span></button>`;
+    main=`<button class="btn p ph-cta" data-a="${s.loop?"loopgo":"ns"}">${UICO.spark}<span>${s.loop?"Sıradaki Turnuvaya Geç":"Yeni Sezon Başlat"}</span></button>`;
     sec=`<button class="btn ph-sec" data-a="karne" data-id="${s.id}">${UICO.trophy}<span>Karneyi Paylaş</span></button>`;
   }
   const cupWm=!fin?activeCupOf(s):"";
