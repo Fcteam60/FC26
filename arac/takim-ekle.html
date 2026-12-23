@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Takım ekleme aracı</title>
+<style>
+body{font:16px/1.45 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#0f1420;color:#eef}
+input,select,button{font:inherit;width:100%;box-sizing:border-box;margin:4px 0;padding:10px;border-radius:8px;border:1px solid #456;background:#1a2233;color:#eef}
+button{background:#2563eb;border:0;font-weight:600}button:disabled{opacity:.4}
+.c{border:1px solid #345;border-radius:10px;padding:10px;margin:10px 0}.e{color:#f88}small{color:#9ab}
+a.d{display:block;padding:12px;margin:6px 0;background:#15803d;color:#fff;border-radius:8px;text-align:center;text-decoration:none}
+</style></head><body>
+<h2>Takım ekleme aracı</h2>
+<p><b>1.</b> Uygulamadan <b>data.js, index.html, version.js</b> dosyalarını seç.</p>
+<input type="file" id="app" multiple accept=".js,.html">
+<p><b>2.</b> FIFA Index'ten kaydettiğin takım sayfalarını seç (birden çok olabilir).</p>
+<input type="file" id="teams" multiple accept=".html,.htm">
+<div id="list"></div>
+<button id="go" disabled>Takımları ekle</button>
+<div id="out"></div>
+<script>
+const $=id=>document.getElementById(id);
+const CODES={ENG:"İngiltere",SCO:"İskoçya",ESP:"İspanya",ITA:"İtalya",GER:"Almanya",FRA:"Fransa",POR:"Portekiz",TUR:"Türkiye",KSA:"Suudi Arabistan",NED:"Hollanda",ARG:"Arjantin",GRE:"Yunanistan",CZE:"Çekya",BEL:"Belçika",UKR:"Ukrayna",CRO:"Hırvatistan",DEN:"Danimarka",USA:"ABD",URU:"Uruguay",MEX:"Meksika",BUL:"Bulgaristan",SUI:"İsviçre"};
+const LG=[["england","ENG"],["scot","SCO"],["spain","ESP"],["ital","ITA"],["german","GER"],["france","FRA"],["portugal","POR"],["turk","TUR"],["saudi","KSA"],["netherland","NED"],["holland","NED"],["argentin","ARG"],["greece","GRE"],["czech","CZE"],["belgi","BEL"],["ukrain","UKR"],["croatia","CRO"],["denmark","DEN"],["usa","USA"],["united-states","USA"],["uruguay","URU"],["mexico","MEX"],["bulgaria","BUL"],["switzerland","SUI"],["swiss","SUI"]];
+const POS={KL:"GK",STP:"CB",SLMB:"CB","SĞMB":"CB","SĞB":"RB",SLB:"LB","SĞKB":"RWB",SLKB:"LWB",MDO:"CDM",SLMDO:"CDM","SĞMDO":"CDM",MO:"CM",SLMO:"CM","SĞMO":"CM",MOO:"CAM",SLMOO:"CAM","SĞMOO":"CAM","SĞO":"RM",SLO:"LM","SĞK":"RW",SLK:"LW",SNT:"ST",ST:"ST",SLST:"ST","SĞST":"ST","SĞF":"RW",SLF:"LW"};
+const EN=new Set("GK CB LB RB LWB RWB CDM CM CAM LM RM LW RW ST CF".split(" "));
+const EN2={LCB:"CB",RCB:"CB",LCM:"CM",RCM:"CM",LDM:"CDM",RDM:"CDM",LAM:"CAM",RAM:"CAM",LS:"ST",RS:"ST",LF:"LW",RF:"RW"};
+let app={},found=[];
+const nz=s=>s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]/g,"");
+const clean=s=>s.replace(/[,;"\\<>]/g,"").replace(/\s+/g," ").trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const short=n=>{const p=clean(n).split(" ");return p.length===1?p[0]:p[0][0]+". "+p.slice(1).join(" ")};
+const rawOf=()=>app["data.js"].match(/const RAW="([^"]+)"/);
+const sqOf=()=>app["data.js"].match(/const SQ=(\{[\s\S]*?\});/);
+
+function parse(html,file){
+  const d=new DOMParser().parseFromString(html,"text/html");
+  const h=d.querySelector("h1"); if(!h) throw new Error("takım adı bulunamadı");
+  const spans=[...d.querySelectorAll("span")];
+  const stat=(...labels)=>{for(const s of spans){if(labels.includes(s.textContent.trim())){const v=+(s.previousElementSibling||{}).textContent;if(v>0&&v<100)return v}}return 0};
+  const stats=[stat("GEN","OVR"),stat("HÜC","ATT"),stat("ORT","MID"),stat("DEF")];
+  if(stats.some(v=>!v)) throw new Error("takım güçleri okunamadı");
+  const table=[...d.querySelectorAll("table")].find(t=>/GEN|OVR/.test((t.querySelector("thead")||{}).textContent||""));
+  if(!table) throw new Error("kadro tablosu bulunamadı");
+  let sec=-1,players=[],seen=new Set(),nums=new Set(),odd=[];
+  for(const tr of table.querySelectorAll("tbody tr")){
+    const c=[...tr.children];
+    if(c.length===1){sec++;continue}
+    const tx=c.map(x=>x.textContent.trim());
+    const tr_=tx[3],pos=POS[tr_]||(EN.has(tr_)?tr_:EN2[tr_]);
+    const full=clean(tx[1]); let name=short(full); if(seen.has(name)) name=full;
+    const ovr=+tx[5];
+    if(!pos){odd.push(full+" ("+tr_+")");continue}
+    if(!name||!ovr||seen.has(name)) continue;
+    seen.add(name);
+    let no=/^\d+$/.test(tx[0])?tx[0]:""; if(nums.has(no)) no=""; if(no) nums.add(no);
+    players.push([name,pos,String(ovr),String(+tx[4]||""),no,sec<=0?"S":sec===1?"B":"R"]);
+  }
+  const xi=players.filter(p=>p[5]==="S");
+  if(xi.length!==11||xi.filter(p=>p[1]==="GK").length!==1) throw new Error("ilk 11 tam okunamadı ("+xi.length+" oyuncu"+(odd.length?", tanınmayan mevki: "+odd.join(", "):"")+")");
+  const lg=d.querySelector('a[href*="/ligler/"],a[href*="/leagues/"]');
+  const slug=lg?lg.getAttribute("href").toLowerCase():"";
+  const code=(LG.find(([k])=>slug.includes(k))||[])[1]||"";
+  return {file,name:clean(h.textContent),code,stats,players,odd};
+}
+
+function render(){
+  const names=app["data.js"]&&rawOf()?rawOf()[1].split(";").map(x=>x.split(",")[0]):[];
+  $("list").innerHTML=found.map((t,i)=>{
+    if(t.err) return `<div class="c e">${esc(t.file)}: ${esc(t.err)}</div>`;
+    if(t.target===undefined) t.target=names.find(n=>nz(n)===nz(t.name))||"";
+    return `<div class="c"><b>${esc(t.name)}</b> <small>${t.stats.join(" / ")} · ${t.players.length} oyuncu</small>
+    <select data-i="${i}" data-k="target"><option value="">Yeni takım olarak ekle</option>${names.map(n=>`<option ${n===t.target?"selected":""} value="${esc(n)}">Güncelle: ${esc(n)}</option>`).join("")}</select>
+    <select data-i="${i}" data-k="code"><option value="">Ülke seç</option>${Object.entries(CODES).map(([k,v])=>`<option ${k===t.code?"selected":""} value="${k}">${v}</option>`).join("")}</select>
+    ${t.odd.length?`<small class="e">Atlanan: ${esc(t.odd.join(", "))}</small>`:""}</div>`}).join("");
+  document.querySelectorAll("#list select").forEach(s=>s.onchange=()=>{found[s.dataset.i][s.dataset.k]=s.value;if(s.dataset.k==="target")found[s.dataset.i].code=found[s.dataset.i].code;check()});
+  check();
+}
+function check(){
+  const ok=found.filter(t=>!t.err);
+  $("go").disabled=!(app["data.js"]&&app["index.html"]&&app["version.js"]&&rawOf()&&sqOf()&&ok.length&&ok.every(t=>t.code||t.target));
+}
+$("app").onchange=async e=>{
+  app={};
+  for(const f of e.target.files){
+    const k=["data.js","index.html","version.js"].find(n=>f.name.startsWith(n.split(".")[0])&&f.name.endsWith(n.split(".")[1]));
+    if(k) app[k]=await f.text();
+  }
+  found.forEach(t=>delete t.target); render();
+};
+$("teams").onchange=async e=>{
+  found=[];
+  for(const f of e.target.files){try{found.push(parse(await f.text(),f.name))}catch(x){found.push({file:f.name,err:x.message})}}
+  render();
+};
+function run(){
+  const raw=rawOf()[1].split(";").map(x=>x.split(","));
+  const sq=JSON.parse(sqOf()[1]);
+  const T={};for(const k in sq) T[k]=sq[k].split(";").map(x=>x.split(","));
+  const done=new Set(),log=[];
+  for(const t of found.filter(t=>!t.err)){
+    const name=t.target||t.name;
+    if(done.has(name)){log.push(name+": iki kez seçildi, ikincisi atlandı");continue}
+    done.add(name);
+    let row=raw.find(r=>r[0]===name);
+    if(row) row.splice(2,4,...t.stats.map(String)); else raw.push([name,t.code,...t.stats.map(String)]);
+    if(row&&t.code) row[1]=t.code;
+    T[name]=t.players;
+  }
+  // Bir oyuncu yalnız oynadığı kulüpte kalır: eklenen kadrodakiler diğer kulüplerden çıkarılır
+  for(const name of done) for(const p of T[name]) for(const other in T){
+    if(done.has(other)) continue;
+    const i=T[other].findIndex(q=>q[0]===p[0]&&Math.abs(q[3]-p[3])<=1&&Math.abs(q[2]-p[2])<=2);
+    if(i<0) continue;
+    const q=T[other][i];
+    if(q[5]==="S"){
+      const c=T[other].filter(x=>x!==q&&x[5]!=="S"&&(x[1]==="GK")===(q[1]==="GK")).sort((a,b)=>(b[1]===q[1])-(a[1]===q[1])||b[2]-a[2]);
+      if(!c.length){log.push(q[0]+": "+other+" kadrosunda yedeği olmadığı için bırakıldı");continue}
+      c[0][5]="S";
+    }
+    T[other].splice(i,1); log.push(q[0]+": "+other+" → "+name);
+  }
+  for(const k in T) sq[k]=T[k].map(p=>p.join(",")).join(";");
+  const data=app["data.js"]
+    .replace(rawOf()[0],()=>'const RAW="'+raw.map(r=>r.join(",")).join(";")+'"')
+    .replace(sqOf()[1],()=>JSON.stringify(sq));
+  const m=app["version.js"].match(/const VER="(\d+)\.(\d+)"/);
+  const ver=m[1]+"."+(+m[2]+1);
+  const files={"data.js":data,
+    "version.js":app["version.js"].replace(m[0],'const VER="'+ver+'"'),
+    "index.html":app["index.html"].replace(/\?v=[0-9.]+"/g,'?v='+ver+'"')};
+  $("out").innerHTML=`<p><b>Hazır:</b> ${done.size} takım, toplam ${raw.length} kulüp, sürüm ${ver}. Üç dosyayı da indirip GitHub'da eskilerinin üzerine yükle.</p>`+
+    Object.entries(files).map(([n,v])=>`<a class="d" download="${n}" href="${URL.createObjectURL(new Blob([v],{type:"application/octet-stream"}))}">${n} indir</a>`).join("")+
+    (log.length?`<div class="c"><b>Kulüp değiştiren oyuncular (${log.length})</b><br><small>${log.map(esc).join("<br>")}</small></div>`:"");
+}
+$("go").onclick=()=>{try{run()}catch(x){$("out").innerHTML='<p class="e">Hata: '+esc(x.message)+"</p>"}};
+</script></body></html>

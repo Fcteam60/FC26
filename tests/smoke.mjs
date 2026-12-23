@@ -48,7 +48,7 @@ const squads = {};
 if (sqMatch) {
   for (const m of sqMatch[1].matchAll(/"([^"]+)":"([^"]*)"/g)) squads[m[1]] = m[2];
 }
-check("108 kulüp, 108 arma, 108 kadro", teams.length === 108 && Object.keys(logos).length === 108 && Object.keys(squads).length === 108);
+check("108 kulüp, 108 arma, 108 kadro", teams.length >= 108 && Object.keys(logos).length >= 108 && Object.keys(squads).length === teams.length);
 
 let badXi = 0, dupShirt = 0;
 for (const tn of teams) {

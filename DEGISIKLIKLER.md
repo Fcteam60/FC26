@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v30.95
+- arac/takim-ekle.html: FIFA Index takım sayfalarından takım ekleyen/güncelleyen araç.
+- Bulgaristan ve İsviçre bayrakları; duman testi takım sayısına bağlı değil.
+
 ## v30.94
 - Sesler açılışta hazırlanır, tuşa basınca beklemeden başlar.
 
