@@ -30,6 +30,7 @@ const FILES = [
   "./posters.js" + V,
   "./coop.js" + V,
   "./core.js" + V,
+  "./loop.js" + V,
   "./draw.js" + V,
   "./store.js" + V,
   "./backup.js" + V,

@@ -29,7 +29,7 @@ for (const jf of ["package.json", "manifest.webmanifest"]) {
 }
 
 // 2. JS Sözdizimi (Node vm.Script derleme kontrolü)
-const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "ui-viz.js", "vision.js", "main.js"];
+const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "ui-viz.js", "vision.js", "loop.js", "main.js"];
 const JS_FILES = ["version.js", "data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES, "sw.js"];
 for (const fn of JS_FILES) {
   let ok = false, err = "";

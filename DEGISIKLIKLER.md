@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.1
+- Döngü: üç kupada ülke başına en fazla 10 takım (fazlalık alt listeyle yer değiştirir).
+- Döngü: oynadığın takım 10 döngü sezonu boyunca rastgele seçimde gelmez.
+
 ## v30.95
 - arac/takim-ekle.html: FIFA Index takım sayfalarından takım ekleyen/güncelleyen araç.
 - Bulgaristan ve İsviçre bayrakları; duman testi takım sayısına bağlı değil.
