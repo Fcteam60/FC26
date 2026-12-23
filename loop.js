@@ -36,18 +36,18 @@ function loopHistoryHtml(){
     const ch=done&&s.res.ch!=null&&T[s.res.ch]?s.res.ch:null;
     /* "lhx": açık/kapalı durumu varsayılandan farklı */
     const open=done&&((s===lastDone)!==!!hm["lhx"+s.id]);
-    const icon=`<img src="./cups/${key}.png?v=${VER}" alt="">`;
-    const head=`<span class="lh-ic">${icon}</span><span class="lh-t"><b>${esc(loopNm(k))}</b><small>${esc(s.name)}</small></span>`+
-      (ch!=null?`<span class="lh-ch">${badge(ch,30)}<span><small>Şampiyon</small><b>${esc(T[ch].n)}</b></span></span>`:`<span class="lh-live">${done?"Tamamlandı":"Devam ediyor"}</span>`);
+    const head=`<span class="lh-top"><span class="lh-ic"><img src="./cups/${key}.png?v=${VER}" alt=""></span><span class="lh-t"><b>${esc(loopNm(k))}</b><small>${esc(s.name)}</small></span>`+
+      (done?`<span class="lh-chev" aria-hidden="true">${UICO.chev}</span>`:`<span class="lh-live">Devam ediyor</span>`)+`</span>`+
+      (ch!=null?`<span class="lh-ch">${badge(ch,32)}<span><b>${esc(T[ch].n)}</b><small>Şampiyon</small></span></span>`:"");
     let body="";
     if(open){
       const m=withSn(s,()=>loopMoves(s));
       body=`<div class="lh-body">${k<2?group("up","▲",loopNm(k+1)+"’ne yükselen",m.up):""}${group("down","▼",k===0?"Rezerve düşen":k===1?"Konferans’a düşen":"Avrupa’ya düşen",m.down)}${(s.loop.sw||[]).length?`<p class="lh-sw">Ülke sınırı: ${esc(loopSwapTxt(s.loop))}</p>`:""}</div>`;
     }
-    return`<section class="lh-cup ${key}${open?" open":""}">${done?`<button class="lh-hd" data-a="hm" data-k="lhx${s.id}" aria-expanded="${open}">${head}<span class="lh-chev" aria-hidden="true">${UICO.chev}</span></button>`:`<div class="lh-hd">${head}</div>`}${body}</section>`;
+    return`<section class="lh-cup ${key}${open?" open":""}">${done?`<button class="lh-hd" data-a="hm" data-k="lhx${s.id}" aria-expanded="${open}">${head}</button>`:`<div class="lh-hd">${head}</div>`}${body}</section>`;
   }).join("");
   const tabs=cs.length>1?`<div class="lh-tabs">${[...cs].reverse().map(c=>`<button class="chip ${c===sel?"on":""}" data-a="lhc" data-v="${c}">Döngü ${c}</button>`).join("")}</div>`:"";
-  const foot=`<div class="lh-foot">${blanks?`<button class="btn pset-sec" data-a="loopclean">${blanks} boş sezonu temizle</button>`:""}<button class="btn pset-sec" data-a="ns">Döngü dışı yeni sezon</button></div>`;
+  const foot=blanks?`<div class="lh-foot"><button class="btn pset-sec" data-a="loopclean">${blanks} boş sezonu temizle</button></div>`:"";
   return uvFold("lh","gold","trophy","Döngü Geçmişi","Yükselen ve düşenler",`Döngü ${cs[cs.length-1]}`,tabs+cups+foot);
 }
 /* Üç kupada da ülke başına en fazla 10 takım: fazlalık, alt listedeki en güçlü uygun takımla yer değiştirir.
@@ -122,7 +122,9 @@ function loopGo(){
 function loopCardHtml(){
   const l=loopLast(),k=!l?0:l.res?(l.loop.k+1)%3:l.loop.k;
   const t=!l?"Döngüyü başlat: Konferans Ligi":l.res?`Sıradaki turnuva: ${loopNm(k)}`:`Döngüye devam et: ${loopNm(k)}`;
-  return`<button class="btn p pset-pri" data-a="loopgo" style="width:100%;margin-top:10px">${t}</button>`;
+  const act=!l?"Döngüyü başlat":l.res?"Sıradaki turnuva":"Döngüye devam et";
+  const steps=LOOP_KEYS.map((_,i)=>`<i class="${i<k?"done":i===k?"now":""}">${["Konferans","Avrupa","Şampiyonlar"][i]}</i>`).join("");
+  return`<button class="lc ${LOOP_KEYS[k]}" data-a="loopgo" aria-label="${t}"><span class="lc-cup"><img src="./cups/${LOOP_KEYS[k]}.png?v=${VER}" alt=""></span><span class="lc-t"><small>${act}</small><b>${esc(loopNm(k))}</b></span><span class="lc-go" aria-hidden="true">${UICO.chev}</span><span class="lc-steps" aria-hidden="true">${steps}</span></button>`;
 }
 /* Sonuç ekranı: kim yükseldi, kim düştü */
 function loopResultHtml(s){

@@ -1,5 +1,10 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.9
+- Döngü düğmesi yeniden tasarlandı: kupa görseli, kupa rengi ve üç aşamalı ilerleme.
+- Döngü Geçmişi: kupa görselinin yazıların üstüne taşması düzeltildi, kartlar yeniden tasarlandı; «Döngü dışı yeni sezon» düğmesi kaldırıldı.
+- Üst barda «»» yerine her zaman «＋» (yeni sezon). Üst bar alçaldı, sezon seçici daraldı.
+
 ## v31.8
 - Düzeltme: döngü turnuvasında kurulum kilidi açılıp şablon değiştirilemez. Daha önce değiştirilmiş turnuvada kilit açılıp onaylanınca doğru kupa şablonu geri yüklenir.
 
