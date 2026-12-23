@@ -382,7 +382,8 @@ document.addEventListener("click",async e=>{
   else if(a=="mot")store.motion=+dv;
   else if(a=="cupbg")store.cupBg=+dv;
   else if(a=="lock"){
-    const A=avail(s);
+    if(s.loop)loopApplyCfg(s);
+    const A=s.loop?s.cfg.N:avail(s);
     if(A<s.cfg.N)ask("Kurallara uyan yeterli takım yok ("+A+"/"+s.cfg.N+"). Kuralları gevşet veya takım sayısını azalt.");
     else{s.P=s.loop?s.loop[LOOP_LBL[s.loop.k]].map(n=>ixOf(n)):chooseP(s);s.sn=snapOf(s);s.dn=0;s.lk=true;s.G=null;s.my=null;st.mode=null;st.te=false;sync();st.tab=1}}
   else if(a=="unlock"){if(hasData(s)){ask("Kurulum açılırsa takım ve kura silinir. Bu sezonun "+(s.mt||[]).length+" maçı, takım istatistikleri, oyuncu listesi ve sonucu da sıfırlanır. Devam edilsin mi?",()=>doUnlock(s));render();return}un=doUnlock(s)}

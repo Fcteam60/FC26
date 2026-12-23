@@ -1,5 +1,14 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.8
+- Düzeltme: döngü turnuvasında kurulum kilidi açılıp şablon değiştirilemez. Daha önce değiştirilmiş turnuvada kilit açılıp onaylanınca doğru kupa şablonu geri yüklenir.
+
+## v31.7
+- Bakım (uygulama kodu ve görünüm değişmedi): iki eski arayüz testi güncel yapıya uyduruldu, `smoke` testinden silinen `vision.js` çıkarıldı. `npm test` tamamen geçiyor.
+
+## v31.6
+- Döngü: 10 sezon bekleme kuralı döngü öncesi ve döngü dışı sezonlarda oynanan takımları da kapsar.
+
 ## v31.5
 - Yeni döngüde Konferans Ligi her güç bandından takımla başlar (yalnızca yeni başlatılan döngüde).
 

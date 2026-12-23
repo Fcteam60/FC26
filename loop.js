@@ -93,19 +93,29 @@ function loopNext(s){
   w.up=up;
   return w;
 }
+/* Döngü turnuvasının kupası sabittir: format ve kurallar her zaman sıradaki kupanın şablonundan gelir */
+function loopApplyCfg(s){
+  const p=CUP_PRESETS.find(x=>x.id===LOOP_KEYS[s.loop.k]);
+  s.cfg=cp(p.cfg);fixC(s.cfg);
+  s.rl=Object.assign(cp(DEFR),cp(p.rl),{rg:"all",gmin:0,gmax:99,cap:LOOP_CAP});
+  s.cup=p.id;
+}
+/* Kilidi açılmış döngü turnuvası (eski kayıtlar): şablon seçimi yok, yalnızca yeniden onay */
+const loopSetupView=s=>psetCard("trophy","emr",esc(loopNm(s.loop.k)),esc(s.name)+" · döngü turnuvası","Sabit format",
+  `<div class="note" style="margin:0 0 10px">Döngüde kupa ve kurallar değiştirilemez. Onayladığında ${esc(loopNm(s.loop.k))} şablonu yüklenir.</div>`+
+  `<button class="btn p pset-pri" data-a="lock" style="width:100%">✓ Kurulumu Onayla</button>`);
 function loopGo(){
   const last=loopLast();
   if(last&&!last.res){if(store.cur===last.id)return"Önce bu turnuvayı bitir";store.cur=last.id;sync();st.tab=last.lk?1:0;return"Devam eden döngü turnuvasına geçildi"}
   const w=loopCap(last?loopNext(last):loopStart()),P=w[LOOP_LBL[w.k]].map(n=>ixOf(n));
   if(P.length!==36||P.some(i=>i===undefined))return"Döngü kurulamadı: takım listesi uyuşmuyor";
-  const p=CUP_PRESETS.find(x=>x.id===LOOP_KEYS[w.k]),cur0=cur(),reuse=isBlank(cur0);
+  const cur0=cur(),reuse=isBlank(cur0);
   /* Açık olan sezon boşsa yenisini açma, onu kullan */
   const id=reuse?cur0.id:Math.max(Date.now(),...store.seasons.map(x=>+x.id+1||0)),s=reuse?cur0:mk(id,0,cur0);
   if(reuse)store.seasons.splice(store.seasons.indexOf(cur0),1);
   const auto=/^Sezon (\d+)$/.exec(reuse?s.name:""),no=auto?+auto[1]:nextNo();
-  s.name=`Sezon ${no} (d)`;store.nx=Math.max(no,nextNo()-1);s.cfg=cp(p.cfg);fixC(s.cfg);
-  s.rl=Object.assign(cp(DEFR),cp(p.rl),{rg:"all",gmin:0,gmax:99,cap:LOOP_CAP});
-  s.cup=p.id;s.loop=w;s.P=P;s.lk=true;s.sn=snapOf(s);s.dn=0;
+  s.name=`Sezon ${no} (d)`;store.nx=Math.max(no,nextNo()-1);
+  s.loop=w;loopApplyCfg(s);s.P=P;s.lk=true;s.sn=snapOf(s);s.dn=0;
   store.seasons.push(s);store.cur=id;sync();st.mode=null;st.coopMode=false;st.cpM=null;st.tab=1;
   return s.name+" · "+loopNm(w.k)+" hazır. Takımını rastgele seç"+(w.sw.length?`. Ülke sınırı: ${w.sw.length} takım değişti`:"");
 }

@@ -60,12 +60,13 @@ function lockedView(s){
   const mainCard=psetCard("app","emr","Kurulum Tamamlandı",esc(s.name)+" · kurallar kilitlendi","Hazır",
     setupBlueprint(s)+rulesPills+
     `<div class="su-acts" style="margin-top:12px"><button class="btn p pset-pri" data-t="1" style="flex:1.4">Takım Seçimine Geç ›</button><button class="btn pset-sec" data-a="tpl" style="flex:1">${st.tp?"Gizle":"Katılımcılar ("+s.P.length+")"}</button></div>`+
-    `<button class="pset-link" data-a="unlock"><span>Kurulumu düzenle / kilidi aç</span><span>›</span></button>`
+    (s.loop&&s.cup===LOOP_KEYS[s.loop.k]?"":`<button class="pset-link" data-a="unlock"><span>Kurulumu düzenle / kilidi aç</span><span>›</span></button>`)
   );
   const partCard=st.tp?psetCard("shield","sky","Turnuva Katılımcıları","Güce göre sıralı",`${PS.length} takım`,suTeamGrid(PS)):"";
   return mainCard+partCard}
 function setupView(s){
   if(s.lk)return lockedView(s);
+  if(s.loop)return loopSetupView(s);
   const c=s.cfg,r=s.rl,M=elig(r).length,A=avail(s),okp=A>=c.N;
   const cc=nob();T.forEach(t=>{if(rgOk(r,t))cc[t.c]=(cc[t.c]||0)+1});
   const cs=Object.keys(cc).sort((a,b)=>cc[b]-cc[a]||TR_CMP(CN[a][0],CN[b][0]));
@@ -272,8 +273,14 @@ const TEAM_COOLDOWN=10;
    hazır şablon dışı formatlarda tüm önceki sezonlar sayılır. */
 const LOOP_COOLDOWN=10;
 function recentCooldownList(s){
-  /* Döngü: oynadığın takım, üç kupada da sonraki 10 döngü sezonu boyunca çekilmez (en yeni başta) */
-  if(s.loop)return [...new Set(store.seasons.filter(x=>x!==s&&x.id!==s.id&&x.loop&&x.my!=null&&T[x.my]&&s.loop.c-x.loop.c<=LOOP_COOLDOWN).reverse().map(x=>x.my))];
+  /* Döngü: oynadığın takım, üç kupada da sonraki 10 döngü sezonu boyunca çekilmez (en yeni başta).
+     Döngü dışı ve döngü öncesi sezonlar da sayılır: öncekiler döngü 0, sonrakiler o sıradaki döngü. */
+  if(s.loop){
+    let c=0;
+    const played=[];
+    store.seasons.forEach(x=>{if(x.loop)c=x.loop.c;if(x.id!==s.id&&x.my!=null&&T[x.my]&&s.loop.c-c<=LOOP_COOLDOWN)played.push(x.my)});
+    return [...new Set(played.reverse())];
+  }
   const idx=store.seasons.findIndex(x=>x.id==s.id);
   const key=activeCupOf(s);
   let before=idx>=0?store.seasons.slice(0,idx):store.seasons.filter(x=>x.id!=s.id);
