@@ -4,7 +4,11 @@ const loopNm=k=>CUP_PRESETS.find(p=>p.id===LOOP_KEYS[k]).name;
 const loopLast=()=>{for(let i=store.seasons.length-1;i>=0;i--)if(store.seasons[i].loop)return store.seasons[i];return null};
 function loopStart(){
   const n=T.map((t,i)=>i).sort((a,b)=>V(T[b])-V(T[a])).map(i=>T[i].n);
-  return{c:1,k:0,cl:n.slice(0,28),eu:n.slice(28,56),co:n.slice(56,92),pool:n.slice(92)};
+  /* Konferans: ŞL ve AL dışında kalanların her güç bandından. Güç sırası 36 dilime bölünür, her dilimden 1 takım */
+  const rest=n.slice(56),co=Array.from({length:36},(_,i)=>{const lo=Math.floor(i*rest.length/36),hi=Math.floor((i+1)*rest.length/36);return rest[lo+Math.floor(Math.random()*(hi-lo))]});
+  const pool=rest.filter(x=>!co.includes(x));
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  return{c:1,k:0,cl:n.slice(0,28),eu:n.slice(28,56),co,pool};
 }
 /* Döngü turnuvaları normal sezon sırasında numaralanır, sonunda (d) taşır */
 const isBlank=x=>!x.loop&&!x.res&&x.my==null&&!x.G&&!(x.mt||[]).length&&!(x.pl||[]).length;
@@ -47,17 +51,20 @@ function loopHistoryHtml(){
   return uvFold("lh","gold","trophy","Döngü Geçmişi","Yükselen ve düşenler",`Döngü ${cs[cs.length-1]}`,tabs+cups+foot);
 }
 /* Üç kupada da ülke başına en fazla 10 takım: fazlalık, alt listedeki en güçlü uygun takımla yer değiştirir.
-   Yeni yükselenler korunur; önce ülkenin en zayıf eski takımı çıkar. */
+   Yeni yükselenler korunur; önce aynı kupada en son sırada bitiren eski takım çıkar. */
 const LOOP_CAP=10,LOOP_DOWN={cl:["eu","co","pool"],eu:["co","pool"],co:["pool"]};
 function loopCap(w){
   const cur=LOOP_LBL[w.k],by=new Map(T.map(t=>[t.n,t])),keep=new Set(w.up||[]);
   const num=c=>w[cur].filter(n=>by.get(n)&&by.get(n).c===c).length;
   w.sw=[];
+  /* Kim çıkar: aynı kupanın son turnuvasında en altta bitiren. Orada oynamayanlarda güç sırası */
+  const prev=[...store.seasons].reverse().find(x=>x.loop&&x.loop.k===w.k&&x.res);
+  const place=new Map(prev?withSn(prev,()=>calcGroupTable(prev,0).map((r,i)=>[T[r.ti].n,i+1])):[]);
   for(;;){
     const over=w[cur].find(n=>by.get(n)&&num(by.get(n).c)>LOOP_CAP);
     if(!over)return w;
     const c=by.get(over).c;
-    const out=w[cur].filter(n=>by.get(n)&&by.get(n).c===c).sort((a,b)=>(keep.has(a)-keep.has(b))||V(by.get(a))-V(by.get(b)))[0];
+    const out=w[cur].filter(n=>by.get(n)&&by.get(n).c===c).sort((a,b)=>(keep.has(a)-keep.has(b))||(place.get(b)||0)-(place.get(a)||0)||V(by.get(a))-V(by.get(b)))[0];
     let inn=null,from=null;
     for(const k of LOOP_DOWN[cur]){
       inn=w[k].filter(n=>by.get(n)&&by.get(n).c!==c&&num(by.get(n).c)<LOOP_CAP).sort((a,b)=>V(by.get(b))-V(by.get(a)))[0];

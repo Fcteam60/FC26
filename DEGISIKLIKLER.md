@@ -1,5 +1,12 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.5
+- Yeni döngüde Konferans Ligi her güç bandından takımla başlar (yalnızca yeni başlatılan döngüde).
+
+## v31.4
+- Ülke sınırında çıkan takım, o kupanın son turnuvasında en altta bitirendir.
+- Üst barda uygulama logosu ve takım arması aynı boyda ve aralıklı.
+
 ## v31.3
 - Döngüde «Yeni Sezon» yerine «Sıradaki Turnuvaya Geç».
 - Döngü Geçmişi kapanır açılır, kupa kartlarıyla yeniden tasarlandı.
