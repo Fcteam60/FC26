@@ -1,6 +1,14 @@
 let tmr;
 const hideToast=()=>{clearTimeout(tmr);$("toast").hidden=true;st.snap=null};
 const toast=(m,snap)=>{st.snap=snap;$("toast").innerHTML=`<span>${esc(m)}</span><button class="btn" data-a="undo">Geri al</button>`;$("toast").hidden=false;clearTimeout(tmr);tmr=setTimeout(hideToast,4000)};
+/* Yatay sekme çubuğunda seçili çipi görünür yapar. scrollIntoView KULLANMA: sayfayı da dikey kaydırıp kullanıcıyı yukarı atar. */
+function chipIntoView(chip,center){
+  const box=chip.parentElement;if(!box)return;
+  const b=box.getBoundingClientRect(),c=chip.getBoundingClientRect();
+  if(center)box.scrollLeft+=c.left+c.width/2-(b.left+b.width/2);
+  else if(c.left<b.left)box.scrollLeft+=c.left-b.left;
+  else if(c.right>b.right)box.scrollLeft+=c.right-b.right;
+}
 function render(){
   const qsEl=document.querySelector("#qs .sheet"),qsTop=qsEl?qsEl.scrollTop:0;
   const tiEl=document.querySelector("#dlg .tisheet"),tiTop=tiEl?tiEl.scrollTop:0;
@@ -44,10 +52,10 @@ function render(){
   $("qs").innerHTML=cpDlgHtml||(st.qs?withSn(s0,()=>sheetHtml(s0,fresh)):"");st.bump=null;st.bumpUp=false;
   document.body.classList.toggle("qo",!!(st.qs||cpDlgHtml));
   if(chg&&!rm())document.querySelectorAll("[data-cu]").forEach(e=>{const v=+e.textContent,t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/600);e.textContent=Math.round(v*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
-  {const wc=st.tab==8&&document.querySelector(".wktabs .chip.on");if(wc&&wc.scrollIntoView)safeCall(()=>wc.scrollIntoView({inline:"center",block:"nearest"}))}
+  {const wc=st.tab==8&&document.querySelector(".wktabs .chip.on");if(wc)chipIntoView(wc,true)}
   const qsAfter=document.querySelector("#qs .sheet");if(qsAfter&&qsTop)qsAfter.scrollTop=qsTop;
   const tiAfter=document.querySelector("#dlg .tisheet");if(tiAfter&&tiTop)tiAfter.scrollTop=tiTop;
-  const ptAfter=document.querySelector(".ptabs.htabs6");if(ptAfter){if(ptLeft)ptAfter.scrollLeft=ptLeft;const ptOn=ptAfter.querySelector(".chip.on");if(ptOn){const rP=ptAfter.getBoundingClientRect(),rO=ptOn.getBoundingClientRect();if(rO.left<rP.left||rO.right>rP.right)ptOn.scrollIntoView({inline:"nearest",block:"nearest"})}}
+  const ptAfter=document.querySelector(".ptabs.htabs6");if(ptAfter){if(ptLeft)ptAfter.scrollLeft=ptLeft;const ptOn=ptAfter.querySelector(".chip.on");if(ptOn)chipIntoView(ptOn)}
   if(st.isGenerating){
     const actMap={kura:"kurag",karne:"karne",mac:"mkart",kariyer:"kariyer",efsaneler:"efsaneler",uvefsaneler:"uvefsaneler",tots:"totsg",ko:"kog",duello:"dlposter","duello-sezon":"dlsposter","duello-kulup":"dlcposter",isi:"isig",dongu:"dgposter"},targetAct=actMap[st.isGenerating];
     document.querySelectorAll('[data-a="kurag"],[data-a="karne"],[data-a="mkart"],[data-a="kariyer"],[data-a="efsaneler"],[data-a="uvefsaneler"],[data-a="totsg"],[data-a="kog"],[data-a="dlposter"],[data-a="dlsposter"],[data-a="dlcposter"],[data-a="isig"],[data-a="dgposter"]').forEach(btn=>{
@@ -59,7 +67,7 @@ function render(){
     });
   }
   const focusEl=aeId?$(aeId):null;
-  if(focusEl&&document.activeElement!==focusEl){focusEl.focus();if(aeSel!=null&&typeof focusEl.setSelectionRange=="function")safeCall(()=>focusEl.setSelectionRange(aeSel,aeSel))}}
+  if(focusEl&&document.activeElement!==focusEl){focusEl.focus({preventScroll:true});if(aeSel!=null&&typeof focusEl.setSelectionRange=="function")safeCall(()=>focusEl.setSelectionRange(aeSel,aeSel))}}
 
 const UI_ONLY=new Set(["stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","ptdet","umod","uvsort","uvleg","caleg","uhon","sfopen","hm","tropen","trclose","bkadv","madv","mmeta","man","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","rdos","rdsc","hxm","hxt","story","stp","stvid","stpng","stvsh","stpsh","stback","tpinfo","tpclose","lj","ljclose","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
 document.addEventListener("click",async e=>{

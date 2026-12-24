@@ -1731,7 +1731,7 @@ async function handleCoopActionInner(a,dv,dk,i,b){
   if(a==="cphisttog"){st.cpRoomDlg=false;st.cpShowHist=!st.cpShowHist;render();scrollTo(0,0);return true}
   if(a==="cpadv"){st.cpAdv=!st.cpAdv;render();return true}
   if(a==="cptab"){st.cpTab=dv||"genel";render();scrollTo(0,0);return true}
-  if(a==="cpkiytab"){st.cpKiyTab=dv==="tstat"?"tstat":"mgr";render();scrollTo(0,0);return true}
+  if(a==="cpkiytab"){st.cpKiyTab=dv==="tstat"?"tstat":"mgr";const inSw=b&&b.closest&&b.closest(".cp-kiysw");render();if(!inSw)scrollTo(0,0);return true}
   if(a==="cpfxw"){st.cpFxw=+dv||1;render();return true}
   if(a==="cppickw"){st.cpPickW=+dv||0;render();return true}
   if(a==="cpcopy"){

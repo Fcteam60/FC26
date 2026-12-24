@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.24
+- Düzeltme: Geçmiş ve Fikstür ekranlarında bir şeye dokununca (ülke, kulüp, pencere kapatma, kart açma) sayfa artık yukarı atlamaz.
+- Düzeltme: 2P Kıyas ekranında Menajer Kıyası / Turnuva İstat. geçişi sayfayı başa atmaz.
+
 ## v31.23
 - Döngü rozetleri: Üçleme, Namağlup Döngü, Zirveye Taşıyan.
 - Biten döngü için Döngü Posteri (üç kupa, şampiyonlar, takımların ve sonuçların tek PNG’de).
