@@ -21,6 +21,36 @@ function loopRenumber(){
   store.seasons.slice(first).forEach(x=>{if(auto.test(x.name||""))x.name="Sezon "+(++n)});
   store.nx=n;
 }
+/* Kulübe dokununca yolculuk penceresi açan öznitelikler */
+const ljA=n=>` data-a="lj" data-v="${esc(n)}" role="button" tabindex="0"`;
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.a==="lj"){e.preventDefault();e.target.click()}});
+/* Bir döngünün üç turnuvası: Konferans, Avrupa, ŞL (oynanmayan boş) */
+const loopCycle=(c,S=store.seasons)=>LOOP_KEYS.map((_,k)=>S.filter(x=>x.loop&&x.loop.c===c&&x.loop.k===k).pop());
+const loopFull=c=>loopCycle(c).every(s=>s&&s.res);
+const loopPosterBtn=c=>loopFull(c)?`<button class="btn pset-sec" data-a="dgposter" data-v="${c}" style="width:100%;margin-top:10px">${UICO.trophy}<span>Döngü ${c} Posteri</span></button>`:"";
+/* Zirveye Taşıyan: Konferans'ta yönettiğim kulüp sonradan ŞL'ye ulaştı. Ülke sınırı takasıyla girmek sayılmaz, kupayı kazanmak sayılır */
+function loopSummit(S){
+  const L=S.filter(x=>x.loop);
+  return L.some((s,i)=>{
+    if(s.loop.k!==0||!s.res||s.my==null||!T[s.my])return false;
+    const n=T[s.my].n;
+    return L.slice(i+1).some(x=>{
+      if(x.loop.k!==2)return false;
+      const w=loopNorm(cp(x.loop));
+      return w.cl.includes(n)&&(!(w.sw||[]).some(p=>p[1]===n)||(!!x.res&&!!T[x.res.ch]&&T[x.res.ch].n===n));
+    });
+  });
+}
+/* Döngü rozetleri: ilerleme, en iyi döngüdeki turnuva sayısıdır */
+function loopBadges(S){
+  const cs=[...new Set(S.filter(x=>x.loop).map(x=>x.loop.c))];
+  const best=ok=>Math.max(0,...cs.map(c=>loopCycle(c,S).filter(s=>s&&s.res&&s.my!=null&&ok(s)).length));
+  const clean=s=>{const t=s.ts||{};return(t.w||0)+(t.d||0)+(t.l||0)>0&&!t.l};
+  const B=(id,ic,name,desc,cur,goal)=>({id,ic,name,desc,cur:Math.min(cur,goal),goal,done:cur>=goal});
+  return[B("lp_treble","👑","Üçleme","Bir döngüde üç kupayı da kazan.",best(s=>s.res.ch===s.my),3),
+    B("lp_unbeat","🛡️","Namağlup Döngü","Bir döngünün üç turnuvasını da hiç yenilmeden tamamla.",best(clean),3),
+    B("lp_top","🏔️","Zirveye Taşıyan","Konferans’ta yönettiğin kulüp Şampiyonlar Ligi’ne ulaşsın.",loopSummit(S)?1:0,1)];
+}
 /* Döngü Karnesi: her döngüde üç kupada yönettiğin takım ve vardığın yer */
 function loopKarneHtml(){
   const L=store.seasons.filter(x=>x.loop);
@@ -33,11 +63,11 @@ function loopKarneHtml(){
       const my=s&&s.my!=null&&T[s.my]?s.my:null;
       const txt=!s?"Henüz oynanmadı":my==null?(s.res?"Takımsız tamamlandı":"Takım seçilmedi"):!s.res?"Devam ediyor":won(s)?"Şampiyon":rlb(s.res,s.cfg,s.grk);
       const state=!s?"wait":won(s)?"win":s.res?"end":"live";
-      return`<li class="${LOOP_KEYS[k]} ${state}">${my!=null?badge(my,44):`<i class="lk-no" aria-hidden="true"></i>`}<span><i class="lk-comp">${esc(loopNm(k))}</i><b>${my!=null?esc(T[my].n):"—"}</b><small>${esc(txt)}</small></span><img class="lk-tr" src="./cups/${LOOP_KEYS[k]}.png?v=${VER}" alt=""></li>`;
+      return`<li class="${LOOP_KEYS[k]} ${state}"${my!=null?ljA(T[my].n):""}>${my!=null?badge(my,44):`<i class="lk-no" aria-hidden="true"></i>`}<span><i class="lk-comp">${esc(loopNm(k))}</i><b>${my!=null?esc(T[my].n):"—"}</b><small>${esc(txt)}</small></span><img class="lk-tr" src="./cups/${LOOP_KEYS[k]}.png?v=${VER}" alt=""></li>`;
     }).join("");
     const n=by.filter(won).length;
     const bar=by.map((s,k)=>`<i class="${LOOP_KEYS[k]}${won(s)?" win":s?" on":""}"></i>`).join("");
-    return`<section class="lk-c lk-run"><h4>Döngü ${c}<em>${n===3?"Üçleme!":n+"/3 kupa"}</em></h4><div class="lk-bar" aria-hidden="true">${bar}</div><ul>${rows}</ul></section>`;
+    return`<section class="lk-c lk-run"><h4>Döngü ${c}<em>${n===3?"Üçleme!":n+"/3 kupa"}</em></h4><div class="lk-bar" aria-hidden="true">${bar}</div><ul>${rows}</ul>${loopPosterBtn(c)}</section>`;
   }).join("");
   const tot=L.filter(won).length;
   return uvFold("lkr","gold","shield","Döngü Karnesi","Üç kupadaki yolculuğun",tot+" kupa",body);
@@ -53,10 +83,10 @@ function loopActual(s){
 }
 /* Kulüp Katsayısı: son 3 döngü; galibiyet 2, beraberlik 1, tur atlama 1; ŞL tam, Avrupa %75, Konferans %50 */
 const LOOP_W=[.5,.75,1];
-function loopCoef(){
-  const L=store.seasons.filter(x=>x.loop&&x.res);
-  const last=Math.max(0,...L.map(x=>x.loop.c)),pts=new Map();
-  L.filter(x=>x.loop.c>last-3).forEach(s=>withSn(s,()=>{
+/* Tek turnuvanın puanları (kupa ağırlıklı): ad → puan */
+function loopPts(s){
+  const pts=new Map();
+  withSn(s,()=>{
     const add=(i,v)=>{if(T[i])pts.set(T[i].n,(pts.get(T[i].n)||0)+v*LOOP_W[s.loop.k])};
     (s.G||[]).forEach((g,gi)=>calcGroupTable(s,gi).forEach(r=>add(r.ti,2*r.w+r.d)));
     Object.values((s.sim&&s.sim.ko)||{}).forEach(ps=>(ps||[]).forEach(p=>{
@@ -68,8 +98,77 @@ function loopCoef(){
       });
       add(p.w,1);
     }));
-  }));
+  });
+  return pts;
+}
+/* Katsayı penceresi: verilen biten turnuvaların son 3 döngüsü */
+const loopWin=L=>{const last=Math.max(0,...L.map(x=>x.loop.c));return L.filter(x=>x.loop.c>last-3)};
+const loopDone=()=>store.seasons.filter(x=>x.loop&&x.res);
+function loopCoef(L){
+  const pts=new Map();
+  loopWin(L||loopDone()).forEach(s=>loopPts(s).forEach((v,n)=>pts.set(n,(pts.get(n)||0)+v)));
   return[...pts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"tr"));
+}
+const loopCtry=n=>{const i=ixOf(n);return i!=null&&T[i]&&CN[T[i].c]?T[i].c:null};
+/* Ülke Katsayısı: ülkenin toplam puanı / turnuvalardaki kulüp katılım sayısı */
+function loopNations(L){
+  const m=new Map(),get=c=>m.get(c)||m.set(c,{c,pts:0,n:0,mine:0,cups:[0,0,0]}).get(c);
+  loopWin(L).forEach(s=>{
+    const k=s.loop.k,pts=loopPts(s);
+    loopNorm(cp(s.loop))[LOOP_LBL[k]].forEach(n=>{const c=loopCtry(n);if(c)get(c).n++});
+    pts.forEach((v,n)=>{const c=loopCtry(n);if(c)get(c).pts+=v});
+    const me=s.my!=null&&T[s.my]?T[s.my].n:null,mc=me&&loopCtry(me);
+    if(mc)get(mc).mine+=pts.get(me)||0;
+    const ch=s.res.ch!=null&&T[s.res.ch]?loopCtry(T[s.res.ch].n):null;
+    if(ch)get(ch).cups[k]++;
+  });
+  return[...m.values()].filter(x=>x.n).map(x=>Object.assign(x,{avg:x.pts/x.n}))
+    .sort((a,b)=>b.avg-a.avg||b.pts-a.pts||CN[a.c][0].localeCompare(CN[b.c][0],"tr"));
+}
+function loopNationHtml(){
+  const done=loopDone(),num=(v,d=1)=>v.toLocaleString("tr-TR",{maximumFractionDigits:d});
+  const rows=loopNations(done);
+  /* Ok: son biten turnuvadan önceki sıralamaya göre */
+  const prev=new Map(loopNations(done.slice(0,-1)).map((x,i)=>[x.c,i]));
+  const clubs=loopCoef(done),now=loopNorm(cp(store.seasons.filter(x=>x.loop).pop().loop));
+  return`<ol class="lk-tbl lk-nat">`+rows.map((x,i)=>{
+    const d=prev.has(x.c)?prev.get(x.c)-i:0,key="lkn"+x.c,open=!!st.hm[key];
+    const mv=d>0?`<s class="up" aria-label="${d} sıra yükseldi">▲${d}</s>`:d<0?`<s class="down" aria-label="${-d} sıra düştü">▼${-d}</s>`:`<s aria-label="Sırası değişmedi">–</s>`;
+    let det="";
+    if(open){
+      const lv=[["ŞL","cl"],["Avrupa","eu"],["Konferans","co"],["Rezerv","pool"]].map(([t,key])=>`<span><b>${now[key].filter(n=>loopCtry(n)===x.c).length}</b>${t}</span>`).join("");
+      const best=clubs.find(([n])=>loopCtry(n)===x.c),bi=best?ixOf(best[0]):null;
+      det=`<div class="lk-ndet"><div class="lk-lv">${lv}</div>`+
+        `<p><span>Kupalar</span><b>ŞL ${x.cups[2]} · Avrupa ${x.cups[1]} · Konferans ${x.cups[0]}</b></p>`+
+        `<p><span>En iyi kulüp</span><b${best?ljA(best[0]):""}>${best?`${badge(bi,20)} ${esc(best[0])} · ${num(best[1])}`:"—"}</b></p>`+
+        `<p><span>Senin katkın</span><b>${x.mine?`${num(x.mine)} puan (%${num(x.mine/x.pts*100,0)})`:"Yok"}</b></p></div>`;
+    }
+    return`<li class="${x.mine?"mine":""}"><button data-a="hm" data-k="${key}" aria-expanded="${open}"><i class="lk-rk">${i+1}</i>${mv}${fl(x.c)}<span><b>${esc(CN[x.c][0])}</b><small>${num(x.pts)} puan / ${x.n} katılım</small></span><em>${num(x.avg,2)}</em></button>${det}</li>`;
+  }).join("")+`</ol><p class="lk-desc">Son 3 döngüde biten turnuvalar. Oklar son turnuvadan önceki sıraya göre. Kademe sayıları en son döngü turnuvasındaki listelerden.</p><p class="lk-key">Altın çerçeve: puan katkın olan ülke</p>`;
+}
+/* Külkedisi: Rezerv veya Konferans'ta başlayıp ŞL'ye ulaşan. Ülke sınırı takasıyla girmek sayılmaz, kupayı kazanmak sayılır */
+function loopCinderella(){
+  const L=store.seasons.filter(x=>x.loop);
+  if(!L.length)return[];
+  const a=loopNorm(cp(L[0].loop));
+  [...(a.sw||[])].reverse().forEach(([o,i])=>["cl","eu","co","pool"].forEach(key=>{a[key]=a[key].map(n=>n===o?i:n===i?o:n)}));
+  const from=new Map([...a.co.map(n=>[n,"Konferans"]),...a.pool.map(n=>[n,"Rezerv"])]),out=new Map();
+  L.filter(x=>x.loop.k===2).forEach(s=>{
+    const w=loopNorm(cp(s.loop)),inn=new Set((w.sw||[]).map(p=>p[1]));
+    const ch=s.res&&s.res.ch!=null&&T[s.res.ch]?T[s.res.ch].n:null;
+    w.cl.forEach(n=>{
+      if(!from.has(n)||(inn.has(n)&&n!==ch))return;
+      const e=out.get(n)||out.set(n,{n,from:from.get(n),c:w.c,won:0}).get(n);
+      if(n===ch&&!e.won)e.won=w.c;
+    });
+  });
+  return[...out.values()].sort((a,b)=>!!b.won-!!a.won||(a.from==="Rezerv"?0:1)-(b.from==="Rezerv"?0:1)||a.c-b.c||a.n.localeCompare(b.n,"tr"));
+}
+function loopCinderellaHtml(){
+  const a=loopCinderella();
+  if(!a.length)return emp("Henüz Rezerv veya Konferans’tan ŞL’ye uzanan bir kulüp yok.");
+  return`<section class="lk-lift stay"><ul>`+a.map(x=>{const i=ixOf(x.n);
+    return`<li class="${store.seasons.some(s=>s.loop&&s.my!=null&&T[s.my]&&T[s.my].n===x.n)?"mine":""}"${ljA(x.n)}>${i!=null&&T[i]?badge(i,32):""}<b>${esc(x.n)}<small>${x.from} → ${x.won?"ŞL şampiyonu":"ŞL"} · Döngü ${x.won||x.c}</small></b>${x.won?`<em>Şampiyon</em>`:""}</li>`}).join("")+`</ul></section>`;
 }
 /* Asansör: gerçek hareketler; ülke sınırı takasları sayılmaz */
 function loopLifts(){
@@ -86,32 +185,84 @@ function loopLifts(){
   const top=m=>[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"tr")).slice(0,5);
   return{up:top(up),down:top(down),stay};
 }
+/* Kulüp Yolculuğu: her döngü turnuvasında bulunduğu seviye (0 Rezerv … 3 ŞL) */
+const LOOP_LV=["Rezerv","Konferans","Avrupa","ŞL"];
+function loopJourney(n){
+  return store.seasons.filter(x=>x.loop).map(s=>{
+    const w=loopNorm(cp(s.loop)),lv=["pool","co","eu","cl"].findIndex(key=>w[key].includes(n));
+    return lv<0?null:{c:w.c,k:w.k,lv,name:s.name,sw:(w.sw||[]).some(p=>p.includes(n)),ch:!!s.res&&s.res.ch!=null&&!!T[s.res.ch]&&T[s.res.ch].n===n};
+  }).filter(Boolean);
+}
+function loopJourneySvg(a){
+  const W=Math.max(320,70+a.length*36),x=i=>a.length<2?(W+54)/2:72+i*(W-90)/(a.length-1),y=lv=>24+(3-lv)*44;
+  const grid=LOOP_LV.map((t,lv)=>`<line class="g" x1="56" x2="${W-6}" y1="${y(lv)}" y2="${y(lv)}"/><text x="2" y="${y(lv)+4}">${t}</text>`).join("");
+  const cyc=a.map((p,i)=>!i||a[i-1].c!==p.c?`<text x="${x(i)}" y="178" text-anchor="middle">D${p.c}</text>`:"").join("");
+  const line=a.slice(1).map((p,i)=>`<line class="ln${p.sw?" sw":""}" x1="${x(i)}" y1="${y(a[i].lv)}" x2="${x(i+1)}" y2="${y(p.lv)}"/>`).join("");
+  const dots=a.map((p,i)=>{const X=x(i),Y=y(p.lv),t=`<title>${esc(p.name)} · ${LOOP_LV[p.lv]}${p.sw?" · ülke sınırı takası":""}${p.ch?" · şampiyon":""}</title>`;
+    return(p.ch?`<circle class="ch" cx="${X}" cy="${Y}" r="10"/>`:"")+(p.sw?`<path class="sw" d="M${X} ${Y-7}l7 7-7 7-7-7z">${t}</path>`:`<circle class="${LOOP_KEYS[p.k]}" cx="${X}" cy="${Y}" r="5">${t}</circle>`)}).join("");
+  return`<div class="lj-sc"><svg viewBox="0 0 ${W} 186" width="${W}" height="186" role="img" aria-label="Seviye grafiği">${grid}${line}${dots}${cyc}</svg></div>`;
+}
+function loopJourneyDlg(){
+  const n=st.lj,a=loopJourney(n),i=ixOf(n),sw=a.filter(p=>p.sw);
+  return`<div class="dlg ti"><button class="tibk" data-a="ljclose" aria-label="Kapat"></button><div class="dbox tisheet lj-box" role="dialog" aria-modal="true" aria-label="${esc(n)} döngü yolculuğu"><div class="lj-hd">${i!=null&&T[i]?badge(i,40):""}<span><b>${esc(n)}</b><small>Döngü yolculuğu · ${a.length} turnuva</small></span><button class="btn pset-sec" data-a="ljclose">Kapat</button></div>`+
+    (a.length?loopJourneySvg(a)+`<p class="lk-desc">Her nokta bir döngü turnuvası; yükseklik kulübün o sıradaki seviyesi. Renk turnuvayı gösterir (yeşil Konferans, turuncu Avrupa, mavi ŞL). ◆ ülke sınırı takası, altın halka şampiyonluk.</p>`+
+      (sw.length?`<ul class="lj-sw">${sw.map(p=>`<li>◆ ${esc(p.name)} · ${esc(loopNm(p.k))}: ${LOOP_LV[p.lv]} seviyesine takasla geçti</li>`).join("")}</ul>`:""):emp("Bu kulüp için döngü kaydı yok."))+`</div></div>`;
+}
+/* Menajer Etkisi: yönetimimde yükselen kulüp bir üst kupada ne yaptı */
+function loopImpact(){
+  const L=store.seasons.filter(x=>x.loop),out=[];
+  L.forEach((s,i)=>{
+    const k=s.loop.k;
+    if(k>1||!s.res||s.my==null||!T[s.my])return;
+    const n=T[s.my].n;
+    if(!loopActual(s).up.includes(n))return;
+    const nx=L[i+1],ok=nx&&nx.loop.k===k+1&&nx.loop.c===s.loop.c;
+    let r="wait";
+    if(ok){
+      if(!loopNorm(cp(nx.loop))[LOOP_LBL[k+1]].includes(n))r="sw";
+      else if(nx.res){const m=loopActual(nx);r=m.down.includes(n)?"down":m.up.includes(n)?"up":"stay"}
+    }
+    out.push({n,c:s.loop.c,k,r});
+  });
+  return out.reverse();
+}
+const LOOP_FX={wait:"Bekliyor",up:"Yükseldi",stay:"Tutundu",down:"Düştü",sw:"Takasla çıktı"};
+function loopImpactHtml(){
+  const a=loopImpact();
+  if(!a.length)return emp("Yönettiğin bir kulüp üst kupaya yükseldiğinde burada görünür.");
+  const num=r=>a.filter(x=>r.includes(x.r)).length;
+  return`<p class="lk-desc">Tutunan ${num(["up","stay"])} · Düşen ${num(["down"])} · Bekleyen ${num(["wait"])}</p><section class="lk-lift"><ul>`+a.map(x=>{const i=ixOf(x.n);
+    return`<li${ljA(x.n)}>${i!=null&&T[i]?badge(i,32):""}<b>${esc(x.n)}<small>Döngü ${x.c} · ${esc(loopNm(x.k))} → ${esc(loopNm(x.k+1))}</small></b><em class="lj-${x.r}">${LOOP_FX[x.r]}</em></li>`}).join("")+`</ul></section>`;
+}
 function loopStatsHtml(){
   const done=store.seasons.filter(x=>x.loop&&x.res);
   if(!done.length)return"";
   const hm=st.hm||{};
   const mine=n=>done.some(s=>s.my!=null&&T[s.my]&&T[s.my].n===n);
   const crest=(n,sz)=>{const i=ixOf(n);return i!=null&&T[i]?badge(i,sz):""};
-  let coef="",lift="";
+  let coef="",lift="",nat="",cin="",imp="";
   /* Hesap ağır olduğu için yalnızca kart açıkken yapılır */
   if(hm.lkc){
     /* Uyarı, sıralamanın baktığı 3 döngülük pencereyi sayar */
     const last=Math.max(...done.map(x=>x.loop.c)),full=new Set(done.filter(x=>x.loop.k===2&&x.loop.c>last-3).map(x=>x.loop.c)).size;
     const top=loopCoef().slice(0,15),max=top.length?top[0][1]||1:1,num=v=>v.toLocaleString("tr-TR");
-    const pod=top.slice(0,3).map(([n,v],i)=>`<li class="p${i+1}${mine(n)?" mine":""}">${crest(n,i?44:56)}<b>${esc(n)}</b><em>${num(v)}</em><i>${i+1}</i></li>`).join("");
-    const rest=top.slice(3).map(([n,v],i)=>`<li class="${mine(n)?"mine":""}"><i class="lk-rk">${i+4}</i>${crest(n,30)}<span><b>${esc(n)}</b><u style="--w:${Math.round(v/max*100)}%" aria-hidden="true"></u></span><em>${num(v)}</em></li>`).join("");
+    const pod=top.slice(0,3).map(([n,v],i)=>`<li class="p${i+1}${mine(n)?" mine":""}"${ljA(n)}>${crest(n,i?44:56)}<b>${esc(n)}</b><em>${num(v)}</em><i>${i+1}</i></li>`).join("");
+    const rest=top.slice(3).map(([n,v],i)=>`<li class="${mine(n)?"mine":""}"${ljA(n)}><i class="lk-rk">${i+4}</i>${crest(n,30)}<span><b>${esc(n)}</b><u style="--w:${Math.round(v/max*100)}%" aria-hidden="true"></u></span><em>${num(v)}</em></li>`).join("");
     coef=(full<3?`<div class="lk-prov"><span>Geçici: ${full}/3 döngü tamamlandı.</span><span aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<full?"on":""}"></i>`).join("")}</span></div>`:"")+
       `<ol class="lk-pod">${pod}</ol>`+(rest?`<ol class="lk-tbl" start="4">${rest}</ol>`:"")+
-      `<div class="lk-rules"><span>Galibiyet 2</span><span>Beraberlik 1</span><span>Tur atlama 1</span><span>Avrupa %75</span><span>Konferans %50</span></div><p class="lk-desc"><b>Kulüp katsayısı nedir?</b> Kulübün son 3 döngüde, biten Avrupa turnuvalarında topladığı puan. Güçlü kupada alınan puan daha değerlidir. Yalnızca sıralama içindir; kurayı, yükselme ve düşmeyi etkilemez.</p><p class="lk-key">Altın çerçeve: yönettiğin kulüp</p>`;
+      `<p class="lk-desc"><b>Kulüp katsayısı nedir?</b> Kulübün son 3 döngüde, biten turnuvalarda topladığı puan. Kupa zorlaştıkça puan artar. Örneğin bir galibiyet: Şampiyonlar Ligi’nde 2, Avrupa Ligi’nde 1,5, Konferans Ligi’nde 1 puan. Beraberlik ve tur atlama bunun yarısıdır.</p><p class="lk-key">Altın çerçeve: yönettiğin kulüp</p>`;
   }
+  if(hm.lkm)imp=loopImpactHtml();
+  if(hm.lkn)nat=loopNationHtml();
+  if(hm.lkk)cin=loopCinderellaHtml();
   if(hm.lka){
     const m=loopLifts();
-    const tile=(n,v)=>`<li class="${mine(n)?"mine":""}">${crest(n,32)}<b>${esc(n)}</b>${v?`<em>${v}</em>`:""}</li>`;
+    const tile=(n,v)=>`<li class="${mine(n)?"mine":""}"${ljA(n)}>${crest(n,32)}<b>${esc(n)}</b>${v?`<em>${v}</em>`:""}</li>`;
     const grp=(cls,ic,t,a,more)=>a.length?`<section class="lk-lift ${cls}"><h4><i aria-hidden="true">${ic}</i>${t}</h4><ul>${a.join("")}</ul>${more||""}</section>`:"";
     lift=grp("up","▲","En çok yükselen",m.up.map(([n,v])=>tile(n,v+" kez")))+grp("down","▼","En çok düşen",m.down.map(([n,v])=>tile(n,v+" kez")))+
       grp("stay","★",`ŞL’den hiç inmeyen (${m.stay.length})`,m.stay.slice(0,10).map(n=>tile(n,"")),m.stay.length>10?`<p class="lk-more">ve ${m.stay.length-10} kulüp daha</p>`:"");
   }
-  return uvFold("lkc","gold","trophy","Kulüp Katsayısı","Son 3 döngünün sıralaması","İlk 15",coef)+uvFold("lka","emr","up","Asansör Takımları","En çok çıkan ve inen kulüpler",done.length+" turnuva",lift);
+  return uvFold("lkc","gold","trophy","Kulüp Katsayısı","Son 3 döngünün sıralaması","İlk 15",coef)+uvFold("lkn","gold","trophy","Ülke Katsayısı","Kulüp başına ortalama puan","Son 3 döngü",nat)+uvFold("lkk","emr","up","Külkedisi Hikâyeleri","Alt kademeden ŞL’ye","Zirveye",cin)+uvFold("lkm","gold","shield","Menajer Etkisi","Yükselttiğin kulüpler tutundu mu?","Sonrası",imp)+uvFold("lka","emr","up","Asansör Takımları","En çok çıkan ve inen kulüpler",done.length+" turnuva",lift);
 }
 /* Geçmiş › Sezonlar: kapanır açılır döngü geçmişi (döngü seç → kupaya dokun) */
 function loopHistoryHtml(){
@@ -119,7 +270,7 @@ function loopHistoryHtml(){
   if(!L.length)return"";
   const hm=st.hm||{},cs=[...new Set(L.map(x=>x.loop.c))],sel=cs.includes(st.lhc)?st.lhc:cs[cs.length-1];
   const blanks=store.seasons.filter(x=>isBlank(x)&&x.id!==store.cur).length;
-  const team=n=>{const i=ixOf(n);return`<li>${i!=null&&T[i]?badge(i,18):""}<span>${esc(n)}</span></li>`};
+  const team=n=>{const i=ixOf(n);return`<li${ljA(n)}>${i!=null&&T[i]?badge(i,18):""}<span>${esc(n)}</span></li>`};
   const group=(cls,ic,t,a)=>`<div class="lh-grp ${cls}"><h4><i aria-hidden="true">${ic}</i>${t}</h4><ul>${a.map(team).join("")}</ul></div>`;
   const list=L.filter(x=>x.loop.c===sel);
   const lastDone=[...list].reverse().find(x=>x.res);
@@ -127,7 +278,7 @@ function loopHistoryHtml(){
   const shelf=LOOP_KEYS.map((key,k)=>{
     const s=list.filter(x=>x.loop.k===k).pop(),ch=s&&s.res&&s.res.ch!=null&&T[s.res.ch]?s.res.ch:null;
     const mine=ch!=null&&s.my===ch;
-    return`<li class="${key}${ch!=null?" won":""}${mine?" mine":""}"><img class="lh-tr" src="./cups/${key}.png?v=${VER}" alt="${esc(loopNm(k))}">`+
+    return`<li class="${key}${ch!=null?" won":""}${mine?" mine":""}"${ch!=null?ljA(T[ch].n):""}><img class="lh-tr" src="./cups/${key}.png?v=${VER}" alt="${esc(loopNm(k))}">`+
       (ch!=null?`${badge(ch,30)}<b>${esc(T[ch].n)}</b>`:`<i class="lk-no" aria-hidden="true"></i><small>${s?"Oynanıyor":"Sırada"}</small>`)+`</li>`;
   }).join("");
   const cups=list.map(s=>{
@@ -235,5 +386,5 @@ function loopResultHtml(s){
   if(!s.loop||!s.res)return"";
   const m=loopActual(s),k=s.loop.k;
   const row=(t,a)=>`<p style="margin:8px 0"><b>${t}:</b> ${a.map(esc).join(", ")}</p>`;
-  return`<div class="kinfo">${k<2?row(loopNm(k+1)+"’ne yükselen",m.up):""}${row(k===0?"Rezerve düşen":k===1?"Sonraki Konferans’a düşen":"Sonraki Avrupa’ya düşen",m.down)}${loopLast()===s?loopCardHtml():""}</div>`;
+  return`<div class="kinfo">${k<2?row(loopNm(k+1)+"’ne yükselen",m.up):""}${row(k===0?"Rezerve düşen":k===1?"Sonraki Konferans’a düşen":"Sonraki Avrupa’ya düşen",m.down)}${k===2?loopPosterBtn(s.loop.c):""}${loopLast()===s?loopCardHtml():""}</div>`;
 }

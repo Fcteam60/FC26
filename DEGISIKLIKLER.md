@@ -1,5 +1,20 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.23
+- Döngü rozetleri: Üçleme, Namağlup Döngü, Zirveye Taşıyan.
+- Biten döngü için Döngü Posteri (üç kupa, şampiyonlar, takımların ve sonuçların tek PNG’de).
+
+## v31.22
+- Döngü kartlarında kulübe dokununca Kulüp Yolculuğu grafiği (ülke sınırı takasları işaretli).
+- Menajer Etkisi kartı: yükselttiğin kulüp tutundu mu, düştü mü, bekliyor mu.
+
+## v31.21
+- Döngü sekmesine Ülke Katsayısı (yükseliş/düşüş okları, ülkeye dokununca detay) eklendi.
+- Külkedisi Hikâyeleri: Rezerv veya Konferans’tan ŞL’ye ulaşan kulüpler.
+
+## v31.20
+- Kulüp Katsayısı açıklaması örnekle sadeleştirildi; yüzdeli kural etiketleri kaldırıldı.
+
 ## v31.19
 - Kulüp Katsayısı altına kısa açıklama eklendi.
 

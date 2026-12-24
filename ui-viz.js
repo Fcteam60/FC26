@@ -205,7 +205,10 @@ const ACH_GL={
   vz_eu:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   vz_land:'<path d="M21 3L3 10l7 3 3 8zM10 13l5-5"/>',
   vz_goal:'<path d="M6 4h12v17H6zM9 4V2.500h6V4M9 13l2 2 4-5"/>',
-  vz_giant:'<path d="M20 4L9 15M20 4h-5M20 4v5M6 12l6 6M7.500 16.500L3 21"/>'
+  vz_giant:'<path d="M20 4L9 15M20 4h-5M20 4v5M6 12l6 6M7.500 16.500L3 21"/>',
+  lp_treble:'<path d="M3 18h18M4 15L3 6l5 4 4-6 4 6 5-4-1 9z"/>',
+  lp_unbeat:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"/>',
+  lp_top:'<path d="M2 20l7-12 4 6 3-4 6 10zM9 8V3l5 2-5 2"/>'
 };
 const medal=id=>`<svg class="medal" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 3l6 11M34 3l-6 11M20 3l4 8 4-8" stroke-width="2"/><circle cx="24" cy="29" r="16" stroke-width="2.2"/><circle cx="24" cy="29" r="12.5" stroke-width="1" opacity=".4"/><g transform="translate(14 19) scale(.833)" stroke-width="2.2">${ACH_GL[id]||ACH_GL.c_cup}</g></svg>`;
 function vzBadges(f,M){

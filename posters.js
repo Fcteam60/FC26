@@ -1216,7 +1216,7 @@ async function mkImg(kind,x){
   await new Promise(r=>{if(typeof requestAnimationFrame=="function")requestAnimationFrame(()=>setTimeout(r,16));else setTimeout(r,16)});
   try{
     try{if(document.fonts&&(!document.fonts.check||!document.fonts.check('700 30px "FC Sayi"')))await document.fonts.load('700 30px "FC Sayi"')}catch(e){}
-    const cv=kind=="kura"?await kuraCv(x):kind=="tots"?await totsCv(x):kind=="ko"?await koCv(x):kind=="kariyer"?await kariyerCv():kind=="isi"?await isiCv():kind=="mac"?await macCv(x):kind=="matchday"?await matchdayCv(x):kind=="efsaneler"?await efsanelerCv(x):kind=="uvefsaneler"?await evrenEfsanelerCv(x):kind=="duello"?await duelloCv(x):kind=="duello-sezon"?await duelloSezonCv(x):kind=="duello-kulup"?await duelloKulupCv(x):kind=="coop-hist"?await coopHistCv(x):await karneCv(x);
+    const cv=kind=="kura"?await kuraCv(x):kind=="tots"?await totsCv(x):kind=="ko"?await koCv(x):kind=="kariyer"?await kariyerCv():kind=="isi"?await isiCv():kind=="mac"?await macCv(x):kind=="matchday"?await matchdayCv(x):kind=="efsaneler"?await efsanelerCv(x):kind=="uvefsaneler"?await evrenEfsanelerCv(x):kind=="duello"?await duelloCv(x):kind=="duello-sezon"?await duelloSezonCv(x):kind=="duello-kulup"?await duelloKulupCv(x):kind=="coop-hist"?await coopHistCv(x):kind=="dongu"?await donguCv(x):await karneCv(x);
     const toImgObj=async(canvas,ttl,fn)=>{
       const w=canvas.width,h=canvas.height;
       const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));
@@ -1226,7 +1226,7 @@ async function mkImg(kind,x){
     };
     const baseSlug=x.name.replace(/[^\wÀ-ɏ]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase();
     const kuraLive=kind=="kura"&&x&&(x._hasTbl!==undefined?!!x._hasTbl:((x.sim&&x.sim.w>0)||(x.mt||[]).some(m=>m.rd==="Grup")));
-    const mainTitle=kind=="kariyer"?"Kariyer özeti":kind=="isi"?"Karşılaşma Isı Haritası":kind=="mac"?"Maç kartı":kind=="matchday"?"Maç Günü Afişi":kind=="efsaneler"?"Kariyer Efsaneleri 11'i":kind=="uvefsaneler"?"Evren Efsaneleri 11'i":kind=="duello"?"Menajer Düellosu (1v1)":kind=="duello-sezon"?"Sezon vs. Sezon Posteri":kind=="duello-kulup"?"Kulüp vs. Kulüp Posteri":kind=="coop-hist"?"Ortak Kupa Geçmişi Posteri":kind=="tots"?x.name+" · En İyi 11 (TOTS)":kind=="ko"?x.name+" · Eleme Ağacı":x.name+(kind=="kura"?(kuraLive?(isUcl(x.cfg)?" "+swShort(x.cfg)+" puan durumu":isLg(x.cfg)?" lig puan durumu":" puan durumu"):(isUcl(x.cfg)?" "+swShort(x.cfg)+" kurası":" kurası")):" karnesi");
+    const mainTitle=kind=="kariyer"?"Kariyer özeti":kind=="isi"?"Karşılaşma Isı Haritası":kind=="mac"?"Maç kartı":kind=="matchday"?"Maç Günü Afişi":kind=="efsaneler"?"Kariyer Efsaneleri 11'i":kind=="uvefsaneler"?"Evren Efsaneleri 11'i":kind=="duello"?"Menajer Düellosu (1v1)":kind=="duello-sezon"?"Sezon vs. Sezon Posteri":kind=="duello-kulup"?"Kulüp vs. Kulüp Posteri":kind=="coop-hist"?"Ortak Kupa Geçmişi Posteri":kind=="dongu"?"Döngü "+x.c+" Posteri":kind=="tots"?x.name+" · En İyi 11 (TOTS)":kind=="ko"?x.name+" · Eleme Ağacı":x.name+(kind=="kura"?(kuraLive?(isUcl(x.cfg)?" "+swShort(x.cfg)+" puan durumu":isLg(x.cfg)?" lig puan durumu":" puan durumu"):(isUcl(x.cfg)?" "+swShort(x.cfg)+" kurası":" kurası")):" karnesi");
     const mainName="fc27-"+kind+"-"+baseSlug+".png";
     const p1Task=toImgObj(cv,mainTitle,mainName);
     let p2Task=null;
@@ -1898,6 +1898,44 @@ async function duelloKulupCv(x){
 
 
 /* ---------- v23.0: ORTAK KUPA GEÇMİŞİ POSTERİ (2P CO-OP TROPHY HISTORY) ---------- */
+/* Döngü posteri: üç kupa, şampiyonlar, yönettiğim takımlar ve sonuçlarım */
+async function donguCv(x){
+  const W=1080,H=1440,cv=mkCv(W,H),c=cv.getContext("2d");
+  const list=loopCycle(x.c);
+  if(!list.every(s=>s&&s.res))throw new Error("döngü bitmedi");
+  const has=i=>i!=null&&!!T[i];
+  if(typeof preloadLogos==="function")await preloadLogos([...new Set(list.flatMap(s=>[s.res.ch,s.my]).filter(has))]);
+  const cups=await Promise.all(LOOP_KEYS.map(k=>new Promise(res=>{
+    if(typeof Image==="undefined")return res(null);
+    const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);
+    im.src=`./cups/${k}.png?v=${VER}`;setTimeout(()=>res(null),2500);
+  })));
+  const won=list.filter(s=>has(s.my)&&s.res.ch===s.my).length;
+  dkBg(c,W,H,"#38bdf8","#f0c24b",won===3);
+  drawPill(c,"AVRUPA DÖNGÜSÜ",48,40,260,38,"rgba(240,194,75,.18)",null,"rgba(240,194,75,.52)","#fbeaa8",19);
+  tx(c,"DÖNGÜ "+x.c,48,114,52,"#f8fafc","left",700);
+  tx(c,won===3?"ÜÇLEME!":won+"/3 KUPA",W-48,114,36,"#f0c24b","right",700);
+  const text=(t,px,py,sz,col,max)=>{c.font="700 "+sz+"px "+NUMF;tx(c,fit(c,String(t),max),px,py,sz,col,"left",700)};
+  list.forEach((s,k)=>{
+    const y=180+k*392,col=["#10b981","#f97316","#38bdf8"][k],ch=s.res.ch,my=s.my,win=has(my)&&ch===my;
+    glassBox(c,44,y,992,368,26,win?"rgba(240,194,75,.7)":col,col);
+    const im=cups[k];
+    if(im){const r=Math.min(170/im.width,250/im.height),w=im.width*r,h=im.height*r;c.drawImage(im,159-w/2,y+184-h/2,w,h)}
+    text(loopNm(k).upN(),280,y+46,32,col,720);
+    text("ŞAMPİYON",280,y+102,18,"#94a3b8",300);
+    if(has(ch))drawBadge(c,ch,280,y+128,84);
+    text(has(ch)?T[ch].n:"—",382,y+170,34,"#f0c24b",620);
+    c.fillStyle="rgba(255,255,255,.12)";c.fillRect(280,y+228,720,1.5);
+    text("SENİN TAKIMIN",280,y+256,18,"#94a3b8",300);
+    if(!has(my)){text("Takımsız tamamlandı",280,y+310,26,"#cbd5e1",700);return}
+    drawBadge(c,my,280,y+276,64);
+    text(T[my].n,362,y+294,30,"#f8fafc",640);
+    const t=s.ts||{},res=win?"Şampiyon":rlb(s.res,s.cfg,s.grk).trim();
+    text(`${res} · ${t.w||0}G ${t.d||0}B ${t.l||0}M · Gol ${t.gf||0}-${t.ga||0}`,362,y+334,21,win?"#f0c24b":"#cbd5e1",640);
+  });
+  drawPosterFooter(c,W,H,"DÖNGÜ "+x.c);
+  return cv;
+}
 async function coopHistCv(x){
   const W=1080,H=1460,cv=mkCv(W,H),c=cv.getContext("2d");
   const hist=Array.isArray(x.hist)?x.hist:[];
