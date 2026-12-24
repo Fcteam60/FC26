@@ -1,5 +1,12 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.27
+- Al Ittihad: ilk 11 ve yedekler oyuncu gücüne göre yeniden dizildi.
+
+## v31.26
+- Al Ittihad kadrosu güncellendi (35 oyuncu; G. Wijnaldum, K. Koné, M. Hazazi eklendi, 6 oyuncu çıkarıldı).
+- Al Ittihad takım gücü: 74 GEN, 74 HÜC, 75 ORT, 68 DEF.
+
 ## v31.25
 - Döngü: yükselme ve düşmeler artık döngü sonunda (ŞL bitince) topluca uygulanır; bir kulüp döngü boyunca aynı kupada kalır.
 - Yeni döngülerde üç kupa da 36 takımla başlar. Devam eden döngü eski kuralla tamamlanır.
