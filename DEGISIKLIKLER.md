@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.25
+- Döngü: yükselme ve düşmeler artık döngü sonunda (ŞL bitince) topluca uygulanır; bir kulüp döngü boyunca aynı kupada kalır.
+- Yeni döngülerde üç kupa da 36 takımla başlar. Devam eden döngü eski kuralla tamamlanır.
+
 ## v31.24
 - Düzeltme: Geçmiş ve Fikstür ekranlarında bir şeye dokununca (ülke, kulüp, pencere kapatma, kart açma) sayfa artık yukarı atlamaz.
 - Düzeltme: 2P Kıyas ekranında Menajer Kıyası / Turnuva İstat. geçişi sayfayı başa atmaz.

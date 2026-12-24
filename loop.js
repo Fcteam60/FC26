@@ -5,10 +5,10 @@ const loopLast=()=>{for(let i=store.seasons.length-1;i>=0;i--)if(store.seasons[i
 function loopStart(){
   const n=T.map((t,i)=>i).sort((a,b)=>V(T[b])-V(T[a])).map(i=>T[i].n);
   /* Konferans: ŞL ve AL dışında kalanların her güç bandından. Güç sırası 36 dilime bölünür, her dilimden 1 takım */
-  const rest=n.slice(56),co=Array.from({length:36},(_,i)=>{const lo=Math.floor(i*rest.length/36),hi=Math.floor((i+1)*rest.length/36);return rest[lo+Math.floor(Math.random()*(hi-lo))]});
+  const rest=n.slice(72),co=Array.from({length:36},(_,i)=>{const lo=Math.floor(i*rest.length/36),hi=Math.floor((i+1)*rest.length/36);return rest[lo+Math.floor(Math.random()*(hi-lo))]});
   const pool=rest.filter(x=>!co.includes(x));
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  return{c:1,k:0,cl:n.slice(0,28),eu:n.slice(28,56),co,pool};
+  return{c:1,k:0,r:2,cl:n.slice(0,36),eu:n.slice(36,72),co,pool};
 }
 /* Döngü turnuvaları normal sezon sırasında numaralanır, adında ek işaret taşımaz */
 const isBlank=x=>!x.loop&&!x.res&&x.my==null&&!x.G&&!(x.mt||[]).length&&!(x.pl||[]).length;
@@ -28,6 +28,8 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 const loopCycle=(c,S=store.seasons)=>LOOP_KEYS.map((_,k)=>S.filter(x=>x.loop&&x.loop.c===c&&x.loop.k===k).pop());
 const loopFull=c=>loopCycle(c).every(s=>s&&s.res);
 const loopPosterBtn=c=>loopFull(c)?`<button class="btn pset-sec" data-a="dgposter" data-v="${c}" style="width:100%;margin-top:10px">${UICO.trophy}<span>Döngü ${c} Posteri</span></button>`:"";
+/* r:2 (v31.25): yükselme/düşme döngü sonunda; ülke sınırı takasları döngünün ilk turnuvasında durur */
+const loopSws=(L,w)=>w.r===2?((L.find(x=>x.loop.c===w.c&&x.loop.k===0)||{}).loop||w).sw||[]:w.sw||[];
 /* Zirveye Taşıyan: Konferans'ta yönettiğim kulüp sonradan ŞL'ye ulaştı. Ülke sınırı takasıyla girmek sayılmaz, kupayı kazanmak sayılır */
 function loopSummit(S){
   const L=S.filter(x=>x.loop);
@@ -37,7 +39,7 @@ function loopSummit(S){
     return L.slice(i+1).some(x=>{
       if(x.loop.k!==2)return false;
       const w=loopNorm(cp(x.loop));
-      return w.cl.includes(n)&&(!(w.sw||[]).some(p=>p[1]===n)||(!!x.res&&!!T[x.res.ch]&&T[x.res.ch].n===n));
+      return w.cl.includes(n)&&(!loopSws(L,w).map(p=>loopNorm({sw:[p]}).sw[0]).some(p=>p[1]===n)||(!!x.res&&!!T[x.res.ch]&&T[x.res.ch].n===n));
     });
   });
 }
@@ -74,8 +76,9 @@ function loopKarneHtml(){
 }
 /* Gerçekte kim yükseldi/düştü: sıradaki turnuvanın kayıtlı listesinden (ülke takasları geri alınarak). Sıradaki yoksa tablodan */
 function loopActual(s){
-  const L=store.seasons.filter(x=>x.loop),nx=L[L.indexOf(s)+1],k=s.loop.k;
-  if(!nx||nx.loop.k!==(k+1)%3||nx.loop.c!==(k===2?s.loop.c+1:s.loop.c))return withSn(s,()=>loopMoves(s));
+  const L=store.seasons.filter(x=>x.loop),k=s.loop.k,late=s.loop.r===2;
+  const nx=late?L.find(x=>x.loop.c===s.loop.c+1&&x.loop.k===0):L[L.indexOf(s)+1];
+  if(!nx||(!late&&(nx.loop.k!==(k+1)%3||nx.loop.c!==(k===2?s.loop.c+1:s.loop.c))))return withSn(s,()=>loopMoves(s));
   const a=loopNorm(cp(s.loop)),b=loopNorm(cp(nx.loop));
   [...(b.sw||[])].reverse().forEach(([o,i])=>["cl","eu","co","pool"].forEach(key=>{b[key]=b[key].map(n=>n===o?i:n===i?o:n)}));
   const moved=to=>a[LOOP_LBL[k]].filter(n=>b[to].includes(n));
@@ -154,7 +157,7 @@ function loopCinderella(){
   [...(a.sw||[])].reverse().forEach(([o,i])=>["cl","eu","co","pool"].forEach(key=>{a[key]=a[key].map(n=>n===o?i:n===i?o:n)}));
   const from=new Map([...a.co.map(n=>[n,"Konferans"]),...a.pool.map(n=>[n,"Rezerv"])]),out=new Map();
   L.filter(x=>x.loop.k===2).forEach(s=>{
-    const w=loopNorm(cp(s.loop)),inn=new Set((w.sw||[]).map(p=>p[1]));
+    const w=loopNorm(cp(s.loop)),inn=new Set(loopNorm({sw:cp(loopSws(L,w))}).sw.map(p=>p[1]));
     const ch=s.res&&s.res.ch!=null&&T[s.res.ch]?T[s.res.ch].n:null;
     w.cl.forEach(n=>{
       if(!from.has(n)||(inn.has(n)&&n!==ch))return;
@@ -216,7 +219,7 @@ function loopImpact(){
     if(k>1||!s.res||s.my==null||!T[s.my])return;
     const n=T[s.my].n;
     if(!loopActual(s).up.includes(n))return;
-    const nx=L[i+1],ok=nx&&nx.loop.k===k+1&&nx.loop.c===s.loop.c;
+    const c2=s.loop.r===2?s.loop.c+1:s.loop.c,nx=L.find(x=>x.loop.c===c2&&x.loop.k===k+1),ok=!!nx;
     let r="wait";
     if(ok){
       if(!loopNorm(cp(nx.loop))[LOOP_LBL[k+1]].includes(n))r="sw";
@@ -302,11 +305,16 @@ function loopHistoryHtml(){
    Yeni yükselenler korunur; önce aynı kupada en son sırada bitiren eski takım çıkar. */
 const LOOP_CAP=10,LOOP_DOWN={cl:["eu","co","pool"],eu:["co","pool"],co:["pool"]};
 function loopCap(w){
-  const cur=LOOP_LBL[w.k],by=new Map(T.map(t=>[t.n,t])),keep=new Set(w.up||[]);
-  const num=c=>w[cur].filter(n=>by.get(n)&&by.get(n).c===c).length;
+  if(w.r===2&&w.k>0)return w; /* döngü ortasında kimse kupa değiştirmez */
   w.sw=[];
+  (w.r===2?[2,1,0]:[w.k]).forEach(k=>loopCapLv(w,k));
+  return w;
+}
+function loopCapLv(w,lv){
+  const cur=LOOP_LBL[lv],by=new Map(T.map(t=>[t.n,t])),keep=new Set(w.up||[]);
+  const num=c=>w[cur].filter(n=>by.get(n)&&by.get(n).c===c).length;
   /* Kim çıkar: aynı kupanın son turnuvasında en altta bitiren. Orada oynamayanlarda güç sırası */
-  const prev=[...store.seasons].reverse().find(x=>x.loop&&x.loop.k===w.k&&x.res);
+  const prev=[...store.seasons].reverse().find(x=>x.loop&&x.loop.k===lv&&x.res);
   const place=new Map(prev?withSn(prev,()=>calcGroupTable(prev,0).map((r,i)=>[T[r.ti].n,i+1])):[]);
   for(;;){
     const over=w[cur].find(n=>by.get(n)&&num(by.get(n).c)>LOOP_CAP);
@@ -338,15 +346,60 @@ function loopNorm(w){
   if(Array.isArray(w.sw))w.sw=w.sw.map(p=>p.map(f));
   return w;
 }
+/* Eksik kalan kupayı alttaki en güçlülerle 36'ya tamamla, fazlayı alta indir */
+function loopFill(w){
+  const str=n=>{const i=ixOf(n);return i!=null&&T[i]?V(T[i]):0},keys=["cl","eu","co","pool"];
+  for(let j=0;j<3;j++){
+    const a=keys[j],b=keys[j+1];
+    w[b].sort((x,y)=>b==="pool"?0:str(y)-str(x));
+    while(w[a].length<36&&w[b].length)w[a].push(w[b].shift());
+    while(w[a].length>36)w[b].push(w[a].splice(w[a].indexOf([...w[a]].sort((x,y)=>str(x)-str(y))[0]),1)[0]);
+  }
+}
+/* r:2 döngü sonu: üç kupanın çıkış ve düşüşleri aynı anda uygulanır */
+function loopYearEnd(w){
+  const by=loopCycle(w.c),m=by.map((x,k)=>{
+    if(!x||!x.res)return{up:[],down:[]};
+    const r=withSn(x,()=>loopMoves(x)),f=a=>loopNorm({up:a}).up.filter(n=>w[LOOP_LBL[k]].includes(n));
+    return{up:k<2?f(r.up):[],down:f(r.down)};
+  });
+  const [co,eu,cl]=m,out=new Set([...co.up,...co.down,...eu.up,...eu.down,...cl.down]);
+  ["cl","eu","co"].forEach(key=>w[key]=w[key].filter(n=>!out.has(n)));
+  const fromPool=w.pool.splice(0,8);
+  w.cl.push(...eu.up);w.eu.push(...co.up,...cl.down);w.co.push(...eu.down,...fromPool);w.pool.push(...co.down);
+  loopFill(w);
+  w.c++;w.k=0;w.up=[...co.up,...eu.up];w.sw=[];
+  return w;
+}
+/* Eski kuralla süren döngü biterken 28/28/36 → 36/36/36: boş yerler o döngünün sıralamasından dolar */
+function loopUpgrade(w){
+  const by=loopCycle(w.c-1);
+  const take=(k,to,from,need)=>{
+    const x=by[k];if(!x||!x.res)return[];
+    const r=withSn(x,()=>({rank:loopNorm({up:calcGroupTable(x,0).map(q=>T[q.ti].n)}).up,down:loopNorm({up:loopMoves(x).down}).up}));
+    const got=r.rank.filter(n=>w[from].includes(n)&&!r.down.includes(n)).slice(0,need);
+    w[from]=w[from].filter(n=>!got.includes(n));w[to].push(...got);
+    return got;
+  };
+  const a=take(1,"cl","eu",36-w.cl.length),b=take(0,"eu","co",36-w.eu.length);
+  loopFill(w);
+  w.r=2;w.up=[...w.up,...a,...b];
+  return w;
+}
 function loopNext(s){
-  const w=loopNorm(cp(s.loop)),k=w.k,m=loopMoves(s),up=k<2?m.up:[],cur=LOOP_LBL[k];
+  const w=loopNorm(cp(s.loop)),k=w.k;
+  if(w.r===2){
+    if(k===2)return loopYearEnd(w);
+    w.k++;w.up=[];w.sw=[];return w;
+  }
+  const m=loopMoves(s),up=k<2?m.up:[],cur=LOOP_LBL[k];
   w[cur]=w[cur].filter(n=>!up.includes(n)&&!m.down.includes(n));
   if(k===0){w.eu=w.eu.concat(up);w.pool=w.pool.concat(m.down)}
   if(k===1){w.cl=w.cl.concat(up);w.co=w.co.concat(m.down)}
   if(k===2){w.eu=w.eu.concat(m.down);w.co=w.co.concat(w.pool.slice(0,8));w.pool=w.pool.slice(8);w.c++}
   w.k=(k+1)%3;
   w.up=up;
-  return w;
+  return k===2?loopUpgrade(w):w;
 }
 /* Döngü turnuvasının kupası sabittir: format ve kurallar her zaman sıradaki kupanın şablonundan gelir */
 function loopApplyCfg(s){
@@ -386,5 +439,6 @@ function loopResultHtml(s){
   if(!s.loop||!s.res)return"";
   const m=loopActual(s),k=s.loop.k;
   const row=(t,a)=>`<p style="margin:8px 0"><b>${t}:</b> ${a.map(esc).join(", ")}</p>`;
-  return`<div class="kinfo">${k<2?row(loopNm(k+1)+"’ne yükselen",m.up):""}${row(k===0?"Rezerve düşen":k===1?"Sonraki Konferans’a düşen":"Sonraki Avrupa’ya düşen",m.down)}${k===2?loopPosterBtn(s.loop.c):""}${loopLast()===s?loopCardHtml():""}</div>`;
+  const late=s.loop.r===2?`<p class="note">Yükselme ve düşmeler döngü sonunda (ŞL bitince) uygulanır.</p>`:"";
+  return`<div class="kinfo">${late}${k<2?row(loopNm(k+1)+"’ne yükselen",m.up):""}${row(k===0?"Rezerve düşen":k===1?"Sonraki Konferans’a düşen":"Sonraki Avrupa’ya düşen",m.down)}${k===2?loopPosterBtn(s.loop.c):""}${loopLast()===s?loopCardHtml():""}</div>`;
 }
