@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.19
+- Kulüp Katsayısı altına kısa açıklama eklendi.
+
 ## v31.18
 - Döngü sekmesi yenilendi: Döngü Karnesi’nde kupa renkli kartlar ve ilerleme çubuğu; Kulüp Katsayısı’nda ilk 3 için podyum ve puan çubukları; Asansör Takımları’nda yükselen/düşen panelleri.
 

@@ -8217,6 +8217,8 @@ button.rec-tile:active{transform:scale(.985)}
 .lk-pod li.mine{box-shadow:0 0 0 2px var(--gold)}
 .lk-rules{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-5);margin-top:var(--sp-12)}
 .lk-rules span{font-size:var(--fs-xs);color:var(--mut);padding:var(--sp-3) var(--sp-9);border-radius:var(--r-pill);border:1px solid var(--bd)}
+.lk-desc{margin:var(--sp-10) 0 0;font-size:var(--fs-sm);line-height:1.5;color:var(--mut)}
+.lk-desc b{display:block;color:var(--tx)}
 .lk-key{margin:var(--sp-8) 0 0;font-size:var(--fs-xs);color:var(--mut);text-align:center}
 
 .lk-lift{--lc:var(--ac);border-radius:var(--r-card);border:1px solid color-mix(in srgb,var(--lc) 34%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--lc) 14%,transparent),transparent 120px);overflow:hidden}

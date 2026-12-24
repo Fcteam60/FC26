@@ -102,7 +102,7 @@ function loopStatsHtml(){
     const rest=top.slice(3).map(([n,v],i)=>`<li class="${mine(n)?"mine":""}"><i class="lk-rk">${i+4}</i>${crest(n,30)}<span><b>${esc(n)}</b><u style="--w:${Math.round(v/max*100)}%" aria-hidden="true"></u></span><em>${num(v)}</em></li>`).join("");
     coef=(full<3?`<div class="lk-prov"><span>Geçici: ${full}/3 döngü tamamlandı.</span><span aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<full?"on":""}"></i>`).join("")}</span></div>`:"")+
       `<ol class="lk-pod">${pod}</ol>`+(rest?`<ol class="lk-tbl" start="4">${rest}</ol>`:"")+
-      `<div class="lk-rules"><span>Galibiyet 2</span><span>Beraberlik 1</span><span>Tur atlama 1</span><span>Avrupa %75</span><span>Konferans %50</span></div><p class="lk-key">Altın çerçeve: yönettiğin kulüp</p>`;
+      `<div class="lk-rules"><span>Galibiyet 2</span><span>Beraberlik 1</span><span>Tur atlama 1</span><span>Avrupa %75</span><span>Konferans %50</span></div><p class="lk-desc"><b>Kulüp katsayısı nedir?</b> Kulübün son 3 döngüde, biten Avrupa turnuvalarında topladığı puan. Güçlü kupada alınan puan daha değerlidir. Yalnızca sıralama içindir; kurayı, yükselme ve düşmeyi etkilemez.</p><p class="lk-key">Altın çerçeve: yönettiğin kulüp</p>`;
   }
   if(hm.lka){
     const m=loopLifts();
