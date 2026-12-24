@@ -282,7 +282,8 @@ function atkDefMapCard(){
   if(R.length<2)return "";
   const L=36,Rt=292,Tp=10,B=190,W=300,H=222,nice=v=>Math.max(2,Math.ceil(v*2)/2);
   const mx=nice(Math.max(...R.map(r=>r.gf))),my=nice(Math.max(...R.map(r=>r.ga)));
-  const px=v=>L+v/mx*(Rt-L),py=v=>Tp+v/my*(B-Tp);
+  /* IN: eksendeki noktalar rakamların üstüne binmesin diye iç boşluk */
+  const IN=9,px=v=>L+IN+v/mx*(Rt-L-IN),py=v=>Tp+v/my*(B-IN-Tp);
   const tk=(m)=>{const st=m>3?1:.5,a=[];for(let t=0;t<=m+1e-9;t+=st)a.push(+t.toFixed(1));return a};
   const grid=tk(mx).map(t=>`<line x1="${px(t).toFixed(1)}" x2="${px(t).toFixed(1)}" y1="${Tp}" y2="${B}" style="stroke:var(--bd)" stroke-dasharray="${t?"3 3":""}"/><text x="${px(t).toFixed(1)}" y="${B+11}" font-size="9" text-anchor="middle" style="fill:var(--mut)">${fx(t).replace(",0","")}</text>`).join("")+
     tk(my).map(t=>`<line x1="${L}" x2="${Rt}" y1="${py(t).toFixed(1)}" y2="${py(t).toFixed(1)}" style="stroke:var(--bd)" stroke-dasharray="${t?"3 3":""}"/><text x="${L-5}" y="${(py(t)+3).toFixed(1)}" font-size="9" text-anchor="end" style="fill:var(--mut)">${fx(t).replace(",0","")}</text>`).join("");

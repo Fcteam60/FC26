@@ -41,6 +41,12 @@ function remap(o){
     (s.mt||[]).forEach(q=>{if(q&&q.opp!=null)q.opp=m2(q.opp)})};
   o.seasons.forEach(rmS);(o.trash||[]).forEach(t=>{if(t&&t.s)rmS(t.s)});
   return o}
+/* v31.17: döngü sezonu adında "(d)" yok. Eski kayıtlar, çöp kutusu ve silinmiş sezon anahtarları (id|tarih|ad) birlikte çevrilir */
+function dropLoopTag(o){
+  const re=/^(Sezon \d+) \(d\)$/,fix=s=>{if(s&&typeof s.name=="string")s.name=s.name.replace(re,"$1")};
+  o.seasons.forEach(fix);(o.trash||[]).forEach(t=>t&&fix(t.s));
+  if(o.delK)o.delK=o.delK.map(k=>String(k).replace(/\|(Sezon \d+) \(d\)$/,"|$1"));
+}
 function mig(o){
   DROP=[];
   if(!(o.v>=4)){
@@ -51,7 +57,7 @@ function mig(o){
       s.cfg={N:64,gs:8,q:2,gl:1,kl:1,fl:1};s.rl=cp(DEFR);
       s.P=(s.G||[]).flat();s.lk=s.P.length>0;if(!s.lk)s.P=null});
     o.v=4}
-  remap(o);o.tn=TN;return o}
+  remap(o);dropLoopTag(o);o.tn=TN;return o}
 let st={tab:0,dr:null,k:0,isGenerating:false},store=freshStore(),loadWarn="";
 const K5=["w","d","l","gf","ga"];
 const mres=m=>m.gf>m.ga?"w":m.gf<m.ga?"l":(m.pf!=null&&m.pa!=null&&m.pf!==m.pa?(m.pf>m.pa?"w":"l"):"d");
@@ -280,7 +286,7 @@ function achCard(){
 function chartCard(list){const all=(list||store.seasons).filter(x=>x.res);
   // Sadece son 10 biten sezon (liste yeniden eskiye gelirse baştan, değilse sondan alınır)
   const newestFirst=all.length>1&&store.seasons.indexOf(all[0])>store.seasons.indexOf(all[all.length-1]);
-  const f=newestFirst?all.slice(0,10):all.slice(-10);
+  const f=newestFirst?all.slice(0,10).reverse():all.slice(-10);
   if(f.length<2)return psetCard("chart","emr","Sezon Grafikleri","Derece ve gol/asist gelişimi",null,`<div class="note" style="margin:0">Grafik için bu kategoride en az 2 biten sezon gerekli.</div>`);
   const n=f.length,L=46,R=294,B=118,Hh=98,slot=(R-L)/n,cx=i=>L+slot*(i+.5),ev=Math.ceil(n/10);
   const ax=f.map((x,i)=>i%ev?"":`<text x="${cx(i)}" y="134" font-size="10" text-anchor="middle" style="fill:var(--mut)">${esc(x.name.replace("Sezon ","S"))}</text>`).join("");

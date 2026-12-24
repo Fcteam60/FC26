@@ -1,5 +1,19 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.18
+- Döngü sekmesi yenilendi: Döngü Karnesi’nde kupa renkli kartlar ve ilerleme çubuğu; Kulüp Katsayısı’nda ilk 3 için podyum ve puan çubukları; Asansör Takımları’nda yükselen/düşen panelleri.
+
+## v31.17
+- Döngü sezonlarının adında artık «(d)» yok; eski kayıtlar açılışta ve yedek yüklerken çevrilir.
+- Düzeltme: Karşılaşma Isı Haritası sütunlarında «Sezon» yerine sezon numarası (S10, S11).
+- Düzeltme: Sezon Grafikleri eskiden yeniye sıralanır.
+- Düzeltme: Hücum–Savunma Haritası kupa simgesi siyah görünmez; noktalar eksen rakamlarını kapatmaz.
+
+## v31.16
+- Döngü Geçmişi: seçili döngünün üç kupasını ve şampiyonlarını gösteren kupa vitrini; kupa kartları ve listeler sadeleştirildi.
+- Düzeltme: Kulüp Katsayısı «Geçici» uyarısı yalnızca son 3 döngüyü sayar.
+- Düzeltme: «ŞL’den hiç inmeyen» listesi 10’dan fazlaysa kalan sayıyı yazar.
+
 ## v31.15
 - Geçmiş sekme çubuğu her ekran genişliğinde tek satır ve kaydırmalı.
 
