@@ -1,5 +1,24 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.15
+- Geçmiş sekme çubuğu her ekran genişliğinde tek satır ve kaydırmalı.
+
+## v31.14
+- Geçmiş: döngü kartları «Sezonlar»dan yeni «Döngü» sekmesine taşındı.
+
+## v31.13
+- Düzeltme: sıradaki turnuva başladıktan sonra eski skor değişirse Döngü Geçmişi ve sonuç ekranı gerçek yükselen/düşenleri göstermeye devam eder.
+
+## v31.12
+- Düello › Sezonlar: «Döngü Kıyası» (Döngü Puanı, kupa kupa, döngü yarışı). İki tarafın da güncellemesi gerekir.
+
+## v31.11
+- Geçmiş: «Kulüp Katsayısı» (son 3 döngü) ve «Asansör Takımları».
+
+## v31.10
+- Düzeltme: takım adı değişen bir güncellemede döngü listeleri eski adı tutmaz; takım iki kupada birden görünmez.
+- Geçmiş: yeni «Döngü Karnesi» (her döngüde üç kupada takımın ve sonucun, üçleme).
+
 ## v31.9
 - Döngü düğmesi yeniden tasarlandı: kupa görseli, kupa rengi ve üç aşamalı ilerleme.
 - Döngü Geçmişi: kupa görselinin yazıların üstüne taşması düzeltildi, kartlar yeniden tasarlandı; «Döngü dışı yeni sezon» düğmesi kaldırıldı.

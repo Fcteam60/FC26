@@ -227,6 +227,7 @@ function buildDuelSeasonList(){
       st:x.res?x.res.st:-1,
       res:x.res?duelShortRes(rlb(x.res,x.cfg,x.grk),x.res.st):"Devam ediyor",
       xpD:xpMap[x.id]!=null?xpMap[x.id]:null,
+      ...(x.loop?{lc:x.loop.c,lk:x.loop.k}:{}),
       w,d,l,gf,ga,m,wr,ppm,gpm,gapm,xgM,oXgM,xgDiff,mvp
     };
   });
@@ -770,6 +771,27 @@ function duelCodeDecode(raw){
 // =========================================================================
 // STÜDYO SEKME 2: SEZON vs. SEZON STÜDYOSU
 // =========================================================================
+/* Döngü kıyası: puan = kupa ağırlığı × (2G + B + 3 × beklentiye göre aşama farkı). Rakip verisi güvenilmez: sayıya çevrilir */
+function duelLoopList(p){
+  return (Array.isArray(p&&p.seasons)?p.seasons:[]).filter(s=>s&&s.fin&&s.tm&&Number.isInteger(s.lk)&&s.lk>=0&&s.lk<3&&Number.isInteger(s.lc)&&s.lc>0)
+    .map(s=>({c:s.lc,k:s.lk,v:LOOP_W[s.lk]*(2*(+s.w||0)+(+s.d||0)+3*(+s.xpD||0))}));
+}
+function duelLoopCard(me,opp){
+  const a=duelLoopList(me),b=duelLoopList(opp);
+  if(!a.length&&!b.length)return"";
+  const sum=l=>l.reduce((t,x)=>t+x.v,0),avg=l=>l.length?sum(l)/l.length:null;
+  const f=v=>v==null?"–":v.toLocaleString("tr-TR",{maximumFractionDigits:1});
+  const row=(t,x,y)=>`<div class="dlp-r"><b class="${x!=null&&y!=null&&x>y?"on":""}">${f(x)}</b><span>${t}</span><b class="${x!=null&&y!=null&&y>x?"on":""}">${f(y)}</b></div>`;
+  const cs=[...new Set([...a,...b].map(x=>x.c))].sort((x,y)=>y-x);
+  const body=`<div class="dlp-r dlp-h"><b>Sen</b><span></span><b>${esc(opp&&opp.name||"Rakip")}</b></div>`+
+    row("Döngü Puanı (turnuva ort.)",avg(a),avg(b))+
+    LOOP_KEYS.map((_,k)=>row(esc(loopNm(k)),avg(a.filter(x=>x.k===k)),avg(b.filter(x=>x.k===k)))).join("")+
+    `<h4 class="dlp-t">Döngü Yarışı (toplam puan)</h4>`+
+    cs.map(c=>{const x=a.filter(q=>q.c===c),y=b.filter(q=>q.c===c);return row(`Döngü ${c} <small>${x.length}/3 · ${y.length}/3</small>`,x.length?sum(x):null,y.length?sum(y):null)}).join("")+
+    (!b.length?`<p class="note">Rakibin döngü verisi yok: güncelleyip eşitlemesi ya da döngüde turnuva bitirmesi gerekir.</p>`:"")+
+    `<p class="note">Puan: galibiyet 2, beraberlik 1; takım gücüne göre beklenenden her aşama ±3. Avrupa %75, Konferans %50.</p>`;
+  return psetCard("duo","sky","Döngü Kıyası","Kupa kupa karşılaştırma",null,body);
+}
 function duelSeasonStudio(me,opp,mode){
   const modeLbl=mode=="cup"?"Kupa":mode=="lg"?"Lig":"Tüm Sezonlar";
   if(!Array.isArray(opp&&opp.seasons)){
@@ -1218,7 +1240,7 @@ function duelView(){
       const trendPanel=duelRecentFormPanel(me,opp,mode);
       tabBody=carPanel+trendPanel+starPanel+pulsePanel;
     }else if(dtab=="se"){
-      tabBody=duelSeasonStudio(me,opp,mode);
+      tabBody=duelSeasonStudio(me,opp,mode)+(mode!="lg"?duelLoopCard(me,opp):"");
     }else if(dtab=="cl"){
       tabBody=duelClubStudio(me,opp,mode);
     }else if(dtab=="dn"){
