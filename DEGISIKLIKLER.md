@@ -1,5 +1,15 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.41
+- Döngü Postası: Kıl Payı ve Fişi Sen Çektin haberlerinde on ikişer kalıp.
+
+## v31.40
+- Döngü Postası: manşet ve haber metinleri çeşitlendi; şampiyonun hikâyesine göre değişiyor.
+
+## v31.39
+- Döngü Postası yeni görünüm (Playfair Display yazı tipi, renkli manşet fotoğrafı, istatistik şeridi).
+- Düzeltme: koyu temada gazete başlığının arkasında gri kutu görünmez.
+
 ## v31.38
 - Döngü sekmesine «Döngü Postası» gazetesi: manşet, Kıl Payı, Fişi Sen Çektin, Lanetler, Ödül Gecesi.
 - Döngü Karnesi’nde maç ve gol bilgisi.

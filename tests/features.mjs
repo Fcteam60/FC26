@@ -40,7 +40,7 @@ for (const m of ["all", "cup", "lg"]) { const h = ev(`st.hmod='${m}';histView()`
 ev("st.hmod='all'");
 ev("st.ht='k'");
 const kol = ev("histView()"), kp = plain(kol);
-check("Koleksiyon: hero rozet sayısı, tepede", /^.*?(\d+\/\d+ Rozet kazandın)/.test(kp) && kol.indexOf("vz-hero") < kol.indexOf("Menajer Pasaportu"));
+check("Koleksiyon: rozet sayısı kartı Rozetler'in hemen üstünde (v30.74)", /\d+\/\d+ Rozet kazandın/.test(kp) && kol.indexOf("Menajer Pasaportu") < kol.indexOf("vz-hero") && kol.indexOf("vz-hero") < kol.indexOf("Kariyer başarımları"));
 check("Koleksiyon: Rozetler + Pasaport + Albüm + Yıldız Kartları", /Rozetler/.test(kp) && /Menajer Pasaportu/.test(kp) && /Arma Albümü/.test(kp) && /Yıldız Kartların/.test(kp));
 check("Koleksiyon: filtre çubuğu yok (kendi sekmesinde gereksiz)", !/hmod-bar/.test(kol));
 ev("st.ht='o'");
@@ -159,7 +159,7 @@ check("Geçmiş › Maçlar sekmesi 150 KB altında (900 maçlık veride)", (() 
 const stars = ev(`(()=>{const sv=store.seasons;store.seasons=[{id:1,name:'Sezon 1',my:0,pl:[{n:'A',g:12,a:0,mom:0},{n:'B',g:6,a:0,mom:0},{n:'C',g:3,a:0,mom:0},{n:'D',g:2,a:0,mom:0}]},{id:2,name:'Sezon 2',my:0,pl:[{n:'A',g:4,a:0,mom:0}]}];const r=JSON.stringify(starData().map(p=>[p.n,p.season,p.sc]));const h=starsCard();store.seasons=sv;return [r,h]})()`);
 check("Yıldız: her kart tek sezon, 3 puan altı yok", stars[0] === JSON.stringify([["A","Sezon 1",12],["B","Sezon 1",6],["A","Sezon 2",4],["C","Sezon 1",3]]), stars[0]);
 check("Yıldız: Altın 1, Gümüş 1, Bronz 2", /Altın · 1/.test(stars[1]) && /Gümüş · 1/.test(stars[1]) && /Bronz · 2/.test(stars[1]));
-check("Rekor kartları varsayılan kapalı", (() => { const h = ev("st.fo={};st.ht='r';histView()"); ev("st.ht='o'"); return /<details class="card pglass prec pfold" /.test(h) || /<details class="card pglass prec pfold" ontoggle/.test(h); })());
+check("Rekor kartları varsayılan kapalı", (() => { const h = ev("st.fo={};st.ht='r';histView()"); ev("st.ht='o'"); const c = h.match(/<details class="card pglass tsf [^>]*>/g) || []; return c.length > 0 && c.every(t => !/ open[ >]/.test(t.split("ontoggle")[0])); })());
 /* v30.26: premium sezon ana ekranı — Soyunma Odası ve Sezon Hedefi */
 const lockH = ev("lockerStrip(store.seasons[3],ixOf('PSG'))");
 check("Soyunma Odası: ikonlu başlık ve en az bir satır", /pset-h/.test(lockH) && /Soyunma Odası/.test(lockH) && (lockH.match(/class="vzl-i /g) || []).length >= 1);

@@ -43,6 +43,10 @@ const FILES = [
   "./ui-story.js" + V,
   "./ui-viz.js" + V,
   "./ui-gazete.js" + V,
+  "./fonts/pf-latin-900-normal.woff2",
+  "./fonts/pf-latin-ext-900-normal.woff2",
+  "./fonts/pf-latin-500-italic.woff2",
+  "./fonts/pf-latin-ext-500-italic.woff2",
   "./main.js" + V,
   "./manifest.webmanifest"
 ];

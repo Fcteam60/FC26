@@ -29,7 +29,7 @@ for (const jf of ["package.json", "manifest.webmanifest"]) {
 }
 
 // 2. JS Sözdizimi (Node vm.Script derleme kontrolü)
-const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "ui-viz.js", "vision.js", "loop.js", "main.js"];
+const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "ui-viz.js", "loop.js", "ui-gazete.js", "main.js"];
 const JS_FILES = ["version.js", "data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES, "sw.js"];
 for (const fn of JS_FILES) {
   let ok = false, err = "";
@@ -154,7 +154,7 @@ check("v29.3 Grafik & Özgüllük Finali (bd-dk :is() koruması, drawBadge poste
 
 check("v29.3 Ultimate Final (Efsaneler 11'i + Poster, Saç Kılı De-Boxing, Düello Zirve Elo, Gruplar Ferahlık, Sezonlar Arama/10'lu Katlama)", anaSrc.includes("function careerLegendsXi(") && anaSrc.includes("function careerLegendsCard(") && read("posters.js").includes("async function efsanelerCv(") && read("duel.js").includes("dl-elo-peak") && appSrc.includes("grp-wrap") && anaSrc.includes('id="sfq"') && read("style.css").includes("--hair:"));
 
-check("v29.3 Derin Denetim Finali (simbar özgüllüğü, seenInSeason o.k, plProfileData TK, kompakt .dl-felo & temiz efsaneler adı)", /\.card\.pglass\.simbar[^{]*\{padding:var\(--pad-strip\)\}/.test(read("style.css")) && anaSrc.includes("seenInSeason.add(k);seenInSeason.add(o.k);") && anaSrc.includes("let totCs=0;") && read("duel.js").includes("<em>↑${c1.peakElo}</em>") && !appSrc.includes('name:"efsaneler-11"'));
+check("v29.3 Derin Denetim Finali (simbar özgüllüğü, seenInSeason o.k, plProfileData TK, kompakt .dl-felo & temiz efsaneler adı)", /\.card\.pglass\.simbar[^{]*\{padding:var\(--pad-strip\)\}/.test(read("style.css")) && anaSrc.includes("seenInSeason.add(r.key);") && anaSrc.includes("let totCs=0;") && read("duel.js").includes("<em>↑${c1.peakElo}</em>") && !appSrc.includes('name:"efsaneler-11"'));
 
 check("v29.3 Final Mühür (pxp-r sol boşluk + gap:0, .hof-sec tekdüze sınır, plDlg boş grafik koruması & yedek profil yedeği)", read("style.css").includes(".pxp-r{padding:var(--sp-10) var(--sp-2) var(--sp-10) var(--sp-12)}") && read("style.css").includes(".tier-list,.pxp-list{gap:0}") && anaSrc.includes("d.seasons.length>=2&&d.totGA>0") && anaSrc.includes("if(!seasons.length)scanSq(false);"));
 
