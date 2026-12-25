@@ -210,8 +210,8 @@ function loopJourneyGrid(a){
 }
 function loopJourneyDlg(){
   const n=st.lj,a=loopJourney(n),i=ixOf(n),sw=a.filter(p=>p.sw);
-  const sum=[3,2,1,0].map(lv=>[lv,a.filter(p=>p.lv===lv).length]).filter(q=>q[1]).map(([lv,c])=>`<span class="lv${lv}"><b>${c}</b>${LOOP_LV[lv]}</span>`).join(""),cups=a.filter(p=>p.ch).length;
-  return`<div class="dlg ti"><button class="tibk" data-a="ljclose" aria-label="Kapat"></button><div class="dbox tisheet lj-box" role="dialog" aria-modal="true" aria-label="${esc(n)} döngü yolculuğu"><div class="lj-hd">${i!=null&&T[i]?badge(i,40):""}<span><b>${esc(n)}</b><small>Döngü yolculuğu · ${a.length} turnuva</small></span><button class="btn pset-sec" data-a="ljclose">Kapat</button></div>`+
+  const sum=[3,2,1,0].map(lv=>[lv,a.filter(p=>p.lv===lv&&p.k+1===lv).length]).filter(q=>q[1]).map(([lv,c])=>`<span class="lv${lv}"><b>${c}</b>${LOOP_LV[lv]} oynadı</span>`).join(""),cups=a.filter(p=>p.ch).length;
+  return`<div class="dlg ti"><button class="tibk" data-a="ljclose" aria-label="Kapat"></button><div class="dbox tisheet lj-box" role="dialog" aria-modal="true" aria-label="${esc(n)} döngü yolculuğu"><div class="lj-hd">${i!=null&&T[i]?badge(i,40):""}<span><b>${esc(n)}</b><small>Döngü yolculuğu · ${a.filter(p=>p.lv===p.k+1).length} kez oynadı</small></span><button class="btn pset-sec" data-a="ljclose">Kapat</button></div>`+
     (a.length?`<div class="ljg-sum">${sum}${cups?`<span class="cup"><b>${cups}</b>Kupa</span>`:""}</div>`+loopJourneyGrid(a)+`<p class="lk-desc">Her kutu, o turnuva oynanırken kulübün hangi seviyede olduğunu gösterir. Renkli kutu: kulüp o turnuvada oynadı.</p>`+
       (sw.length?`<ul class="lj-sw">${sw.map(p=>`<li>◆ ${esc(p.name)} · ${esc(loopNm(p.k))}: ${LOOP_LV[p.lv]} seviyesine ülke sınırı takasıyla geçti</li>`).join("")}</ul>`:""):emp("Bu kulüp için döngü kaydı yok."))+`</div></div>`;
 }
