@@ -125,6 +125,7 @@ function mergeSeasons(loc,inc){
   reTs(out);rePl(out);
   if(out.G&&!isLg(out.cfg))syncUserMatchesToBracket(out);
   rebuildSimScorers(out);
+  if(out.res&&(loc.sq||inc.sq))out.sq=Object.assign({},inc.sq,loc.sq); // bu cihazdaki kayıtlı kadro öncelikli
   return out}
 async function mergeBk(o){
   const snapOk=await snapKeep("fc26lig4_birlesme_oncesi");

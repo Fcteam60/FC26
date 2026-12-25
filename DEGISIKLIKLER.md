@@ -1,5 +1,21 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.33
+- En İyi 11 (Turnuva, Evren, Kariyer): önce mevki, sonra katkı; yerleşim en iyi birleşimle yapılıyor.
+- Biten sezonda maç düzeltilince kayıtlı 11 yeniden hesaplanıyor.
+- MVP rozetinde eşitlik, turnuva MVP'siyle aynı sırayla çözülüyor.
+- Evren 11'ine yalnız sonlandırılmış sezonlar giriyor; iki yazımlı oyuncunun golleri toplanıyor.
+
+## v31.32
+- Kariyer 11'i: aynı oyuncunun iki yazımı tek sayılıyor; mevkisi bilinmeyen isim 11'e girmiyor.
+- Kariyer 11'i: gol, asist veya MOTM'u olan oyuncu her zaman katkısızın önünde. Katkısız oyuncu yalnızca boş kalan yeri doldurur.
+- Kariyer 11'i: tüm yedekler aday; yerleşim açgözlü seçim yerine en iyi birleşimle yapılıyor.
+
+## v31.31
+- Evren 11'i: gol yemediği maçı olan savunmacı, gol katkısı olmasa da puanıyla sıralanıyor.
+- Biten sezonun kadrosu sezona kaydediliyor; sonraki kadro değişiklikleri o sezonu etkilemiyor. Daha önce biten sezonlara güncelleme anındaki kadro yazılır.
+- En İyi 11'de MVP rozeti kupa katsayısını kullanıyor.
+
 ## v31.30
 - En İyi 11 (Evren ve Kariyer), «Tümü / Kupa» görünümünde kupa katsayısıyla seçiliyor: ŞL tam, Avrupa %75, Konferans %50. Ekrandaki sayılar gerçek kalır.
 

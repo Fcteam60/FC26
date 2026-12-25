@@ -47,6 +47,26 @@ function dropLoopTag(o){
   o.seasons.forEach(fix);(o.trash||[]).forEach(t=>t&&fix(t.s));
   if(o.delK)o.delK=o.delK.map(k=>String(k).replace(/\|(Sezon \d+) \(d\)$/,"|$1"));
 }
+/* Biten sezonun kadrosu sezona yazılır (s.sq), sonraki transferler eski sezonu değiştirmez.
+   Anahtar kulüp adıdır. Kendi takımın tam kadro, diğerlerinde yalnızca ilk 11 kaleci ve savunma. */
+function stampSquad(s){
+  if(!s)return;
+  if(!s.res){delete s.sq;return}
+  if(s.sq)return;
+  const sq={};
+  new Set([...(s.G||[]).flat(),s.my,s.res.ch,s.res.ru]).forEach(ti=>{
+    if(ti==null||!T[ti])return;
+    const L=squadOf(ti).filter(p=>ti===s.my||(p.t==="S"&&(p.g==="K"||p.g==="D")));
+    if(L.length)sq[T[ti].n]=L.map(p=>[p.n,p.p,p.o,p.a,p.j,p.t].join(",")).join(";");
+  });
+  s.sq=sq;
+}
+function seasonSquad(s,ti){
+  const t=T[ti],sq=s&&s.res&&s.sq;
+  const k=t&&sq&&(sq[t.n]!=null?t.n:Object.keys(sq).find(n=>ALIAS[n]===t.n));
+  if(!k)return squadOf(ti);
+  return sq[k].split(";").map(x=>{const q=x.split(",");return{n:q[0],p:q[1],o:+q[2],a:+q[3],j:+q[4],t:q[5],g:SQP[q[1]]||"M"}});
+}
 function mig(o){
   DROP=[];
   if(!(o.v>=4)){
@@ -57,7 +77,7 @@ function mig(o){
       s.cfg={N:64,gs:8,q:2,gl:1,kl:1,fl:1};s.rl=cp(DEFR);
       s.P=(s.G||[]).flat();s.lk=s.P.length>0;if(!s.lk)s.P=null});
     o.v=4}
-  remap(o);dropLoopTag(o);o.tn=TN;return o}
+  remap(o);dropLoopTag(o);o.seasons.forEach(stampSquad);o.tn=TN;return o}
 let st={tab:0,dr:null,k:0,isGenerating:false},store=freshStore(),loadWarn="";
 const K5=["w","d","l","gf","ga"];
 const mres=m=>m.gf>m.ga?"w":m.gf<m.ga?"l":(m.pf!=null&&m.pa!=null&&m.pf!==m.pa?(m.pf>m.pa?"w":"l"):"d");
@@ -154,7 +174,7 @@ let lastSavedRaw="";
 const save=(immediate)=>{
   if(st.readFail)return Promise.resolve(false); // okuma hatasında mevcut kaydı boş veriyle ezme (v18.3)
   if(st.staleTab){ntfReload("Başka bir sekmede değişiklik yapıldı, veri kaybı yaşamamak için sayfayı yenileyin.");return Promise.resolve(false)}
-  achScan(true);store.v=4;store.tn=TN;
+  store.seasons.forEach(stampSquad);achScan(true);store.v=4;store.tn=TN;
   const raw=lastSavedRaw=JSON.stringify(store);
   safeCall(()=>{if(store.theme!==undefined)localStorage.setItem("fc26lig4_theme",store.theme);if(store.pal!==undefined)localStorage.setItem("fc26lig4_pal",store.pal||"");if(store.motion!==undefined)localStorage.setItem("fc26lig4_motion",String(store.motion))})
   if(typeof duelInvalidateSummary==="function")duelInvalidateSummary();

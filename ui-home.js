@@ -21,8 +21,8 @@ const TOTS_ALT={
 };
 const totsFmtOf=xi=>xi?(xi.fmt||`${(xi.D||[]).length}-${(xi.M||[]).length}-${(xi.F||[]).length}`):"4-3-3";
 const totsDispFmt=xi=>{const f=totsFmtOf(xi);return f==="4-5-1"?"4-2-3-1":f};
-function tourneyTots(s,st2){
-  if(s&&s.res&&s.res.tots&&["F","M","D","K"].every(k=>Array.isArray(s.res.tots[k])&&s.res.tots[k].length&&s.res.tots[k].every(p=>p&&T[p.ti]))){
+function tourneyTots(s,st2,fresh){
+  if(!fresh&&s&&s.res&&s.res.tots&&["F","M","D","K"].every(k=>Array.isArray(s.res.tots[k])&&s.res.tots[k].length&&s.res.tots[k].every(p=>p&&T[p.ti]))){
     const t=s.res.tots;
     return Object.assign({},t,{fmt:t.fmt||`${t.D.length}-${t.M.length}-${t.F.length}`});
   }
@@ -37,12 +37,15 @@ function tourneyTots(s,st2){
     if(a)pool[k].a=Math.max(pool[k].a,a);
     if(mom)pool[k].mom=Math.max(pool[k].mom,mom);
   };
+  /* mevki: önce o sezonun kulüp kadrosu, sonra tek anlamlı eşleşme; bilinmeyen isim 11'e girmez */
   (st2.players||[]).forEach(p=>{
-    const f=sqFind(p.ti,p.n)||(sqFindAny(p.n)&&sqFindAny(p.n).p);
-    put(p.n,p.ti,f?f.p:"CM",f?f.g:"M",f?f.o:76,p.g||0,p.a||0,p.mom||0);
+    if(p.ti==null||!T[p.ti])return;
+    const f=seasonSquad(s,p.ti).find(q=>nz(q.n)===nz(p.n));
+    const c=f?{n:p.n,pos:f.p,grp:f.g,ovr:f.o}:canonUniversePlayer(p.ti,p.n);
+    if(c)put(c.n,p.ti,c.pos,c.grp,c.ovr,p.g||0,p.a||0,p.mom||0);
   });
   Object.values(tmMap).forEach(tm=>{
-    const sq=squadOf(tm.ti);if(!sq.length)return;
+    const sq=seasonSquad(s,tm.ti);if(!sq.length)return;
     sq.filter(p=>p.t==="S").forEach(p=>put(p.n,tm.ti,p.p,p.g,p.o,0,0,0));
     ["K","D","M","F"].forEach(gCode=>{
       sq.filter(p=>p.g===gCode).sort((a,b)=>(a.t==="S"?0:1)-(b.t==="S"?0:1)||b.o-a.o).slice(0,gCode==="K"?1:4)
@@ -82,38 +85,8 @@ function tourneyTots(s,st2){
     arr.forEach(p=>{p.z=(p.sc-mu)/sd});
   });
   const outfield=list.filter(p=>p.grp!=="K").sort((a,b)=>b.z-a.z||b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
-  let best=null;
-  TOTS_FMTS.forEach(([fmtName,fSlots,mSlots,dSlots])=>{
-    const used=new Set(),reqs=[];
-    dSlots.forEach((pref,idx)=>reqs.push({line:"D",idx,pref,grp:"D"}));
-    mSlots.forEach((pref,idx)=>reqs.push({line:"M",idx,pref,grp:"M"}));
-    fSlots.forEach((pref,idx)=>reqs.push({line:"F",idx,pref,grp:"F"}));
-    reqs.sort((a,b)=>a.pref.length-b.pref.length||(a.line==="D"?0:a.line==="F"?1:2)-(b.line==="D"?0:b.line==="F"?1:2));
-    const res={F:new Array(fSlots.length),M:new Array(mSlots.length),D:new Array(dSlots.length)};
-    let pen=0,ok=true;
-    for(const rq of reqs){
-      let p=outfield.find(x=>!used.has(x.k)&&rq.pref.includes(x.pos));
-      if(!p){
-        const alts=TOTS_ALT[rq.pref[0]]||[];
-        p=outfield.find(x=>!used.has(x.k)&&alts.includes(x.pos));
-        if(p)pen+=0.65;
-      }
-      if(!p){
-        p=outfield.find(x=>!used.has(x.k)&&x.grp===rq.grp);
-        if(p)pen+=1.4;
-      }
-      if(!p){ok=false;break}
-      used.add(p.k);
-      res[rq.line][rq.idx]=p;
-    }
-    if(!ok)return;
-    if(res.M.length===3){
-      const cdmI=res.M.findIndex(p=>p.pos==="CDM");
-      if(cdmI===0||cdmI===2){const tmp=res.M[1];res.M[1]=res.M[cdmI];res.M[cdmI]=tmp}
-    }
-    const zSum=[...res.F,...res.M,...res.D].reduce((a,p)=>a+p.z,0)-pen+(fmtName==="4-3-3"?0.02:0);
-    if(!best||zSum>best.zSum)best={fmt:fmtName,zSum,F:res.F,M:res.M,D:res.D,K:[keepers[0]]};
-  });
+  const best=xiBestFormation(outfield,f=>f==="4-3-3"?0.02:0);
+  if(best)best.K=[keepers[0]];
   if(!best)return null;
   return{F:best.F,M:best.M,D:best.D,K:best.K,fmt:best.fmt};
 }
@@ -130,8 +103,11 @@ function totsOrderLine(arr,role){
 function totsFindMvp(xi){
   const all=[...(xi.F||[]),...(xi.M||[]),...(xi.D||[]),...(xi.K||[])];
   if(!all.length)return null;
-  const score=p=>3*(p.g||0)+2*(p.a||0)+2*(p.mom||0);
-  const top=all.slice().sort((a,b)=>score(b)-score(a)||(b.sc||0)-(a.sc||0)||(b.ovr||0)-(a.ovr||0))[0];
+  /* 11'lerde p.p kupa katsayılı sayılardır; sezon 11'inde yoktur, ham sayı kullanılır */
+  const score=p=>{const w=p.p&&typeof p.p==="object"?p.p:p;return 3*(w.g||0)+2*(w.a||0)+2*(w.mom||0)};
+  /* eşitlikte turnuva MVP'siyle aynı sıra (gol, asist, isim); saklanmayan sc kullanılmaz */
+  const w=(p,k)=>(p.p&&typeof p.p==="object"?p.p:p)[k]||0;
+  const top=all.slice().sort((a,b)=>score(b)-score(a)||w(b,"g")-w(a,"g")||w(b,"a")-w(a,"a")||TR_CMP(a.n,b.n))[0];
   return top&&(score(top)>0||top.cs>0)?top:null;
 }
 function totsDispName(n,cols){

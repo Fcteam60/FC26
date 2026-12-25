@@ -318,7 +318,7 @@ function plProfileData(name){
     const scanSq=onlyS=>store.seasons.forEach(x=>{
       if(!x||x.my==null||!T[x.my])return;
       const ms=x.mt||[];if(!ms.length)return;
-      const hit=squadOf(x.my).find(q=>(!onlyS||q.t==="S")&&nz(q.n)===k);
+      const hit=seasonSquad(x,x.my).find(q=>(!onlyS||q.t==="S")&&nz(q.n)===k);
       if(!hit)return;
       const cs0=ms.filter(m=>(+m.ga||0)===0).length;
       totM+=ms.length;totCs+=cs0;
@@ -330,7 +330,7 @@ function plProfileData(name){
     store.seasons.forEach(x=>{
       if(!x||x.my==null||!T[x.my])return;
       const ms=x.mt||[];if(!ms.length)return;
-      if(squadOf(x.my).some(q=>q.t==="S"&&(q.g==="K"||q.g==="D")&&nz(q.n)===k)){
+      if(seasonSquad(x,x.my).some(q=>q.t==="S"&&(q.g==="K"||q.g==="D")&&nz(q.n)===k)){
         totCs+=ms.filter(m=>(+m.ga||0)===0).length;
       }
     });
@@ -1344,13 +1344,8 @@ function legFilterBar(act,curMode,seasons,ariaLbl){
 }
 
 function collectUniversePlayers(mode){
-  const eligibleUniverseSeasons=()=>((store.seasons||[]).filter(x=>{
-    if(!x)return false;
-    if(x.res)return true;
-    const ms=x.mt||[],pl=x.pl||[];
-    const hasSim=x.sim&&((x.sim.w||0)>0||Object.keys(x.sim.sc||{}).length>0||Object.values(x.sim.ko||{}).some(arr=>Array.isArray(arr)&&arr.some(p=>p&&p.w!=null)));
-    return ms.length>0||hasSim||pl.some(p=>(p.g||0)+(p.a||0)+(p.mom||0)>0);
-  }));
+  /* yalnız sonlandırılmış sezonlar */
+  const eligibleUniverseSeasons=()=>(store.seasons||[]).filter(x=>x&&x.res);
   const S=eligibleUniverseSeasons().filter(x=>matchLegFilter(x,mode));
   if(!S.length)return null;
   const pool=nob(),clubSet=new Set();
@@ -1396,7 +1391,9 @@ function collectUniversePlayers(mode){
     const seasonPl=nob();
     const putS=(name,ti,pos,grp,ovr,patch)=>{
       if(!name||isKK(name)||ti==null||!T[ti])return;
-      const canon=canonUniversePlayer(ti,name,grp);
+      let canon=canonUniversePlayer(ti,name,grp);
+      /* o sezonun kadrosunda birebir bulunan isim, soyadı benzeyen başka oyuncuyla birleştirilmez */
+      if(canon&&nz(canon.n)!==nz(name)&&seasonSquad(s,ti).some(p=>nz(p.n)===nz(name)))canon=null;
       const dispName=canon?canon.n:String(name).trim();
       const uid=canon?canon.uid:`${nz(dispName)}@${ti}`;
       const sk=uid+"|"+ti;
@@ -1427,26 +1424,32 @@ function collectUniversePlayers(mode){
     // 1. Cross-verify user's own match records (s.mt + s.pl) via Math.max
     if(s.my!=null&&T[s.my]){
       const mG=nob(),mA=nob(),mM=nob(),mMom=nob(),mNames=nob();
+      /* aynı oyuncunun iki yazımı tek isme çözülür */
+      const sqMy=seasonSquad(s,s.my),idN=n=>{const q=sqMy.find(p=>nz(p.n)===nz(n))||canonUniversePlayer(s.my,n);return q?q.n:n};
       (s.mt||[]).forEach(m=>{
         if(!m)return;
         const touched=new Set();
         if(Array.isArray(m.gls)&&m.gls.length){
           m.gls.forEach(gl=>{
-            if(gl&&gl.sc&&!isKK(gl.sc)){const k=nz(gl.sc);mG[k]=(mG[k]||0)+1;mNames[k]=mNames[k]||gl.sc;touched.add(k)}
-            if(gl&&gl.as&&!isKK(gl.as)){const k=nz(gl.as);mA[k]=(mA[k]||0)+1;mNames[k]=mNames[k]||gl.as;touched.add(k)}
+            if(gl&&gl.sc&&!isKK(gl.sc)){const nm=idN(gl.sc),k=nz(nm);mG[k]=(mG[k]||0)+1;mNames[k]=mNames[k]||nm;touched.add(k)}
+            if(gl&&gl.as&&!isKK(gl.as)){const nm=idN(gl.as),k=nz(nm);mA[k]=(mA[k]||0)+1;mNames[k]=mNames[k]||nm;touched.add(k)}
           });
         }else{
-          Object.entries(m.sc||{}).forEach(([nm,v])=>{if(+v>0&&!isKK(nm)){const k=nz(nm);mG[k]=(mG[k]||0)+(+v);mNames[k]=mNames[k]||nm;touched.add(k)}});
-          Object.entries(m.as||{}).forEach(([nm,v])=>{if(+v>0&&!isKK(nm)){const k=nz(nm);mA[k]=(mA[k]||0)+(+v);mNames[k]=mNames[k]||nm;touched.add(k)}});
+          Object.entries(m.sc||{}).forEach(([nm,v])=>{if(+v>0&&!isKK(nm)){const k=nz(idN(nm));mG[k]=(mG[k]||0)+(+v);mNames[k]=mNames[k]||idN(nm);touched.add(k)}});
+          Object.entries(m.as||{}).forEach(([nm,v])=>{if(+v>0&&!isKK(nm)){const k=nz(idN(nm));mA[k]=(mA[k]||0)+(+v);mNames[k]=mNames[k]||idN(nm);touched.add(k)}});
         }
-        if(m.mom&&!isKK(m.mom)){const k=nz(m.mom);mMom[k]=(mMom[k]||0)+1;mNames[k]=mNames[k]||m.mom;touched.add(k)}
+        if(m.mom&&!isKK(m.mom)){const nm=idN(m.mom),k=nz(nm);mMom[k]=(mMom[k]||0)+1;mNames[k]=mNames[k]||nm;touched.add(k)}
         touched.forEach(k=>{mM[k]=(mM[k]||0)+1});
       });
-      const seenMy=new Set();
+      const seenMy=new Set(),plBy=nob();
       (s.pl||[]).forEach(p=>{
         if(!p||!p.n||isKK(p.n))return;
-        const k=nz(p.n);seenMy.add(k);
-        const g=Math.max(+p.g||0,mG[k]||0),a=Math.max(+p.a||0,mA[k]||0),mom=Math.max(+p.mom||0,mMom[k]||0),pm=Math.max(+p.m||0,mM[k]||0);
+        const n=idN(p.n),o=plBy[nz(n)]=plBy[nz(n)]||{n,g:0,a:0,mom:0,m:0};
+        o.g+=+p.g||0;o.a+=+p.a||0;o.mom+=+p.mom||0;o.m+=+p.m||0;
+      });
+      Object.entries(plBy).forEach(([k,p])=>{
+        seenMy.add(k);
+        const g=Math.max(p.g,mG[k]||0),a=Math.max(p.a,mA[k]||0),mom=Math.max(p.mom,mMom[k]||0),pm=Math.max(p.m,mM[k]||0);
         if(g||a||mom||pm>0){hasAnyData=true;putS(p.n,s.my,null,null,null,{g,a,mom})}
       });
       Object.keys(mNames).forEach(k=>{
@@ -1482,7 +1485,7 @@ function collectUniversePlayers(mode){
     if(ruTi!=null)activeTis.add(ruTi);
     if(activeTis.size>0)hasAnyData=true;
     activeTis.forEach(ti=>{
-      const sq=squadOf(ti);if(!sq.length)return;
+      const sq=seasonSquad(s,ti);if(!sq.length)return;
       sq.filter(p=>p.t==="S"&&(p.g==="K"||p.g==="D")).forEach(p=>putS(p.n,ti,p.p,p.g,p.o,null));
     });
 
@@ -1528,7 +1531,9 @@ function universeLegendsXi(mode){
     else if(o.grp==="D")sc=o.p.totsCnt*12.0+o.p.mvpCnt*9.0+o.p.g*6.0+o.p.a*4.4+o.p.mom*6.2+o.p.cs*1.5+csRate*5.5+o.p.ch*5.0+o.p.ru*2.2+longevity+avgWr*2.0+avgDp*1.4+o.ovr*0.11+(hasContrib?3.5:-4.0);
     else if(o.grp==="M")sc=o.p.totsCnt*11.0+o.p.mvpCnt*9.5+o.p.topGCnt*7.0+o.p.g*4.2+o.p.a*3.7+o.p.mom*4.8+o.p.ch*4.0+o.p.ru*1.8+longevity+avgWr*1.5+avgDp*1.0+o.ovr*0.09+(hasContrib?3.5:-25.0);
     else sc=o.p.totsCnt*11.0+o.p.mvpCnt*9.5+o.p.topGCnt*7.5+o.p.g*4.5+o.p.a*3.1+o.p.mom*4.8+o.p.ch*4.0+o.p.ru*1.8+longevity+avgWr*1.5+avgDp*1.0+o.ovr*0.09+(hasContrib?3.5:-25.0);
-    return Object.assign({},o,{ti:topC.ti,sid:topC.sid,ga,hasContrib,sc,mvp:o.g*3+o.a*2+o.mom*2.5+o.totsCnt*3,z:0});
+    /* gol yemediği maçı olan savunmacı, gol katkısı olmasa da puanıyla sıralanır */
+    const rated=hasContrib||(o.grp==="D"&&o.cs>0);
+    return Object.assign({},o,{ti:topC.ti,sid:topC.sid,ga,hasContrib,rated,sc,mvp:o.g*3+o.a*2+o.mom*2.5+o.totsCnt*3,z:0});
   }).filter(Boolean);
 
   const mContrib=list.filter(p=>p.grp==="M"&&p.hasContrib).length;
@@ -1552,38 +1557,19 @@ function universeLegendsXi(mode){
   ["D","M","F"].forEach(gc=>{
     const arr=list.filter(p=>p.grp===gc).sort((a,b)=>b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
     if(!arr.length)return;
-    const activeArr=arr.filter(p=>p.hasContrib);
+    const activeArr=arr.filter(p=>p.rated);
     const src=activeArr.length>=4?activeArr:arr;
     const body=src.length>=12?src.slice(5):src;
     const mu=body.reduce((a,p)=>a+p.sc,0)/body.length;
     const vr=body.reduce((a,p)=>a+(p.sc-mu)*(p.sc-mu),0)/body.length;
     const sd=Math.max(2.5,Math.sqrt(vr));
-    arr.forEach(p=>{p.z=p.hasContrib?(p.sc-mu)/sd:(-4+(p.ovr-75)*0.02)});
+    arr.forEach(p=>{p.z=p.rated?(p.sc-mu)/sd:(-4+(p.ovr-75)*0.02)});
   });
-  const outfield=list.filter(p=>p.grp!=="K").sort((a,b)=>(b.hasContrib?1:0)-(a.hasContrib?1:0)||b.z-a.z||b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
+  const outfield=list.filter(p=>p.grp!=="K").sort((a,b)=>(b.rated?1:0)-(a.rated?1:0)||b.z-a.z||b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
 
-  let best=null;
-  TOTS_FMTS.forEach(([fmtName,fSlots,mSlots,dSlots])=>{
-    const used=new Set(),reqs=[];
-    dSlots.forEach((pref,idx)=>reqs.push({line:"D",idx,pref,grp:"D"}));
-    mSlots.forEach((pref,idx)=>reqs.push({line:"M",idx,pref,grp:"M"}));
-    fSlots.forEach((pref,idx)=>reqs.push({line:"F",idx,pref,grp:"F"}));
-    reqs.sort((a,b)=>a.pref.length-b.pref.length||(a.line==="D"?0:a.line==="F"?1:2)-(b.line==="D"?0:b.line==="F"?1:2));
-    const res={F:new Array(fSlots.length),M:new Array(mSlots.length),D:new Array(dSlots.length)};
-    let pen=0,ok=true;
-    for(const rq of reqs){
-      let p=outfield.find(x=>!used.has(x.uid)&&rq.pref.includes(x.pos));
-      if(!p){const alts=TOTS_ALT[rq.pref[0]]||[];p=outfield.find(x=>!used.has(x.uid)&&alts.includes(x.pos));if(p)pen+=0.6}
-      if(!p){p=outfield.find(x=>!used.has(x.uid)&&x.grp===rq.grp);if(p)pen+=1.3}
-      if(!p){ok=false;break}
-      used.add(p.uid);res[rq.line][rq.idx]=p;
-    }
-    if(!ok)return;
-    if(res.M.length===3){const cdmI=res.M.findIndex(p=>p.pos==="CDM");if(cdmI===0||cdmI===2){const tmp=res.M[1];res.M[1]=res.M[cdmI];res.M[cdmI]=tmp}}
-    const prefBonus=fmtName==="4-3-3"?0.12:fmtName==="4-5-1"?0.08:0;
-    const zSum=[...res.F,...res.M,...res.D].reduce((a,p)=>a+p.z,0)-pen+prefBonus;
-    if(!best||zSum>best.zSum)best={fmt:fmtName,zSum,F:res.F,M:res.M,D:res.D,K:[keepers[0]]};
-  });
+  outfield.forEach(p=>{p.idle=!p.rated});
+  const best=xiBestFormation(outfield,xiBonus);
+  if(best)best.K=[keepers[0]];
   if(!best)return null;
   const all11=[...best.F,...best.M,...best.D,...best.K];
   const mvp=totsFindMvp(best)||all11[0];
@@ -2687,6 +2673,56 @@ function fdrStrip(s){
    - Kullanıcının yönettiği tüm takımlardaki oyuncuların kümülatif G+A, MOTM,
      temiz kasa, şampiyonluk ve maç katkısını gerçek mevkilerine göre 11'e dizer.
    ========================================================================== */
+/* Kariyer 11'i ataması: her yuvaya en iyi birleşim. Öncelik sırası: en az katkısız oyuncu,
+   en az mevki cezası, en az yedek, en yüksek z toplamı. */
+function careerXiAssign(reqs,players){
+  const full=(1<<reqs.length)-1,dp=new Array(full+1);
+  dp[0]={v:0,pl:[],pen:0,idle:0,bench:0,z:0};
+  const fitOf=(p,rq)=>rq.pref.includes(p.pos)?0:(TOTS_ALT[rq.pref[0]]||[]).includes(p.pos)?0.6:p.grp===rq.line?1.3:null;
+  /* Hız: her yuva ve uyum düzeyinde yalnız en iyi N aday (N = yuva sayısı) sonucu etkileyebilir */
+  const ranked=players.slice().sort((a,b)=>!!a.idle-!!b.idle||!!a.bench-!!b.bench||b.z-a.z),keep=new Set();
+  reqs.forEach(rq=>[0,0.6,1.3].forEach(f=>ranked.filter(p=>fitOf(p,rq)===f).slice(0,reqs.length).forEach(p=>keep.add(p))));
+  players.filter(p=>keep.has(p)).forEach(p=>{
+    const fit=reqs.map(rq=>fitOf(p,rq));
+    for(let mask=full-1;mask>=0;mask--){
+      const c=dp[mask];if(!c)continue;
+      for(let i=0;i<reqs.length;i++){
+        if(mask&(1<<i)||fit[i]===null)continue;
+        const nx=mask|(1<<i),idle=p.idle?1:0,bench=p.bench?1:0;
+        const v=c.v-fit[i]*1e9-idle*1e7-bench*1e4+p.z;
+        if(dp[nx]&&dp[nx].v>=v)continue;
+        const pl=c.pl.slice();pl[i]=p;
+        dp[nx]={v,pl,pen:c.pen+fit[i],idle:c.idle+idle,bench:c.bench+bench,z:c.z+p.z};
+      }
+    }
+  });
+  const r=dp[full];
+  return r?{players:r.pl,pen:r.pen,idle:r.idle,bench:r.bench,z:r.z}:null;
+}
+
+/* Üç 11'in ortak diziliş seçimi: önce mevki, sonra katkı, sonra yedeklik, en son puan */
+function xiBestFormation(players,bonus){
+  let best=null;
+  TOTS_FMTS.forEach(([fmtName,fSlots,mSlots,dSlots])=>{
+    const reqs=[];
+    [["F",fSlots],["M",mSlots],["D",dSlots]].forEach(([line,L])=>L.forEach((pref,idx)=>reqs.push({line,idx,pref})));
+    const pick=careerXiAssign(reqs,players);
+    if(!pick)return;
+    const res={F:[],M:[],D:[]};
+    reqs.forEach((rq,i)=>{res[rq.line][rq.idx]=pick.players[i]});
+    if(res.M.length===3){
+      const cdmI=res.M.findIndex(p=>p.pos==="CDM");
+      if(cdmI===0||cdmI===2){const tmp=res.M[1];res.M[1]=res.M[cdmI];res.M[cdmI]=tmp}
+    }
+    const zSum=pick.z+bonus(fmtName);
+    const dp=best?best.pen-pick.pen:1;
+    const d=Math.abs(dp)>1e-6?dp:best.idle-pick.idle||best.bench-pick.bench||zSum-best.zSum;
+    if(d>0)best={fmt:fmtName,zSum,pen:pick.pen,idle:pick.idle,bench:pick.bench,F:res.F,M:res.M,D:res.D};
+  });
+  return best;
+}
+const xiBonus=f=>f==="4-3-3"?0.12:f==="4-5-1"?0.08:0;
+
 function careerLegendsXi(mode){
   const S=(store.seasons||[]).filter(x=>{
     if(!x||x.my==null||!T[x.my])return false;
@@ -2697,12 +2733,10 @@ function careerLegendsXi(mode){
   if(!S.length)return null;
   let totMatches=0,nChamps=0;
   const pool=nob();
-  const ensurePl=(name,ti,pos,grp,ovr)=>{
-    if(!nz(name)||isKK(name))return null;
-    const k=uvUid(ti,name,grp);
+  const ensurePl=(k,name,ti,pos,grp,ovr)=>{
     let o=pool[k];
     if(!o){
-      o=pool[k]={k,n:String(name).trim(),pos:pos||"CM",grp:grp||"M",ovr:ovr||76,g:0,a:0,mom:0,m:0,cs:0,ch:0,sCnt:0,p:{g:0,a:0,mom:0,cs:0,ch:0},wrSum:0,wrN:0,clubs:nob(),mine:true};
+      o=pool[k]={k,n:String(name).trim(),pos:pos||"CM",grp:grp||"M",ovr:ovr||76,g:0,a:0,mom:0,m:0,cs:0,ch:0,sCnt:0,p:{g:0,a:0,mom:0,cs:0,ch:0},wrSum:0,wrN:0,clubs:nob(),mine:true,bench:true};
     }else{
       if(ovr&&ovr>o.ovr)o.ovr=ovr;
       if((!o.pos||o.pos==="CM")&&pos){o.pos=pos;o.grp=grp||o.grp}
@@ -2717,36 +2751,53 @@ function careerLegendsXi(mode){
     const csCnt=ms.filter(m=>(+m.ga||0)===0).length;
     const wCnt=ms.filter(m=>mres(m)==="w").length;
     const wr=mCnt?wCnt/mCnt:0;
-    const sq=squadOf(s.my);
+    const sq=seasonSquad(s,s.my);
     const seenInSeason=new Set();
 
     // 1. Real recorded stats (s.pl + s.mt)
-    const mG=nob(),mA=nob(),mM=nob(),mMom=nob();
+    /* İki farklı yazım aynı kimliğe çözülür. Mevkisi bilinmeyen isim 11'e girmez. */
+    const memo=nob();
+    const who=name=>{
+      const k=nz(name);
+      if(!k||isKK(name))return null;
+      if(memo[k]!==undefined)return memo[k];
+      let q=sq.find(p=>nz(p.n)===k);
+      if(!q){
+        const a=uvParts(name),hits=sq.filter(p=>{
+          const b=uvParts(p.n);
+          return a.length&&b.length&&a[a.length-1]===b[b.length-1]&&(a.length<2||b.length<2||a[0][0]===b[0][0]);
+        });
+        if(hits.length===1)q=hits[0];
+      }
+      let r=null;
+      if(q)r={n:q.n,pos:q.p,grp:q.g,ovr:q.o};
+      else{const c=canonUniversePlayer(s.my,name);if(c)r={n:c.n,pos:c.pos,grp:c.grp,ovr:c.ovr}}
+      if(r){const u=uvUid(s.my,r.n,r.grp);r.key=nz(u.split("@")[0])===nz(r.n)?u:`${nz(r.n)}@${s.my}`}
+      return memo[k]=r;
+    };
+    const rec=nob();
+    const ent=r=>rec[r.key]=rec[r.key]||{r,g:0,a:0,mom:0,m:0,mtG:0,mtA:0,mtMom:0,mtM:0};
     ms.forEach(m=>{
       const touched=new Set();
-      Object.entries(m.sc||{}).forEach(([nm,v])=>{if(+v>0&&!isKK(nm)){const k=nz(nm);mG[k]=(mG[k]||0)+(+v);touched.add(k)}});
-      Object.entries(m.as||{}).forEach(([nm,v])=>{if(+v>0&&!isKK(nm)){const k=nz(nm);mA[k]=(mA[k]||0)+(+v);touched.add(k)}});
-      if(m.mom&&!isKK(m.mom)){const k=nz(m.mom);mMom[k]=(mMom[k]||0)+1;touched.add(k)}
-      touched.forEach(k=>{mM[k]=(mM[k]||0)+1});
+      const add=(nm,f,v)=>{const r=who(nm);if(!r)return;const e=ent(r);e[f]+=v;touched.add(e)};
+      Object.entries(m.sc||{}).forEach(([nm,v])=>{if(+v>0)add(nm,"mtG",+v)});
+      Object.entries(m.as||{}).forEach(([nm,v])=>{if(+v>0)add(nm,"mtA",+v)});
+      if(m.mom)add(m.mom,"mtMom",1);
+      touched.forEach(e=>{e.mtM++});
     });
     const plNames=new Map();
     (s.pl||[]).forEach(p=>{if(p&&p.n&&!isKK(p.n))plNames.set(nz(p.n),p)});
-    Object.keys(mG).concat(Object.keys(mA),Object.keys(mMom)).forEach(k=>{
-      if(!plNames.has(k)){
-        const sqHit=sq.find(p=>nz(p.n)===k);
-        plNames.set(k,{n:sqHit?sqHit.n:k,g:0,a:0,m:0,mom:0});
-      }
+    plNames.forEach(p=>{
+      const r=who(p.n);if(!r)return;
+      const e=ent(r);
+      e.g+=+p.g||0;e.a+=+p.a||0;e.mom+=+p.mom||0;e.m+=+p.m||0;
     });
-    plNames.forEach((p,k)=>{
-      const g=Math.max(+p.g||0,mG[k]||0),a=Math.max(+p.a||0,mA[k]||0),mom=Math.max(+p.mom||0,mMom[k]||0);
-      const pm=Math.max(+p.m||0,mM[k]||0);
+    Object.values(rec).forEach(e=>{
+      const g=Math.max(e.g,e.mtG),a=Math.max(e.a,e.mtA),mom=Math.max(e.mom,e.mtMom),pm=Math.max(e.m,e.mtM);
       if(!(g||a||mom||pm))return;
-      const f=sqFind(s.my,p.n)||(sqFindAny(p.n)&&sqFindAny(p.n).p);
-      const pGrp=f?f.g:(posOfPlayer(s,p.n)==="U"?"F":posOfPlayer(s,p.n));
-      const pPos=f?f.p:(pGrp==="K"?"GK":pGrp==="D"?"CB":pGrp==="M"?"CM":"ST");
-      const o=ensurePl(f?f.n:p.n,s.my,pPos,pGrp,f?f.o:77);
-      if(!o)return;
-      seenInSeason.add(k);seenInSeason.add(o.k);
+      const r=e.r,o=ensurePl(r.key,r.n,s.my,r.pos,r.grp,r.ovr);
+      seenInSeason.add(r.key);
+      o.bench=false;
       o.g+=g;o.a+=a;o.mom+=mom;o.m+=Math.max(pm,mCnt?Math.min(mCnt,pm||1):1);
       o.p.g+=g*cw;o.p.a+=a*cw;o.p.mom+=mom*cw;o.p.cs+=csCnt*cw;if(isCh)o.p.ch+=cw;
       o.sCnt++;o.cs+=csCnt;if(isCh)o.ch++;o.wrSum+=wr;o.wrN++;
@@ -2755,17 +2806,14 @@ function careerLegendsXi(mode){
 
     // 2. Managed squad starters & key position backups (ensures authentic GK & 4 defenders across career)
     if(mCnt>0&&sq.length){
-      const cands=[];
-      sq.filter(p=>p.t==="S").forEach(p=>cands.push(p));
-      ["K","D","M","F"].forEach(gc=>{
-        sq.filter(p=>p.g===gc&&p.t!=="S").sort((a,b)=>b.o-a.o).slice(0,gc==="K"?1:2).forEach(p=>cands.push(p));
-      });
+      /* Tüm kadro aday: tam mevkili yedek varken mevki dışı oyuncu seçilmesin */
+      const cands=sq.filter(p=>p.t==="S").concat(sq.filter(p=>p.t!=="S").sort((a,b)=>b.o-a.o));
       cands.forEach(p=>{
-        const k=nz(p.n);
-        if(seenInSeason.has(k)||seenInSeason.has(uvUid(s.my,p.n,p.g)))return;
-        seenInSeason.add(k);
-        const o=ensurePl(p.n,s.my,p.p,p.g,p.o);
-        if(!o)return;
+        const r=who(p.n);
+        if(!r||seenInSeason.has(r.key))return;
+        seenInSeason.add(r.key);
+        const o=ensurePl(r.key,p.n,s.my,p.p,p.g,p.o);
+        if(p.t==="S")o.bench=false;
         const stMult=p.t==="S"?1:0.35;
         o.m+=Math.round(mCnt*stMult);
         o.cs+=Math.round(csCnt*stMult);
@@ -2791,16 +2839,18 @@ function careerLegendsXi(mode){
     else if(o.grp==="M")sc=o.p.g*4.6+o.p.a*3.9+o.p.mom*5.0+o.sCnt*1.5+o.p.ch*2.5+avgWr*1.4+o.ovr*0.09;
     else sc=o.p.g*4.8+o.p.a*3.3+o.p.mom*5.0+o.sCnt*1.5+o.p.ch*2.5+avgWr*1.4+o.ovr*0.09;
     // Strong boost for players with real recorded G/A/MOTM over zero-stat squad fillers
-    if(ga>0||o.mom>0)sc+=4.5;
-    return Object.assign({},o,{ti,ga,sc,mvp:o.g*3+o.a*2+o.mom*2.5,z:0});
+    const idle=!(ga>0||o.mom>0),bench=idle&&o.bench;
+    if(!idle)sc+=4.5;
+    return Object.assign({},o,{ti,ga,sc,idle,bench,mvp:o.g*3+o.a*2+o.mom*2.5,z:0});
   }).filter(Boolean);
 
-  const keepers=list.filter(p=>p.grp==="K").sort((a,b)=>b.sc-a.sc||b.mom-a.mom||b.cs-a.cs||b.ovr-a.ovr||TR_CMP(a.n,b.n));
+  const keepers=list.filter(p=>p.grp==="K").sort((a,b)=>a.idle-b.idle||a.bench-b.bench||b.sc-a.sc||b.mom-a.mom||b.cs-a.cs||b.ovr-a.ovr||TR_CMP(a.n,b.n));
   if(!keepers.length)return null;
   ["D","M","F"].forEach(gc=>{
     const arr=list.filter(p=>p.grp===gc).sort((a,b)=>b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
     if(!arr.length)return;
-    const body=arr.length>=10?arr.slice(4):arr;
+    const main=arr.filter(p=>!p.bench),src=main.length?main:arr;
+    const body=src.length>=10?src.slice(4):src;
     const mu=body.reduce((a,p)=>a+p.sc,0)/body.length;
     const vr=body.reduce((a,p)=>a+(p.sc-mu)*(p.sc-mu),0)/body.length;
     const sd=Math.max(2.5,Math.sqrt(vr));
@@ -2808,39 +2858,8 @@ function careerLegendsXi(mode){
   });
   const outfield=list.filter(p=>p.grp!=="K").sort((a,b)=>b.z-a.z||b.sc-a.sc||b.mvp-a.mvp||b.ovr-a.ovr||TR_CMP(a.n,b.n));
 
-  let best=null;
-  TOTS_FMTS.forEach(([fmtName,fSlots,mSlots,dSlots])=>{
-    const used=new Set(),reqs=[];
-    dSlots.forEach((pref,idx)=>reqs.push({line:"D",idx,pref,grp:"D"}));
-    mSlots.forEach((pref,idx)=>reqs.push({line:"M",idx,pref,grp:"M"}));
-    fSlots.forEach((pref,idx)=>reqs.push({line:"F",idx,pref,grp:"F"}));
-    reqs.sort((a,b)=>a.pref.length-b.pref.length||(a.line==="D"?0:a.line==="F"?1:2)-(b.line==="D"?0:b.line==="F"?1:2));
-    const res={F:new Array(fSlots.length),M:new Array(mSlots.length),D:new Array(dSlots.length)};
-    let pen=0,ok=true;
-    for(const rq of reqs){
-      let p=outfield.find(x=>!used.has(x.k)&&rq.pref.includes(x.pos));
-      if(!p){
-        const alts=TOTS_ALT[rq.pref[0]]||[];
-        p=outfield.find(x=>!used.has(x.k)&&alts.includes(x.pos));
-        if(p)pen+=0.6;
-      }
-      if(!p){
-        p=outfield.find(x=>!used.has(x.k)&&x.grp===rq.grp);
-        if(p)pen+=1.3;
-      }
-      if(!p){ok=false;break}
-      used.add(p.k);
-      res[rq.line][rq.idx]=p;
-    }
-    if(!ok)return;
-    if(res.M.length===3){
-      const cdmI=res.M.findIndex(p=>p.pos==="CDM");
-      if(cdmI===0||cdmI===2){const tmp=res.M[1];res.M[1]=res.M[cdmI];res.M[cdmI]=tmp}
-    }
-    const prefBonus=fmtName==="4-3-3"?0.12:fmtName==="4-5-1"?0.08:0;
-    const zSum=[...res.F,...res.M,...res.D].reduce((a,p)=>a+p.z,0)-pen+prefBonus;
-    if(!best||zSum>best.zSum)best={fmt:fmtName,zSum,F:res.F,M:res.M,D:res.D,K:[keepers[0]]};
-  });
+  const best=xiBestFormation(outfield,xiBonus);
+  if(best)best.K=[keepers[0]];
   if(!best)return null;
   const all11=[...best.F,...best.M,...best.D,...best.K];
   const mvp=totsFindMvp(best)||all11[0];

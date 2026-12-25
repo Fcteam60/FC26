@@ -1140,7 +1140,7 @@ function snapshotSeasonAwards(s){
   if(!st2.matches.length)return{topG:null,mvp:null,tots:null};
   const topS=tourneyTopScorers(s,1)[0]||null;
   const mvpP=st2.players.filter(o=>o.mvp>0).sort((a,b)=>b.mvp-a.mvp||b.g-a.g||b.a-a.a||TR_CMP(a.n,b.n))[0]||null;
-  const xiRaw=tourneyTots(s,st2);
+  const xiRaw=tourneyTots(s,st2,true);
   const slim=p=>({n:p.n,ti:p.ti,pos:p.pos,grp:p.grp,ovr:p.ovr,g:p.g||0,a:p.a||0,mom:p.mom||0,cs:p.cs||0,mine:!!p.mine});
   return{
     topG:topS?{n:topS.n,ti:topS.ti,g:topS.g}:null,
