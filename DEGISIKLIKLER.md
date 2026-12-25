@@ -1,5 +1,17 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.30
+- En İyi 11 (Evren ve Kariyer), «Tümü / Kupa» görünümünde kupa katsayısıyla seçiliyor: ŞL tam, Avrupa %75, Konferans %50. Ekrandaki sayılar gerçek kalır.
+
+## v31.29
+- Turnuva arka planı açıkken sekme şeridinin arkasına koyu zemin eklendi.
+- smoke.mjs silinen vision.js’yi artık aramıyor; iki eski arayüz testi güncel tasarıma uyarlandı.
+
+## v31.28
+- Düello › Döngü Kıyası: kazanılan kupalar, üçleme, en iyi derece, maç ve gol karnesi eklendi.
+- Döngü Yarışı toplamı yalnızca iki taraf aynı kupaları oynadıysa vurgulanır.
+- Döngü bitmeden hareketler «yükselecek / düşecek» diye yazılır.
+
 ## v31.27
 - Al Ittihad: ilk 11 ve yedekler oyuncu gücüne göre yeniden dizildi.
 

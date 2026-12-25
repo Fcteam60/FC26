@@ -6049,6 +6049,8 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   border-color:color-mix(in srgb,var(--cpc) 72%,transparent);
 }
 :root[data-cup] .ptabs .chip.on{color:var(--ac)!important}
+/* v31.29: arka plandaki yıldız topu sekme yazılarının arkasından görünmesin */
+:root[data-cup] .ptabs{background:color-mix(in srgb,var(--bg) 90%,transparent);border-radius:var(--r-sm) var(--r-sm) 0 0}
 :root[data-cup] .stabs{
   --st-on-bg:color-mix(in srgb,var(--ac) 20%,rgba(255,255,255,.06));--st-on-fg:var(--tx);--st-on-bd:color-mix(in srgb,var(--ac) 48%,var(--gbd));
 }
@@ -8235,8 +8237,9 @@ button.rec-tile:active{transform:scale(.985)}
 /* v31.15: Düello döngü kıyası */
 .dlp-r{display:grid;grid-template-columns:64px 1fr 64px;gap:var(--sp-8);align-items:center;text-align:center;padding:var(--sp-6) 0;border-top:1px solid var(--bd)}
 .dlp-r b{font-variant-numeric:tabular-nums;border-radius:var(--r-sm);padding:var(--sp-2);overflow:hidden;text-overflow:ellipsis}
-.dlp-r b.on{background:var(--hi)}
+.dlp-r b.on{background:var(--hi);color:var(--tx)}
 .dlp-r small{display:block;color:var(--mut)}
+.dlp-w{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}.dlp-w b{overflow-wrap:anywhere}
 .dlp-h{border-top:0}.dlp-t{margin:var(--sp-12) 0 var(--sp-6)}
 /* v31.15: Geçmiş sekmeleri her genişlikte tek satır, kaydırmalı */
 .ptabs.htabs6.htabs7{display:flex;flex-wrap:nowrap;overflow-x:auto}

@@ -267,6 +267,12 @@ function loopStatsHtml(){
   }
   return uvFold("lkc","gold","trophy","Kulüp Katsayısı","Son 3 döngünün sıralaması","İlk 15",coef)+uvFold("lkn","gold","trophy","Ülke Katsayısı","Kulüp başına ortalama puan","Son 3 döngü",nat)+uvFold("lkk","emr","up","Külkedisi Hikâyeleri","Alt kademeden ŞL’ye","Zirveye",cin)+uvFold("lkm","gold","shield","Menajer Etkisi","Yükselttiğin kulüpler tutundu mu?","Sonrası",imp)+uvFold("lka","emr","up","Asansör Takımları","En çok çıkan ve inen kulüpler",done.length+" turnuva",lift);
 }
+/* r:2'de hareketler sonraki döngü başlayınca uygulanır; o ana kadar gelecek zaman yazılır */
+const loopPending=s=>s.loop.r===2&&!store.seasons.some(x=>x.loop&&x.loop.c>s.loop.c);
+function loopMoveTxt(s){
+  const k=s.loop.k,p=loopPending(s),go=p?"yükselecek":"yükselen",fall=p?"düşecek":"düşen";
+  return{up:k<2?loopNm(k+1)+"’ne "+go:"",down:(k===0?"Rezerve ":k===1?(p?"":"Sonraki ")+"Konferans’a ":(p?"":"Sonraki ")+"Avrupa’ya ")+fall};
+}
 /* Geçmiş › Sezonlar: kapanır açılır döngü geçmişi (döngü seç → kupaya dokun) */
 function loopHistoryHtml(){
   const L=store.seasons.filter(x=>x.loop);
@@ -292,8 +298,8 @@ function loopHistoryHtml(){
       (done?`<span class="lh-chev" aria-hidden="true">${UICO.chev}</span>`:`<span class="lh-live">Devam ediyor</span>`)+`</span>`;
     let body="";
     if(open){
-      const m=loopActual(s);
-      body=`<div class="lh-body">${k<2?group("up","▲",loopNm(k+1)+"’ne yükselen",m.up):""}${group("down","▼",k===0?"Rezerve düşen":k===1?"Konferans’a düşen":"Avrupa’ya düşen",m.down)}${(s.loop.sw||[]).length?`<p class="lh-sw">Ülke sınırı: ${esc(loopSwapTxt(s.loop))}</p>`:""}</div>`;
+      const m=loopActual(s),t=loopMoveTxt(s);
+      body=`<div class="lh-body">${k<2?group("up","▲",t.up,m.up):""}${group("down","▼",t.down,m.down)}${(s.loop.sw||[]).length?`<p class="lh-sw">Ülke sınırı: ${esc(loopSwapTxt(s.loop))}</p>`:""}</div>`;
     }
     return`<section class="lh-cup ${key}${open?" open":""}">${done?`<button class="lh-hd" data-a="hm" data-k="lhx${s.id}" aria-expanded="${open}">${head}</button>`:`<div class="lh-hd">${head}</div>`}${body}</section>`;
   }).join("");
@@ -437,8 +443,8 @@ function loopCardHtml(){
 /* Sonuç ekranı: kim yükseldi, kim düştü */
 function loopResultHtml(s){
   if(!s.loop||!s.res)return"";
-  const m=loopActual(s),k=s.loop.k;
+  const m=loopActual(s),k=s.loop.k,t=loopMoveTxt(s);
   const row=(t,a)=>`<p style="margin:8px 0"><b>${t}:</b> ${a.map(esc).join(", ")}</p>`;
   const late=s.loop.r===2?`<p class="note">Yükselme ve düşmeler döngü sonunda (ŞL bitince) uygulanır.</p>`:"";
-  return`<div class="kinfo">${late}${k<2?row(loopNm(k+1)+"’ne yükselen",m.up):""}${row(k===0?"Rezerve düşen":k===1?"Sonraki Konferans’a düşen":"Sonraki Avrupa’ya düşen",m.down)}${k===2?loopPosterBtn(s.loop.c):""}${loopLast()===s?loopCardHtml():""}</div>`;
+  return`<div class="kinfo">${late}${k<2?row(t.up,m.up):""}${row(t.down,m.down)}${k===2?loopPosterBtn(s.loop.c):""}${loopLast()===s?loopCardHtml():""}</div>`;
 }

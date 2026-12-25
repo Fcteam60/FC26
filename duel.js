@@ -773,8 +773,15 @@ function duelCodeDecode(raw){
 // =========================================================================
 /* Döngü kıyası: puan = kupa ağırlığı × (2G + B + 3 × beklentiye göre aşama farkı). Rakip verisi güvenilmez: sayıya çevrilir */
 function duelLoopList(p){
-  return (Array.isArray(p&&p.seasons)?p.seasons:[]).filter(s=>s&&s.fin&&s.tm&&Number.isInteger(s.lk)&&s.lk>=0&&s.lk<3&&Number.isInteger(s.lc)&&s.lc>0)
-    .map(s=>({c:s.lc,k:s.lk,v:LOOP_W[s.lk]*(2*(+s.w||0)+(+s.d||0)+3*(+s.xpD||0))}));
+  /* Liste yeniden eskiye: aynı döngü ve kupada yalnızca en son turnuva sayılır (loopCycle ile aynı) */
+  const seen=new Set();
+  return (Array.isArray(p&&p.seasons)?p.seasons:[]).filter(s=>{
+    if(!s||!s.tm||!Number.isInteger(s.lk)||s.lk<0||s.lk>2||!Number.isInteger(s.lc)||s.lc<1)return false;
+    const key=s.lc+"-"+s.lk;if(seen.has(key))return false;seen.add(key);return !!s.fin;
+  }).map(s=>{
+    const w=+s.w||0,d=+s.d||0;
+    return{c:s.lc,k:s.lk,w,d,l:+s.l||0,gf:+s.gf||0,ga:+s.ga||0,st:Number(s.st),res:String(s.res||""),v:LOOP_W[s.lk]*(2*w+d+3*(+s.xpD||0))};
+  });
 }
 function duelLoopCard(me,opp){
   const a=duelLoopList(me),b=duelLoopList(opp);
@@ -783,13 +790,35 @@ function duelLoopCard(me,opp){
   const f=v=>v==null?"–":v.toLocaleString("tr-TR",{maximumFractionDigits:1});
   const row=(t,x,y)=>`<div class="dlp-r"><b class="${x!=null&&y!=null&&x>y?"on":""}">${f(x)}</b><span>${t}</span><b class="${x!=null&&y!=null&&y>x?"on":""}">${f(y)}</b></div>`;
   const cs=[...new Set([...a,...b].map(x=>x.c))].sort((x,y)=>y-x);
+  /* Metin satırı: vurgu yalnızca açıkça istenirse */
+  const txt=(t,x,y)=>`<div class="dlp-r dlp-w"><b>${x}</b><span>${t}</span><b>${y}</b></div>`;
+  const titles=(l,k)=>l.length?l.filter(x=>x.k===k&&x.st===7).length:null;
+  const trebles=l=>l.length?[...new Set(l.map(x=>x.c))].filter(c=>l.filter(x=>x.c===c&&x.st===7).length===3).length:null;
+  const best=(l,k)=>{const top=l.filter(x=>x.k===k).sort((p,q)=>q.st-p.st)[0];return top&&top.res?esc(top.res):"–"};
+  const rec=l=>l.length?["w","d","l"].map(key=>l.reduce((t,x)=>t+x[key],0)).join("-"):"–";
+  const goals=l=>l.length?l.reduce((t,x)=>t+x.gf,0)+"-"+l.reduce((t,x)=>t+x.ga,0):"–";
+  /* Toplam puan ancak ikisi de aynı kupaları oynadıysa kıyaslanır */
+  const played=l=>l.map(x=>x.k).sort().join("");
+  const race=c=>{
+    const x=a.filter(q=>q.c===c),y=b.filter(q=>q.c===c),t=`Döngü ${c} <small>${x.length}/3 · ${y.length}/3</small>`;
+    const xv=x.length?sum(x):null,yv=y.length?sum(y):null;
+    return played(x)===played(y)?row(t,xv,yv):txt(t,f(xv),f(yv));
+  };
   const body=`<div class="dlp-r dlp-h"><b>Sen</b><span></span><b>${esc(opp&&opp.name||"Rakip")}</b></div>`+
     row("Döngü Puanı (turnuva ort.)",avg(a),avg(b))+
     LOOP_KEYS.map((_,k)=>row(esc(loopNm(k)),avg(a.filter(x=>x.k===k)),avg(b.filter(x=>x.k===k)))).join("")+
+    `<h4 class="dlp-t">Kazanılan kupalar</h4>`+
+    LOOP_KEYS.map((_,k)=>row(esc(loopNm(k)),titles(a,k),titles(b,k))).join("")+
+    row("Üçleme",trebles(a),trebles(b))+
+    `<h4 class="dlp-t">En iyi derece</h4>`+
+    LOOP_KEYS.map((_,k)=>txt(esc(loopNm(k)),best(a,k),best(b,k))).join("")+
+    `<h4 class="dlp-t">Döngü maç karnesi</h4>`+
+    txt("G-B-M",rec(a),rec(b))+
+    txt("Atılan-yenilen gol",goals(a),goals(b))+
     `<h4 class="dlp-t">Döngü Yarışı (toplam puan)</h4>`+
-    cs.map(c=>{const x=a.filter(q=>q.c===c),y=b.filter(q=>q.c===c);return row(`Döngü ${c} <small>${x.length}/3 · ${y.length}/3</small>`,x.length?sum(x):null,y.length?sum(y):null)}).join("")+
+    cs.map(race).join("")+
     (!b.length?`<p class="note">Rakibin döngü verisi yok: güncelleyip eşitlemesi ya da döngüde turnuva bitirmesi gerekir.</p>`:"")+
-    `<p class="note">Puan: galibiyet 2, beraberlik 1; takım gücüne göre beklenenden her aşama ±3. Avrupa %75, Konferans %50.</p>`;
+    `<p class="note">Puan: galibiyet 2, beraberlik 1; takım gücüne göre beklenenden her aşama ±3. Avrupa %75, Konferans %50. Toplam, ikiniz de aynı kupaları oynadıysanız vurgulanır.</p>`;
   return psetCard("duo","sky","Döngü Kıyası","Kupa kupa karşılaştırma",null,body);
 }
 function duelSeasonStudio(me,opp,mode){
