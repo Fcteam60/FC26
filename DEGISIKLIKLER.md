@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.34
+- Koleksiyon: arma albümünün altında "Yönettiğin Ülkeler" sıralaması.
+
 ## v31.33
 - En İyi 11 (Turnuva, Evren, Kariyer): önce mevki, sonra katkı; yerleşim en iyi birleşimle yapılıyor.
 - Biten sezonda maç düzeltilince kayıtlı 11 yeniden hesaplanıyor.

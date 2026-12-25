@@ -8294,3 +8294,14 @@ button.rec-tile:active{transform:scale(.985)}
 .lj-sw{list-style:none;margin:var(--sp-8) 0 0;padding:0;font-size:var(--fs-sm);color:var(--mut)}
 .lk-lift li em.lj-down{color:var(--wr)}
 .lk-lift li em.lj-wait,.lk-lift li em.lj-sw{color:var(--mut)}
+
+/* v31.34 · yönetilen ülkeler sıralaması */
+.vz-mc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-6)}
+.vz-mc li{display:grid;grid-template-columns:18px auto 1fr auto auto;align-items:center;column-gap:var(--sp-8);row-gap:var(--sp-6);padding:var(--sp-9) var(--sp-11);border-radius:var(--r-card);background:var(--k-127-150-140-a07);border:1px solid var(--gbd)}
+.vz-mc em{font-style:normal;font-weight:700;font-size:var(--fs-sm);color:var(--mut);text-align:center}
+.vz-mc b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md)}
+.vz-mc small{color:var(--mut);font-size:var(--fs-sm)}
+.vz-mc span:last-of-type{font-weight:700;font-size:var(--fs-md);min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.vz-mc i{grid-column:3/-1;height:4px;border-radius:4px;background:var(--k-127-150-140-a11);overflow:hidden}
+.vz-mc u{display:block;height:100%;background:var(--ac)}
+.vz-al .vz-mc{margin-top:var(--sp-6)}

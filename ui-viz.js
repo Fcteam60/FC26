@@ -132,6 +132,21 @@ function albumCard(){
   return psetCard("trophy","emr","Arma Albümü","Mavi çerçeve: yönettin · Renkli: yendin",`${got}/${T.length}`,
     `<details class="vz-al" ontoggle="albumFill(this)"><summary>Albümü aç</summary><div></div></details>`);
 }
+/* En çok yönetilen ülkeler: albümle aynı ölçüt (en az bir maçı olan sezon) */
+function managedCountries(){
+  const C=new Map();
+  store.seasons.forEach(x=>{if(x.my==null||!T[x.my]||!(x.mt||[]).length)return;const c=T[x.my].c,q=C.get(c)||{c,n:0,teams:new Set()};q.n++;q.teams.add(x.my);C.set(c,q)});
+  return [...C.values()].sort((a,b)=>b.n-a.n||b.teams.size-a.teams.size||vzCn(a.c).localeCompare(vzCn(b.c),"tr"));
+}
+const MC_TOP=5;
+function countryRankCard(){
+  const L=managedCountries();if(!L.length)return "";
+  const row=(q,i)=>`<li><em>${i+1}</em>${fl(q.c)}<b>${esc(vzCn(q.c))}</b><small>${q.teams.size} takım</small><span>${q.n} sezon</span><i><u style="width:${Math.round(q.n/L[0].n*100)}%"></u></i></li>`;
+  const rest=L.slice(MC_TOP);
+  return psetCard("shield","emr","Yönettiğin Ülkeler","Sezon sayısına göre sıralı",`${L.length} ülke`,
+    `<ol class="vz-mc">${L.slice(0,MC_TOP).map(row).join("")}</ol>`+
+    (rest.length?`<details class="vz-al"><summary>+${rest.length} ülke daha</summary><ol class="vz-mc">${rest.map((q,i)=>row(q,i+MC_TOP)).join("")}</ol></details>`:""));
+}
 const STAR_TIERS=[["g","Altın",10,"10+"],["s","Gümüş",6,"6–9"],["b","Bronz",3,"3–5"]],STAR_TOP=9;
 function starData(){
   const out=[];
@@ -228,7 +243,7 @@ function heroCard(val,lbl,sub,tone,extra){
 }
 function collectionView(){
   const A=achList(),done=A.filter(a=>a.done).length;
-  return starsCard()+albumCard()+passportCard()+
+  return starsCard()+albumCard()+countryRankCard()+passportCard()+
     heroCard(`${done}/${A.length}`,"Rozet kazandın",A.length&&done==A.length?"Koleksiyon tamam":"Ayrıntılar aşağıda","gold")+
     psetCard("trophy","gold","Rozetler","Kariyer başarımları",`${done}/${A.length}`,achCard());
 }
