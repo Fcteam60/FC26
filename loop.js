@@ -65,11 +65,13 @@ function loopKarneHtml(){
       const my=s&&s.my!=null&&T[s.my]?s.my:null;
       const txt=!s?"Henüz oynanmadı":my==null?(s.res?"Takımsız tamamlandı":"Takım seçilmedi"):!s.res?"Devam ediyor":won(s)?"Şampiyon":rlb(s.res,s.cfg,s.grk);
       const state=!s?"wait":won(s)?"win":s.res?"end":"live";
-      return`<li class="${LOOP_KEYS[k]} ${state}"${my!=null?ljA(T[my].n):""}>${my!=null?badge(my,44):`<i class="lk-no" aria-hidden="true"></i>`}<span><i class="lk-comp">${esc(loopNm(k))}</i><b>${my!=null?esc(T[my].n):"—"}</b><small>${esc(txt)}</small></span><img class="lk-tr" src="./cups/${LOOP_KEYS[k]}.png?v=${VER}" alt=""></li>`;
+      return`<li class="${LOOP_KEYS[k]} ${state}"${my!=null?ljA(T[my].n):""}>${my!=null?badge(my,44):`<i class="lk-no" aria-hidden="true"></i>`}<span><i class="lk-comp">${esc(loopNm(k))}</i><b>${my!=null?esc(T[my].n):"—"}</b><small>${esc(txt)}</small>${my!=null&&s.ts&&(s.ts.w||s.ts.d||s.ts.l)?`<small class="lk-st">${s.ts.w||0}G ${s.ts.d||0}B ${s.ts.l||0}M, gol ${s.ts.gf||0}–${s.ts.ga||0}</small>`:""}</span><img class="lk-tr" src="./cups/${LOOP_KEYS[k]}.png?v=${VER}" alt=""></li>`;
     }).join("");
     const n=by.filter(won).length;
     const bar=by.map((s,k)=>`<i class="${LOOP_KEYS[k]}${won(s)?" win":s?" on":""}"></i>`).join("");
-    return`<section class="lk-c lk-run"><h4>Döngü ${c}<em>${n===3?"Üçleme!":n+"/3 kupa"}</em></h4><div class="lk-bar" aria-hidden="true">${bar}</div><ul>${rows}</ul>${loopPosterBtn(c)}</section>`;
+    const tt=by.reduce((a,s)=>{if(s&&s.my!=null&&s.ts)["w","d","l","gf","ga"].forEach((k,i)=>a[i]+=s.ts[k]||0);return a},[0,0,0,0,0]);
+    const tot=tt[0]+tt[1]+tt[2]?`<p class="lk-tot">Toplam ${tt[0]}G ${tt[1]}B ${tt[2]}M, gol ${tt[3]}–${tt[4]}</p>`:"";
+    return`<section class="lk-c lk-run"><h4>Döngü ${c}<em>${n===3?"Üçleme!":n+"/3 kupa"}</em></h4><div class="lk-bar" aria-hidden="true">${bar}</div>${tot}<ul>${rows}</ul>${loopPosterBtn(c)}</section>`;
   }).join("");
   const tot=L.filter(won).length;
   return uvFold("lkr","gold","shield","Döngü Karnesi","Üç kupadaki yolculuğun",tot+" kupa",body);
@@ -309,7 +311,7 @@ function loopHistoryHtml(){
   }).join("");
   const tabs=cs.length>1?`<div class="lh-tabs">${[...cs].reverse().map(c=>`<button class="chip ${c===sel?"on":""}" data-a="lhc" data-v="${c}">Döngü ${c}</button>`).join("")}</div>`:"";
   const foot=blanks?`<div class="lh-foot"><button class="btn pset-sec" data-a="loopclean">${blanks} boş sezonu temizle</button></div>`:"";
-  return loopKarneHtml()+loopStatsHtml()+uvFold("lh","gold","trophy","Döngü Geçmişi","Şampiyonlar ve hareketler",`Döngü ${cs[cs.length-1]}`,tabs+`<ul class="lh-shelf" aria-label="Döngü ${sel} şampiyonları">${shelf}</ul>`+cups+foot);
+  return loopKarneHtml()+loopStatsHtml()+uvFold("lh","gold","trophy","Döngü Geçmişi","Şampiyonlar ve hareketler",`Döngü ${cs[cs.length-1]}`,tabs+`<ul class="lh-shelf" aria-label="Döngü ${sel} şampiyonları">${shelf}</ul>`+cups+foot)+loopGazetteHtml();
 }
 /* Üç kupada da ülke başına en fazla 10 takım: fazlalık, alt listedeki en güçlü uygun takımla yer değiştirir.
    Yeni yükselenler korunur; önce aynı kupada en son sırada bitiren eski takım çıkar. */

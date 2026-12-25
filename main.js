@@ -83,6 +83,7 @@ document.addEventListener("click",async e=>{
   else if(a=="tmpl"){const p=TPL[+dv],wasUcl=isUcl(s.cfg),wasPre=CUP_PRESETS.some(x=>cupPresetOn(s.cfg,s.rl,x));delete s.cfg.ucl;delete s.cfg.sw;delete s.cfg.lm;delete s.cup;if(wasPre||wasUcl){s.rl=cp(DEFR)}if(p[4]===0&&p[2]===p[3]){s.cfg.lg=1;if(!LGN.includes(s.cfg.N))s.cfg.N=p[2];s.cfg.gs=s.cfg.N;s.cfg.q=0;st.cust=true}else{delete s.cfg.lg;s.cfg.N=p[2];s.cfg.gs=p[3];s.cfg.q=p[4];if(wasUcl||wasPre){s.cfg.gl=1;s.cfg.kl=1;s.cfg.fl=1}}s.G=null;s.ucl=null;fixC(s.cfg)}
   else if(a=="loopgo")un=loopGo();
   else if(a=="lhc")st.lhc=+dv;
+  else if(a=="gzc")st.gzc=+dv;
   else if(a=="loopclean"){const ids=store.seasons.filter(x=>isBlank(x)&&x.id!==store.cur).map(x=>x.id);
     ask(ids.length+" boş sezon silinsin mi? Çöp kutusuna taşınır, kalan sezonlar yeniden numaralanır.",()=>{ids.forEach(i=>delSeason(i));loopRenumber();save();render();return"Boş sezonlar temizlendi"});render();return}
   else if(a=="cpreset"){const p=CUP_PRESETS[+dv];if(p){s.cfg=cp(p.cfg);fixC(s.cfg);s.rl=Object.assign(cp(DEFR),cp(p.rl));s.cup=p.id;s.G=null;s.ucl=null;un=p.name+" şablonu uygulandı"}}
@@ -441,7 +442,7 @@ document.addEventListener("click",async e=>{
   else if(a=="skip"){if(st.slot&&st.slot.done)st.slot.done();return}
   else if(a=="open"){store.cur=id;sync();st.mode=null;st.tab=7}
   else if(a=="del"){const x=store.seasons.find(q=>q.id==id);if(!x)return;
-    ask("“"+x.name+"” silinsin mi? "+(x.mt||[]).length+" maç ve sezonun tüm kayıtları çöp kutusuna taşınır (Ayarlar › Son silinenler).",()=>delSeason(id));render();return}
+    ask((x.loop?"DİKKAT, bu bir döngü turnuvası. Silersen döngü geçmişi eksik kalır; döngü bitmeden silinen kupanın yükselme ve düşmeleri uygulanmaz. ":"")+"“"+x.name+"” silinsin mi? "+(x.mt||[]).length+" maç ve sezonun tüm kayıtları çöp kutusuna taşınır (Ayarlar › Son silinenler).",()=>delSeason(id));render();return}
   else if(a=="theme")store.theme=dv;
   else if(a=="pal")store.pal=dv;
   else if(a=="ex"){st.bkadv=true;store.tn=TN;store.v=4;st.bk=b64Enc(JSON.stringify(store))}

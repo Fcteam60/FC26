@@ -1,5 +1,10 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.38
+- Döngü sekmesine «Döngü Postası» gazetesi: manşet, Kıl Payı, Fişi Sen Çektin, Lanetler, Ödül Gecesi.
+- Döngü Karnesi’nde maç ve gol bilgisi.
+- Döngü turnuvası silinirken uyarı.
+
 ## v31.37
 - Kariyer karnesi ve Döngü Kıyası yeni görünüm.
 

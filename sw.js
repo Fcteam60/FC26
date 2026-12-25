@@ -42,6 +42,7 @@ const FILES = [
   "./ui-heat.js" + V,
   "./ui-story.js" + V,
   "./ui-viz.js" + V,
+  "./ui-gazete.js" + V,
   "./main.js" + V,
   "./manifest.webmanifest"
 ];
