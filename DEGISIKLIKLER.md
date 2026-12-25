@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.37
+- Kariyer karnesi ve Döngü Kıyası yeni görünüm.
+
 ## v31.36
 - Döngü yolculuğu özeti yalnız oynanan turnuvaları sayıyor.
 

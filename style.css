@@ -8343,3 +8343,29 @@ button.rec-tile:active{transform:scale(.985)}
 .ljg td b{display:block;font-size:var(--fs-sm)}.ljg td small{font-size:10px}
 .ljg td.on{border:1px solid rgb(var(--lc));background:rgba(var(--lc),.2);color:var(--tx)}
 .ljg td.ch{border:2px solid #d4ad55;background:rgba(212,173,85,.25)}
+
+/* v31.37 · karne ve döngü kıyası */
+.dl-tlist .dl-grp{display:flex;align-items:center;gap:10px;margin:14px 0 8px;padding:0;border:0;color:#d4ad55;letter-spacing:.04em;text-transform:none;font-size:var(--fs-md)}
+.dl-tlist .dl-grp:first-child{margin-top:0}
+.dl-tlist .dl-grp::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(212,173,85,.55),transparent)}
+.dl-tlist .dl-trow{gap:8px;padding:11px 12px;margin-bottom:6px;border:1px solid var(--gbd);border-radius:14px;background:var(--k-127-150-140-a07)}
+.dl-tlist .dl-trow+.dl-trow,.dl-tlist .dl-elo-peak+.dl-trow{border-top:1px solid var(--gbd)}
+.dl-tlist .dl-wdot{display:none}
+.dl-tlist .dl-tv b{display:inline-block;min-width:54px;padding:5px 8px;border-radius:9px;border:1px solid transparent;text-align:center}
+.dl-tlist .dl-tv.me.win b{background:rgba(16,185,129,.17);border-color:rgba(16,185,129,.45)}
+.dl-tlist .dl-tv.op.win b{background:rgba(212,173,85,.18);border-color:rgba(212,173,85,.5)}
+.dl-tlist .dl-tbL,.dl-tlist .dl-tbR{height:3px}
+.dl-tlist .dl-tbL i,.dl-tlist .dl-tbR i{box-shadow:none!important}
+.dl-tlist .dl-elo-peak{margin:-2px 0 8px;padding:0 12px}
+.dlpx .dlp-r{grid-template-columns:76px 1fr 76px;min-height:46px;padding:6px 8px;border:1px solid var(--gbd);border-top-width:0;background:var(--k-127-150-140-a07)}
+.dlpx .dlp-r span{font-size:var(--fs-sm);color:var(--mut)}
+.dlpx .dlp-r b{font-size:var(--fs-md);padding:5px 4px;border-radius:9px;border:1px solid transparent}
+.dlpx .dlp-r b.on{background:rgba(16,185,129,.17);border-color:rgba(16,185,129,.45)}
+.dlpx .dlp-r b.on:last-child{background:rgba(212,173,85,.18);border-color:rgba(212,173,85,.5)}
+.dlpx .dlp-h{margin-bottom:12px;padding:0;min-height:0;border:0;background:none;gap:8px}
+.dlpx .dlp-h b{padding:9px 4px;border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.14)}
+.dlpx .dlp-h b:last-child{border-color:rgba(212,173,85,.5);background:rgba(212,173,85,.15)}
+.dlpx .dlp-h+.dlp-r,.dlpx .dlp-t+.dlp-r{border-top-width:1px;border-radius:14px 14px 0 0}
+.dlpx .dlp-r:has(+.dlp-t),.dlpx .dlp-r:has(+.note),.dlpx .dlp-r:last-child{border-radius:0 0 14px 14px}
+.dlpx .dlp-t{display:flex;align-items:center;gap:10px;margin:16px 0 8px;color:#d4ad55;font-size:var(--fs-md)}
+.dlpx .dlp-t::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(212,173,85,.55),transparent)}

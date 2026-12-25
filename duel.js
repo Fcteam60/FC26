@@ -804,7 +804,7 @@ function duelLoopCard(me,opp){
     const xv=x.length?sum(x):null,yv=y.length?sum(y):null;
     return played(x)===played(y)?row(t,xv,yv):txt(t,f(xv),f(yv));
   };
-  const body=`<div class="dlp-r dlp-h"><b>Sen</b><span></span><b>${esc(opp&&opp.name||"Rakip")}</b></div>`+
+  const body=`<div class="dlpx"><div class="dlp-r dlp-h"><b>Sen</b><span></span><b>${esc(opp&&opp.name||"Rakip")}</b></div>`+
     row("Döngü Puanı (turnuva ort.)",avg(a),avg(b))+
     LOOP_KEYS.map((_,k)=>row(esc(loopNm(k)),avg(a.filter(x=>x.k===k)),avg(b.filter(x=>x.k===k)))).join("")+
     `<h4 class="dlp-t">Kazanılan kupalar</h4>`+
@@ -818,7 +818,7 @@ function duelLoopCard(me,opp){
     `<h4 class="dlp-t">Döngü Yarışı (toplam puan)</h4>`+
     cs.map(race).join("")+
     (!b.length?`<p class="note">Rakibin döngü verisi yok: güncelleyip eşitlemesi ya da döngüde turnuva bitirmesi gerekir.</p>`:"")+
-    `<p class="note">Puan: galibiyet 2, beraberlik 1; takım gücüne göre beklenenden her aşama ±3. Avrupa %75, Konferans %50. Toplam, ikiniz de aynı kupaları oynadıysanız vurgulanır.</p>`;
+    `<p class="note">Puan: galibiyet 2, beraberlik 1; takım gücüne göre beklenenden her aşama ±3. Avrupa %75, Konferans %50. Toplam, ikiniz de aynı kupaları oynadıysanız vurgulanır.</p></div>`;
   return psetCard("duo","sky","Döngü Kıyası","Kupa kupa karşılaştırma",null,body);
 }
 function duelSeasonStudio(me,opp,mode){
