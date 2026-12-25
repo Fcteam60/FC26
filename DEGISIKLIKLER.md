@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.35
+- Ülke Katsayısı yeni görünüm; döngü yolculuğu grafiği yerine döngü tablosu.
+
 ## v31.34
 - Koleksiyon: arma albümünün altında "Yönettiğin Ülkeler" sıralaması.
 
