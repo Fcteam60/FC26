@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.42
+- Döngü Postası: «Final gecesi» ve «Sayının yıldızı» bölümleri.
+- Okunmamış sayı için Döngü sekmesinde nokta ve «Yeni sayı» etiketi.
+
 ## v31.41
 - Döngü Postası: Kıl Payı ve Fişi Sen Çektin haberlerinde on ikişer kalıp.
 

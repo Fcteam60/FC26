@@ -97,12 +97,73 @@ function gzLead(c,list){
   const me=mine?gzPick(["Kulübedeki imza ise sana ait.","Soyunma odasında konuşulan tek isim sensin.","Yönetim şimdiden heykel için ölçü alıyor.","Taraftar adını tribünden indirmiyor."],key,c+3):"";
   return{n,k,h:gzPick(heads,key,c),body:[open,form,old,me].filter(Boolean).join(" ")};
 }
+/* "Yeni sayı": son döngü ve biten kupa sayısı. Yalnız bu cihazdaki okunma bilgisi, kayıtlara karışmaz */
+const GZ_KEY="fc26lig4_gzseen";
+const gzSig=()=>{const d=store.seasons.filter(x=>x.loop&&x.res);if(!d.length)return 0;const c=Math.max(...d.map(x=>x.loop.c));return c*10+new Set(d.filter(x=>x.loop.c===c).map(x=>x.loop.k)).size};
+const gzSeen=()=>{try{return +localStorage.getItem(GZ_KEY)||0}catch(e){return 0}};
+const gzNew=()=>!(st.ht==="dg"&&st.hm&&st.hm.lgz)&&gzSig()>gzSeen();
+const gzRead=()=>{try{localStorage.setItem(GZ_KEY,gzSig())}catch(e){console.warn("Gazete okunma bilgisi yazılamadı",e)}};
+/* Final: skor şampiyona göre. Kayıtlar tutarsızsa haber basılmaz */
+function gzFinal(s){
+  const {ch,ru}=s.res;if(ch==null||ru==null||!T[ch]||!T[ru])return null;
+  const me=s.my===ch?ru:s.my===ru?ch:null;
+  const ms=me==null?[]:(s.mt||[]).filter(m=>m.rd==="Final"&&m.opp===me).sort((a,b)=>(a.lg||0)-(b.lg||0));
+  const p=s.sim&&s.sim.ko&&s.sim.ko.Final&&s.sim.ko.Final[0];
+  let a=0,b=0,pa=null,pb=null,et=false,flip;
+  if(ms.length){flip=s.my!==ch;ms.forEach(m=>{a+=+m.gf||0;b+=+m.ga||0;et=et||!!m.et;if(m.pf!=null&&m.pa!=null){pa=+m.pf;pb=+m.pa}})}
+  else if(p&&p.g1!=null&&p.w===ch){flip=p.t1!==ch;a=+p.g1;b=+p.g2;et=!!p.et;if(p.pf!=null){pa=+p.pf;pb=+p.pa}}
+  else return null;
+  if(flip){[a,b]=[b,a];[pa,pb]=[pb,pa]}
+  const pen=a===b&&pa!=null&&pa>pb;
+  if(a<b||(a===b&&!pen))return null;
+  const sc=new Map();let mom="";
+  ms.forEach(m=>{Object.entries(m.sc||{}).forEach(([n,v])=>{if(!isKK(n))sc.set(n,(sc.get(n)||0)+(+v||0))});if(m.mom&&sqFind(s.my,m.mom))mom=m.mom});
+  return{k:s.loop.k,ch,ru,a,b,pa,pb,pen,et,sc:[...sc],mom,my:ms.length?s.my:null,legs:ms.length>1};
+}
+function gzFinalHtml(f,i,c){
+  const w=T[f.ch].n,l=T[f.ru].n,cup=loopNm(f.k),type=f.pen?"pen":f.et?"et":f.a-f.b>=3?"rout":f.a-f.b===1?"tight":"clear";
+  const [heads,texts]={
+    pen:[["Nefesler tutuldu","On bir metrenin hükmü","Kader beyaz noktada"],[`Skor eşitliği bozulmayınca söz penaltılara kaldı; ${w} soğukkanlılığını korudu.`,`${l} sonuna kadar direndi ama seri atışlarda gülen ${w} oldu.`]],
+    et:[["Uzatmalarda koptu","Bitti sanıldı, bitmedi","Doksan dakika yetmedi"],[`Normal süre kazananı belirlemedi; uzatmalarda son sözü ${w} söyledi.`,`Yorgun bacaklar, ağır dakikalar: ${w} uzatmada bir adım öne geçti.`]],
+    rout:[["Finalde fırtına","Tek kale final","Tartışmaya yer yok"],[`${w}, ${l} karşısında farkı açtı ve kupayı tartışmasız aldı.`,`${l} için uzun bir geceydi; ${w} finali gösteriye çevirdi.`]],
+    tight:[["Tek gollük destan","İncecik bir fark","Bir gol, bir kupa"],[`İki takımı yalnız bir gol ayırdı; o gol ${w} tarafına yazıldı.`,`${l} bir golün peşinden koştu, yetişemedi.`]],
+    clear:[["Kupa yerini buldu","Ağırlığını koydu","Net cevap"],[`${w}, finalde ${l} takımına üstünlüğünü kabul ettirdi.`,`Skor tabelası açık konuştu: gece ${w} takımınındı.`]]}[type];
+  const key=gzSeed()+"-"+f.k,side=(ti,win)=>`<div class="${win?"win":""}">${badge(ti,46)}<b>${esc(T[ti].n)}</b></div>`;
+  const note=[f.pen?`Penaltılar ${f.pa}–${f.pb}`:f.et?"Uzatma sonucu":"",f.legs?"İki maçın toplamı":""].filter(Boolean).join(", ");
+  const det=f.my==null?"":[f.sc.length?`<div><dt>${esc(T[f.my].n)} golleri</dt><dd>${f.sc.map(([n,v])=>esc(n)+(v>1?` (${v})`:"")).join(", ")}</dd></div>`:"",f.mom?`<div><dt>Maçın adamı</dt><dd>${esc(f.mom)}</dd></div>`:""].join("");
+  return`<article class="gz-final"><p class="gz-cup">${esc(cup)} finali</p><div class="gz-score">${side(f.ch,1)}<p><strong>${f.a}–${f.b}</strong>${note?`<small>${note}</small>`:""}</p>${side(f.ru)}</div><h6>${gzPick(heads,key,c)}</h6><p>${esc(gzPick(texts,key,c+i))}</p>${det?`<dl>${det}</dl>`:""}</article>`;
+}
+/* Sayının yıldızı: yalnız senin maçların. Gol 3, asist 2, maçın adamı 3; finaldeki gol ayrıca 3 */
+function gzStar(list){
+  const m=new Map();
+  list.forEach(s=>{if(s.my==null||!T[s.my])return;(s.mt||[]).forEach(x=>{
+    const get=n=>{const k=nz(n)+"|"+s.my;let p=m.get(k);if(!p)m.set(k,p={n,ti:s.my,g:0,a:0,mom:0,fg:0,hat:0});return p};
+    Object.entries(x.sc||{}).forEach(([n,v])=>{v=+v||0;if(!v||isKK(n))return;const p=get(n);p.g+=v;if(v>=3)p.hat++;if(x.rd==="Final")p.fg+=v});
+    Object.entries(x.as||{}).forEach(([n,v])=>{if(+v&&!isKK(n))get(n).a+=+v});
+    if(x.mom&&sqFind(s.my,x.mom))get(x.mom).mom++;
+  })});
+  const pt=p=>p.g*3+p.a*2+p.mom*3+p.fg*3;
+  return[...m.values()].sort((x,y)=>pt(y)-pt(x)||y.g-x.g||x.n.localeCompare(y.n,"tr"))[0]||null;
+}
+function gzStarHtml(p,c){
+  const n=`<b>${esc(p.n)}</b>`,key=gzSeed()+"s";
+  const [head,text]=p.hat?["Üçleyip geçti",`${n} tek maçta en az üç gol atmayı başardı. Top artık onun evinde.`]
+    :p.fg?["Büyük gecenin adamı",`${n} finalde fileleri buldu. Böyle geceler kolay unutulmaz.`]
+    :p.mom>=3?["Sahanın patronu",`${n} maçın adamı ödülünü ${p.mom} kez evine götürdü.`]
+    :p.a>p.g?["Oyunun mimarı",`${n} attırmayı atmak kadar seviyor; hücum onun ayağından kuruluyor.`]
+    :p.g?["Ağların baş belası",gzPick([`${n} rakip savunmaların not defterinde ilk sırada.`,`Gol lazım olduğunda adres belli: ${n}.`],key,c)]
+    :["Gösterişsiz kahraman",`${n} skor tabelasında görünmeden farkı yarattı.`];
+  const ini=p.n.split(/[\s.]+/).filter(Boolean).slice(-2).map(x=>x[0]).join("").toLocaleUpperCase("tr");
+  const stats=[[p.g,"gol"],[p.a,"asist"],[p.mom,"maçın adamı"]].map(([v,t])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join("");
+  return`<article class="gz-star"><div class="gz-face" aria-hidden="true"><span>${esc(ini)}</span>${badge(p.ti,30)}</div><h6>${head}</h6><p class="gz-deck">${esc(p.n)}, ${esc(T[p.ti].n)}</p><p>${text}</p><dl class="gz-box">${stats}</dl></article>`;
+}
 function loopGazetteHtml(){
   const done=store.seasons.filter(x=>x.loop&&x.res);
   if(!done.length)return"";
   const cs=[...new Set(done.map(x=>x.loop.c))],c=cs.includes(st.gzc)?st.gzc:cs[cs.length-1];
-  const fold=body=>uvFold("lgz","gold","spark","Döngü Postası","Manşetler, kıl payı anlar, ödüller","Sayı "+cs[cs.length-1],body);
+  const fold=body=>uvFold("lgz","gold","spark","Döngü Postası","Manşetler, kıl payı anlar, ödüller",gzNew()?"Yeni sayı":"Sayı "+cs[cs.length-1],body);
   if(!(st.hm&&st.hm.lgz))return fold("");
+  gzRead();
   const list=LOOP_KEYS.map((_,k)=>done.filter(x=>x.loop.c===c&&x.loop.k===k).pop()).filter(Boolean);
   const full=list.length===3,lead=gzLead(c,list),close=gzClose(list),plug=gzPlug(list),curse=gzCurses(c);
   const key=gzSeed()+"-"+c,say=(a,i=0,extra="")=>gzPick(a,key+extra,i);
@@ -144,6 +205,7 @@ function loopGazetteHtml(){
   const pl=plug.map((x,i)=>`<article><h6>${gzPick(PH,gzSeed(),c*3+i)(esc(x.n))}</h6><p>${gzPick(PB,gzSeed()+"p",c*3+i)(`<b>${esc(x.me)}</b>`,`${x.sc} biten ${x.win?"yenilgi":"beraberlik"}`)}</p></article>`).join("");
   const aw=full?gzAwards(c,list).map(([t,n,why,club],i)=>{const key="gzo"+c+"-"+i,o=!!st.hm[key];
     return`<li class="${o?"open":""}"><button data-a="hm" data-k="${key}" aria-expanded="${o}"><span>${t}</span>${o?`<b>${club?gzCrest(n,26):""}${esc(n)}</b><small>${esc(why)}</small>`:`<i aria-hidden="true">★</i><small>${say(["Zarfı aç","Ve kazanan…","Mührü kır","Davullar çalsın"],i)}</small>`}</button></li>`}).join(""):"";
+  const finals=list.map(gzFinal).filter(Boolean).reverse().map((x,i)=>gzFinalHtml(x,i,c)).join(""),star=gzStar(list);
   const tabs=cs.length>1?`<div class="lh-tabs">${[...cs].reverse().map(x=>`<button class="chip ${x===c?"on":""}" data-a="gzc" data-v="${x}">Sayı ${x}</button>`).join("")}</div>`:"";
   const li=ixOf(lead.n),club=li!=null&&T[li]?bspec(li).c1:"#8a6a25",ls=list[list.length-1];
   const tb=gzTable(ls),pos=tb.findIndex(r=>gzName(r.ti)===lead.n),r=tb[pos];
@@ -152,6 +214,7 @@ function loopGazetteHtml(){
 <div class="gz-mast"><div class="gz-ears"><span>Kuruluş: Döngü 1</span><i>★ ★ ★</i><span>${say(["Fiyatı: bir kupa","Fiyatı: üç puan","Fiyatı: bir hat-trick","Fiyatı: alın teri"])}</span></div><h4>Döngü Postası</h4><div class="gz-date"><span>Sayı ${c}</span><span>${full?"Sezon sonu baskısı":"Ara baskı"}</span><span>${list.length}/3 kupa</span></div></div>
 <article class="gz-lead"><h3>${lead.h}</h3><p class="gz-deck">${esc(lead.n||"")}, ${esc(loopNm(lead.k))} şampiyonu</p>
 <figure style="--club:${club}"><div class="gz-photo"><span class="gz-cr">${gzCrest(lead.n,128)}</span><img src="./cups/${LOOP_KEYS[lead.k]}.png?v=${VER}" alt=""></div><figcaption>${say([x=>`${x}, kupayla objektif karşısında.`,x=>`Gecenin karesi: ${x} ve gümüş sevgilisi.`,x=>`${x} arması, yeni yol arkadaşının yanında.`,x=>`Foto muhabirimiz ${x} kutlamalarından bildiriyor.`,x=>`Uzun yolun ödülü: ${x} ve kupa.`])(esc(lead.n||""))}</figcaption></figure>${box}<p class="gz-drop">${esc(lead.body)}</p></article>`+
+(finals?sec("Final gecesi",finals):"")+(star?sec("Sayının yıldızı",gzStarHtml(star,c)):"")+
 (briefs?`<div class="gz-briefs">${briefs}</div>`:"")+
 sec("Kıl payı",cl?`<ul class="gz-close">${cl}</ul>`:`<p>${say(["Bu sayıda çizgiler net ayrıldı.","Fotofiniş yok: herkes yerini erkenden belli etti.","Hesap makinelerine bu kez iş düşmedi."])}</p>`)+
 sec("Fişi sen çektin",pl||`<p>${say(["Bu kez kimsenin hayalini yıkmadın.","Vicdanın rahat: sana beddua eden kulüp yok.","Kimsenin kapısına kara haberi sen götürmedin."])}</p>`,"gz-plug")+
