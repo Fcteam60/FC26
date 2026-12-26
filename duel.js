@@ -429,7 +429,12 @@ async function duelFetch(url,opts,ms){
     clearTimeout(tid);
   }
 }
-async function duelPush(silent){
+/* Ağ hatasında iki sessiz deneme (5 ve 30 sn); hata günlüğüne yalnız hepsi düşerse yazılır */
+const DUEL_RETRY_MS=[5000,30000];
+let duelRetryTimer=null,duelPushGen=0;
+function duelCancelRetry(){duelPushGen++;if(duelRetryTimer){clearTimeout(duelRetryTimer);duelRetryTimer=null}}
+async function duelPush(silent,attempt){
+  const n=attempt||0;
   const cfg=duelLoadCfg();
   if(!cfg.room||cfg.room.length<6)return false;
   if(silent&&duelIsHidden()){
@@ -441,7 +446,8 @@ async function duelPush(silent){
     if(!silent)st.duelPushErr="Çevrimdışısın — bağlantı gelince otomatik gönderilecek.";
     return false;
   }
-  const seq0=duelHiddenSeq;
+  duelCancelRetry();
+  const seq0=duelHiddenSeq,gen=duelPushGen;
   try{
     const payload=buildDuelSummary(true);
     if(!payload.name)payload.name="Menajer";
@@ -462,15 +468,27 @@ async function duelPush(silent){
     cache.lastSync=Date.now();
     cache.lastPush=Date.now();
     duelSaveCache(cache);
-    st.duelPushErr="";st.duelPendingPush=false;
+    if(st.duelErr&&st.duelErr===st.duelPushErr)st.duelErr="";
+    st.duelPushErr="";
+    if(gen===duelPushGen)st.duelPendingPush=false;
     return true;
   }catch(e){
     st.duelPendingPush=true;
+    if(gen!==duelPushGen)return false; /* daha yeni bir gönderim ya da silme devraldı */
     if(silent&&(duelIsHidden()||seq0!==duelHiddenSeq||duelIsOffline()))return false;
     const msg="Verin sunucuya gönderilemedi ("+(e&&e.message?e.message:"ağ hatası")+").";
     st.duelPushErr=msg;
     if(!silent)st.duelErr=msg;
-    elog("duelPush",e&&e.message?e.message:String(e));
+    const emsg=e&&e.message?e.message:String(e);
+    /* 4xx: sunucu isteği reddetti, yinelemek sonucu değiştirmez (408 ve 429 hariç) */
+    const fatal=/^HTTP 4(?!08|29)/.test(emsg);
+    if(!fatal&&n<DUEL_RETRY_MS.length){
+      duelRetryTimer=setTimeout(()=>{
+        duelRetryTimer=null;
+        if(duelIsHidden()||duelIsOffline())return;
+        duelPush(true,n+1).then(ok=>{if(ok&&st.tab==5&&st.ht=="d")duelPull(true).then(()=>render())});
+      },DUEL_RETRY_MS[n]);
+    }else elog("duelPush",emsg);
     return false;
   }
 }
@@ -524,6 +542,7 @@ async function duelDeleteRemote(cfg){
   if(typeof navigator!=="undefined"&&navigator.onLine===false)return false;
   const url=`${duelBaseUrl(cfg)}/rooms/${encodeURIComponent(cfg.room)}/${encodeURIComponent(cfg.uid)}.json`;
   try{
+    duelCancelRetry(); /* silinen veri bekleyen denemeyle geri yazılmasın */
     const r=await duelFetch(url,{method:"DELETE"});
     return r.ok;
   }catch(e){return false}
@@ -1534,6 +1553,7 @@ async function handleDuelAction(a,dv){
 if(typeof window!=="undefined"&&window.addEventListener){
   const duelPauseBg=()=>{
     duelHiddenSeq++;
+    if(duelRetryTimer){clearTimeout(duelRetryTimer);duelRetryTimer=null}
     if(duelPushTimer){clearTimeout(duelPushTimer);duelPushTimer=null;st.duelPendingPush=true}
     if(duelOnlineTimer){clearTimeout(duelOnlineTimer);duelOnlineTimer=null}
   };

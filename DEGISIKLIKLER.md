@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.43
+- Düello: gönderim ağ hatasıyla düşerse 5 ve 30 sn sonra yeniden denenir; hata yalnız üçü de başarısız olursa rapora yazılır.
+
 ## v31.42
 - Döngü Postası: «Final gecesi» ve «Sayının yıldızı» bölümleri.
 - Okunmamış sayı için Döngü sekmesinde nokta ve «Yeni sayı» etiketi.
