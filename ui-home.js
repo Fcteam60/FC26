@@ -1,15 +1,6 @@
 /* ---------- SEZON ANA EKRANI, 5'Lİ GEZİNME, HIZLI SKOR PANELİ ---------- */
 const crs=(i,w)=>`<div style="display:flex;justify-content:center;margin-bottom:2px">${badge(i,w||36)}</div>`;
 const PITCH='<svg viewBox="0 0 96 64" aria-hidden="true"><rect x="4" y="4" width="88" height="56" rx="3"/><path d="M48 4v56"/><circle cx="48" cy="32" r="9"/><rect x="4" y="20" width="12" height="24"/><rect x="80" y="20" width="12" height="24"/></svg>';
-const TOTS_FMTS=[
-  ["4-3-3",[["LW","LF","LM"],["ST","CF"],["RW","RF","RM"]],[["CDM","CM"],["CM","CAM"],["CDM","CM"]],[["LB","LWB"],["CB"],["CB"],["RB","RWB"]]],
-  ["4-4-2",[["ST","CF"],["ST","CF"]],[["LM","LW","LF"],["CDM","CM"],["CM","CAM"],["RM","RW","RF"]],[["LB","LWB"],["CB"],["CB"],["RB","RWB"]]],
-  ["4-5-1",[["ST","CF"]],[["LM","LW","LF"],["CDM","CM"],["CAM","CM"],["CDM","CM"],["RM","RW","RF"]],[["LB","LWB"],["CB"],["CB"],["RB","RWB"]]],
-  ["3-5-2",[["ST","CF"],["ST","CF"]],[["LM","LW","LF"],["CDM","CM"],["CAM","CM"],["CDM","CM"],["RM","RW","RF"]],[["CB"],["CB"],["CB"]]],
-  ["3-4-3",[["LW","LF","LM"],["ST","CF"],["RW","RF","RM"]],[["LM","LW","LF"],["CDM","CM"],["CM","CAM"],["RM","RW","RF"]],[["CB"],["CB"],["CB"]]],
-  ["5-3-2",[["ST","CF"],["ST","CF"]],[["CDM","CM"],["CM","CAM"],["CDM","CM"]],[["LWB","LB"],["CB"],["CB"],["CB"],["RWB","RB"]]],
-  ["5-4-1",[["ST","CF"]],[["LM","LW","LF"],["CDM","CM"],["CM","CAM"],["RM","RW","RF"]],[["LWB","LB"],["CB"],["CB"],["CB"],["RWB","RB"]]]
-];
 const TOTS_ALT={
   LB:["LWB","RB","RWB","CB"],LWB:["LB","RWB","RB","CB"],
   RB:["RWB","LB","LWB","CB"],RWB:["RB","LWB","LB","CB"],
@@ -92,16 +83,6 @@ function tourneyTots(s,st2,fresh){
   if(!best)return null;
   return{F:best.F,M:best.M,D:best.D,K:best.K,fmt:best.fmt};
 }
-function totsOrderLine(arr,role){
-  if(!Array.isArray(arr)||arr.length<2)return arr||[];
-  const L=arr.slice();
-  if(role==="M"&&L.length===3){
-    const cdmI=L.findIndex(p=>p.pos==="CDM");
-    if(cdmI===0||cdmI===2){const tmp=L[1];L[1]=L[cdmI];L[cdmI]=tmp}
-    return L;
-  }
-  return L;
-}
 function totsFindMvp(xi){
   const all=[...(xi.F||[]),...(xi.M||[]),...(xi.D||[]),...(xi.K||[])];
   if(!all.length)return null;
@@ -130,8 +111,6 @@ function totsKpiHtml(xi){
 }
 function totsPitchHtml(xi,sid,gTi){
   const mvpP=totsFindMvp(xi),fmtStr=totsDispFmt(xi);
-  const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
-  const bSz=n=>n===4?34:n===5?35:38;
   const node=(p,cols)=>{
     const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
     const isGu=gTi!=null&&p.ti===gTi;
@@ -148,7 +127,7 @@ function totsPitchHtml(xi,sid,gTi){
     const minePip=p.mine&&!isMvp?`<i class="tots-mine-pip" aria-hidden="true">★</i>`:(isGu&&!isMvp?`<i class="tots-guest-pip" aria-hidden="true">◆</i>`:"");
     return `<button class="${cls}" data-a="tpinfo" data-n="${esc(p.n)}" data-i="${p.ti}"${sidAttr} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) sezon istatistikleri">`+
       (isMvp?`<span class="tots-mvp">MVP</span>`:"")+
-      `<span class="tots-bdg">${minePip}${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
+      `<span class="tots-bdg">${minePip}${badge(p.ti,34)}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
       `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
       `<span class="tots-st">${statHtml}</span>`+
     `</button>`;
@@ -166,13 +145,11 @@ function totsPitchHtml(xi,sid,gTi){
       `<polygon points="133,416 227,416 233,454 127,454"/>`+
       `<path d="M148,370 Q180,350 212,370"/>`+
     `</svg>`+
-    `<div class="tots-rows">`+
-      `<div class="tots-row r${F.length} frow">${F.map(p=>node(p,F.length)).join("")}</div>`+
-      `<div class="tots-row r${M.length} mrow">${M.map(p=>node(p,M.length)).join("")}</div>`+
-      `<div class="tots-row r${D.length} drow">${D.map(p=>node(p,D.length)).join("")}</div>`+
-      `<div class="tots-row r1 krow">${K.map(p=>node(p,1)).join("")}</div>`+
-    `</div>`+
+    totsFieldHtml(xi,node)+
   `</div>`;
+}
+function totsFieldHtml(xi,node){
+  return `<div class="tots-field">${totsSlots(xi).map(q=>`<div class="tots-slot tots-row r4" style="left:${q.x}%;top:${q.y}%">${node(q.p,4)}</div>`).join("")}</div>`;
 }
 function tourneyPlayerDetail(s,name,ti){
   if(!s||!name||ti==null||!T[ti])return null;

@@ -1575,7 +1575,7 @@ function universeLegendsXi(mode){
   if(!best)return null;
   const all11=[...best.F,...best.M,...best.D,...best.K];
   const mvp=totsFindMvp(best)||all11[0];
-  const dispFmt=best.fmt==="4-5-1"?"4-2-3-1":best.fmt;
+  const dispFmt=best.fmt;
   return{
     F:best.F,M:best.M,D:best.D,K:best.K,fmt:best.fmt,dispFmt,
     mode:mode||"all",nSeasons:S.length,nClubs:clubSet.size,
@@ -1646,8 +1646,6 @@ function universeLegendsCard(forcedMode){
     );
   }
   const mvpP=xi.mvp;
-  const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
-  const bSz=n=>n===4?34:n===5?35:38;
   const node=(p,cols)=>{
     const isMvp=mvpP&&(p.uid?p.uid===mvpP.uid:(p.n===mvpP.n&&p.ti===mvpP.ti));
     const parts=[],rawParts=[];
@@ -1664,7 +1662,7 @@ function universeLegendsCard(forcedMode){
     const tap=`data-a="uvpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-u="${esc(p.uid||"")}" data-v="${esc(xi.mode)}"`;
     return `<button class="tots-pl leg-pl${isMvp?" mvp":""}" ${tap} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) evren profili">`+
       (isMvp?`<span class="tots-mvp">EVREN MVP</span>`:"")+
-      `<span class="tots-bdg">${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
+      `<span class="tots-bdg">${badge(p.ti,34)}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
       `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
       `<span class="tots-st">${parts.join(sep)}</span>`+
     `</button>`;
@@ -1682,12 +1680,7 @@ function universeLegendsCard(forcedMode){
       `<polygon points="133,416 227,416 233,454 127,454"/>`+
       `<path d="M148,370 Q180,350 212,370"/>`+
     `</svg>`+
-    `<div class="tots-rows">`+
-      `<div class="tots-row r${F.length} frow">${F.map(p=>node(p,F.length)).join("")}</div>`+
-      `<div class="tots-row r${M.length} mrow">${M.map(p=>node(p,M.length)).join("")}</div>`+
-      `<div class="tots-row r${D.length} drow">${D.map(p=>node(p,D.length)).join("")}</div>`+
-      `<div class="tots-row r1 krow">${K.map(p=>node(p,1)).join("")}</div>`+
-    `</div>`+
+    totsFieldHtml(xi,node)+
   `</div>`;
   const subScope=legScopeLabel(mode,"universe");
   const kpi3Val=xi.totTots>0?`${xi.totTots}×`:`${xi.totMom}★`;
@@ -2712,10 +2705,6 @@ function xiBestFormation(players,bonus){
     if(!pick)return;
     const res={F:[],M:[],D:[]};
     reqs.forEach((rq,i)=>{res[rq.line][rq.idx]=pick.players[i]});
-    if(res.M.length===3){
-      const cdmI=res.M.findIndex(p=>p.pos==="CDM");
-      if(cdmI===0||cdmI===2){const tmp=res.M[1];res.M[1]=res.M[cdmI];res.M[cdmI]=tmp}
-    }
     const zSum=pick.z+bonus(fmtName);
     const dp=best?best.pen-pick.pen:1;
     const d=Math.abs(dp)>1e-6?dp:best.idle-pick.idle||best.bench-pick.bench||zSum-best.zSum;
@@ -2723,7 +2712,7 @@ function xiBestFormation(players,bonus){
   });
   return best;
 }
-const xiBonus=f=>f==="4-3-3"?0.12:f==="4-5-1"?0.08:0;
+const xiBonus=f=>f==="4-3-3"?0.12:f==="4-2-3-1"?0.08:0;
 
 function careerLegendsXi(mode){
   const S=(store.seasons||[]).filter(x=>{
@@ -2778,14 +2767,14 @@ function careerLegendsXi(mode){
       return memo[k]=r;
     };
     const rec=nob();
-    const ent=r=>rec[r.key]=rec[r.key]||{r,g:0,a:0,mom:0,m:0,mtG:0,mtA:0,mtMom:0,mtM:0};
+    const ent=r=>rec[r.key]=rec[r.key]||{r,g:0,a:0,mom:0,m:0,mtG:0,mtA:0,mtMom:0,mtM:0,mtCs:0};
     ms.forEach(m=>{
       const touched=new Set();
       const add=(nm,f,v)=>{const r=who(nm);if(!r)return;const e=ent(r);e[f]+=v;touched.add(e)};
       Object.entries(m.sc||{}).forEach(([nm,v])=>{if(+v>0)add(nm,"mtG",+v)});
       Object.entries(m.as||{}).forEach(([nm,v])=>{if(+v>0)add(nm,"mtA",+v)});
       if(m.mom)add(m.mom,"mtMom",1);
-      touched.forEach(e=>{e.mtM++});
+      touched.forEach(e=>{e.mtM++;if((+m.ga||0)===0)e.mtCs++});
     });
     const plNames=new Map();
     (s.pl||[]).forEach(p=>{if(p&&p.n&&!isKK(p.n))plNames.set(nz(p.n),p)});
@@ -2797,11 +2786,13 @@ function careerLegendsXi(mode){
     Object.values(rec).forEach(e=>{
       const g=Math.max(e.g,e.mtG),a=Math.max(e.a,e.mtA),mom=Math.max(e.mom,e.mtMom),pm=Math.max(e.m,e.mtM);
       if(!(g||a||mom||pm))return;
-      const r=e.r,lu=luStat(s,r.n),o=ensurePl(r.key,r.n,s.my,r.pos,r.grp,r.ovr),myCs=lu?lu.cs:csCnt;
+      const r=e.r,lu=luStat(s,r.n),o=ensurePl(r.key,r.n,s.my,r.pos,r.grp,r.ovr);
+      /* 11 kaydı yoksa as oyuncu tüm sezonu, diğerleri yalnız kayıtlı maçlarını oynamış sayılır */
+      const st1=!lu&&sq.some(p=>p.t==="S"&&nz(p.n)===nz(r.n)),myCs=lu?lu.cs:st1?csCnt:e.mtCs;
       seenInSeason.add(r.key);
       o.bench=false;
       const full=luHalf(s,lu);
-      o.g+=g;o.a+=a;o.mom+=mom;o.m+=lu?Math.max(lu.m,e.mtM):Math.max(pm,mCnt?Math.min(mCnt,pm||1):1);
+      o.g+=g;o.a+=a;o.mom+=mom;o.m+=lu?Math.max(lu.m,e.mtM):st1?Math.max(mCnt,pm):Math.max(pm,1);
       o.p.g+=g*cw;o.p.a+=a*cw;o.p.mom+=mom*cw;o.p.cs+=myCs*cw;if(isCh&&full)o.p.ch+=cw;
       o.sCnt+=full?1:lu.m/mCnt;o.cs+=myCs;if(isCh&&full)o.ch++;o.wrSum+=wr;o.wrN++;
       o.clubs[s.my].w+=g*3+a*2+mom*2.5+pm*0.4+1;
@@ -2870,7 +2861,7 @@ function careerLegendsXi(mode){
   if(!best)return null;
   const all11=[...best.F,...best.M,...best.D,...best.K];
   const mvp=totsFindMvp(best)||all11[0];
-  const dispFmt=best.fmt==="4-5-1"?"4-2-3-1":best.fmt;
+  const dispFmt=best.fmt;
   return{
     F:best.F,M:best.M,D:best.D,K:best.K,fmt:best.fmt,dispFmt,
     mode:mode||"all",nSeasons:S.length,nMatches:totMatches,nChamps,
@@ -2899,8 +2890,6 @@ function careerLegendsCard(forcedMode){
     );
   }
   const mvpP=xi.mvp;
-  const F=totsOrderLine(xi.F,"F"),M=totsOrderLine(xi.M,"M"),D=totsOrderLine(xi.D,"D"),K=xi.K||[];
-  const bSz=n=>n===4?34:n===5?35:38;
   const node=(p,cols)=>{
     const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
     const parts=[];
@@ -2912,7 +2901,7 @@ function careerLegendsCard(forcedMode){
     const nmTxt=totsDispName(p.n,cols);
     return `<button class="tots-pl leg-pl${isMvp?" mvp":""}" data-a="pinfo" data-n="${esc(p.n)}" aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) kariyer profili">`+
       (isMvp?`<span class="tots-mvp">EFSANE</span>`:"")+
-      `<span class="tots-bdg">${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
+      `<span class="tots-bdg">${badge(p.ti,34)}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
       `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
       `<span class="tots-st">${parts.join(sep)}</span>`+
     `</button>`;
@@ -2930,12 +2919,7 @@ function careerLegendsCard(forcedMode){
       `<polygon points="133,416 227,416 233,454 127,454"/>`+
       `<path d="M148,370 Q180,350 212,370"/>`+
     `</svg>`+
-    `<div class="tots-rows">`+
-      `<div class="tots-row r${F.length} frow">${F.map(p=>node(p,F.length)).join("")}</div>`+
-      `<div class="tots-row r${M.length} mrow">${M.map(p=>node(p,M.length)).join("")}</div>`+
-      `<div class="tots-row r${D.length} drow">${D.map(p=>node(p,D.length)).join("")}</div>`+
-      `<div class="tots-row r1 krow">${K.map(p=>node(p,1)).join("")}</div>`+
-    `</div>`+
+    totsFieldHtml(xi,node)+
   `</div>`;
   const kpis=`<div class="leg-kpi">`+
     `<div><b>${xi.totGA}</b><span>11 Toplam G+A</span></div>`+

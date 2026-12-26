@@ -1,5 +1,10 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.63
+- Turnuva, Kariyer ve Evren 11’leri İlk 11 ile aynı diziliş tanımını kullanır (4-3-1-2 dahil); oyuncular sahada mevkisinin derinliğinde durur (DOS geride, MO ortada, OOS önde).
+- İlk 11’e ve en iyi 11’lere 4-1-4-1, 3-4-3, 3-4-1-2, 5-3-2, 5-4-1 eklendi.
+- Düzeltme: Kariyer Efsaneleri’nde temiz kasa sayısı oynanan maç sayısını aşmıyor.
+
 ## v31.62
 - Düzeltme: Kariyer Yıldızları’nda maç sayısı, İlk 11 kaydındaki gol, asist ve maçın adamlığı olmayan maçları da sayıyor (maç başı verimlilik buna göre hesaplanır).
 

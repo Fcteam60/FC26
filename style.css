@@ -2373,6 +2373,8 @@ button.hof-r.tap:active{background:var(--hi)}
 .tots-row.drow.r3 .tots-pl:nth-child(2){transform:translateY(6px)}
 .tots-row.drow.r4 .tots-pl:nth-child(1),.tots-row.drow.r4 .tots-pl:nth-child(4){transform:translateY(-9px)}
 .tots-row.drow.r4 .tots-pl:nth-child(2),.tots-row.drow.r4 .tots-pl:nth-child(3){transform:translateY(5px)}
+.tots-field{position:relative;z-index:1;height:580px}
+.tots-field .tots-slot{position:absolute;width:22%;transform:translate(-50%,-50%);grid-template-columns:minmax(0,1fr)}
 
 /* Yüzen Broadcast Oyuncu Düğümü */
 .tots-pl{
@@ -7973,6 +7975,9 @@ button.rec-tile:active{transform:scale(.985)}
 .tots-pitch.tots-pitch:not(.xi-pitch) .tots-mvp{
   top:-1px;left:50%;right:auto;transform:translateX(-50%);padding:var(--sp-2) var(--sp-12);border-radius:0 0 var(--r-sm) var(--r-sm);
   background:linear-gradient(135deg,var(--k-fef0b8),var(--k-d4a017));color:var(--k-2b2000);white-space:nowrap}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-field .tots-pl{min-width:0;width:100%;padding-inline:0}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-field .tots-mvp{padding-inline:var(--sp-2);letter-spacing:-0.02em;white-space:nowrap}
+.tots-pitch.tots-pitch:not(.xi-pitch) .tots-field .tots-nm{max-width:100%;padding-inline:var(--sp-2);letter-spacing:-0.02em}
 /* KPI şeridi: 3 çerçeveli kutu */
 .leg-kpi{gap:var(--sp-8);padding:0;border:0}
 .leg-kpi>div,.leg-kpi>div+div{

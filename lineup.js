@@ -1,5 +1,5 @@
 /* İlk 11: s.xi = güncel 11, m.xi = o maçın 11'i, m.sub = sonradan girenler */
-const LU_F={"4-3-1-2":"GK,LB,CB,CB,RB,CM,CDM,CM,CAM,ST,ST","4-3-3":"GK,LB,CB,CB,RB,CM,CDM,CM,LW,ST,RW","4-2-3-1":"GK,LB,CB,CB,RB,CDM,CDM,LM,CAM,RM,ST","4-4-2":"GK,LB,CB,CB,RB,LM,CM,CM,RM,ST,ST","3-5-2":"GK,CB,CB,CB,LM,CM,CDM,CM,RM,ST,ST"};
+const LU_F={"4-3-1-2":"GK,LB,CB,CB,RB,CM,CDM,CM,CAM,ST,ST","4-3-3":"GK,LB,CB,CB,RB,CM,CDM,CM,LW,ST,RW","4-2-3-1":"GK,LB,CB,CB,RB,CDM,CDM,LM,CAM,RM,ST","4-1-4-1":"GK,LB,CB,CB,RB,CDM,LM,CM,CM,RM,ST","4-4-2":"GK,LB,CB,CB,RB,LM,CM,CM,RM,ST,ST","3-5-2":"GK,CB,CB,CB,LM,CM,CDM,CM,RM,ST,ST","3-4-3":"GK,CB,CB,CB,LM,CM,CM,RM,LW,ST,RW","3-4-1-2":"GK,CB,CB,CB,LM,CM,CM,RM,CAM,ST,ST","5-3-2":"GK,LWB,CB,CB,CB,RWB,CM,CDM,CM,ST,ST","5-4-1":"GK,LWB,CB,CB,CB,RWB,LM,CM,CM,RM,ST"};
 let LU_NOW=null;
 /* Kayıtlı 11 yalnız takımı aralıksız yönettiğin sürece taşınır; bırakıp dönersen en güçlü 11 gelir */
 const luOf=s=>{
@@ -33,7 +33,21 @@ function luStat(s,name){
 }
 const LU_TR={GK:"KL",LB:"SLB",CB:"STP",RB:"SĞB",LWB:"SLKB",RWB:"SĞKB",CDM:"DOS",CM:"MO",CAM:"OOS",LM:"SLO",RM:"SĞO",LW:"SLK",RW:"SĞK",ST:"SF",CF:"SF",LF:"SLF",RF:"SĞF"};
 const trp=p=>LU_TR[p]||p;
-const LU_XY={"4-3-1-2":"50 90,11 70,36 74,64 74,89 70,25 48,50 56,75 48,50 32,30 11,70 11","4-3-3":"50 90,11 70,36 74,64 74,89 70,27 47,50 55,73 47,17 19,50 12,83 19","4-2-3-1":"50 90,11 70,36 74,64 74,89 70,35 54,65 54,17 31,50 33,83 31,50 11","4-4-2":"50 90,11 70,36 74,64 74,89 70,11 45,36 49,64 49,89 45,32 17,68 17","3-5-2":"50 90,23 73,50 75,77 73,9 46,30 42,50 56,70 42,91 46,32 15,68 15"};
+const LU_XY={"4-3-1-2":"50 90,11 70,36 74,64 74,89 70,25 48,50 56,75 48,50 32,30 11,70 11","4-3-3":"50 90,11 70,36 74,64 74,89 70,27 47,50 55,73 47,17 19,50 12,83 19","4-2-3-1":"50 90,11 70,36 74,64 74,89 70,35 54,65 54,17 31,50 33,83 31,50 11","4-1-4-1":"50 90,11 70,36 74,64 74,89 70,50 56,11 35,34 39,66 39,89 35,50 12","4-4-2":"50 90,11 70,36 74,64 74,89 70,11 45,36 49,64 49,89 45,32 17,68 17","3-5-2":"50 90,23 73,50 75,77 73,9 46,30 42,50 56,70 42,91 46,32 15,68 15","3-4-3":"50 90,23 73,50 75,77 73,10 47,37 51,63 51,90 47,17 19,50 11,83 19","3-4-1-2":"50 90,23 73,50 75,77 73,10 49,37 54,63 54,90 49,50 33,32 13,68 13","5-3-2":"50 90,9 61,29 72,50 75,71 72,91 61,25 42,50 53,75 42,32 15,68 15","5-4-1":"50 90,9 61,29 72,50 75,71 72,91 61,14 37,37 43,63 43,86 37,50 12"};
+/* Turnuva, Kariyer ve Evren 11'leri İlk 11 ile aynı diziliş tanımını kullanır */
+const LU_PREF={LB:["LB","LWB"],RB:["RB","RWB"],LWB:["LWB","LB"],RWB:["RWB","RB"],LM:["LM","LW","LF"],RM:["RM","RW","RF"],LW:["LW","LF","LM"],RW:["RW","RF","RM"],ST:["ST","CF"]};
+const TOTS_FMTS=Object.entries(LU_F).map(([f,r])=>{const R=r.split(","),L=g=>R.filter(x=>SQP[x]===g).map(x=>LU_PREF[x]||[x]);return[f,L("F"),L("M"),L("D")]});
+/* 11'deki her oyuncunun sahadaki yeri; eski kayıtlar da mevkisine en uygun yuvaya oturur */
+function totsSlots(xi){
+  const d=totsDispFmt(xi),f=LU_F[d]?d:"4-3-3",R=LU_F[f].split(","),XY=LU_XY[f].split(","),out=[];
+  ["F","M","D","K"].forEach(g=>{
+    const P=(xi[g]||[]).slice(),S=R.map((r,i)=>({r,i})).filter(q=>SQP[q.r]===g),got=[];
+    [(p,r)=>p.pos===r,(p,r)=>(LU_PREF[r]||[r]).includes(p.pos),(p,r)=>(TOTS_ALT[r]||[]).includes(p.pos),()=>true].forEach(ok=>S.forEach((q,k)=>{
+      if(got[k])return;const j=P.findIndex(p=>p&&ok(p,q.r));if(j>=0){got[k]=P[j];P.splice(j,1)}}));
+    S.forEach((q,k)=>{if(!got[k])return;const [x,y]=XY[q.i].split(" ").map(Number);out.push({p:got[k],x:Math.max(11,Math.min(89,x)),y:q.r==="GK"?92:y,line:g})});
+  });
+  return out;
+}
 const luName=n=>{if(!n)return "Seç";const r=n.split(" ").slice(n.includes(" ")?1:0).join(" ");return /^jr\.?$/i.test(r)?n:r};
 const luInfo=(s,n)=>seasonSquad(s,s.my).find(p=>p.n===n)||squadOf(s.my).find(p=>p.n===n)||{};
 const luAvg=(s,names)=>{const o=names.map(n=>+luInfo(s,n).o).filter(Boolean);return o.length?Math.round(o.reduce((a,b)=>a+b,0)/o.length):"–"};
