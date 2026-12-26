@@ -52,6 +52,7 @@ function tourneyTots(s,st2,fresh){
         .forEach(p=>put(p.n,tm.ti,p.p,p.g,p.o,0,0,0));
     });
   });
+  (s.mt||[]).forEach(m=>(m.xi||[]).forEach(q=>{const f=seasonSquad(s,s.my).find(p=>nz(p.n)===nz(q.n));put(q.n,s.my,f?f.p:q.r,f?f.g:SQP[q.r],f&&f.o,0,0,0)}));
   const koDepth=nob();
   if(s&&s.sim&&s.sim.ko){
     const RDs=rds(s.cfg).filter(r=>r!=="Grup");
@@ -64,7 +65,7 @@ function tourneyTots(s,st2,fresh){
       });
     });
   }
-  const list=Object.values(pool).map(p=>{
+  const list=Object.values(pool).filter(p=>!p.mine||luHalf(s,luStat(s,p.n))).map(p=>{
     const lu=p.mine?luStat(s,p.n):null;if(lu&&lu.grp)p.grp=lu.grp;
     const tm=tmMap[p.ti],cs=lu?lu.cs:tm?tm.cs:0,gaPm=tm&&tm.o?tm.ga/tm.o:1.5,wr=tm&&tm.o?tm.w/tm.o:0,dp=koDepth[p.ti]||0;
     let sc=0;
@@ -147,7 +148,7 @@ function totsPitchHtml(xi,sid,gTi){
     const minePip=p.mine&&!isMvp?`<i class="tots-mine-pip" aria-hidden="true">★</i>`:(isGu&&!isMvp?`<i class="tots-guest-pip" aria-hidden="true">◆</i>`:"");
     return `<button class="${cls}" data-a="tpinfo" data-n="${esc(p.n)}" data-i="${p.ti}"${sidAttr} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) sezon istatistikleri">`+
       (isMvp?`<span class="tots-mvp">MVP</span>`:"")+
-      `<span class="tots-bdg">${minePip}${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(p.pos)}</i></span>`+
+      `<span class="tots-bdg">${minePip}${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
       `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
       `<span class="tots-st">${statHtml}</span>`+
     `</button>`;
@@ -469,6 +470,7 @@ const tabPre=t=>t==0||t==1?`<div class="bar"><button class="chip backpill" data-
 const FDL={w:"Galibiyet (G)",d:"Beraberlik (B)",l:"Mağlubiyet (M)"};
 const dotsOf=ms=>ms.slice(-5).map(m=>{const r=mres(m);return `<i class="fd ${r}" role="img" aria-label="${FDL[r]}" title="${FDL[r]}: ${esc(m.on)} ${m.gf}-${m.ga}"></i>`}).join("");
 const SBI={
+  xi:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3.5 7l2 4L7 10.2V20h10v-9.8l1.5.8 2-4L16 4c-.8 1.4-2.2 2-4 2s-3.2-.6-4-2z"/></svg>',
   edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.2 8.8a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 7l3 3"/></svg>',
   card:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10.2" r="1.5"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg>',
   del:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.5 11v5M13.5 11v5"/></svg>'
@@ -533,7 +535,7 @@ function sbRow(s,m,isFirst){
   const impHtml=impChips.length?`<div class="sbimps">${impChips.join("")}</div>`:"";
   const crest=i=>i!=null&&i>=0&&T[i]?badge(i,38):`<span class="sbph" aria-hidden="true">${uiIco("ball")}</span>`;
   const myN=me!=null?esc(T[me].n):"Takımım";
-  const act=`<div class="sbact"><button class="mb" data-a="medit" data-id="${m.id}" aria-label="Maçı düzenle" title="Maçı düzenle">${SBI.edit}</button><button class="mb" data-a="mkart" data-id="${m.id}" aria-label="Maç kartı oluştur" title="Maç kartı oluştur">${SBI.card}</button><button class="mb dl" data-a="mdel" data-id="${m.id}" aria-label="Maçı sil" title="Maçı sil">${SBI.del}</button></div>`;
+  const act=`<div class="sbact"><button class="mb" data-a="medit" data-id="${m.id}" aria-label="Maçı düzenle" title="Maçı düzenle">${SBI.edit}</button>${s._coop?"":`<button class="mb" data-lu="m" data-id="${m.id}" aria-label="Bu maçın 11’ini düzenle" title="Maçın 11’i">${SBI.xi}</button>`}<button class="mb" data-a="mkart" data-id="${m.id}" aria-label="Maç kartı oluştur" title="Maç kartı oluştur">${SBI.card}</button><button class="mb dl" data-a="mdel" data-id="${m.id}" aria-label="Maçı sil" title="Maçı sil">${SBI.del}</button></div>`;
   const gIdx=m.rd=="Grup"?((s.mt||[]).filter(q=>q.rd=="Grup").indexOf(m)+1):0;
   const mDt=(()=>{if(m.dt)return m.dt;const ts=+m.id;if(!Number.isFinite(ts)||ts<1e12)return "";try{return new Date(ts).toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}catch(e){return ""}})();
   const mSub=[gIdx?`${gIdx}. Hafta`:"",mDt].filter(Boolean).join(" · ");

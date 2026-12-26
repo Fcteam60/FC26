@@ -1,12 +1,20 @@
 /* İlk 11: s.xi = güncel 11, m.xi = o maçın 11'i, m.sub = sonradan girenler */
 const LU_F={"4-3-1-2":"GK,LB,CB,CB,RB,CM,CDM,CM,CAM,ST,ST","4-3-3":"GK,LB,CB,CB,RB,CM,CDM,CM,LW,ST,RW","4-2-3-1":"GK,LB,CB,CB,RB,CDM,CDM,LM,CAM,RM,ST","4-4-2":"GK,LB,CB,CB,RB,LM,CM,CM,RM,ST,ST","3-5-2":"GK,CB,CB,CB,LM,CM,CDM,CM,RM,ST,ST"};
 let LU_NOW=null;
-const luOf=s=>s.xi||((store.seasons||[]).filter(x=>x!==s&&x.my===s.my&&x.xi&&x.id<s.id).sort((a,b)=>b.id-a.id)[0]||{}).xi||null;
+/* Kayıtlı 11 yalnız takımı aralıksız yönettiğin sürece taşınır; bırakıp dönersen en güçlü 11 gelir */
+const luOf=s=>{
+  if(s.xi&&(s.xi.my==null||s.xi.my===s.my))return s.xi;
+  const prev=(store.seasons||[]).filter(x=>x!==s&&!x._coop&&x.my!=null&&x.id<s.id).sort((a,b)=>b.id-a.id)[0];
+  return prev&&prev.my===s.my?luOf(prev):null;
+};
+const luNames=m=>[...Object.keys(m.sc||{}),...Object.keys(m.as||{}),m.mom].filter(Boolean);
+/* Sezonda 11 kaydı varsa maçların en az yarısında oynamış olmalı */
+const luHalf=(s,lu)=>!lu||lu.m*2>=(s.mt||[]).length;
 function luStamp(s,m,old){
   const x=old?(old.xi?{p:old.xi}:null):luOf(s);if(!x)return;
   m.xi=x.p.map(q=>({n:q.n,r:q.r}));
   const inXi=new Set(m.xi.map(q=>nz(q.n)));
-  m.sub=[...new Set([...((old&&old.sub)||[]),...Object.keys(m.sc||{}),...Object.keys(m.as||{}),m.mom].filter(n=>n&&!isKK(n)&&!inXi.has(nz(n))))];
+  m.sub=[...new Set([...((old&&old.sub)||[]).filter(n=>!luNames(old).includes(n)||luNames(m).includes(n)),...luNames(m)].filter(n=>n&&!isKK(n)&&!inXi.has(nz(n))))];
 }
 /* Sezonda 11 kaydı yoksa null döner; çağıran eski hesabı kullanır */
 function luStat(s,name){
@@ -48,27 +56,47 @@ function luLines(s,f,names){
 }
 function luSheet(s,f,names,i){
   const r=LU_F[f].split(",")[i],fit=p=>p.p===r?0:p.g===SQP[r]?1:2;
-  const list=[...new Map([...seasonSquad(s,s.my),...squadOf(s.my)].map(p=>[p.n,p])).values()].sort((a,b)=>fit(a)-fit(b)||b.o-a.o);
+  const list=[...new Map([...(s.pl||[]).map(p=>({n:p.n})),...squadOf(s.my),...seasonSquad(s,s.my)].map(p=>[p.n,p])).values()].sort((a,b)=>fit(a)-fit(b)||(b.o||0)-(a.o||0));
   return `<div class="lushade" data-lu="c"></div><div class="lusheet"><div class="lusht"><b>${trp(r)} için oyuncu seç</b><button data-lu="c" aria-label="Kapat">✕</button></div><div class="lulist">${list.map(p=>{const at=names.indexOf(p.n);
-    return `<button class="lurow${at===i?" on":""}" data-lu="s" data-n="${esc(p.n)}"><u class="${luTier(+p.o)}">${p.o||"–"}</u><span><b>${esc(p.n)}</b><small class="f${fit(p)}">${trp(p.p)}, ${["tam mevkisi","aynı hatta","mevkisi dışında"][fit(p)]}</small></span>${at>=0?`<em>${at===i?"Seçili":"11’de"}</em>`:""}</button>`}).join("")}</div></div>`;
+    return `<button class="lurow${at===i?" on":""}" data-lu="s" data-n="${esc(p.n)}"><u class="${luTier(+p.o)}">${p.o||"–"}</u><span><b>${esc(p.n)}</b><small class="f${fit(p)}">${p.p?`${trp(p.p)}, ${["tam mevkisi","aynı hatta","mevkisi dışında"][fit(p)]}`:"Sonradan eklenen"}</small></span>${at>=0?`<em>${at===i?"Seçili":"11’de"}</em>`:""}</button>`}).join("")}</div></div>`;
 }
-function luAuto(s,f){
-  const sq=squadOf(s.my),used=new Set();
-  return LU_F[f].split(",").map(r=>{
-    const free=sq.filter(p=>!used.has(p.n)).sort((a,b)=>(a.t!=="S")-(b.t!=="S")||b.o-a.o);
-    const p=free.find(p=>p.p===r)||free.find(p=>p.g===SQP[r])||free.find(p=>p.g!=="K");
-    if(p)used.add(p.n);return p?p.n:""});
+/* Önce tüm tam mevkiler, sonra aynı hat, en son boşta kalan */
+function luAssign(roles,pool){
+  const out=roles.map(()=>""),used=new Set();
+  [(p,r)=>p.p===r,(p,r)=>p.g===SQP[r],(p,r)=>r==="GK"||p.g!=="K"].forEach(ok=>roles.forEach((r,i)=>{
+    if(out[i])return;const p=pool.find(p=>!used.has(p.n)&&ok(p,r));if(p){out[i]=p.n;used.add(p.n)}}));
+  return out;
 }
+/* En güçlü 11: toplam reytingi en yüksek dağılım (aynı hatta -2, hat dışı -25) */
+const LU_MEMO=new Map();
+function luBest(s,f){
+  const sq=seasonSquad(s,s.my),key=f+"|"+sq.map(p=>p.n+p.p+p.o).join();
+  if(LU_MEMO.has(key))return LU_MEMO.get(key);
+  const roles=LU_F[f].split(","),dp=new Array(2048).fill(-1e9),pick=sq.map(()=>new Int8Array(2048).fill(-1));dp[0]=0;
+  sq.forEach((p,k)=>{for(let m=2047;m>=0;m--){if(dp[m]<0)continue;
+    roles.forEach((r,i)=>{if(m>>i&1||(r==="GK")!==(p.g==="K"))return;
+      const v=dp[m]+100+p.o-(p.p===r?0:p.g===SQP[r]?2:25),t=m|1<<i;
+      if(v>dp[t]){dp[t]=v;pick[k][t]=i}})}});
+  let m=0;for(let t=1;t<2048;t++)if(dp[t]>dp[m])m=t;
+  const names=roles.map(()=>""),res={f,v:dp[m],names};
+  for(let k=sq.length-1;k>=0;k--){const i=pick[k][m];if(i>=0){names[i]=sq[k].n;m^=1<<i}}
+  LU_MEMO.set(key,res);return res;
+}
+const luAuto=(s,f)=>[...luBest(s,f).names];
+const luBestF=s=>Object.keys(LU_F).map(f=>luBest(s,f)).reduce((a,b)=>b.v>a.v?b:a).f;
 function luCard(s){
   if(s._coop||s.my==null)return "";
-  const x=luOf(s),f=x&&LU_F[x.f]?x.f:"4-3-1-2",n=x?x.p.map(q=>q.n):luAuto(s,f);
-  return `<button class="lucard" data-lu="open"><span class="lutop">${luPitch(s,f,null,false)}<span class="lut"><b>İlk 11</b><em>${f}</em><small>${x?"Kadron kayıtlı":"Henüz kaydetmedin"}</small></span><span class="luovr"><b>${luAvg(s,n)}</b><small>güç</small></span></span>${luLines(s,f,n)}<span class="lugo">${x?"11’i Düzenle":"Kadronu Kur"}</span></button>`;
+  const x=luOf(s),f=x&&LU_F[x.f]?x.f:luBestF(s),n=x?x.p.map(q=>q.n):luAuto(s,f);
+  return `<button class="lucard" data-lu="open"><span class="lutop">${luPitch(s,f,null,false)}<span class="lut"><b>İlk 11</b><em>${f}</em><small>${x?"Kadron kayıtlı":"En güçlü 11"}</small></span><span class="luovr"><b>${luAvg(s,n)}</b><small>11 ort.</small></span></span>${luLines(s,f,n)}<span class="lugo">${x?"11’i Düzenle":"Kadronu Kur"}</span></button>`;
 }
 let LU_D=null;
-function luOpen(){
+/* mid verilirse yalnız o maçın 11'i düzenlenir, güncel 11 (s.xi) değişmez */
+function luOpen(mid){
   const s=cur();if(!s||s.my==null)return;
-  const x=luOf(s),f=x&&LU_F[x.f]?x.f:"4-3-1-2",last=[...(s.mt||[])].reverse().find(m=>m.xi);
-  LU_D={s,f,last,names:x?x.p.map(q=>q.n):luAuto(s,f),subs:new Set((last&&last.sub)||[])};
+  const one=mid!=null?(s.mt||[]).find(m=>String(m.id)===String(mid)):null;
+  if(mid!=null&&!one)return;
+  const x=one&&one.xi?{p:one.xi,f:Object.keys(LU_F).find(k=>LU_F[k]===one.xi.map(q=>q.r).join())}:luOf(s),f=x&&LU_F[x.f]?x.f:luBestF(s),last=one||[...(s.mt||[])].reverse().find(m=>m.xi);
+  LU_D={s,f,last,one,names:x?x.p.map(q=>q.n):luAuto(s,f),subs:new Set((last&&last.sub)||[])};
   document.getElementById("lu")?.remove();
   const d=document.createElement("div");d.id="lu";d.className="dlg";d.style.zIndex=999;
   document.body.appendChild(d);
@@ -81,26 +109,30 @@ function luDraw(){
   const all=[...new Set([...squadOf(s.my).map(p=>p.n),...(s.pl||[]).map(p=>p.n)])];
   const off=names.some((n,i)=>{const g=luInfo(s,n).g;return g&&g!==SQP[LU_F[f].split(",")[i]]});
   el.innerHTML=`<div class="dbox lubox" role="dialog" aria-label="İlk 11">
-  <div class="luh"><span class="lucr">${luCrest(s,42)}</span><h3>İlk 11<small>${esc((typeof T!=="undefined"&&T[s.my]||{}).n||"")}</small></h3><p><b>${luAvg(s,names)}</b><span>güç</span></p></div>
+  <div class="luh"><span class="lucr">${luCrest(s,42)}</span><h3>${LU_D.one?"Maçın 11’i":"İlk 11"}<small>${esc(LU_D.one?"Rakip: "+LU_D.one.on:(typeof T!=="undefined"&&T[s.my]||{}).n||"")}</small></h3><p><b>${luAvg(s,names)}</b><span>11 ort.</span></p></div>
   <div class="luf">${Object.keys(LU_F).map(k=>`<button class="${k===f?"on":""}" aria-pressed="${k===f}" data-lu="f" data-f="${k}">${k}</button>`).join("")}</div>
-  <div class="lubody">${luPitch(s,f,names,true)}<p class="note">${off?"Kırmızı kart: mevkisi dışında.":"Değiştirmek için karta dokun."}</p>${luLines(s,f,names)}
-  ${last?`<details><summary>Son maçta sonradan girenler (${esc(last.on)})</summary>${all.filter(n=>!last.xi.some(q=>q.n===n)).map(n=>`<label class="chip"><input type="checkbox" class="luS" value="${esc(n)}"${subs.has(n)?" checked":""}> ${esc(n)}</label>`).join("")}</details>`:""}</div>
+  <div class="lubody">${luPitch(s,f,names,true)}<p class="note">${off?"Kırmızı kart: mevkisi dışında.":"Değiştirmek için karta dokun."}</p><button class="lubest" data-lu="best">En güçlü 11’i getir</button>${luLines(s,f,names)}
+  ${last?`<details><summary>${LU_D.one?"Bu maçta":"Son maçta"} sonradan girenler (${esc(last.on)})</summary>${all.filter(n=>!(LU_D.one?names:last.xi.map(q=>q.n)).includes(n)).map(n=>`<label class="chip"><input type="checkbox" class="luS" value="${esc(n)}"${subs.has(n)?" checked":""}> ${esc(n)}</label>`).join("")}</details>`:""}</div>
   <p id="luE" role="alert"></p><div class="lubar"><button data-lu="x">Vazgeç</button><button class="ok" data-lu="ok">Kaydet</button></div>${pick!=null?luSheet(s,f,names,pick):""}</div>`;
   el.querySelector(".lubody").scrollTop=top;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-lu]");if(!b)return;
   const a=b.dataset.lu;if(a==="open")return luOpen();
-  if(a==="f"){LU_D.f=b.dataset.f;LU_D.names=luAuto(LU_D.s,LU_D.f);return luDraw()}
+  if(a==="m")return luOpen(b.dataset.id);
+  if(a==="f"){LU_D.f=b.dataset.f;LU_D.names=luAssign(LU_F[LU_D.f].split(","),LU_D.names.map(n=>({...luInfo(LU_D.s,n),n})));return luDraw()}
   const d=document.getElementById("lu");
+  if(a==="best"){LU_D.f=luBestF(LU_D.s);LU_D.names=luAuto(LU_D.s,LU_D.f);return luDraw()}
   if(a==="p"){LU_D.pick=+b.dataset.i;return luDraw()}
   if(a==="c"){LU_D.pick=null;return luDraw()}
   if(a==="s"){const N=LU_D.names,i=LU_D.pick,k=N.indexOf(b.dataset.n);if(k>=0)N[k]=N[i];N[i]=b.dataset.n;LU_D.pick=null;return luDraw()}
   if(a==="ok"){
     const {s,f,names,last,subs}=LU_D,roles=LU_F[f].split(",");
     if(new Set(names.filter(Boolean)).size!==11){d.querySelector("#luE").textContent="11 farklı oyuncu seçmelisin.";return}
-    s.xi={f,p:names.map((n,i)=>({n,r:roles[i]}))};
-    if(last)last.sub=[...subs].filter(n=>!last.xi.some(q=>q.n===n));
+    const p=names.map((n,i)=>({n,r:roles[i]})),one=LU_D.one;
+    if(one)one.xi=p;else s.xi={f,p,my:s.my};
+    if(last){const inXi=new Set(last.xi.map(q=>nz(q.n)));
+      last.sub=[...new Set([...subs,...luNames(last)])].filter(n=>!isKK(n)&&!inXi.has(nz(n)))}
     save();d.remove();render();return;
   }
   d.remove();

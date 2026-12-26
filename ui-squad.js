@@ -119,7 +119,7 @@ function teamPitchHtml(i,s){
       `<span class="xi-med ${tierCls(p.o)}">`+
         (p.j?`<i class="xi-no">#${p.j}</i>`:"")+
         `<b>${p.o}</b>`+
-        `<i class="tots-pos p-${p.g}">${esc(p.p)}</i>`+
+        `<i class="tots-pos p-${p.g}">${esc(trp(p.p))}</i>`+
       `</span>`+
       `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
       `<span class="tots-st${hasStat?"":" xi-age"}">${subHtml}</span>`+
@@ -130,7 +130,7 @@ function teamPitchHtml(i,s){
       xi.bench.map(p=>{
         const ps=stMap[nz(p.n)];
         const stTag=ps?` <em>${ps.g?ps.g+"G":""}${ps.a?(ps.g?" ":"")+ps.a+"A":""}</em>`:"";
-        return `<button class="xi-bc" data-a="tpinfo" data-n="${esc(p.n)}" data-i="${i}" data-s="${s.id}"><i class="xi-bp p-${p.g}">${esc(p.p)}</i><span>${esc(totsDispName(p.n,3))}</span><b>${p.o}</b>${stTag}</button>`;
+        return `<button class="xi-bc" data-a="tpinfo" data-n="${esc(p.n)}" data-i="${i}" data-s="${s.id}"><i class="xi-bp p-${p.g}">${esc(trp(p.p))}</i><span>${esc(totsDispName(p.n,3))}</span><b>${p.o}</b>${stTag}</button>`;
       }).join("")+`</div></div>`
     : "";
   return `<div class="tots-pitch xi-pitch" role="region" aria-label="${esc(T[i].n)} İlk 11 (${esc(xi.fmt)})">`+

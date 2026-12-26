@@ -1495,9 +1495,10 @@ function collectUniversePlayers(mode){
       const tm=tmMap[sp.ti],wr=tm&&tm.o?tm.w/tm.o:0,dp=koDepth[sp.ti]||0;
       const isCh=sp.ti===chTi,isRu=sp.ti===ruTi;
       const lu=sp.ti===s.my?luStat(s,sp.n):null;
+      if(lu&&!lu.m&&!sp.g&&!sp.a&&!sp.mom)return;
       o.g+=sp.g;o.a+=sp.a;o.mom+=sp.mom;o.cs+=lu?lu.cs:sp.cs;o.m+=lu?lu.m:sp.m;
       o.totsCnt+=sp.totsCnt;o.topGCnt+=sp.topGCnt;o.mvpCnt+=sp.mvpCnt;
-      if(isCh)o.ch++;
+      if(isCh&&luHalf(s,lu))o.ch++;
       if(isRu)o.ru++;
       o.sCnt++;o.wrSum+=wr;o.wrN++;o.dpSum+=dp*cw;o.dpN++;
       ["g","a","mom","cs","totsCnt","topGCnt","mvpCnt"].forEach(key=>{o.p[key]+=sp[key]*cw});
@@ -1663,7 +1664,7 @@ function universeLegendsCard(forcedMode){
     const tap=`data-a="uvpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-u="${esc(p.uid||"")}" data-v="${esc(xi.mode)}"`;
     return `<button class="tots-pl leg-pl${isMvp?" mvp":""}" ${tap} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) evren profili">`+
       (isMvp?`<span class="tots-mvp">EVREN MVP</span>`:"")+
-      `<span class="tots-bdg">${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(p.pos)}</i></span>`+
+      `<span class="tots-bdg">${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
       `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
       `<span class="tots-st">${parts.join(sep)}</span>`+
     `</button>`;
@@ -2799,9 +2800,10 @@ function careerLegendsXi(mode){
       const r=e.r,lu=luStat(s,r.n),o=ensurePl(r.key,r.n,s.my,r.pos,r.grp,r.ovr),myCs=lu?lu.cs:csCnt;
       seenInSeason.add(r.key);
       o.bench=false;
-      o.g+=g;o.a+=a;o.mom+=mom;o.m+=Math.max(pm,mCnt?Math.min(mCnt,pm||1):1);
-      o.p.g+=g*cw;o.p.a+=a*cw;o.p.mom+=mom*cw;o.p.cs+=myCs*cw;if(isCh)o.p.ch+=cw;
-      o.sCnt++;o.cs+=myCs;if(isCh)o.ch++;o.wrSum+=wr;o.wrN++;
+      const full=luHalf(s,lu);
+      o.g+=g;o.a+=a;o.mom+=mom;o.m+=lu?Math.max(lu.m,e.mtM):Math.max(pm,mCnt?Math.min(mCnt,pm||1):1);
+      o.p.g+=g*cw;o.p.a+=a*cw;o.p.mom+=mom*cw;o.p.cs+=myCs*cw;if(isCh&&full)o.p.ch+=cw;
+      o.sCnt+=full?1:lu.m/mCnt;o.cs+=myCs;if(isCh&&full)o.ch++;o.wrSum+=wr;o.wrN++;
       o.clubs[s.my].w+=g*3+a*2+mom*2.5+pm*0.4+1;
     });
 
@@ -2813,17 +2815,20 @@ function careerLegendsXi(mode){
         const r=who(p.n);
         if(!r||seenInSeason.has(r.key))return;
         seenInSeason.add(r.key);
+        const lu=luStat(s,p.n);
+        if(lu&&!lu.m)return;
         const o=ensurePl(r.key,p.n,s.my,p.p,p.g,p.o);
-        if(p.t==="S")o.bench=false;
-        const stMult=p.t==="S"?1:0.35;
+        const reg=lu?luHalf(s,lu):p.t==="S";
+        if(reg)o.bench=false;
+        const stMult=lu?lu.m/mCnt:p.t==="S"?1:0.35;
         o.m+=Math.round(mCnt*stMult);
-        const lu=luStat(s,p.n),myCs=lu?lu.cs:Math.round(csCnt*stMult);
+        const myCs=lu?lu.cs:Math.round(csCnt*stMult);
         o.cs+=myCs;
         o.p.cs+=myCs*cw;
         o.sCnt+=stMult;
-        if(isCh&&p.t==="S"){o.ch++;o.p.ch+=cw}
+        if(isCh&&reg){o.ch++;o.p.ch+=cw}
         o.wrSum+=wr*stMult;o.wrN+=stMult;
-        o.clubs[s.my].w+=(p.t==="S"?0.9:0.25)*(mCnt*0.2+csCnt*0.35+(isCh?2:0));
+        o.clubs[s.my].w+=(lu?0.9*stMult:p.t==="S"?0.9:0.25)*(mCnt*0.2+csCnt*0.35+(isCh?2:0));
       });
     }
   });
@@ -2907,7 +2912,7 @@ function careerLegendsCard(forcedMode){
     const nmTxt=totsDispName(p.n,cols);
     return `<button class="tots-pl leg-pl${isMvp?" mvp":""}" data-a="pinfo" data-n="${esc(p.n)}" aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) kariyer profili">`+
       (isMvp?`<span class="tots-mvp">EFSANE</span>`:"")+
-      `<span class="tots-bdg">${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(p.pos)}</i></span>`+
+      `<span class="tots-bdg">${badge(p.ti,bSz(cols))}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
       `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
       `<span class="tots-st">${parts.join(sep)}</span>`+
     `</button>`;
