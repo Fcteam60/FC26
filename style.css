@@ -8445,17 +8445,17 @@ button.lus:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .lucr2 *{max-width:100%;height:auto}
 .luc b{position:absolute;left:7%;right:7%;top:65%;color:#fff;font:700 17cqw/1.15 var(--num);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lu .lubox{position:relative;display:flex;flex-direction:column;width:calc(100% - 16px);max-width:480px;height:calc(100% - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:none;margin:auto;padding:0;border:1px solid rgba(226,188,110,.45);border-radius:24px;overflow:hidden;color:#f4f6f8;background:radial-gradient(ellipse 34% 12% at 0 24%,rgba(210,232,255,.55),transparent),radial-gradient(ellipse 34% 12% at 100% 24%,rgba(210,232,255,.55),transparent),linear-gradient(180deg,rgba(14,17,24,.97) 0,rgba(10,14,22,.88) 30%,rgba(8,11,17,.86) 70%,#0b0e15),var(--cup-img,linear-gradient(transparent,transparent)) center/cover,#080b11;box-shadow:0 18px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,235,190,.18)}
-.luh{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.luh{display:flex;align-items:center;gap:10px;padding:8px 14px 2px}
 .lucr{display:flex;flex:none}
-.luh h3{color:#efd08a;flex:1;min-width:0;margin:0;font:700 24px/1.05 var(--num)}
+.luh h3{color:#efd08a;flex:1;min-width:0;margin:0;font:700 20px/1.05 var(--num)}
 .luh h3 small{display:block;font:500 12px system-ui,sans-serif;color:#9aa6b5}
 .luh p{margin:0;text-align:center;line-height:1}
-.luh p b{display:grid;place-items:center;width:84px;height:60px;font:700 30px/1 var(--num);color:#ffe7a8;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 68'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23ffe9ad'/%3E%3Cstop offset='1' stop-color='%238d6524'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url%28%23g%29'%3E%3Cpath d='M24 26l-14 -5 4 7-9 0 7 6-6 2 16 5Z'/%3E%3Cg transform='matrix%28-1 0 0 1 96 0%29'%3E%3Cpath d='M24 26l-14 -5 4 7-9 0 7 6-6 2 16 5Z'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M48 2L74 16V50L48 66L22 50V16Z' fill='%231b1710' stroke='url%28%23g%29' stroke-width='3.5'/%3E%3Cpath d='M48 9L68 20V46L48 59L28 46V20Z' fill='none' stroke='url%28%23g%29' stroke-opacity='.55'/%3E%3C/svg%3E") center/contain no-repeat}
-.luh p span{font-size:11px;color:#9aa6b5}
+.luh p b{display:grid;place-items:center;width:60px;height:43px;font:700 22px/1 var(--num);color:#ffe7a8;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 68'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23ffe9ad'/%3E%3Cstop offset='1' stop-color='%238d6524'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url%28%23g%29'%3E%3Cpath d='M24 26l-14 -5 4 7-9 0 7 6-6 2 16 5Z'/%3E%3Cg transform='matrix%28-1 0 0 1 96 0%29'%3E%3Cpath d='M24 26l-14 -5 4 7-9 0 7 6-6 2 16 5Z'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M48 2L74 16V50L48 66L22 50V16Z' fill='%231b1710' stroke='url%28%23g%29' stroke-width='3.5'/%3E%3Cpath d='M48 9L68 20V46L48 59L28 46V20Z' fill='none' stroke='url%28%23g%29' stroke-opacity='.55'/%3E%3C/svg%3E") center/contain no-repeat}
+.luh p span{font-size:10px;color:#9aa6b5}
 .luf{display:grid;grid-template-columns:repeat(5,1fr);margin:0 12px;border-bottom:1px solid rgba(255,255,255,.1)}
-.luf button{min-height:42px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:#8d99a9;font:700 16px var(--num);white-space:nowrap}
+.luf button{min-height:34px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:#8d99a9;font:700 15px var(--num);white-space:nowrap}
 .luf button.on{color:#fff;border-bottom-color:var(--ac);text-shadow:0 0 12px rgba(255,190,100,.7)}
-.lubody{flex:1;min-height:0;overflow-y:auto;padding:14px 8px}
+.lubody{flex:1;min-height:0;overflow-y:auto;padding:8px 8px 12px}
 #lu .note{text-align:center;font-size:12px;color:#9aa6b5;margin:8px 0 12px}
 .lulines{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 .lulines div{display:grid;grid-template-columns:1fr auto;align-items:end;gap:5px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.055)}
@@ -8465,8 +8465,8 @@ button.lus:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #lu summary{min-height:44px;display:flex;align-items:center;font-size:13px}
 #lu details .chip{display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0}
 #luE{margin:0;text-align:center;color:#ff8a8a;font-size:13px}
-.lubar{display:flex;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08)}
-.lubar button{min-height:50px;padding:0 20px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:none;color:#fff;font:700 18px var(--num)}
+.lubar{display:flex;gap:10px;padding:7px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08)}
+.lubar button{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:none;color:#fff;font:700 15px var(--num)}
 .lubar .ok{flex:1;border:2px solid #ffdc94;background:linear-gradient(180deg,#ffd273,#f0a032 55%,#c9741c);color:#fff;text-shadow:0 1px 3px rgba(80,40,0,.7);box-shadow:0 0 18px rgba(255,170,60,.4),inset 0 1px 0 rgba(255,255,255,.55)}
 .lushade{position:absolute;inset:0;z-index:5;background:rgba(3,6,10,.7);backdrop-filter:blur(4px)}
 .lusheet{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:82%;display:flex;flex-direction:column;border-radius:24px 24px 0 0;background:#0e141e;border-top:1px solid rgba(243,217,143,.5);box-shadow:0 -18px 40px rgba(0,0,0,.6);animation:luup .24s ease-out}

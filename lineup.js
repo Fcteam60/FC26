@@ -114,7 +114,7 @@ function luDraw(){
   const all=[...new Set([...squadOf(s.my).map(p=>p.n),...(s.pl||[]).map(p=>p.n)])];
   const off=names.some((n,i)=>{const g=luInfo(s,n).g;return g&&g!==SQP[LU_F[f].split(",")[i]]});
   el.innerHTML=`<div class="dbox lubox" role="dialog" aria-label="İlk 11">
-  <div class="luh"><span class="lucr">${luCrest(s,42)}</span><h3>${LU_D.one?"Maçın 11’i":"İlk 11"}<small>${esc(LU_D.one?"Rakip: "+LU_D.one.on:(typeof T!=="undefined"&&T[s.my]||{}).n||"")}</small></h3><p><b>${luAvg(s,names)}</b><span>11 ort.</span></p></div>
+  <div class="luh"><span class="lucr">${luCrest(s,32)}</span><h3>${LU_D.one?"Maçın 11’i":"İlk 11"}<small>${esc(LU_D.one?"Rakip: "+LU_D.one.on:(typeof T!=="undefined"&&T[s.my]||{}).n||"")}</small></h3><p><b>${luAvg(s,names)}</b><span>11 ort.</span></p></div>
   <div class="luf">${Object.keys(LU_F).map(k=>`<button class="${k===f?"on":""}" aria-pressed="${k===f}" data-lu="f" data-f="${k}">${k}</button>`).join("")}</div>
   <div class="lubody">${luPitch(s,f,names,true)}<p class="note">${off?"Kırmızı kart: mevkisi dışında.":"Değiştirmek için karta dokun."}</p><button class="lubest" data-lu="best">⚡ En güçlü 11’i getir</button>${luLines(s,f,names)}
   ${last?`<details><summary>${LU_D.one?"Bu maçta":"Son maçta"} sonradan girenler (${esc(last.on)})</summary>${all.filter(n=>!(LU_D.one?names:last.xi.map(q=>q.n)).includes(n)).map(n=>`<label class="chip"><input type="checkbox" class="luS" value="${esc(n)}"${subs.has(n)?" checked":""}> ${esc(n)}</label>`).join("")}</details>`:""}</div>
