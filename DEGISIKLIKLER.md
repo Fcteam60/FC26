@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.55
+- Düzeltme: İlk 11 arka planı sezonun turnuvasına göre gelir; turnuva yoksa sade koyu zemin.
+- Düzeltme: dar ekranda kaleci ve stoper kartlarının üst üste binmesi.
+
 ## v31.54
 - İlk 11 sahası: damalı ve dokulu çim, daha belirgin çizgiler.
 
