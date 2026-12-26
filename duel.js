@@ -683,9 +683,9 @@ function duelShortRes(raw,stCode){
   if(gm)return `Grup ${gm[1]}. Sıra`;
   if(/Lig Şampiyonu/i.test(t))return "Lig Şampiyonu";
   if(/Şampiyon/i.test(t))return "Şampiyon";
-  if(/Finalde/i.test(t))return "Finalist";
   if(/Yarı final/i.test(t))return "Yarı Final";
   if(/Çeyrek final/i.test(t))return "Çeyrek Final";
+  if(/Finalde/i.test(t))return "Finalist";
   if(/Son 16/i.test(t))return "Son 16";
   if(/Play-Off/i.test(t))return "Play-Off";
   if(/Lig aşama/i.test(t))return "Lig Aşaması";

@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.61
+- Düzeltme: Döngü Kıyası ve düello ekranlarında çeyrek final ve yarı finalde elenmek «Finalist» görünmüyor.
+
 ## v31.60
 - Düzeltme: İlk 11 kaydı sezonun ortasında başladıysa, kayıtsız maçlarda oynayan oyuncular en iyi 11’den elenmiyor. Kayıtlı en iyi 11 açılışta yenilenir.
 
