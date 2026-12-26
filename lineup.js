@@ -19,40 +19,60 @@ function luStat(s,name){
   });
   return{m:n,cs,grp:Object.keys(g).sort((a,b)=>g[b]-g[a])[0]||null};
 }
-function luOpen(){
-  const s=cur();if(!s||s.my==null)return;
-  const x=luOf(s),f=x&&LU_F[x.f]?x.f:"4-3-1-2";
-  document.getElementById("lu")?.remove();
-  const d=document.createElement("div");d.id="lu";d.className="dlg";d.style.zIndex=999;
-  document.body.appendChild(d);luDraw(s,f,x?x.p.map(q=>q.n):null);
+const LU_TR={GK:"KL",LB:"SLB",CB:"STP",RB:"SĞB",LWB:"SLKB",RWB:"SĞKB",CDM:"DOS",CM:"MO",CAM:"OOS",LM:"SLO",RM:"SĞO",LW:"SLK",RW:"SĞK",ST:"SF",CF:"SF",LF:"SLF",RF:"SĞF"};
+const trp=p=>LU_TR[p]||p;
+const LU_XY={"4-3-1-2":"50 90,11 70,36 74,64 74,89 70,25 48,50 56,75 48,50 32,30 11,70 11","4-3-3":"50 90,11 70,36 74,64 74,89 70,27 47,50 55,73 47,17 19,50 12,83 19","4-2-3-1":"50 90,11 70,36 74,64 74,89 70,35 54,65 54,17 31,50 33,83 31,50 11","4-4-2":"50 90,11 70,36 74,64 74,89 70,11 45,36 49,64 49,89 45,32 17,68 17","3-5-2":"50 90,23 73,50 75,77 73,11 46,30 42,50 56,70 42,89 46,32 15,68 15"};
+const luName=n=>n?n.split(" ").slice(n.includes(" ")?1:0).join(" "):"Seç";
+function luPitch(f,names,edit,all){
+  const xy=LU_XY[f].split(",");
+  return `<div class="lup${edit?"":" mini"}">${LU_F[f].split(",").map((r,i)=>{const [x,y]=xy[i].split(" ");
+    return `<label class="lus" style="left:${x}%;top:${y}%"><b>${esc(luName(names[i]))}</b><i>${trp(r)}</i>${edit?`<select data-i="${i}" aria-label="${trp(r)} oyuncusu">${all.map(n=>`<option${n===names[i]?" selected":""}>${esc(n)}</option>`).join("")}</select>`:""}</label>`}).join("")}</div>`;
 }
-function luDraw(s,f,names){
-  const sq=squadOf(s.my),all=[...new Set([...sq.map(p=>p.n),...(s.pl||[]).map(p=>p.n)])],roles=LU_F[f].split(",");
-  if(!names){const used=new Set();names=roles.map(r=>{
+function luAuto(s,f){
+  const sq=squadOf(s.my),used=new Set();
+  return LU_F[f].split(",").map(r=>{
     const free=sq.filter(p=>!used.has(p.n)).sort((a,b)=>(a.t!=="S")-(b.t!=="S")||b.o-a.o);
     const p=free.find(p=>p.p===r)||free.find(p=>p.g===SQP[r])||free.find(p=>p.g!=="K");
-    if(p)used.add(p.n);return p?p.n:""})}
-  const opts=v=>all.map(n=>`<option${n===v?" selected":""}>${esc(n)}</option>`).join("");
-  const last=[...(s.mt||[])].reverse().find(m=>m.xi);
-  const d=document.getElementById("lu");
-  d.innerHTML=`<div class="dbox" role="dialog" aria-label="İlk 11" style="max-height:85vh;overflow:auto"><b>İlk 11’i düzenle</b>
-  <select class="f" id="luf" aria-label="Diziliş">${Object.keys(LU_F).map(k=>`<option${k===f?" selected":""}>${k}</option>`).join("")}</select>
-  ${roles.map((r,i)=>`<label style="display:flex;gap:8px;align-items:center"><b style="width:44px">${r}</b><select class="f luP" data-r="${r}">${opts(names[i])}</select></label>`).join("")}
-  ${last?`<p>Son maçta (${esc(last.on)}) sonradan girenler</p>${all.filter(n=>!last.xi.some(q=>q.n===n)).map(n=>`<label class="chip"><input type="checkbox" class="luS" value="${esc(n)}"${(last.sub||[]).includes(n)?" checked":""}> ${esc(n)}</label>`).join("")}`:""}
-  <p id="luE" role="alert"></p><div class="bar"><button class="btn" data-lu="x">Vazgeç</button><button class="btn p" data-lu="ok">Kaydet</button></div></div>`;
-  d.querySelector("#luf").onchange=e=>luDraw(s,e.target.value,null);
+    if(p)used.add(p.n);return p?p.n:""});
+}
+function luCard(s){
+  if(s._coop||s.my==null)return "";
+  const x=luOf(s),f=x&&LU_F[x.f]?x.f:"4-3-1-2";
+  return `<button class="lucard" data-lu="open">${luPitch(f,x?x.p.map(q=>q.n):luAuto(s,f),false)}<span class="lut"><b>İlk 11</b><em>${f}</em><small>${x?"Kadron kayıtlı":"Henüz kaydetmedin"}</small></span><span class="lugo">${x?"Düzenle":"Kadronu Kur"}</span></button>`;
+}
+let LU_D=null;
+function luOpen(){
+  const s=cur();if(!s||s.my==null)return;
+  const x=luOf(s),f=x&&LU_F[x.f]?x.f:"4-3-1-2",last=[...(s.mt||[])].reverse().find(m=>m.xi);
+  LU_D={s,f,last,names:x?x.p.map(q=>q.n):luAuto(s,f),subs:new Set((last&&last.sub)||[])};
+  document.getElementById("lu")?.remove();
+  const d=document.createElement("div");d.id="lu";d.className="dlg";d.style.zIndex=999;
+  document.body.appendChild(d);
+  d.onchange=e=>{const el=e.target,i=el.dataset.i;
+    if(i!=null){const N=LU_D.names,j=N.indexOf(el.value);if(j>=0)N[j]=N[+i];N[+i]=el.value;luDraw()}
+    else if(el.classList.contains("luS"))el.checked?LU_D.subs.add(el.value):LU_D.subs.delete(el.value)};
+  luDraw();
+}
+function luDraw(){
+  const {s,f,names,last,subs}=LU_D;
+  const all=[...new Set([...squadOf(s.my).map(p=>p.n),...(s.pl||[]).map(p=>p.n)])];
+  document.getElementById("lu").innerHTML=`<div class="dbox lubox" role="dialog" aria-label="İlk 11"><h3>${f}</h3>
+  <div class="luf">${Object.keys(LU_F).map(k=>`<button class="chip${k===f?" on":""}" data-lu="f" data-f="${k}">${k}</button>`).join("")}</div>
+  ${luPitch(f,names,true,all)}<p class="note">Değiştirmek için oyuncuya dokun.</p>
+  ${last?`<details><summary>Son maçta sonradan girenler (${esc(last.on)})</summary>${all.filter(n=>!last.xi.some(q=>q.n===n)).map(n=>`<label class="chip"><input type="checkbox" class="luS" value="${esc(n)}"${subs.has(n)?" checked":""}> ${esc(n)}</label>`).join("")}</details>`:""}
+  <p id="luE" role="alert"></p><div class="bar"><button class="btn" data-lu="x">Vazgeç</button><button class="btn p" data-lu="ok" style="flex:1">Kaydet</button></div></div>`;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-lu]");if(!b)return;
   const a=b.dataset.lu;if(a==="open")return luOpen();
+  if(a==="f"){LU_D.f=b.dataset.f;LU_D.names=luAuto(LU_D.s,LU_D.f);return luDraw()}
   const d=document.getElementById("lu");
   if(a==="ok"){
-    const s=cur(),p=[...d.querySelectorAll(".luP")].map(el=>({n:el.value,r:el.dataset.r}));
-    if(new Set(p.map(q=>q.n)).size!==11){d.querySelector("#luE").textContent="11 farklı oyuncu seçmelisin.";return}
-    s.xi={f:d.querySelector("#luf").value,p};
-    const last=[...(s.mt||[])].reverse().find(m=>m.xi);
-    if(last)last.sub=[...d.querySelectorAll(".luS:checked")].map(el=>el.value);
-    save();
+    const {s,f,names,last,subs}=LU_D,roles=LU_F[f].split(",");
+    if(new Set(names.filter(Boolean)).size!==11){d.querySelector("#luE").textContent="11 farklı oyuncu seçmelisin.";return}
+    s.xi={f,p:names.map((n,i)=>({n,r:roles[i]}))};
+    if(last)last.sub=[...subs].filter(n=>!last.xi.some(q=>q.n===n));
+    save();d.remove();render();return;
   }
   d.remove();
 });

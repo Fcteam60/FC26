@@ -8424,3 +8424,19 @@ button.rec-tile:active{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){.gz-aw .open button{animation:none}}
 .lk-run li small.lk-st{font-variant-numeric:tabular-nums;color:var(--tx)}
 .lk-tot{margin:0 0 var(--sp-10);font-size:var(--fs-sm);color:var(--mut);text-align:center}
+
+.lup{position:relative;aspect-ratio:3/4;width:100%;max-width:400px;margin:0 auto;border-radius:14px;border:1px solid #ffffff30;background:linear-gradient(#ffffff30,#ffffff30) 0 50%/100% 1px no-repeat,repeating-linear-gradient(#14522f 0 12.5%,#175c35 0 25%)}
+.lus{position:absolute;transform:translate(-50%,-50%);width:22%;padding:5px 2px;border-radius:8px;background:#10161fee;color:#fff;text-align:center;line-height:1.25}
+.lus b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lus i{font-style:normal;font-size:10px;color:#7ee2a8;font-weight:700}
+.lus select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.lubox{max-height:88vh;overflow:auto;width:min(440px,96vw)}
+.lubox h3{text-align:center;font-size:28px;margin:0 0 8px}
+.luf{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.lucard{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px;border-radius:14px;border:1px solid #ffffff33;background:#0b1018cc;color:#fff;text-align:left}
+.lup.mini{width:70px;flex:none;margin:0;border-radius:8px}
+.mini .lus{width:7px;height:7px;padding:0;border-radius:50%;background:#fff}
+.mini .lus>*{display:none}
+.lut{flex:1;display:flex;flex-direction:column}
+.lut b{font-size:17px}.lut em{font-style:normal;font-weight:700;color:#ffc56b}.lut small{opacity:.75}
+.lugo{padding:8px 12px;border-radius:10px;background:#ffc56b;color:#2b1600;font-weight:800;font-size:13px}

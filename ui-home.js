@@ -799,7 +799,7 @@ function homeView(s){
       main=`<button class="btn p ph-cta" data-t="8">${UICO.trophy}<span>Eleme Ağacını Takip Et ›</span></button>`;
     }else{
       const isDE=!s.cfg.gs&&!isLg(s.cfg)&&!isUcl(s.cfg);
-      main=`<button class="btn p ph-cta" data-t="${isDE?8:3}">${playIc}<span>${isDE?"Eleme Ağacı · Skoru Gir":"Maç Merkezi · Skoru Gir"}</span></button>`;
+      main=`<button class="btn p ph-cta" data-t="${isDE?8:3}">${playIc}<span>${isDE?"Eleme Ağacı · Skoru Gir":"Maç Merkezi · Skoru Gir"}</span></button>`+luCard(s);
     }
   }else{
     const ch=s.res.st==7,ts=s.ts||{};
