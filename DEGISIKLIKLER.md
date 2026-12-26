@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.60
+- Düzeltme: İlk 11 kaydı sezonun ortasında başladıysa, kayıtsız maçlarda oynayan oyuncular en iyi 11’den elenmiyor. Kayıtlı en iyi 11 açılışta yenilenir.
+
 ## v31.59
 - Düzeltme: sıfırlanan sezonun eski sonucu ve simülasyonu yedek birleştirmede geri gelmiyor.
 - Düzeltme: geri alınan «Sezonu sonlandır» eski yedekle birleştirince geri dönmüyor.

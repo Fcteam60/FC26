@@ -1135,6 +1135,13 @@ function getTourneyOutcome(s){
   }
   return{done:true,lg:false,ch,ru,myRk,pts,st:stVal}}
 
+/* v31.60 öncesi hesaplanan kayıtlı en iyi 11'i bir kez yeniler */
+function fixTots(){
+  (store.seasons||[]).forEach(s=>{
+    if(!s.res||!s.res.tots||s.res.tv===2||!(s.mt||[]).some(m=>m.xi))return;
+    safeCall(()=>{const t=snapshotSeasonAwards(s).tots;if(t){s.res.tots=t;s.res.tv=2}});
+  });
+}
 function snapshotSeasonAwards(s){
   if(!s||!s.G)return{topG:null,mvp:null,tots:null};
   const st2=tourneyStats(s);

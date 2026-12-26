@@ -452,8 +452,8 @@ document.addEventListener("click",async e=>{
   else if(a=="im"){const o=parseBk($("bk").value);if(o)st.imp={o,src:"yedek kodu"};else ask("Yedek kodu geçersiz.")}
   else if(a=="exf"){exportFile();return}
   else if(a=="imfb"){const e=$("imf");if(e)e.click();return}
-  else if(a=="impm"&&st.imp){const o=st.imp.o;st.imp=null;un=await mergeBk(o)}
-  else if(a=="impr"&&st.imp){const o=st.imp.o;st.imp=null;if(!(await snapKeep("fc26lig4_degisim_oncesi"))){ask("Yedek yüklenmedi: mevcut kayıtlar güvenliğe alınamadı (depolama dolu olabilir). Önce Kurtarma kayıtlarını sil ya da yedek al.")}else{const th=store.theme,pa=store.pal,mo=store.motion,cb0=store.cupBg,ow0=store.owner;DROP=[];store=mig(o);if(!store.owner&&ow0)store.owner=ow0;if(store.theme===undefined&&th!==undefined)store.theme=th;if(store.pal===undefined&&pa!==undefined)store.pal=pa;if(store.motion===undefined&&mo!==undefined)store.motion=mo;if(store.cupBg===undefined&&cb0!==undefined)store.cupBg=cb0;const dr=[...new Set(DROP)];DROP=[];norm();sync();st.tab=7;un="Yedek yüklendi, mevcut kayıtlar değiştirildi"+(dr.length?" · "+dr.length+" takım güncel listede yok, atlandı":"")}}
+  else if(a=="impm"&&st.imp){const o=st.imp.o;st.imp=null;un=await mergeBk(o);fixTots();await save()}
+  else if(a=="impr"&&st.imp){const o=st.imp.o;st.imp=null;if(!(await snapKeep("fc26lig4_degisim_oncesi"))){ask("Yedek yüklenmedi: mevcut kayıtlar güvenliğe alınamadı (depolama dolu olabilir). Önce Kurtarma kayıtlarını sil ya da yedek al.")}else{const th=store.theme,pa=store.pal,mo=store.motion,cb0=store.cupBg,ow0=store.owner;DROP=[];store=mig(o);if(!store.owner&&ow0)store.owner=ow0;if(store.theme===undefined&&th!==undefined)store.theme=th;if(store.pal===undefined&&pa!==undefined)store.pal=pa;if(store.motion===undefined&&mo!==undefined)store.motion=mo;if(store.cupBg===undefined&&cb0!==undefined)store.cupBg=cb0;const dr=[...new Set(DROP)];DROP=[];norm();sync();fixTots();st.tab=7;un="Yedek yüklendi, mevcut kayıtlar değiştirildi"+(dr.length?" · "+dr.length+" takım güncel listede yok, atlandı":"")}}
   else if(a=="trs"){un=restoreSeason(id)}
   else if(a=="trse"){ask("Çöp kutusundaki tüm sezonlar kalıcı olarak silinsin mi?",()=>{store.trash=[]});render();return}
   else if(a=="rcv"){if(RCV.some(x=>x[0]==dk)){st.bk=(await kv.get(dk))||rcvGet(dk)||"";st.bkadv=true}}
@@ -619,7 +619,7 @@ async function initApp(){
     store=freshStore();
     safeCall(()=>{const th=localStorage.getItem("fc26lig4_theme"),pa=localStorage.getItem("fc26lig4_pal"),mo=localStorage.getItem("fc26lig4_motion");if(th)store.theme=th;if(pa)store.pal=pa;if(mo!==null&&mo!=="")store.motion=+mo})
   }
-  norm();sync();
+  norm();sync();fixTots();
   if(store.seasons.some(x=>x.loop&&/^D\d+ · /.test(x.name||"")))loopRenumber();
   st.tab=7;
   const hsh=location.hash;

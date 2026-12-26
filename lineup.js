@@ -18,12 +18,13 @@ function luStamp(s,m,old){
 }
 /* Sezonda 11 kaydı yoksa null döner; çağıran eski hesabı kullanır */
 function luStat(s,name){
-  const ms=s.mt||[];if(!ms.some(m=>m.xi))return null;
+  const ms=s.mt||[],first=ms.find(m=>m.xi);if(!first)return null;
   const k=nz(name),p=seasonSquad(s,s.my).find(q=>nz(q.n)===k),g={},rs={};let n=0,cs=0;
   ms.forEach(m=>{
-    const q=m.xi?m.xi.find(q=>nz(q.n)===k):(p&&p.t==="S"?{r:p.p}:null);
+    /* 11 kaydı olmayan maçta ilk kayıtlı 11 esas alınır; gol ya da asist yapan da oynamıştır */
+    const q=(m.xi||first.xi).find(q=>nz(q.n)===k),kt=!m.xi&&[m.sc,m.as].some(o=>Object.keys(o||{}).some(x=>nz(x)===k));
     if(q){n++;const c=SQP[q.r]||"M";g[c]=(g[c]||0)+1;rs[q.r]=(rs[q.r]||0)+1;if(!+m.ga&&(c==="K"||c==="D"))cs++}
-    else if((m.sub||[]).some(x=>nz(x)===k))n++;
+    else if(kt||(m.sub||[]).some(x=>nz(x)===k))n++;
   });
   const grp=Object.keys(g).sort((a,b)=>g[b]-g[a])[0]||null;
   /* o hatta en çok oynadığı mevki; eşitlikte asıl mevkisi */
