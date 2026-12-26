@@ -543,7 +543,7 @@ function histView(){
   return A1+A2+A3};
   /* Kariyer Yıldızları ve Oynanan Takımlar yalnızca Rekorlar sekmesinde hesaplanır */
   const hofCards=()=>{
-  const P=nob();ss.forEach(x=>x.pl.forEach(p=>{const k=nz(p.n),o=P[k]=P[k]||{n:p.n,g:0,a:0,m:0,mom:0,ga:0};o.g+=p.g||0;o.a+=p.a||0;o.m+=p.m||0;o.mom+=p.mom||0;o.ga=(o.g||0)+(o.a||0)}));
+  const P=nob();ss.forEach(x=>x.pl.forEach(p=>{const k=nz(p.n),o=P[k]=P[k]||{n:p.n,g:0,a:0,m:0,mom:0,ga:0};o.g+=p.g||0;o.a+=p.a||0;/* 11 kaydı varsa katkısız oynanan maçlar da sayılır */const lu=x.my!=null?luStat(x,p.n):null;o.m+=Math.max(p.m||0,lu?lu.m:0);o.mom+=p.mom||0;o.ga=(o.g||0)+(o.a||0)}));
   const pl=Object.values(P);
   const hofRow=(nm,sub,val,i)=>{const isP=!nm.includes("&");const inner=`${i<3?`<span class="mdl m${i+1}">${i+1}</span>`:`<span class="hof-rk">${i+1}</span>`}<span class="hof-nm"><b>${esc(nm)}</b>${sub?`<small>${sub}</small>`:""}</span><span class="hof-v">${val}</span>`;return isP?`<button class="hof-r tap${i===0?" r1":""}" data-a="pinfo" data-n="${esc(nm)}" aria-label="${esc(nm)} profilini aç">${inner}</button>`:`<div class="hof-r${i===0?" r1":""}">${inner}</div>`};
   const topList=(f)=>pl.filter(p=>p[f]>0).sort((a,b)=>b[f]-a[f]);

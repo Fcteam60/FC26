@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.62
+- Düzeltme: Kariyer Yıldızları’nda maç sayısı, İlk 11 kaydındaki gol, asist ve maçın adamlığı olmayan maçları da sayıyor (maç başı verimlilik buna göre hesaplanır).
+
 ## v31.61
 - Düzeltme: Döngü Kıyası ve düello ekranlarında çeyrek final ve yarı finalde elenmek «Finalist» görünmüyor.
 
