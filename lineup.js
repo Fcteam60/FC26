@@ -37,11 +37,12 @@ const luTier=o=>o>=75?"au":o>=65?"ag":"br";
 const luCrest=(s,w)=>typeof badge==="function"?badge(s.my,w):"";
 /* Perspektif: uzak (üst) taraf daha dar */
 const luPx=(x,y)=>50+(x-50)*(.86+.14*y/100);
-const LU_ART=(()=>{const P=(x,y)=>`${(luPx(x,y)*4).toFixed(1)},${y*5.3}`,
+const LU_ART=(()=>{const P=(x,y)=>`${(luPx(x,y)*4).toFixed(1)},${(y*5.3).toFixed(1)}`,
   poly=(a,c)=>`<polygon points="${a.map(q=>P(...q)).join(" ")}" ${c}/>`,box=(x,y,X,Y,c)=>poly([[x,y],[X,y],[X,Y],[x,Y]],c),
-  ln='fill="none" stroke="#e9fff2" stroke-opacity=".28" stroke-width="1.4"';
-  return `<svg class="lubg" viewBox="0 0 400 530" preserveAspectRatio="none" aria-hidden="true">${box(0,0,100,100,'fill="#0f4d34"')}${[0,2,4,6,8].map(i=>box(0,i*10,100,i*10+10,'fill="#12593c"')).join("")}${box(3,2.5,97,97.5,ln)}${box(22,2.5,78,17,ln)}${box(36,2.5,64,8,ln)}${box(22,83,78,97.5,ln)}${box(36,92,64,97.5,ln)}${poly([[3,50],[97,50]],ln)}<ellipse cx="200" cy="265" rx="52" ry="42" ${ln}/><circle cx="200" cy="265" r="3" fill="#e9fff2" opacity=".4"/></svg>`})();
-const luFace=(p,r)=>`<span class="luc ${luTier(+p.o)}"><u>${p.o||"–"}</u><i>${trp(r)}</i><b>${esc(p.n?luName(p.n):"Seç")}</b></span>`;
+  ln='fill="none" stroke="#eafff3" stroke-opacity=".42" stroke-width="1.3" vector-effect="non-scaling-stroke"',
+  curve=(a,c,b)=>`<path d="M${P(...a)}Q${P(...c)} ${P(...b)}" ${ln}/>`;
+  return `<svg class="lubg" viewBox="0 0 400 530" preserveAspectRatio="none" aria-hidden="true">${box(0,0,100,100,'fill="#0d4a32"')}${[0,2,4,6,8,10].map(i=>box(0,i*100/12,100,(i+1)*100/12,'fill="#11583b"')).join("")}${[1,3,5].map(i=>box(i*100/7,0,(i+1)*100/7,100,'fill="#fff" fill-opacity=".028"')).join("")}${box(4,3,96,97,ln)}${box(22,3,78,17,ln)}${box(36,3,64,8,ln)}${box(22,83,78,97,ln)}${box(36,92,64,97,ln)}${box(43,.8,57,3,ln)}${box(43,97,57,99.2,ln)}${curve([40,17],[50,23],[60,17])}${curve([40,83],[50,77],[60,83])}${curve([4,5.5],[7,5.5],[7,3])}${curve([93,3],[93,5.5],[96,5.5])}${curve([4,94.5],[7,94.5],[7,97])}${curve([93,97],[93,94.5],[96,94.5])}${poly([[4,50],[96,50]],ln)}<ellipse cx="200" cy="265" rx="54" ry="43" ${ln}/><circle cx="200" cy="265" r="3" fill="#eafff3" opacity=".6"/></svg>`})();
+const luFace=(p,r)=>`<span class="luc ${luTier(+p.o)}"><span class="lucf"><u>${p.o||"–"}</u><i>${trp(r)}</i></span><b>${esc(p.n?luName(p.n):"Seç")}</b></span>`;
 function luPitch(s,f,names,edit){
   const xy=LU_XY[f].split(",");
   return `<div class="lup${edit?"":" mini"}">${LU_ART}${LU_F[f].split(",").map((r,i)=>{const [x,y]=xy[i].split(" ").map(Number),pos=`style="left:${luPx(x,y).toFixed(1)}%;top:${y}%"`;
@@ -55,10 +56,11 @@ function luLines(s,f,names){
     return `<div><span>${t}</span><b>${v}</b><s><em style="width:${Math.max(6,Math.min(100,((+v||40)-40)*2))}%"></em></s></div>`}).join("")}</div>`;
 }
 function luSheet(s,f,names,i){
-  const r=LU_F[f].split(",")[i],fit=p=>p.p===r?0:p.g===SQP[r]?1:2;
+  const r=LU_F[f].split(",")[i],fit=p=>p.p===r?0:p.g===SQP[r]?1:2,cur=luInfo(s,names[i]);
   const list=[...new Map([...(s.pl||[]).map(p=>({n:p.n})),...squadOf(s.my),...seasonSquad(s,s.my)].map(p=>[p.n,p])).values()].sort((a,b)=>fit(a)-fit(b)||(b.o||0)-(a.o||0));
-  return `<div class="lushade" data-lu="c"></div><div class="lusheet"><div class="lusht"><b>${trp(r)} için oyuncu seç</b><button data-lu="c" aria-label="Kapat">✕</button></div><div class="lulist">${list.map(p=>{const at=names.indexOf(p.n);
-    return `<button class="lurow${at===i?" on":""}" data-lu="s" data-n="${esc(p.n)}"><u class="${luTier(+p.o)}">${p.o||"–"}</u><span><b>${esc(p.n)}</b><small class="f${fit(p)}">${p.p?`${trp(p.p)}, ${["tam mevkisi","aynı hatta","mevkisi dışında"][fit(p)]}`:"Sonradan eklenen"}</small></span>${at>=0?`<em>${at===i?"Seçili":"11’de"}</em>`:""}</button>`}).join("")}</div></div>`;
+  const row=p=>{const at=names.indexOf(p.n),d=at!==i&&p.o&&cur.o?p.o-cur.o:null;
+    return `<button class="lurow${at===i?" on":""}" data-lu="s" data-n="${esc(p.n)}"><u class="${luTier(+p.o)}">${p.o||"–"}</u><span><b>${esc(p.n)}</b><small>${p.p?trp(p.p):"Sonradan eklenen"}${at>=0?`<em>${at===i?"Seçili":"11’de"}</em>`:""}</small></span>${d==null?"":`<strong class="${d>0?"up":d<0?"dn":""}" aria-label="Reyting farkı">${d>0?"+":""}${d}</strong>`}</button>`};
+  return `<div class="lushade" data-lu="c"></div><div class="lusheet"><div class="lusht">${luFace({...cur,n:names[i]},r)}<div><b>${trp(r)} için oyuncu seç</b><small>Farklar ${esc(names[i]?luName(names[i]):"bu mevki")} ile karşılaştırılır</small></div><button data-lu="c" aria-label="Kapat">✕</button></div><div class="lulist">${["Tam mevkisi","Aynı hatta","Mevkisi dışında"].map((t,k)=>{const g=list.filter(p=>fit(p)===k);return g.length?`<h4 class="f${k}">${t}<span>${g.length}</span></h4>${g.map(row).join("")}`:""}).join("")}</div></div>`;
 }
 /* Önce tüm tam mevkiler, sonra aynı hat, en son boşta kalan */
 function luAssign(roles,pool){

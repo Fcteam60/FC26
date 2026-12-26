@@ -1,5 +1,10 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.51
+- İlk 11 sahası ve kartları yenilendi: ışıklandırma, çim deseni, kale ve yay çizgileri, metalik kenarlı kart.
+- Oyuncu seçme paneli: mevki uyumuna göre gruplar, seçili oyuncuya göre reyting farkı.
+- Düzeltme: karta basınca kartın yerinden kayması (dokunuş boşa gidebiliyordu).
+
 ## v31.43
 - Düello: gönderim ağ hatasıyla düşerse 5 ve 30 sn sonra yeniden denenir; hata yalnız üçü de başarısız olursa rapora yazılır.
 
