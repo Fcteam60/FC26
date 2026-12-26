@@ -8425,18 +8425,30 @@ button.rec-tile:active{transform:scale(.985)}
 .lk-run li small.lk-st{font-variant-numeric:tabular-nums;color:var(--tx)}
 .lk-tot{margin:0 0 var(--sp-10);font-size:var(--fs-sm);color:var(--mut);text-align:center}
 
-.lup{position:relative;aspect-ratio:3/4;width:100%;max-width:400px;margin:0 auto;border-radius:14px;border:1px solid #ffffff30;background:linear-gradient(#ffffff30,#ffffff30) 0 50%/100% 1px no-repeat,repeating-linear-gradient(#14522f 0 12.5%,#175c35 0 25%)}
-.lus{position:absolute;transform:translate(-50%,-50%);width:22%;padding:5px 2px;border-radius:8px;background:#10161fee;color:#fff;text-align:center;line-height:1.25}
-.lus b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lus i{font-style:normal;font-size:10px;color:#7ee2a8;font-weight:700}
+.lup{position:relative;aspect-ratio:4/5;width:100%;max-width:400px;margin:0 auto;border-radius:18px;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500' preserveAspectRatio='none' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='1.5'%3E%3Cpath d='M12 12h376v476H12z'/%3E%3Cpath d='M12 250h376'/%3E%3Cpath d='M200 195a55 55 0 1 0 .1 0'/%3E%3Cpath d='M100 12v72h200V12M100 488v-72h200v72'/%3E%3Cpath d='M150 12v28h100V12M150 488v-28h100v28'/%3E%3Cpath d='M160 84q40 32 80 0M160 416q40-32 80 0'/%3E%3C/svg%3E") 0 0/100% 100%,radial-gradient(ellipse at 50% 0,rgba(255,255,255,.13),transparent 60%),repeating-linear-gradient(#0d3b2a 0 10%,#0f432f 0 20%);box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 10px 28px rgba(0,0,0,.4)}
+.lus{position:absolute;transform:translate(-50%,-50%);width:20%;display:flex;flex-direction:column;align-items:center;color:#fff;line-height:1.2}
+.lus u{text-decoration:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:700 18px var(--num);color:#2a1d02;background:linear-gradient(160deg,#fbeec2,#d9b45f 55%,#a97f2c);border:2px solid #fff3cf;box-shadow:0 5px 10px rgba(0,0,0,.45)}
+.lus.gk u{background:linear-gradient(160deg,#e4f4ff,#7fb8dd 55%,#3f7ba6);border-color:#e4f4ff;color:#06233a}
+.lus.off u{box-shadow:0 0 0 3px #ff6b6b}
+.lus b{max-width:125%;margin-top:-4px;position:relative;padding:2px 5px;border-radius:6px;background:rgba(6,10,14,.9);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lus i{font-style:normal;font-size:10px;font-weight:700;color:#d8eadf;text-shadow:0 1px 3px #000}
 .lus select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
-.lubox{max-height:88vh;overflow:auto;width:min(440px,96vw)}
-.lubox h3{text-align:center;font-size:28px;margin:0 0 8px}
-.luf{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
-.lucard{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px;border-radius:14px;border:1px solid #ffffff33;background:#0b1018cc;color:#fff;text-align:left}
-.lup.mini{width:70px;flex:none;margin:0;border-radius:8px}
-.mini .lus{width:7px;height:7px;padding:0;border-radius:50%;background:#fff}
-.mini .lus>*{display:none}
-.lut{flex:1;display:flex;flex-direction:column}
-.lut b{font-size:17px}.lut em{font-style:normal;font-weight:700;color:#ffc56b}.lut small{opacity:.75}
-.lugo{padding:8px 12px;border-radius:10px;background:#ffc56b;color:#2b1600;font-weight:800;font-size:13px}
+.lus:focus-within u{outline:3px solid #fff;outline-offset:2px}
+#lu .lubox{max-height:92vh;overflow:auto;width:min(440px,96vw);padding:16px 14px 0;border-radius:22px;background:linear-gradient(180deg,#151b24,#0b0f15);border:1px solid rgba(255,255,255,.12);color:#f4f6f8}
+.luh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.luh h3{margin:0;font:700 28px var(--num)}
+.luh p{margin:0;display:flex;align-items:baseline;gap:6px;font-size:12px;color:#9aa6b5}
+.luh p b{font:700 30px var(--num);color:#f3d98f}
+.luf{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px;margin-bottom:12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.luf button{min-width:0;min-height:40px;padding:0;border:0;border-radius:9px;background:none;color:#aeb8c6;font:700 15px var(--num);white-space:nowrap;cursor:pointer}
+.luf button.on{background:var(--ac);color:var(--acx)}
+#lu .note{text-align:center;font-size:12px;color:#9aa6b5;margin:10px 0}
+#lu summary{min-height:44px;display:flex;align-items:center;font-size:13px}
+#lu details .chip{display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0}
+#lu .lubar{position:sticky;bottom:0;margin:0;padding:10px 0 14px;background:#0b0f15;gap:8px;display:flex}
+.lucard{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:12px;border-radius:16px;border:1px solid rgba(243,217,143,.28);background:linear-gradient(135deg,#171e28,#0b0f15);color:#fff;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.lup.mini{width:68px;flex:none;margin:0;border-radius:8px;box-shadow:none}
+.mini .lus{width:7px;height:7px;border-radius:50%;background:#f3d98f}
+.lut{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lut b{font:700 22px var(--num)}.lut em{font-style:normal;font-weight:700;color:#f3d98f}.lut small{font-size:12px;color:#9aa6b5}
+.lugo{padding:9px 13px;border-radius:10px;background:var(--ac);color:var(--acx);font-weight:700;font-size:13px}
