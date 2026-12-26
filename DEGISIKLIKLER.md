@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.65
+- Turnuvanın En İyi 11’i, Kariyer Efsaneleri 11’i ve Evren Efsaneleri 11’i paylaşım görselleri ekrandaki yeni çim ve kart tasarımıyla çiziliyor.
+
 ## v31.64
 - Turnuva, Kariyer ve Evren 11’leri İlk 11 ile aynı çim ve kart tasarımında; kartlar üst üste binmiyor, MVP koyu altın kartla ayrılıyor.
 

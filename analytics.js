@@ -1627,6 +1627,18 @@ function uvPlayerDlg(){
   `</div></div>`;
 }
 
+function universeNode(xi){
+  const mvpP=xi.mvp;
+  return p=>{
+    const isMvp=mvpP&&(p.uid?p.uid===mvpP.uid:(p.n===mvpP.n&&p.ti===mvpP.ti)),st=[];
+    if(p.g)st.push(`${p.g}G`);
+    if(p.a)st.push(`${p.a}A`);
+    if(st.length<2){if(p.totsCnt>=2)st.push(`${p.totsCnt}×TOTS`);else if(p.mom)st.push(`${p.mom}★`)}
+    if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
+    return{cls:isMvp?" mvp":"",tag:isMvp?"MVP":"",stats:st,aria:"evren profili",
+      attr:`data-a="uvpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-u="${esc(p.uid||"")}" data-v="${esc(xi.mode)}"`};
+  };
+}
 function universeLegendsCard(forcedMode){
   const allS=(store.seasons||[]).filter(x=>{
     if(!x)return false;
@@ -1645,16 +1657,7 @@ function universeLegendsCard(forcedMode){
       fltBar+emp("Bu turnuva kategorisinde henüz kayıtlı sezon verisi bulunmuyor.")
     );
   }
-  const mvpP=xi.mvp;
-  const pitch=totsFieldHtml(xi,"Evren Efsaneleri 11'i",p=>{
-    const isMvp=mvpP&&(p.uid?p.uid===mvpP.uid:(p.n===mvpP.n&&p.ti===mvpP.ti)),st=[];
-    if(p.g)st.push(`${p.g}G`);
-    if(p.a)st.push(`${p.a}A`);
-    if(st.length<2){if(p.totsCnt>=2)st.push(`${p.totsCnt}×TOTS`);else if(p.mom)st.push(`${p.mom}★`)}
-    if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
-    return{cls:isMvp?" mvp":"",tag:isMvp?"MVP":"",stats:st,aria:"evren profili",
-      attr:`data-a="uvpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-u="${esc(p.uid||"")}" data-v="${esc(xi.mode)}"`};
-  });
+  const pitch=totsFieldHtml(xi,"Evren Efsaneleri 11'i",universeNode(xi));
   const subScope=legScopeLabel(mode,"universe");
   const kpi3Val=xi.totTots>0?`${xi.totTots}×`:`${xi.totMom}★`;
   const kpi3Lbl=xi.totTots>0?"TOTS SEÇİMİ":"MOTM";
@@ -2846,6 +2849,17 @@ function careerLegendsXi(mode){
   };
 }
 
+function careerNode(xi){
+  const mvpP=xi.mvp;
+  return p=>{
+    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti,st=[];
+    if(p.g)st.push(`${p.g}G`);
+    if(p.a)st.push(`${p.a}A`);
+    if(p.mom&&st.length<2)st.push(`${p.mom}★`);
+    if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
+    return{cls:isMvp?" mvp":"",tag:isMvp?"EFSANE":"",stats:st,aria:"kariyer profili",attr:`data-a="pinfo" data-n="${esc(p.n)}"`};
+  };
+}
 function careerLegendsCard(forcedMode){
   const allS=(store.seasons||[]).filter(x=>{
     if(!x||x.my==null||!T[x.my])return false;
@@ -2862,15 +2876,7 @@ function careerLegendsCard(forcedMode){
       fltBar+emp("Bu turnuva kategorisinde henüz yönettiğin takım maçı bulunmuyor.")
     );
   }
-  const mvpP=xi.mvp;
-  const pitch=totsFieldHtml(xi,"Kariyer Efsaneleri 11'i",p=>{
-    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti,st=[];
-    if(p.g)st.push(`${p.g}G`);
-    if(p.a)st.push(`${p.a}A`);
-    if(p.mom&&st.length<2)st.push(`${p.mom}★`);
-    if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
-    return{cls:isMvp?" mvp":"",tag:isMvp?"EFSANE":"",stats:st,aria:"kariyer profili",attr:`data-a="pinfo" data-n="${esc(p.n)}"`};
-  });
+  const pitch=totsFieldHtml(xi,"Kariyer Efsaneleri 11'i",careerNode(xi));
   const kpis=`<div class="leg-kpi">`+
     `<div><b>${xi.totGA}</b><span>11 Toplam G+A</span></div>`+
     `<div><b>${xi.totG}G · ${xi.totA}A</b><span>Gol & Asist</span></div>`+

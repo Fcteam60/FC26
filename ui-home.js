@@ -119,8 +119,12 @@ function totsFieldHtml(xi,label,node){
       `<span class="xcs">${o.stats.join("<i>·</i>")}</span></button>`}).join("")}</div>`;
 }
 function totsPitchHtml(xi,sid,gTi){
+  return totsFieldHtml(xi,"Turnuvanın En İyi 11'i",totsNode(xi,sid,gTi));
+}
+/* Kart içeriği: ekran ve paylaşım görseli aynı tanımı kullanır */
+function totsNode(xi,sid,gTi){
   const mvpP=totsFindMvp(xi),sidAttr=sid!=null?` data-s="${sid}"`:"";
-  return totsFieldHtml(xi,"Turnuvanın En İyi 11'i",p=>{
+  return p=>{
     const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti,isGu=gTi!=null&&p.ti===gTi,st=[];
     if(p.g)st.push(`${p.g}G`);
     if(p.a)st.push(`${p.a}A`);
@@ -128,7 +132,7 @@ function totsPitchHtml(xi,sid,gTi){
     if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
     return{cls:(isMvp?" mvp":"")+(p.mine?" mine":"")+(isGu?" cp-gpl":""),tag:isMvp?"MVP":"",stats:st,aria:"sezon istatistikleri",
       attr:`data-a="tpinfo" data-n="${esc(p.n)}" data-i="${p.ti}"${sidAttr}`};
-  });
+  };
 }
 function tourneyPlayerDetail(s,name,ti){
   if(!s||!name||ti==null||!T[ti])return null;
