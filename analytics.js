@@ -1494,7 +1494,8 @@ function collectUniversePlayers(mode){
       if(!o)return;
       const tm=tmMap[sp.ti],wr=tm&&tm.o?tm.w/tm.o:0,dp=koDepth[sp.ti]||0;
       const isCh=sp.ti===chTi,isRu=sp.ti===ruTi;
-      o.g+=sp.g;o.a+=sp.a;o.mom+=sp.mom;o.cs+=sp.cs;o.m+=sp.m;
+      const lu=sp.ti===s.my?luStat(s,sp.n):null;
+      o.g+=sp.g;o.a+=sp.a;o.mom+=sp.mom;o.cs+=lu?lu.cs:sp.cs;o.m+=lu?lu.m:sp.m;
       o.totsCnt+=sp.totsCnt;o.topGCnt+=sp.topGCnt;o.mvpCnt+=sp.mvpCnt;
       if(isCh)o.ch++;
       if(isRu)o.ru++;
@@ -2795,12 +2796,12 @@ function careerLegendsXi(mode){
     Object.values(rec).forEach(e=>{
       const g=Math.max(e.g,e.mtG),a=Math.max(e.a,e.mtA),mom=Math.max(e.mom,e.mtMom),pm=Math.max(e.m,e.mtM);
       if(!(g||a||mom||pm))return;
-      const r=e.r,o=ensurePl(r.key,r.n,s.my,r.pos,r.grp,r.ovr);
+      const r=e.r,lu=luStat(s,r.n),o=ensurePl(r.key,r.n,s.my,r.pos,r.grp,r.ovr),myCs=lu?lu.cs:csCnt;
       seenInSeason.add(r.key);
       o.bench=false;
       o.g+=g;o.a+=a;o.mom+=mom;o.m+=Math.max(pm,mCnt?Math.min(mCnt,pm||1):1);
-      o.p.g+=g*cw;o.p.a+=a*cw;o.p.mom+=mom*cw;o.p.cs+=csCnt*cw;if(isCh)o.p.ch+=cw;
-      o.sCnt++;o.cs+=csCnt;if(isCh)o.ch++;o.wrSum+=wr;o.wrN++;
+      o.p.g+=g*cw;o.p.a+=a*cw;o.p.mom+=mom*cw;o.p.cs+=myCs*cw;if(isCh)o.p.ch+=cw;
+      o.sCnt++;o.cs+=myCs;if(isCh)o.ch++;o.wrSum+=wr;o.wrN++;
       o.clubs[s.my].w+=g*3+a*2+mom*2.5+pm*0.4+1;
     });
 
@@ -2816,8 +2817,9 @@ function careerLegendsXi(mode){
         if(p.t==="S")o.bench=false;
         const stMult=p.t==="S"?1:0.35;
         o.m+=Math.round(mCnt*stMult);
-        o.cs+=Math.round(csCnt*stMult);
-        o.p.cs+=Math.round(csCnt*stMult)*cw;
+        const lu=luStat(s,p.n),myCs=lu?lu.cs:Math.round(csCnt*stMult);
+        o.cs+=myCs;
+        o.p.cs+=myCs*cw;
         o.sCnt+=stMult;
         if(isCh&&p.t==="S"){o.ch++;o.p.ch+=cw}
         o.wrSum+=wr*stMult;o.wrN+=stMult;

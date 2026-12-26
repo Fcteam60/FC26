@@ -194,11 +194,13 @@ document.addEventListener("click",async e=>{
       if(need>0&&sqO.length){const ix=simGoalAssign(op,need),as=simAssistsFor(op,ix);ix.forEach((v,k)=>old.push({sc:sqO[v].n,as:as[k]>=0&&sqO[as[k]]?sqO[as[k]].n:""}))}
       m.og=old;
       if(!m.mom){
+        LU_NOW={ti:s.my,p:(oldM?oldM.xi:(luOf(s)||{}).p)};
         const am=typeof autoMatchMom==="function"?autoMatchMom(s.my,op,m.gf,m.ga,cleanGls,old,pf,pa):null;
         if(am&&am.ti===s.my){m.mom=am.n;m.omom=""}
         else if(am&&am.ti===op){m.omom=am.n}
         else{m.omom=pickOppMom(op,old,m.gf,m.ga)||""}
       }else{m.omom=""}}
+    LU_NOW=null;if(!s._coop)luStamp(s,m,oldM);
     [...Object.keys(m.sc),...Object.keys(m.as),...(m.mom?[m.mom]:[])].forEach(n=>getOrAddPl(s,n));
     const sim=ensureSim(s),totW=totWeeks(s.cfg);
     const hasKo=Object.keys(sim.ko||{}).some(rd=>Array.isArray(sim.ko[rd])&&sim.ko[rd].length);

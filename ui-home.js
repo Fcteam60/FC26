@@ -65,7 +65,8 @@ function tourneyTots(s,st2,fresh){
     });
   }
   const list=Object.values(pool).map(p=>{
-    const tm=tmMap[p.ti],cs=tm?tm.cs:0,gaPm=tm&&tm.o?tm.ga/tm.o:1.5,wr=tm&&tm.o?tm.w/tm.o:0,dp=koDepth[p.ti]||0;
+    const lu=p.mine?luStat(s,p.n):null;if(lu&&lu.grp)p.grp=lu.grp;
+    const tm=tmMap[p.ti],cs=lu?lu.cs:tm?tm.cs:0,gaPm=tm&&tm.o?tm.ga/tm.o:1.5,wr=tm&&tm.o?tm.w/tm.o:0,dp=koDepth[p.ti]||0;
     let sc=0;
     if(p.grp==="K")sc=p.mom*5.8+cs*5.2+Math.max(0,2.2-gaPm)*4.0+wr*2.2+dp*1.2+p.ovr*0.12+p.g*5+p.a*3;
     else if(p.grp==="D")sc=p.g*5.2+p.a*3.8+p.mom*4.5+cs*3.4+Math.max(0,2.0-gaPm)*2.4+wr*1.6+dp*1.0+p.ovr*0.10;

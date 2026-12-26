@@ -362,7 +362,8 @@ function pickSimMom(t1,t2,g1,g2,s1,s2,a1,a2){
   // Temiz kasa (Clean Sheet) katkısı: kaleci ve en iyi stoper
   const addClean=(ti,oppG,myOvr,oppOvr)=>{
     if(oppG!==0)return;
-    const sq=squadOf(ti);if(!sq.length)return;
+    let sq=squadOf(ti);if(!sq.length)return;
+    if(LU_NOW&&LU_NOW.p&&LU_NOW.ti===ti)sq=LU_NOW.p.map(q=>({n:q.n,g:SQP[q.r],t:"S",o:(sq.find(p=>p.n===q.n)||{}).o||75}));
     const uBonus=oppOvr-myOvr>=4?0.30:0;
     const gk=sq.find(p=>p.g==="K"&&p.t==="S")||sq.find(p=>p.g==="K");
     if(gk){const c=ensureC(ti,gk);if(c)c.rt+=0.85+uBonus+(ti===win?0.12:0.18)}

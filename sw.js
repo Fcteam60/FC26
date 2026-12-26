@@ -36,6 +36,7 @@ const FILES = [
   "./backup.js" + V,
   "./ui-setup.js" + V,
   "./ui-home.js" + V,
+  "./lineup.js" + V,
   "./ui-squad.js" + V,
   "./ui-fx.js" + V,
   "./ui-records.js" + V,
