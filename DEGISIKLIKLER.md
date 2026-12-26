@@ -1,5 +1,14 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.54
+- İlk 11 sahası: damalı ve dokulu çim, daha belirgin çizgiler.
+
+## v31.53
+- İlk 11 ekranı: armalı yeni kart tasarımı, çim dokusu, stadyum arka planı, ortalama rozeti, altın butonlar.
+
+## v31.52
+- Turnuvanın en iyi 11’i, oyuncunun maçların çoğunda oynadığı mevkiyi esas alır (eşitlikte asıl mevkisi).
+
 ## v31.51
 - İlk 11 sahası ve kartları yenilendi: ışıklandırma, çim deseni, kale ve yay çizgileri, metalik kenarlı kart.
 - Oyuncu seçme paneli: mevki uyumuna göre gruplar, seçili oyuncuya göre reyting farkı.

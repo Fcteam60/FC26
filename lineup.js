@@ -19,13 +19,16 @@ function luStamp(s,m,old){
 /* Sezonda 11 kaydı yoksa null döner; çağıran eski hesabı kullanır */
 function luStat(s,name){
   const ms=s.mt||[];if(!ms.some(m=>m.xi))return null;
-  const k=nz(name),p=seasonSquad(s,s.my).find(q=>nz(q.n)===k),g={};let n=0,cs=0;
+  const k=nz(name),p=seasonSquad(s,s.my).find(q=>nz(q.n)===k),g={},rs={};let n=0,cs=0;
   ms.forEach(m=>{
     const q=m.xi?m.xi.find(q=>nz(q.n)===k):(p&&p.t==="S"?{r:p.p}:null);
-    if(q){n++;const c=SQP[q.r]||"M";g[c]=(g[c]||0)+1;if(!+m.ga&&(c==="K"||c==="D"))cs++}
+    if(q){n++;const c=SQP[q.r]||"M";g[c]=(g[c]||0)+1;rs[q.r]=(rs[q.r]||0)+1;if(!+m.ga&&(c==="K"||c==="D"))cs++}
     else if((m.sub||[]).some(x=>nz(x)===k))n++;
   });
-  return{m:n,cs,grp:Object.keys(g).sort((a,b)=>g[b]-g[a])[0]||null};
+  const grp=Object.keys(g).sort((a,b)=>g[b]-g[a])[0]||null;
+  /* o hatta en çok oynadığı mevki; eşitlikte asıl mevkisi */
+  const pos=Object.keys(rs).filter(r=>(SQP[r]||"M")===grp).sort((a,b)=>rs[b]-rs[a]||(b===(p&&p.p))-(a===(p&&p.p)))[0]||null;
+  return{m:n,cs,grp,pos};
 }
 const LU_TR={GK:"KL",LB:"SLB",CB:"STP",RB:"SĞB",LWB:"SLKB",RWB:"SĞKB",CDM:"DOS",CM:"MO",CAM:"OOS",LM:"SLO",RM:"SĞO",LW:"SLK",RW:"SĞK",ST:"SF",CF:"SF",LF:"SLF",RF:"SĞF"};
 const trp=p=>LU_TR[p]||p;
@@ -39,16 +42,16 @@ const luCrest=(s,w)=>typeof badge==="function"?badge(s.my,w):"";
 const luPx=(x,y)=>50+(x-50)*(.86+.14*y/100);
 const LU_ART=(()=>{const P=(x,y)=>`${(luPx(x,y)*4).toFixed(1)},${(y*5.3).toFixed(1)}`,
   poly=(a,c)=>`<polygon points="${a.map(q=>P(...q)).join(" ")}" ${c}/>`,box=(x,y,X,Y,c)=>poly([[x,y],[X,y],[X,Y],[x,Y]],c),
-  ln='fill="none" stroke="#eafff3" stroke-opacity=".42" stroke-width="1.3" vector-effect="non-scaling-stroke"',
+  ln='fill="none" stroke="#f0ffe8" stroke-opacity=".5" stroke-width="1.6" vector-effect="non-scaling-stroke"',
   curve=(a,c,b)=>`<path d="M${P(...a)}Q${P(...c)} ${P(...b)}" ${ln}/>`;
-  return `<svg class="lubg" viewBox="0 0 400 530" preserveAspectRatio="none" aria-hidden="true">${box(0,0,100,100,'fill="#0d4a32"')}${[0,2,4,6,8,10].map(i=>box(0,i*100/12,100,(i+1)*100/12,'fill="#11583b"')).join("")}${[1,3,5].map(i=>box(i*100/7,0,(i+1)*100/7,100,'fill="#fff" fill-opacity=".028"')).join("")}${box(4,3,96,97,ln)}${box(22,3,78,17,ln)}${box(36,3,64,8,ln)}${box(22,83,78,97,ln)}${box(36,92,64,97,ln)}${box(43,.8,57,3,ln)}${box(43,97,57,99.2,ln)}${curve([40,17],[50,23],[60,17])}${curve([40,83],[50,77],[60,83])}${curve([4,5.5],[7,5.5],[7,3])}${curve([93,3],[93,5.5],[96,5.5])}${curve([4,94.5],[7,94.5],[7,97])}${curve([93,97],[93,94.5],[96,94.5])}${poly([[4,50],[96,50]],ln)}<ellipse cx="200" cy="265" rx="54" ry="43" ${ln}/><circle cx="200" cy="265" r="3" fill="#eafff3" opacity=".6"/></svg>`})();
-const luFace=(p,r)=>`<span class="luc ${luTier(+p.o)}"><span class="lucf"><u>${p.o||"–"}</u><i>${trp(r)}</i></span><b>${esc(p.n?luName(p.n):"Seç")}</b></span>`;
+  return `<svg class="lubg" viewBox="0 0 400 530" preserveAspectRatio="none" aria-hidden="true">${box(0,0,100,100,'fill="#3b722d"')}${[0,2,4,6,8].map(i=>box(0,i*10,100,i*10+10,'fill="#fff" fill-opacity=".075"')).join("")}${[0,2,4,6].map(i=>box(i*100/7,0,(i+1)*100/7,100,'fill="#001a00" fill-opacity=".17"')).join("")}${box(4,3,96,97,ln)}${box(22,3,78,17,ln)}${box(36,3,64,8,ln)}${box(22,83,78,97,ln)}${box(36,92,64,97,ln)}${box(43,.8,57,3,ln)}${box(43,97,57,99.2,ln)}${curve([38,17],[50,26],[62,17])}${curve([38,83],[50,74],[62,83])}${curve([4,5.5],[7,5.5],[7,3])}${curve([93,3],[93,5.5],[96,5.5])}${curve([4,94.5],[7,94.5],[7,97])}${curve([93,97],[93,94.5],[96,94.5])}${poly([[4,50],[96,50]],ln)}<ellipse cx="200" cy="265" rx="62" ry="50" ${ln}/><circle cx="200" cy="265" r="3" fill="#eafff3" opacity=".6"/></svg>`})();
+const luFace=(p,r,cr)=>`<span class="luc ${luTier(+p.o)}">${cr?`<span class="lucr2" aria-hidden="true">${cr}</span>`:""}<span class="lucf"><u>${p.o||"–"}</u><i>${trp(r)}</i></span><b>${esc(p.n?luName(p.n):"Seç")}</b></span>`;
 function luPitch(s,f,names,edit){
   const xy=LU_XY[f].split(",");
   return `<div class="lup${edit?"":" mini"}">${LU_ART}${LU_F[f].split(",").map((r,i)=>{const [x,y]=xy[i].split(" ").map(Number),pos=`style="left:${luPx(x,y).toFixed(1)}%;top:${y}%"`;
     if(!edit)return `<span class="lus" ${pos}></span>`;
     const p=luInfo(s,names[i]),off=p.g&&p.g!==SQP[r];
-    return `<button class="lus${off?" off":""}" ${pos} data-lu="p" data-i="${i}" aria-label="${trp(r)}: ${esc(names[i])}, değiştir">${luFace(p,r)}</button>`}).join("")}</div>`;
+    return `<button class="lus${off?" off":""}" ${pos} data-lu="p" data-i="${i}" aria-label="${trp(r)}: ${esc(names[i])}, değiştir">${luFace(p,r,luCrest(s,16))}</button>`}).join("")}</div>`;
 }
 function luLines(s,f,names){
   const roles=LU_F[f].split(",");
@@ -113,7 +116,7 @@ function luDraw(){
   el.innerHTML=`<div class="dbox lubox" role="dialog" aria-label="İlk 11">
   <div class="luh"><span class="lucr">${luCrest(s,42)}</span><h3>${LU_D.one?"Maçın 11’i":"İlk 11"}<small>${esc(LU_D.one?"Rakip: "+LU_D.one.on:(typeof T!=="undefined"&&T[s.my]||{}).n||"")}</small></h3><p><b>${luAvg(s,names)}</b><span>11 ort.</span></p></div>
   <div class="luf">${Object.keys(LU_F).map(k=>`<button class="${k===f?"on":""}" aria-pressed="${k===f}" data-lu="f" data-f="${k}">${k}</button>`).join("")}</div>
-  <div class="lubody">${luPitch(s,f,names,true)}<p class="note">${off?"Kırmızı kart: mevkisi dışında.":"Değiştirmek için karta dokun."}</p><button class="lubest" data-lu="best">En güçlü 11’i getir</button>${luLines(s,f,names)}
+  <div class="lubody">${luPitch(s,f,names,true)}<p class="note">${off?"Kırmızı kart: mevkisi dışında.":"Değiştirmek için karta dokun."}</p><button class="lubest" data-lu="best">⚡ En güçlü 11’i getir</button>${luLines(s,f,names)}
   ${last?`<details><summary>${LU_D.one?"Bu maçta":"Son maçta"} sonradan girenler (${esc(last.on)})</summary>${all.filter(n=>!(LU_D.one?names:last.xi.map(q=>q.n)).includes(n)).map(n=>`<label class="chip"><input type="checkbox" class="luS" value="${esc(n)}"${subs.has(n)?" checked":""}> ${esc(n)}</label>`).join("")}</details>`:""}</div>
   <p id="luE" role="alert"></p><div class="lubar"><button data-lu="x">Vazgeç</button><button class="ok" data-lu="ok">Kaydet</button></div>${pick!=null?luSheet(s,f,names,pick):""}</div>`;
   el.querySelector(".lubody").scrollTop=top;
