@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.64
+- Turnuva, Kariyer ve Evren 11’leri İlk 11 ile aynı çim ve kart tasarımında; kartlar üst üste binmiyor, MVP koyu altın kartla ayrılıyor.
+
 ## v31.63
 - Turnuva, Kariyer ve Evren 11’leri İlk 11 ile aynı diziliş tanımını kullanır (4-3-1-2 dahil); oyuncular sahada mevkisinin derinliğinde durur (DOS geride, MO ortada, OOS önde).
 - İlk 11’e ve en iyi 11’lere 4-1-4-1, 3-4-3, 3-4-1-2, 5-3-2, 5-4-1 eklendi.

@@ -1646,42 +1646,15 @@ function universeLegendsCard(forcedMode){
     );
   }
   const mvpP=xi.mvp;
-  const node=(p,cols)=>{
-    const isMvp=mvpP&&(p.uid?p.uid===mvpP.uid:(p.n===mvpP.n&&p.ti===mvpP.ti));
-    const parts=[],rawParts=[];
-    if(p.g){parts.push(`${p.g}G`);rawParts.push(`${p.g}G`)}
-    if(p.a){parts.push(`${p.a}A`);rawParts.push(`${p.a}A`)}
-    if(cols<4||parts.length<2){
-      if(p.totsCnt>=2){parts.push(`${p.totsCnt}×TOTS`);rawParts.push(`${p.totsCnt}×TOTS`)}
-      else if(p.mom){parts.push(`${p.mom}<i class="tots-star">★</i>`);rawParts.push(`${p.mom}★`)}
-    }
-    if(!parts.length){const fb=p.cs?`${p.cs} TK`:`${p.ovr} GEN`;parts.push(fb);rawParts.push(fb)}
-    const compact=cols>=4||rawParts.join(" · ").length>=14;
-    const sep=compact?`<i class="tots-dot">·</i>`:` <i class="tots-dot">·</i> `;
-    const nmTxt=totsDispName(p.n,cols);
-    const tap=`data-a="uvpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-u="${esc(p.uid||"")}" data-v="${esc(xi.mode)}"`;
-    return `<button class="tots-pl leg-pl${isMvp?" mvp":""}" ${tap} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) evren profili">`+
-      (isMvp?`<span class="tots-mvp">EVREN MVP</span>`:"")+
-      `<span class="tots-bdg">${badge(p.ti,34)}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
-      `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
-      `<span class="tots-st">${parts.join(sep)}</span>`+
-    `</button>`;
-  };
-  const pitch=`<div class="tots-pitch leg-pitch" role="region" aria-label="Evren Efsaneleri 11'i ${esc(xi.dispFmt)} dizilişi">`+
-    `<svg class="tots-lines" viewBox="0 0 360 470" preserveAspectRatio="none" aria-hidden="true">`+
-      `<polygon points="50,16 310,16 350,454 10,454"/>`+
-      `<polygon points="112,16 248,16 258,74 102,74"/>`+
-      `<polygon points="145,16 215,16 219,39 141,39"/>`+
-      `<path d="M154,74 Q180,92 206,74"/>`+
-      `<line x1="33" y1="214" x2="327" y2="214"/>`+
-      `<ellipse cx="180" cy="214" rx="54" ry="37"/>`+
-      `<circle cx="180" cy="214" r="3" fill="currentColor"/>`+
-      `<polygon points="92,370 268,370 286,454 74,454"/>`+
-      `<polygon points="133,416 227,416 233,454 127,454"/>`+
-      `<path d="M148,370 Q180,350 212,370"/>`+
-    `</svg>`+
-    totsFieldHtml(xi,node)+
-  `</div>`;
+  const pitch=totsFieldHtml(xi,"Evren Efsaneleri 11'i",p=>{
+    const isMvp=mvpP&&(p.uid?p.uid===mvpP.uid:(p.n===mvpP.n&&p.ti===mvpP.ti)),st=[];
+    if(p.g)st.push(`${p.g}G`);
+    if(p.a)st.push(`${p.a}A`);
+    if(st.length<2){if(p.totsCnt>=2)st.push(`${p.totsCnt}×TOTS`);else if(p.mom)st.push(`${p.mom}★`)}
+    if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
+    return{cls:isMvp?" mvp":"",tag:isMvp?"MVP":"",stats:st,aria:"evren profili",
+      attr:`data-a="uvpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-u="${esc(p.uid||"")}" data-v="${esc(xi.mode)}"`};
+  });
   const subScope=legScopeLabel(mode,"universe");
   const kpi3Val=xi.totTots>0?`${xi.totTots}×`:`${xi.totMom}★`;
   const kpi3Lbl=xi.totTots>0?"TOTS SEÇİMİ":"MOTM";
@@ -2890,37 +2863,14 @@ function careerLegendsCard(forcedMode){
     );
   }
   const mvpP=xi.mvp;
-  const node=(p,cols)=>{
-    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
-    const parts=[];
-    if(p.g)parts.push(`${p.g}G`);
-    if(p.a)parts.push(`${p.a}A`);
-    if((cols<4||parts.length<2)&&p.mom)parts.push(`${p.mom}<i class="tots-star">★</i>`);
-    if(!parts.length)parts.push(p.cs?`${p.cs} TK`:`${p.ovr} GEN`);
-    const sep=cols>=4?`<i class="tots-dot">·</i>`:` <i class="tots-dot">·</i> `;
-    const nmTxt=totsDispName(p.n,cols);
-    return `<button class="tots-pl leg-pl${isMvp?" mvp":""}" data-a="pinfo" data-n="${esc(p.n)}" aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) kariyer profili">`+
-      (isMvp?`<span class="tots-mvp">EFSANE</span>`:"")+
-      `<span class="tots-bdg">${badge(p.ti,34)}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
-      `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
-      `<span class="tots-st">${parts.join(sep)}</span>`+
-    `</button>`;
-  };
-  const pitch=`<div class="tots-pitch leg-pitch" role="region" aria-label="Kariyer Efsaneleri 11'i ${esc(xi.dispFmt)} dizilişi">`+
-    `<svg class="tots-lines" viewBox="0 0 360 470" preserveAspectRatio="none" aria-hidden="true">`+
-      `<polygon points="50,16 310,16 350,454 10,454"/>`+
-      `<polygon points="112,16 248,16 258,74 102,74"/>`+
-      `<polygon points="145,16 215,16 219,39 141,39"/>`+
-      `<path d="M154,74 Q180,92 206,74"/>`+
-      `<line x1="33" y1="214" x2="327" y2="214"/>`+
-      `<ellipse cx="180" cy="214" rx="54" ry="37"/>`+
-      `<circle cx="180" cy="214" r="3" fill="currentColor"/>`+
-      `<polygon points="92,370 268,370 286,454 74,454"/>`+
-      `<polygon points="133,416 227,416 233,454 127,454"/>`+
-      `<path d="M148,370 Q180,350 212,370"/>`+
-    `</svg>`+
-    totsFieldHtml(xi,node)+
-  `</div>`;
+  const pitch=totsFieldHtml(xi,"Kariyer Efsaneleri 11'i",p=>{
+    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti,st=[];
+    if(p.g)st.push(`${p.g}G`);
+    if(p.a)st.push(`${p.a}A`);
+    if(p.mom&&st.length<2)st.push(`${p.mom}★`);
+    if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
+    return{cls:isMvp?" mvp":"",tag:isMvp?"EFSANE":"",stats:st,aria:"kariyer profili",attr:`data-a="pinfo" data-n="${esc(p.n)}"`};
+  });
   const kpis=`<div class="leg-kpi">`+
     `<div><b>${xi.totGA}</b><span>11 Toplam G+A</span></div>`+
     `<div><b>${xi.totG}G · ${xi.totA}A</b><span>Gol & Asist</span></div>`+

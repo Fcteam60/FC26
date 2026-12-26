@@ -109,47 +109,26 @@ function totsKpiHtml(xi){
     `<div><b>${m}★</b><span>MOTM</span></div>`+
   `</div>`;
 }
-function totsPitchHtml(xi,sid,gTi){
-  const mvpP=totsFindMvp(xi),fmtStr=totsDispFmt(xi);
-  const node=(p,cols)=>{
-    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti;
-    const isGu=gTi!=null&&p.ti===gTi;
-    const parts=[];
-    if(p.g)parts.push(`${p.g}G`);
-    if(p.a)parts.push(`${p.a}A`);
-    if(p.mom)parts.push(`${p.mom}<i class="tots-star">★</i>`);
-    if(!parts.length)parts.push(p.cs?`${p.cs} TK`:`${p.ovr} GEN`);
-    const sep=cols>=4?`<i class="tots-dot">·</i>`:` <i class="tots-dot">·</i> `;
-    const statHtml=parts.join(sep);
-    const cls=`tots-pl${isMvp?" mvp":""}${p.mine?" mine":""}${isGu?" cp-gpl":""}`;
-    const sidAttr=sid!=null?` data-s="${sid}"`:"";
-    const nmTxt=totsDispName(p.n,cols);
-    const minePip=p.mine&&!isMvp?`<i class="tots-mine-pip" aria-hidden="true">★</i>`:(isGu&&!isMvp?`<i class="tots-guest-pip" aria-hidden="true">◆</i>`:"");
-    return `<button class="${cls}" data-a="tpinfo" data-n="${esc(p.n)}" data-i="${p.ti}"${sidAttr} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) sezon istatistikleri">`+
-      (isMvp?`<span class="tots-mvp">MVP</span>`:"")+
-      `<span class="tots-bdg">${minePip}${badge(p.ti,34)}<i class="tots-pos p-${p.grp}">${esc(trp(p.pos))}</i></span>`+
-      `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
-      `<span class="tots-st">${statHtml}</span>`+
-    `</button>`;
-  };
-  return `<div class="tots-pitch" role="region" aria-label="Turnuvanın En İyi 11'i ${esc(fmtStr)} dizilişi">`+
-    `<svg class="tots-lines" viewBox="0 0 360 470" preserveAspectRatio="none" aria-hidden="true">`+
-      `<polygon points="50,16 310,16 350,454 10,454"/>`+
-      `<polygon points="112,16 248,16 258,74 102,74"/>`+
-      `<polygon points="145,16 215,16 219,39 141,39"/>`+
-      `<path d="M154,74 Q180,92 206,74"/>`+
-      `<line x1="33" y1="214" x2="327" y2="214"/>`+
-      `<ellipse cx="180" cy="214" rx="54" ry="37"/>`+
-      `<circle cx="180" cy="214" r="3" fill="currentColor"/>`+
-      `<polygon points="92,370 268,370 286,454 74,454"/>`+
-      `<polygon points="133,416 227,416 233,454 127,454"/>`+
-      `<path d="M148,370 Q180,350 212,370"/>`+
-    `</svg>`+
-    totsFieldHtml(xi,node)+
-  `</div>`;
+/* En iyi 11 sahası: İlk 11 ile aynı çim ve kart tasarımı */
+function totsFieldHtml(xi,label,node){
+  return `<div class="lup xip" role="region" aria-label="${esc(label)} ${esc(totsDispFmt(xi))} dizilişi">${LU_ART}${totsSlots(xi).map(q=>{
+    const y=q.y>=90?90.5:10+(q.y-11)*62/64,p=q.p,o=node(p),nm=luName(p.n);
+    return `<button class="lus xc${o.cls}" style="left:${luPx(q.x,y).toFixed(1)}%;top:${y.toFixed(1)}%" ${o.attr} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) ${o.aria}">`+
+      (o.tag?`<span class="xct">${o.tag}</span>`:"")+
+      `<span class="luc ${luTier(+p.ovr)}"><span class="lucr2" aria-hidden="true">${badge(p.ti,16)}</span><span class="lucf"><u>${p.ovr||"–"}</u><i>${esc(trp(p.pos))}</i></span><b${nm.length>10?' class="long"':""}>${esc(nm)}</b></span>`+
+      `<span class="xcs">${o.stats.join("<i>·</i>")}</span></button>`}).join("")}</div>`;
 }
-function totsFieldHtml(xi,node){
-  return `<div class="tots-field">${totsSlots(xi).map(q=>`<div class="tots-slot tots-row r4" style="left:${q.x}%;top:${q.y}%">${node(q.p,4)}</div>`).join("")}</div>`;
+function totsPitchHtml(xi,sid,gTi){
+  const mvpP=totsFindMvp(xi),sidAttr=sid!=null?` data-s="${sid}"`:"";
+  return totsFieldHtml(xi,"Turnuvanın En İyi 11'i",p=>{
+    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti,isGu=gTi!=null&&p.ti===gTi,st=[];
+    if(p.g)st.push(`${p.g}G`);
+    if(p.a)st.push(`${p.a}A`);
+    if(p.mom&&st.length<2)st.push(`${p.mom}★`);
+    if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
+    return{cls:(isMvp?" mvp":"")+(p.mine?" mine":"")+(isGu?" cp-gpl":""),tag:isMvp?"MVP":"",stats:st,aria:"sezon istatistikleri",
+      attr:`data-a="tpinfo" data-n="${esc(p.n)}" data-i="${p.ti}"${sidAttr}`};
+  });
 }
 function tourneyPlayerDetail(s,name,ti){
   if(!s||!name||ti==null||!T[ti])return null;
