@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.57
+- Düzeltme: takım listesi değiştiğinde kayıtlı İlk 11 takımıyla bağını koruyor.
+- Düzeltme: yedek birleştirmede yalnız bir tarafta kayıtlı olan İlk 11 kaybolmuyor.
+
 ## v31.56
 - İlk 11 ekranında üst bölüm ve alt tuşlar küçültüldü; sahaya daha çok yer kaldı.
 

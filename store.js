@@ -36,6 +36,7 @@ function remap(o){
     }
     if(s.res&&typeof s.res=="object"){if(s.res.ch!=null)s.res.ch=m2(s.res.ch);if(s.res.ru!=null)s.res.ru=m2(s.res.ru);if(s.res.topG&&s.res.topG.ti!=null)s.res.topG.ti=m2(s.res.topG.ti);if(s.res.mvp&&s.res.mvp.ti!=null)s.res.mvp.ti=m2(s.res.mvp.ti);if(s.res.tots&&typeof s.res.tots=="object"){let okT=true;["F","M","D","K"].forEach(k=>{if(Array.isArray(s.res.tots[k])){s.res.tots[k]=s.res.tots[k].map(p=>{if(!p)return null;const ti=m2(p.ti);return ti!=null?Object.assign({},p,{ti}):null}).filter(Boolean)}else okT=false});if(!okT||s.res.tots.K.length!==1||s.res.tots.D.length<3||s.res.tots.M.length<3||s.res.tots.F.length<1||(s.res.tots.D.length+s.res.tots.M.length+s.res.tots.F.length)!==10)s.res.tots=null}}
     if(s.my!=null)s.my=m(s.my);
+    if(s.xi&&s.xi.my!=null)s.xi.my=m2(s.xi.my);
     if(s.P)s.P=s.P.map(m).filter(x=>x!==null);
     if(s.sn&&typeof s.sn=="object"){const nsn=nob();Object.entries(s.sn).forEach(([k,v])=>{const nk=ALIAS[k]||k;if(IX[nk]!==undefined)nsn[nk]=v});s.sn=nsn}
     (s.mt||[]).forEach(q=>{if(q&&q.opp!=null)q.opp=m2(q.opp)})};

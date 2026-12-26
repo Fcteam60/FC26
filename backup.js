@@ -69,6 +69,7 @@ function mergeSeasons(loc,inc){
   rePl(sOld);rePl(sNew);
   const out=cp(sNew),delSet=new Set([...(sOld.delM||[]),...(sNew.delM||[])]);
   out.delM=Array.from(delSet);
+  if(!out.xi&&sOld.xi)out.xi=sOld.xi;
   const mMap=new Map();
   (sOld.mt||[]).forEach(m=>{if(m&&m.id!=null&&!delSet.has(m.id))mMap.set(m.id,cp(m))});
   (sNew.mt||[]).forEach(m=>{if(m&&m.id!=null&&!delSet.has(m.id))mMap.set(m.id,cp(m))});
