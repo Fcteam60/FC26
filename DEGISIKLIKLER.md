@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.58
+- Düzeltme: yalnız İlk 11 değiştirildiğinde de değişiklik yedek birleştirmede korunuyor.
+- Düzeltme: takım listeden kalkarsa o takımın kayıtlı İlk 11’i başka takıma geçmiyor.
+
 ## v31.57
 - Düzeltme: takım listesi değiştiğinde kayıtlı İlk 11 takımıyla bağını koruyor.
 - Düzeltme: yedek birleştirmede yalnız bir tarafta kayıtlı olan İlk 11 kaybolmuyor.

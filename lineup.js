@@ -135,9 +135,12 @@ document.addEventListener("click",e=>{
     const {s,f,names,last,subs}=LU_D,roles=LU_F[f].split(",");
     if(new Set(names.filter(Boolean)).size!==11){d.querySelector("#luE").textContent="11 farklı oyuncu seçmelisin.";return}
     const p=names.map((n,i)=>({n,r:roles[i]})),one=LU_D.one;
+    const snap=()=>JSON.stringify([s.xi,one&&one.xi,last&&last.sub]),before=snap();
     if(one)one.xi=p;else s.xi={f,p,my:s.my};
     if(last){const inXi=new Set(last.xi.map(q=>nz(q.n)));
       last.sub=[...new Set([...subs,...luNames(last)])].filter(n=>!isKK(n)&&!inXi.has(nz(n)))}
+    /* yedek birleştirme yeni olanı s.ut ile seçer */
+    if(snap()!==before)s.ut=Date.now();
     save();d.remove();render();return;
   }
   d.remove();
