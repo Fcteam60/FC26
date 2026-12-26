@@ -440,7 +440,7 @@ document.addEventListener("click",async e=>{
   else if(a=="mman")st.mode="man";
   else if(a=="ns"){const mkNew=()=>{st.coopMode=false;st.cpM=null;store.nx=nextNo();const n=mk(Date.now(),store.nx,s);store.seasons.push(n);store.cur=n.id;sync();st.mode=null;st.tab=7;return n.name+" başlatıldı"};if(!s.res&&(s.lk||(s.mt||[]).length)){ask(`Aktif sezon («${s.name}») henüz bitmedi. Yine de yeni bir sezon açmak istiyor musun?`,mkNew);render();return}if(!s.res&&!s.lk&&!(s.mt||[]).length&&s.my==null){ask(`«${s.name}» zaten boş ve kuruluma hazır. Yine de yeni bir boş sezon açılsın mı?`,mkNew);render();return}un=mkNew()}
   else if(a=="pick"){if(tmLock(s)||st.dr){ask("Takım kilitli. Değiştirmek için önce Takımı değiştir ya da Kurayı iptal et’i kullan.");render();return}withSn(s,()=>spin(s));return}
-  else if(a=="unfin"){ask(`«${s.name}» için kaydedilen sezon sonucu silinsin mi? (Maç kayıtların korunur, turnuvayı tekrar sonlandırabilirsin.)`,()=>{s.res=null;return "Sezon sonucu silindi"});render();return}
+  else if(a=="unfin"){ask(`«${s.name}» için kaydedilen sezon sonucu silinsin mi? (Maç kayıtların korunur, turnuvayı tekrar sonlandırabilirsin.)`,()=>{s.res=null;s.uf=Date.now();return "Sezon sonucu silindi"});render();return}
   else if(a=="skip"){if(st.slot&&st.slot.done)st.slot.done();return}
   else if(a=="open"){store.cur=id;sync();st.mode=null;st.tab=7}
   else if(a=="del"){const x=store.seasons.find(q=>q.id==id);if(!x)return;

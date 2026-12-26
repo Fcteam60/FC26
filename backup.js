@@ -64,6 +64,9 @@ function parseBk(t){t=(t||"").trim();if(!t)return null;let o;
   try{o=JSON.parse(t)}catch(e){try{o=JSON.parse(b64Dec(t))}catch(e2){return null}}
   return vBk(o)}
 function mergeSeasons(loc,inc){
+  /* Sezon bir tarafta sıfırlandıysa sıfırlama öncesi kopyanın verisi geri gelmez */
+  const wl=loc.wt||0,wi=inc.wt||0;
+  if(wl!==wi){const w=cp(wl>wi?loc:inc);w.delM=[...new Set([...(loc.delM||[]),...(inc.delM||[])])];return w}
   const newer=(inc.ut||0)>(loc.ut||0)?inc:loc,older=newer===inc?loc:inc;
   const sOld=cp(older),sNew=cp(newer);
   rePl(sOld);rePl(sNew);
@@ -122,7 +125,7 @@ function mergeSeasons(loc,inc){
   if(!out.grk&&sOld.grk)out.grk=sOld.grk;
   if(!out.fxMix&&sOld.fxMix)out.fxMix=1;
   if(!out.ucl&&sOld.ucl)out.ucl=cp(sOld.ucl);
-  if(!out.res&&sOld.res)out.res=cp(sOld.res);
+  if(!out.res&&sOld.res&&!((sNew.uf||0)>(sOld.ut||0)))out.res=cp(sOld.res); // uf: sonlandırma geri alındı
   reTs(out);rePl(out);
   if(out.G&&!isLg(out.cfg))syncUserMatchesToBracket(out);
   rebuildSimScorers(out);

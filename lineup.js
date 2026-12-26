@@ -32,8 +32,8 @@ function luStat(s,name){
 }
 const LU_TR={GK:"KL",LB:"SLB",CB:"STP",RB:"SĞB",LWB:"SLKB",RWB:"SĞKB",CDM:"DOS",CM:"MO",CAM:"OOS",LM:"SLO",RM:"SĞO",LW:"SLK",RW:"SĞK",ST:"SF",CF:"SF",LF:"SLF",RF:"SĞF"};
 const trp=p=>LU_TR[p]||p;
-const LU_XY={"4-3-1-2":"50 90,11 70,36 74,64 74,89 70,25 48,50 56,75 48,50 32,30 11,70 11","4-3-3":"50 90,11 70,36 74,64 74,89 70,27 47,50 55,73 47,17 19,50 12,83 19","4-2-3-1":"50 90,11 70,36 74,64 74,89 70,35 54,65 54,17 31,50 33,83 31,50 11","4-4-2":"50 90,11 70,36 74,64 74,89 70,11 45,36 49,64 49,89 45,32 17,68 17","3-5-2":"50 90,23 73,50 75,77 73,11 46,30 42,50 56,70 42,89 46,32 15,68 15"};
-const luName=n=>n?n.split(" ").slice(n.includes(" ")?1:0).join(" "):"Seç";
+const LU_XY={"4-3-1-2":"50 90,11 70,36 74,64 74,89 70,25 48,50 56,75 48,50 32,30 11,70 11","4-3-3":"50 90,11 70,36 74,64 74,89 70,27 47,50 55,73 47,17 19,50 12,83 19","4-2-3-1":"50 90,11 70,36 74,64 74,89 70,35 54,65 54,17 31,50 33,83 31,50 11","4-4-2":"50 90,11 70,36 74,64 74,89 70,11 45,36 49,64 49,89 45,32 17,68 17","3-5-2":"50 90,23 73,50 75,77 73,9 46,30 42,50 56,70 42,91 46,32 15,68 15"};
+const luName=n=>{if(!n)return "Seç";const r=n.split(" ").slice(n.includes(" ")?1:0).join(" ");return /^jr\.?$/i.test(r)?n:r};
 const luInfo=(s,n)=>seasonSquad(s,s.my).find(p=>p.n===n)||squadOf(s.my).find(p=>p.n===n)||{};
 const luAvg=(s,names)=>{const o=names.map(n=>+luInfo(s,n).o).filter(Boolean);return o.length?Math.round(o.reduce((a,b)=>a+b,0)/o.length):"–"};
 const luTier=o=>o>=75?"au":o>=65?"ag":"br";

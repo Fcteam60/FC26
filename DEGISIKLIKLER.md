@@ -1,5 +1,11 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.59
+- Düzeltme: sıfırlanan sezonun eski sonucu ve simülasyonu yedek birleştirmede geri gelmiyor.
+- Düzeltme: geri alınan «Sezonu sonlandır» eski yedekle birleştirince geri dönmüyor.
+- Düzeltme: İlk 11 kartında adı «Jr.» ile biten oyuncunun tam adı yazıyor.
+- Düzeltme: 3-5-2 dizilişinde kanat ve orta saha kartları üst üste binmiyor.
+
 ## v31.58
 - Düzeltme: yalnız İlk 11 değiştirildiğinde de değişiklik yedek birleştirmede korunuyor.
 - Düzeltme: takım listeden kalkarsa o takımın kayıtlı İlk 11’i başka takıma geçmiyor.
