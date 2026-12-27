@@ -2117,10 +2117,10 @@ function mcLiveInner(s,o){
       lbl=o.ch>=100?`Şampiyon ${uiIco("trophy")}`:(o.fin>=100?"Finalist":o.q>=100?"Turnuva Tamamlandı":"Elendi");
     }
     const tagCls=o.ch>=100||o.fin>=100||(o.lg&&o.myRk&&o.myRk<=3)?"done":(o.elim?"dead":"");
-    return `<div class="mc-hd"><span class="mc-ttl">${uiIco("chart")}<span>Turnuva Sonucu</span></span><span class="mc-tag ${tagCls}">${lbl}</span></div>`;
+    return `<summary class="mc-hd solo"><span class="mc-ttl">${uiIco("chart")}<span>Turnuva Sonucu</span></span><span class="mc-tag ${tagCls}">${lbl}</span></summary>`;
   }
   if(o.elim){
-    return `<div class="mc-hd"><span class="mc-ttl">${uiIco("chart")}<span>Canlı Tur Olasılığı</span></span><span class="mc-tag dead">Elendi · %0</span></div>`;
+    return `<summary class="mc-hd solo"><span class="mc-ttl">${uiIco("chart")}<span>Canlı Tur Olasılığı</span></span><span class="mc-tag dead">Elendi · %0</span></summary>`;
   }
   const cells=[];
   if(o.ucl&&o.inGrp){
@@ -2151,15 +2151,19 @@ function mcLiveInner(s,o){
     cells.push({lbl:"Şampiyonluk",val:o.ch,d:sn?mcDeltaTag(o.ch,sn.ch):"",cls:"gold"});
   }
   const foot=o.ucl&&o.inGrp&&o.elimP>0?`<div class="mc-ft">Elenme riski: <b>%${o.elimP}</b> · kalan fikstür Poisson simülasyonu</div>`:"";
-  return `<div class="mc-hd"><span class="mc-ttl">${uiIco("chart")}<span>Canlı Olasılıklar</span></span><span class="mc-tag">Tahmin · ${o.n} sim.</span></div>`+
-    `<div class="mc-grid${cells.length===2?" n2":""}">${cells.map(c=>`<div class="mc-cell ${c.cls}"><span>${c.lbl}</span><b>%${c.val}${c.d}</b><i class="mc-pb"><u style="width:${Math.max(c.val?4:0,c.val)}%"></u></i></div>`).join("")}</div>`+
+  return `<summary class="mc-hd"><span class="mc-ttl">${uiIco("chart")}<span>Canlı Olasılıklar</span></span><span class="mc-tag">${o.n} sim.</span><span class="mc-chev" aria-hidden="true"></span>`+
+    `<span class="mc-mini">${cells.map(c=>`<span class="${c.cls}">${c.lbl} <b>%${c.val}</b></span>`).join("")}</span></summary>`+
+    `<div class="mc-grid${cells.length===2?" n2":""}">${cells.map(c=>`<div class="mc-cell ${c.cls}"><span>${c.lbl}</span><b><small>%</small>${c.val}</b>${c.d}<i class="mc-pb"><u style="width:${Math.max(c.val?4:0,c.val)}%"></u></i></div>`).join("")}</div>`+
     foot;
 }
+/* Canlı olasılık kartının açık/kapalı tercihi bu cihazda hatırlanır */
+function mcFold(open){try{localStorage.setItem("fc26lig4_mcfold",open?"0":"1")}catch(e){}}
+const mcFolded=()=>{try{return localStorage.getItem("fc26lig4_mcfold")==="1"}catch(e){return false}};
 function mcLiveBar(s){
   if(!s||!s.G||s.my==null||typeof mcGet!=="function")return "";
   const o=mcGet(s);if(!o)return "";
   const key=mcStateKey(s);
-  return `<div id="mc_live_box" class="card pglass mc-bar" data-k="${esc(key)}" role="region" aria-label="Canlı turnuva olasılıkları">${mcLiveInner(s,o)}</div>`;
+  return `<details id="mc_live_box" class="card pglass mc-bar"${mcFolded()?"":" open"} ontoggle="mcFold(this.open)" data-k="${esc(key)}" aria-label="Canlı turnuva olasılıkları">${mcLiveInner(s,o)}</details>`;
 }
 function mcWhatIfInner(wi){
   if(!wi||!wi.base||!wi.w||!wi.l)return "";

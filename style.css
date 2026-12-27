@@ -199,7 +199,6 @@ header .btn{min-height:40px;width:40px;padding:0;background:var(--k-255-255-255-
 .sheet .btn.p[data-a="msave"],.btn.p.qgo{background:linear-gradient(135deg,var(--k-f8e08a),var(--k-d4a017));color:var(--k-2b2000);border-color:var(--k-d4a017)}
 .btn.p.qgo{min-height:56px;font-family:var(--num);font-size:var(--fs-n1);letter-spacing:.02em;font-weight:700;box-shadow:0 4px 14px rgba(212,160,23,.30)}
 @keyframes qgop{0%,100%{box-shadow:0 4px 14px rgba(212,160,23,.35)}50%{box-shadow:0 4px 22px rgba(212,160,23,.75)}}
-.simbar.needme{border-color:var(--k-d4a017)!important;box-shadow:0 0 0 1px rgba(212,160,23,.45),0 6px 20px rgba(212,160,23,.2)!important}
 /* boş ekran */
 .emp{text-align:center;color:var(--mut);padding:var(--sp-14) 0}.emp svg{width:96px;height:64px;display:block;margin:0 auto var(--sp-6);fill:none;stroke:currentColor;stroke-width:1.5;opacity:.7}
 /* dokunma geri bildirimi */
@@ -484,7 +483,6 @@ body{font-variant-numeric:tabular-nums}
 .kobr .kord.np{opacity:.7}
 
 /* ===== v18.6 (Aşama 1): Haftalık Simülasyon ve Canlı Puan Tablosu (O, G, B, M, AG, YG, AV, P) ===== */
-.simbar{background:var(--gcard);border:1px solid var(--gbd);border-radius:var(--r-card);box-shadow:var(--gsh)}
 @media(min-width:620px){.grid.tblgrid{grid-template-columns:1fr}}
 .gtbl{display:grid;grid-template-columns:20px minmax(80px,1fr) repeat(6,22px) 32px 34px;align-items:center;gap:var(--sp-3);font-size:var(--fs-md);font-variant-numeric:tabular-nums;padding:var(--sp-5) var(--sp-2);text-align:center}
 .gtbl.hd{font-weight:700;color:var(--mut);border-bottom:1px solid var(--bd);font-size:var(--fs-sm);padding:var(--sp-3) var(--sp-2)}
@@ -2220,7 +2218,6 @@ html[data-club] .ptbl .gtbl.row.tb.pt-r.myrow::after{display:none}
   box-shadow:inset 0 1px 0 var(--k-255-255-255-a06);
 }
 .mtl b{font-size:var(--fs-n3);color:var(--tx)}
-.card.pglass.simbar{background:var(--gcard);border-radius:var(--r-card)}
 /* ===== v18.42 (Paket 2): Hızlı Skor Paneli (Kompakt Goller & Steppers) + Canlı Kadro Rozetleri ===== */
 /* 1) Kompakt tamamlanan gol şeridi (.glbox.compact) */
 .glbox.compact{
@@ -6331,38 +6328,62 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
    v27.0: Canlı Monte Carlo Olasılıkları (.mc-*), "Ya Kazanırsam?" (.mc-wi*)
    & Canlı Sürpriz / Olasılık Etkisi Rozetleri (.sbimps, .sbsurp)
    ========================================================================== */
-.mc-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);margin-bottom:var(--sp-8)}
-.mc-ttl{display:inline-flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-sm);font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--tx)}
-.mc-ttl svg{width:15px;height:15px;color:var(--ac);flex:0 0 auto}
+/* Turnuva simülasyon kartı ve canlı olasılıklar: maç kartıyla aynı koyu-altın palet, iki temada da aynı */
+.card.pglass.simbar,.card.pglass.mc-bar{border:1px solid rgba(243,220,154,.34);border-radius:18px;color:#fff;background:linear-gradient(165deg,#16203a,#0a0d14 62%);box-shadow:0 10px 26px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,240,200,.1)}
+.card.pglass.simbar.needme{border-color:rgba(255,226,108,.75)}
+.sx-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-12)}
+.sx-t{min-width:0;font-family:var(--num)}
+.sx-t span{display:block;font-size:var(--fs-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#f3dc9a}
+.sx-t b{display:block;margin-top:var(--sp-4);font-size:var(--fs-n3);line-height:1.1}
+.sx-t small{display:block;margin-top:var(--sp-2);font:500 var(--fs-sm) system-ui,sans-serif;color:#8494ad}
+.sx-n{flex:none;text-align:right;font-family:var(--num);line-height:1}
+.sx-n b{display:block;font-size:var(--fs-n4);color:#ffe26c}
+.sx-n i{font-style:normal;font-size:var(--fs-lg);color:#8494ad}
+.sx-n small{display:block;margin-top:var(--sp-2);font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;color:#8494ad}
+.sx-trk{display:flex;gap:3px;margin:var(--sp-12) 0}
+.sx-trk i{flex:1;height:4px;border-radius:var(--r-pill);background:rgba(255,255,255,.11)}
+.sx-trk i.on{background:linear-gradient(90deg,#b8903f,#f3dc9a)}
+.sx-trk i.cu{background:rgba(255,226,108,.38);box-shadow:0 0 8px rgba(255,226,108,.55)}
+.card.pglass.simbar .bar{margin:0;align-items:stretch}
+.card.pglass.simbar .bar .btn.p{min-height:48px;border:0;border-radius:12px;background:#ffe26c;color:#0a0d14;box-shadow:none;text-shadow:none;font-family:var(--num);font-size:var(--fs-xl)}
+.card.pglass.simbar .bar .sx-undo{border:1px solid rgba(243,220,154,.45);border-radius:12px;background:none;color:#ffe26c;font-family:var(--num)}
+.card.pglass.simbar .bar .gd{color:#f3dc9a}
+.mc-hd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-8);min-height:30px;cursor:pointer;list-style:none}
+.mc-hd::-webkit-details-marker{display:none}
+.mc-hd.solo{cursor:default}
+.mc-ttl{display:inline-flex;flex:1;align-items:center;gap:var(--sp-6);font-family:var(--num);font-size:var(--fs-sm);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#f3dc9a}
+.mc-ttl svg{width:15px;height:15px;flex:0 0 auto}
 .mc-tag{
-  font-size:var(--fs-xs);font-weight:700;letter-spacing:.03em;padding:var(--sp-2) var(--sp-7);border-radius:var(--r-pill);
-  background:var(--hi);border:1px solid var(--gbd);color:var(--mut);white-space:nowrap;
-}
+  font-size:var(--fs-xs);font-weight:700;padding:2px 8px;border-radius:var(--r-pill);color:#8494ad;border:1px solid rgba(255,255,255,.12)}
 .mc-tag.done{color:var(--gold);background:color-mix(in srgb,var(--gold) 15%,transparent);border-color:color-mix(in srgb,var(--gold) 38%,transparent)}
 .mc-tag.dead{color:var(--wr);background:color-mix(in srgb,var(--wr) 14%,transparent);border-color:color-mix(in srgb,var(--wr) 34%,transparent)}
-.mc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-7)}
+.mc-chev{width:8px;height:8px;margin:0 var(--sp-4);border:solid #f3dc9a;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mc-bar[open] .mc-chev{transform:rotate(225deg)}
+.mc-mini{display:flex;flex-wrap:wrap;gap:var(--sp-4) var(--sp-14);width:100%;font-size:var(--fs-sm);color:#8494ad}
+.mc-mini b{font-family:var(--num);font-size:var(--fs-lg);color:#fff}
+.mc-bar[open] .mc-mini{display:none}
+.mc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:var(--sp-10);border-top:1px solid rgba(243,220,154,.18)}
 .mc-grid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.mc-cell{
-  padding:var(--sp-7) var(--sp-8);border-radius:var(--r-card);background:var(--hi);border:1px solid var(--gbd);
-  text-align:center;min-width:0;
-}
-.mc-cell span{display:block;font-size:var(--fs-xs);font-weight:700;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mc-cell b{display:flex;align-items:baseline;justify-content:center;gap:var(--sp-4);font-family:var(--num);font-size:var(--fs-n1);line-height:1.15;color:var(--tx);margin:var(--sp-2) 0 var(--sp-4)}
-.mc-cell.pos b{color:var(--ok)}
-.mc-cell.neg b{color:var(--wr)}
-.mc-cell.gold b{color:var(--gold)}
-.mc-cell.sky b{color:var(--k-38bdf8)}
-.mc-d{font-style:normal;font-size:var(--fs-xs);font-weight:800;letter-spacing:0}
+.card.pglass.mc-bar .mc-cell{min-width:0;padding:var(--sp-10) var(--sp-10) var(--sp-2);text-align:center;background:none;border:0;border-radius:0;box-shadow:none}
+.card.pglass.mc-bar .mc-cell+.mc-cell{border-left:1px solid rgba(243,220,154,.22)}
+.mc-cell span{display:block;font-size:var(--fs-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8494ad;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.pglass.mc-bar .mc-cell b{display:block;margin:var(--sp-4) 0 var(--sp-6);font-family:var(--num);font-size:var(--fs-n5);line-height:1;color:#fff}
+.mc-cell b small{margin-right:1px;font-size:var(--fs-lg);opacity:.6}
+.card.pglass.mc-bar .mc-cell.pos b{color:#4ade80}
+.card.pglass.mc-bar .mc-cell.neg b{color:#ff8f8f}
+.card.pglass.mc-bar .mc-cell.gold b{color:#ffe26c}
+.card.pglass.mc-bar .mc-cell.sky b{color:#38bdf8}
+.mc-d{display:block;margin:-4px 0 var(--sp-4);font-style:normal;font-size:var(--fs-xs);font-weight:800;letter-spacing:0}
 .mc-d.pos{color:var(--ok)}
 .mc-d.neg{color:var(--wr)}
-.mc-pb{display:block;height:4px;border-radius:var(--r-pill);background:rgba(127,150,140,.18);overflow:hidden}
+.mc-pb{display:block;height:3px;border-radius:var(--r-pill);background:rgba(255,255,255,.1);overflow:hidden}
 .mc-pb u{display:block;height:100%;border-radius:var(--r-pill);text-decoration:none;background:var(--ac)}
-.mc-cell.pos .mc-pb u{background:var(--ok)}
-.mc-cell.neg .mc-pb u{background:var(--wr)}
-.mc-cell.gold .mc-pb u{background:var(--gold)}
-.mc-cell.sky .mc-pb u{background:var(--k-38bdf8)}
-.mc-ft{margin-top:var(--sp-7);font-size:var(--fs-xs);color:var(--mut);text-align:center}
-.mc-ft b{color:var(--tx)}
+.mc-cell.pos .mc-pb u{background:#4ade80}
+.mc-cell.neg .mc-pb u{background:#ff8f8f}
+.mc-cell.gold .mc-pb u{background:#ffe26c}
+.mc-cell.sky .mc-pb u{background:#38bdf8}
+.mc-ft{margin-top:var(--sp-7);font-size:var(--fs-xs);color:#8494ad;text-align:center}
+.mc-ft b{color:#fff}
 
 /* Maç Merkezi "Ya Kazanırsam?" Senaryo Kutusu (.mc-wi) */
 .pbx{margin:0 0 var(--sp-6)}
@@ -6403,8 +6424,8 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
 .sbsurp.neg{color:var(--wr);background:color-mix(in srgb,var(--wr) 13%,transparent);border-color:color-mix(in srgb,var(--wr) 32%,transparent)}
 .sbsurp.gold{color:var(--gold);background:color-mix(in srgb,var(--gold) 15%,transparent);border-color:color-mix(in srgb,var(--gold) 36%,transparent)}
 .sbsurp.sky{color:var(--k-38bdf8);background:rgba(56,189,248,.13);border-color:var(--k-56-189-248-a34)}
-:root[data-theme="light"] .mc-cell.sky b,:root[data-theme="light"] .sbsurp.sky{color:var(--k-0284c7)}
-@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) .mc-cell.sky b,:root:not([data-theme="dark"]) .sbsurp.sky{color:var(--k-0284c7)}}
+:root[data-theme="light"] .sbsurp.sky{color:var(--k-0284c7)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) .sbsurp.sky{color:var(--k-0284c7)}}
 
 /* ==========================================================================
    v27.4 (LTS Final Visual Polish):
@@ -7160,8 +7181,6 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
 .dl-elo-peak span.op.hi b{color:var(--gold)}
 
 /* 4) Turnuva › Gruplar İlk Ekran Ferahlığı (.grp-wrap) */
-.grp-wrap .card.pglass.simbar .stabs{margin:0 0 var(--gap-strip)}
-.grp-wrap .mc-hd{margin-bottom:var(--sp-6)}
 .grp-wrap .grp-share{margin:var(--sp-10) 0 var(--sp-8)}
 .grp-wrap .grp-share .btn{min-height:40px;font-size:var(--fs-md)}
 .grp-wrap .grp-rules{margin:var(--sp-8) var(--sp-2) var(--sp-4);font-size:var(--fs-sm);opacity:.78;line-height:1.45}

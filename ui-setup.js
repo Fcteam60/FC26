@@ -179,10 +179,14 @@ function simBarHtml(s){
   }else{
     btnHtml=`<span class="gd" style="font-size:13px;flex:1">✓ ${ucl?"Lig Aşaması ("+totW+"/"+totW+")":(lg?"Lig":"Grup")+" haftaları ("+totW+"/"+totW+")"} tamamlandı · ${ucl?"Play-Off & Son 16 hazır":"Eleme ağacı hazır"}</span>`;
   }
-  const needMe=!(out&&out.done)&&!allGrpDone&&!canSim;
-  return `<div class="card pglass pset ${needMe?"sky":"emr"} simbar${needMe?" needme":""}" style="margin:0 0 10px">`+
-    `<div class="pset-h"><span class="aci">${UICO.bolt}</span><div class="pset-t"><b>Turnuva Simülasyon Merkezi</b><small>${esc(SIM_MODES[0][2])}</small></div>${hasGrp?`<span class="xfpill ${needMe?"sky":"emr"}">${sim.w}/${totW} Hafta</span>`:""}</div>`+
-    `<div class="bar" style="margin:0;align-items:center">${btnHtml}${hasGrp&&sim.w>0&&(!out||!s.res)?`<button class="btn pset-sec" data-a="simu" title="Son haftayı geri al">↩ Geri Al</button>`:""}</div>`+
+  const done=!!(out&&out.done),needMe=!done&&!allGrpDone&&!canSim;
+  const ttl=done?"Turnuva Tamamlandı":!hasGrp?"Direkt Eleme":allGrpDone?"Eleme Aşaması":`${nextW}. Hafta`;
+  const lead=done?"Tüm maçlar oynandı":!hasGrp||allGrpDone?"Maçlar Fikstür’den oynanır":needMe?"Sıra sende: önce kendi maçını gir":"Haftanın diğer maçları hazır";
+  const count=hasGrp?`<span class="sx-n" aria-label="${sim.w}/${totW} hafta oynandı"><b>${sim.w}<i>/${totW}</i></b><small>Hafta</small></span>`:"";
+  const track=hasGrp?`<div class="sx-trk" aria-hidden="true">${Array.from({length:totW},(_,i)=>`<i class="${i<sim.w?"on":i===sim.w?"cu":""}"></i>`).join("")}</div>`:"";
+  return `<div class="card pglass simbar${needMe?" needme":""}">`+
+    `<div class="sx-hd"><div class="sx-t"><span>Turnuva Simülasyon Merkezi</span><b>${ttl}</b><small>${lead}</small></div>${count}</div>`+track+
+    `<div class="bar">${btnHtml}${hasGrp&&sim.w>0&&(!out||!s.res)?`<button class="btn sx-undo" data-a="simu" title="Son haftayı geri al">↩ Geri Al</button>`:""}</div>`+
   `</div>`;
 }
 const koLink=s=>{

@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.77
+- Turnuva Simülasyon Merkezi ve Canlı Olasılıklar yeni tasarımda: koyu-altın kart, sıradaki hafta başlığı, hafta ilerleme çizgisi, büyük yüzdeler.
+- Canlı Olasılıklar başlığına dokununca katlanır; kapalıyken yüzdeler tek satırda görünür ve tercih hatırlanır.
+
 ## v31.76
 - Düzeltme: İlk 11 ve diğer pencereler açıkken kenarlara dokunup kaydırınca arkadaki sayfa hareket etmiyor.
 
