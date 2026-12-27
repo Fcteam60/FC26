@@ -675,12 +675,29 @@ function seasonStatBox(s){
     </div>
   </div>`}
 const PITCH_ART=`<div class="pitchart" aria-hidden="true"><svg viewBox="0 0 320 190" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="308" height="178" rx="10"/><path d="M160 6V184"/><circle cx="160" cy="95" r="28"/><circle cx="160" cy="95" r="2.5" fill="currentColor"/><path d="M6 52H52V138H6M314 52H268V138H314"/><path d="M6 76H24V114H6M314 76H296V114H314"/></svg><p>Maçları girdikçe istatistikler ve rozetler kendiliğinden oluşur.</p></div>`;
+/* Sıradaki maç kartı: paylaşım görselinin (macCv) takım renkli düzeni. main = skor düğmesi + İlk 11 */
+function matchCard(s,k,afis,main){
+  let c1=cvMacTint(s.my);const c2=cvMacTint(k.opp);
+  if(Math.hypot(c1[0]-c2[0],c1[1]-c2[1],c1[2]-c2[2])<70)c1=[28,28,31];
+  const f=streaks(),stk=f.u>=3?f.u+" maçtır yenilmez":f.w>=2?f.w+" maç üst üste galibiyet":f.nl>=3?f.nl+" maçtır galibiyet yok":"";
+  const long=n=>n.length>11?" long":"";
+  const tm=n=>`<b class="mk-nm${long(n)}">${esc(n.upN())}</b>`;
+  const cut=main.indexOf('<button class="lucard"'),go=(cut<0?main:main.slice(0,cut)).replace("btn p ph-cta","mk-go"),xi=cut<0?"":main.slice(cut);
+  return `<div class="mkart" style="--c1:rgb(${c1});--c2:rgb(${c2})"><div class="mk-face">`+
+    `<div class="mk-bg" aria-hidden="true"><span class="mk-wm l">${badge(s.my,50)}</span><span class="mk-wm r">${badge(k.opp,50)}</span></div>`+
+    `<div class="mk-head">${esc(k.head)}</div>`+
+    `<div class="mk-tm l">${badge(s.my,50)}${tm(k.me.n)}</div><span class="mk-vs">VS</span>`+
+    `<button class="mk-tm r" data-a="tinfo" data-i="${k.opp}" aria-label="${esc(k.op.n)} kadrosunu incele">${badge(k.opp,50)}${tm(k.op.n)}</button>`+
+    (stk?`<div class="mk-stk${f.u>=3||f.w>=2?" w":""}">${stk}</div>`:"")+
+    `<div class="mk-col l"><b>${k.me.g} GEN</b><span>${esc(k.sub)}</span></div>`+
+    `<button class="mk-col r" data-a="tinfo" data-i="${k.opp}"><b>${k.op.g} GEN</b><span>Rakip kadrosu ›</span></button>`+
+    `</div><div class="mk-acts">${go}${afis}</div></div>${xi}`}
 function homeView(s){
   const ms=s.mt||[],has=s.my!=null,fin=!!s.res;
   const S=[["Kurulum",s.lk,"t",0],["Takım",has,"t",1],["Kura",!!s.G,"t",2],["Oyna",ms.length>0||fin,"t",3],["Bitir",fin,...(fin?["a","gofin"]:["t",3])]];
   const ci=S.findIndex(x=>!x[1]);
   let h=`<div class="prog pprog">${S.map((x,i)=>`<button class="stp ${x[1]?"dn":i==ci?"cu":""}" data-${x[2]}="${x[3]}"><i>${x[1]?"✓":i+1}</i><span>${x[0]}</span></button>`).join("")}</div>`;
-  let ey="",ttl="",txt="",mid="",main="",sec="",opCol="",mdBtn="";
+  let ey="",ttl="",txt="",mid="",main="",sec="",mdBtn="",mk=null;
   const playIc='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
   if(!s.lk){
     ttl="Turnuvayı Kur";txt="Hazır bir şablon seç veya kendi lig kurallarını belirle.";
@@ -702,17 +719,13 @@ function homeView(s){
     const gz=grpState(s);
     if(opp!=null&&T[opp]){
       const me=RT(s,s.my),op=RT(s,opp),df=me.g-op.g,hh=h2h(opp);
-      const cbOp=bspec(opp);if(cbOp&&cbOp.c1)opCol=` style="--op1:${cbOp.c1}"`;
       const mdLg=stg!=="Grup"&&lgs(s.cfg,stg)>1?Math.min(2,ms.filter(m=>m.rd===stg&&m.opp===opp).length+1):0;
-      mdBtn=`<button class="ph-mdbtn" data-a="mdpos" data-i="${opp}" data-v="${esc(stg)}" data-k="${mdLg}" aria-label="Maç günü afişi oluştur">${uiIco("spark")}<span>Afiş</span></button>`;
+      mdBtn=`<button class="mk-af" data-a="mdpos" data-i="${opp}" data-v="${esc(stg)}" data-k="${mdLg}" aria-label="Maç günü afişi oluştur">${uiIco("spark")}<span>Afiş</span></button>`;
       const uclM=isUcl(s.cfg)&&stg==="Grup"?uclNextMatch(s):null;
       ey=stg==="Grup"?(uclM?`${swUp(s.cfg)} · ${uclM.w}. HAFTA · ${uclM.home?"İÇ SAHA":"DEPLASMAN"}`:isLg(s.cfg)?"SIRADAKİ LİG MAÇI":`SIRADAKİ MAÇ · ${gname(s,gi).upN()}`):`SIRADAKİ MAÇ · ${stg.upN()}`;
       st.lk=opp;const vsSub=hh?`${hh.o.w}G ${hh.o.d}B ${hh.o.l}M`:(df===0?"Eşit güç":(df>0?`+${df} GEN`:`${df} GEN`));
-      mid=`<div class="ph-vs">`+
-        `<div class="ph-tm">${badge(s.my,50)}<b>${esc(me.n)}</b><span class="ph-g">${me.g} GEN</span></div>`+
-        `<div class="ph-mid"><span class="ph-vsb">VS</span><span class="ph-sub">${esc(vsSub)}</span></div>`+
-        `<button class="ph-tm op" data-a="tinfo" data-i="${opp}" aria-label="${esc(op.n)} kadrosunu incele">${badge(opp,50)}<b>${esc(op.n)}</b><span class="ph-g">${op.g} GEN · Kadro ›</span></button>`+
-        `</div>`;
+      const rnd=uclM?`${swUp(s.cfg)} · Lig Aşaması · ${uclM.w}. maç`:ey;
+      mk={opp,me,op,head:`${s.name} · ${rnd}`.upN(),sub:[uclM?(uclM.home?"İç saha":"Deplasman"):"",vsSub].filter(Boolean).join(" · ")};
     }else{
       const sim0=ensureSim(s),totW0=totWeeks(s.cfg);
       const out0=getTourneyOutcome(s),elim0=isUserEliminated(s);
@@ -774,10 +787,12 @@ function homeView(s){
   }
   const cupWm=!fin?activeCupOf(s):"";
   const wmHtml=cupWm&&CUP_SVGS[cupWm]?`<span class="ph-wm" aria-hidden="true">${CUP_SVGS[cupWm]}</span>`:"";
-  const topR=`${!fin?stkPill():""}${mdBtn}`;
+  const topR=`${!fin?stkPill():""}`;
   const topBar=ey||topR?`<div class="ph-top">${ey?`<span class="ph-ey"><i class="ph-dot"></i>${esc(ey)}</span>`:""}<div class="ph-topr">${topR}</div></div>`:"";
   const acts=`<div class="ph-acts${sec?" two":""}">${main}${sec}</div>`;
-  h+=`<div class="big hero phero${fin&&s.res.st==7?" gold":""}${opCol?" has-vs":""}"${opCol}>${wmHtml}${topBar}${mid}${acts}</div>`;h+=lockerStrip(s,st.lk)+goalCard(s);st.lk=null;
+  if(mk)h+=matchCard(s,mk,mdBtn,main);
+  else h+=`<div class="big hero phero${fin&&s.res.st==7?" gold":""}">${wmHtml}${topBar}${mid}${acts}</div>`;
+  h+=lockerStrip(s,st.lk)+goalCard(s);st.lk=null;
   if(!s.lk)h+=PITCH_ART;h+=iosPwaRemind()+bkRemind();
   const fold=(id,ic,tone,ttl,sub,pill,bodyFn)=>{const op=!!(st.hm&&st.hm[id]);return `<div class="pfold ${tone}${op?" open":""}"><button class="acbtn${op?" open":""}" data-a="hm" data-k="${id}" aria-expanded="${op}"><span class="aci">${UICO[ic]}</span><span class="act"><b>${ttl}</b>${sub?`<small>${sub}</small>`:""}</span><span class="acr">${pill?`<span class="xfpill">${pill}</span>`:""}<span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${op?`<div class="acbody">${bodyFn()}</div>`:""}</div>`};
   if(has){

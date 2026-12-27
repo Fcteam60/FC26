@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.73
+- Sezon ekranındaki sıradaki maç kartı yeni tasarımda: takım renkli çapraz zemin, iki armanın filigranı, büyük VS, seri bilgisi, güç sütunları, «Maç Merkezi» ve «Afiş» düğmeleri.
+
 ## v31.72
 - «Takımı İncele · Kadro» penceresindeki saha, İlk 11 ile aynı «Gece Maçı» tasarımında. Kendi takımında kayıtlı İlk 11’in (yoksa en güçlü 11) görünür; Tam Kadro listesindeki işaretler de aynı 11’i gösterir.
 - İlk 11 ekranında diziliş seçici tek satır, yana kaydırmalı.

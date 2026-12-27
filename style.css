@@ -1750,6 +1750,36 @@ details.xfold .xfb{margin-top:var(--sp-12);padding-top:var(--sp-10);border-top:1
   box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent);
 }
 
+/* Sıradaki maç kartı (.mkart): ölçüler 1080 birimlik tasarımdan, kart genişliğine oranlı (cqw). İki temada da koyu. */
+.mkart{container-type:inline-size;margin-bottom:var(--sp-13);border-radius:var(--r-card);overflow:hidden;background:#0a0d14;color:#fff;font-family:"FC Sayi","Barlow Condensed","Arial Narrow",sans-serif;font-weight:700}
+.mkart button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.mk-face{position:relative;height:70.4cqw}
+.mk-bg{position:absolute;left:0;top:0;width:100%;height:54.6cqw;overflow:hidden;background:var(--c2)}
+.mk-bg::before{content:"";position:absolute;inset:0;background:var(--c1);clip-path:polygon(0 0,56.5% 0,43.5% 100%,0 100%)}
+.mk-bg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24cqw;background:linear-gradient(transparent,#0a0d14)}
+.mk-wm{position:absolute;top:11.1cqw;width:48cqw;height:48cqw;opacity:.09}
+.mk-wm.l{left:-12cqw}.mk-wm.r{left:64cqw}
+.mkart .mk-wm>*{width:100%;height:100%;object-fit:contain}
+.mkart .mk-tm>:first-child{width:17.6cqw;height:17.6cqw;object-fit:contain}
+.mk-head{position:absolute;left:2cqw;right:2cqw;top:3.4cqw;text-align:center;font-size:max(11px,2.8cqw);color:#ffffffc7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-tm{position:absolute;top:10.4cqw;width:30.6cqw;height:27cqw}
+.mk-tm.l{left:3.7cqw}.mk-tm.r{right:3.7cqw}
+.mk-tm>:first-child{position:absolute;left:6.5cqw;top:0;max-width:17.6cqw;max-height:17.6cqw}
+.mk-nm{position:absolute;left:0;right:0;top:21.6cqw;font-size:4.4cqw;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-nm.long{font-size:max(11px,3.3cqw)}
+.mk-vs{position:absolute;left:30cqw;width:40cqw;top:11.1cqw;font-size:24cqw;line-height:1;text-align:center}
+.mk-stk{position:absolute;left:2cqw;right:2cqw;top:40.5cqw;text-align:center;font-size:max(13px,4.4cqw);color:#ff8f8f;text-transform:uppercase}
+.mk-stk.w{color:#f3dc9a}
+.mk-col{position:absolute;top:54cqw;width:49cqw;height:15cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw}
+.mk-col.l{left:0;border-right:1px solid #f3dc9a}.mk-col.r{right:0}
+.mk-col b{font-size:max(15px,4.4cqw)}
+.mk-col span{font-size:max(11px,3.1cqw);color:#8494ad}
+.mk-acts{display:flex;gap:1.9cqw;padding:1.8cqw 3.7cqw 3.6cqw}
+.mkart .mk-go{flex:1;min-height:max(44px,12.2cqw);display:flex;align-items:center;justify-content:center;gap:var(--sp-6);border-radius:2.8cqw;background:#ffe26c;color:#000;font-size:5.9cqw}
+.mkart .mk-go svg{display:none}
+.mkart .mk-af{min-width:22cqw;border:1px solid #f3dc9a;border-radius:2.8cqw;color:#ffe26c;font-size:max(14px,4.8cqw)}
+.mkart .mk-af>:first-child{display:none}
+.mkart+.lucard{margin:0 0 var(--sp-13)}
 /* 2) Matchday Broadcast Hero (.big.hero.phero) */
 .big.hero.phero{
   padding:var(--sp-15) var(--sp-15) var(--sp-14);margin-bottom:var(--sp-10);border-radius:var(--r-card);text-align:left;min-height:0;
@@ -1802,36 +1832,6 @@ html[data-club] .big.hero.phero:not(.gold)::before{display:none}
 .phero .hn{font-size:var(--fs-md);line-height:1.35;margin:var(--sp-3) 0 0;color:var(--mut)}
 
 /* Broadcast VS Matchup Stage */
-.ph-vs{
-  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--sp-8);
-  padding:var(--sp-11) var(--sp-8) var(--sp-10);margin-bottom:var(--sp-13);border-radius:var(--r-card);
-  background:var(--k-127-150-140-a08);border:1px solid var(--gbd);
-  box-shadow:inset 0 1px 0 var(--k-255-255-255-a06);
-}
-.ph-tm{
-  display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-5);
-  min-width:0;padding:var(--sp-2) var(--sp-4);background:none;border:0;color:var(--tx);font:inherit;
-}
-.ph-tm.op{cursor:pointer;border-radius:var(--r-card);transition:background .15s ease;-webkit-tap-highlight-color:transparent}
-.ph-tm.op:active{background:var(--k-127-150-140-a14)}
-.ph-tm svg{filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
-.ph-tm b{
-  font-family:var(--num);font-size:var(--fs-n1);line-height:1.05;letter-spacing:.015em;
-  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.ph-g{font-size:var(--fs-xs);font-weight:700;color:var(--mut);letter-spacing:.03em;white-space:nowrap}
-.ph-tm.op .ph-g{color:var(--ac)}
-.ph-mid{display:flex;flex-direction:column;align-items:center;gap:var(--sp-5)}
-.ph-vsb{
-  display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
-  font-family:var(--num);font-size:var(--fs-n1);font-weight:700;letter-spacing:.06em;color:var(--tx);
-  background:linear-gradient(145deg,var(--k-255-255-255-a12),var(--k-127-150-140-a12));
-  border:1px solid var(--gbd);box-shadow:0 4px 12px var(--k-0-0-0-a22),inset 0 1px 0 rgba(255,255,255,.15);
-}
-.ph-sub{
-  font-size:var(--fs-xs);font-weight:700;color:var(--mut);padding:var(--sp-2) var(--sp-7);border-radius:var(--r-pill);
-  background:var(--k-127-150-140-a12);border:1px solid var(--gbd);white-space:nowrap;
-}
 
 /* Hero Action Buttons */
 .ph-acts{display:grid;gap:var(--sp-8)}
@@ -1877,8 +1877,6 @@ html[data-club] .big.hero.phero:not(.gold)::before{display:none}
 }
 @media(max-width:359px){
   .ph-acts.two{grid-template-columns:1fr}
-  .ph-tm b{font-size:var(--fs-xl)}
-  .ph-vsb{width:34px;height:34px;font-size:var(--fs-xl)}
 }
 /* ===== v18.38: Premium Kurulum Sayfası (Turnuva Mimarı) ===== */
 .su-hero{
@@ -6449,40 +6447,6 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
   width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.25;
   stroke-linecap:round;stroke-linejoin:round;
 }
-.big.hero.phero.has-vs:not(.gold)::after{
-  content:"";position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:0 0 var(--r-sm) var(--r-sm);
-  pointer-events:none;z-index:2;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--club1,var(--ac)) 82%,transparent) 0%,var(--k-255-255-255-a32) 50%,color-mix(in srgb,var(--op1,var(--gold)) 82%,transparent) 100%);
-}
-.ph-vs{
-  position:relative;overflow:hidden;
-  background:
-    linear-gradient(90deg,
-      color-mix(in srgb,var(--club1,var(--ac)) 16%,transparent) 0%,
-      transparent 40%,
-      transparent 60%,
-      color-mix(in srgb,var(--op1,var(--gold)) 16%,transparent) 100%),
-    var(--k-127-150-140-a07);
-}
-.ph-vs::before{
-  content:"";position:absolute;left:50%;top:14%;bottom:14%;width:1px;
-  transform:translateX(-.5px);pointer-events:none;
-  background:linear-gradient(transparent,color-mix(in srgb,var(--tx) 16%,transparent),transparent);
-}
-.ph-vs>*{position:relative;z-index:1}
-.ph-vsb{
-  border-color:color-mix(in srgb,var(--ac) 34%,var(--gbd));
-  box-shadow:0 4px 14px rgba(0,0,0,.24),0 0 0 2px color-mix(in srgb,var(--ac) 12%,transparent),inset 0 1px 0 var(--k-255-255-255-a18);
-}
-:root[data-theme="light"] .ph-vs{
-  background:
-    linear-gradient(90deg,
-      color-mix(in srgb,var(--club1,var(--ac)) 11%,transparent) 0%,
-      transparent 40%,
-      transparent 60%,
-      color-mix(in srgb,var(--op1,var(--gold)) 11%,transparent) 100%),
-    var(--k-127-150-140-a06);
-}
 
 /* 3) ≤74 GEN Alt Katman Kulüp Kartı — Challenger Obsidian-Bronze (.t0) */
 .tcw .tc.t0{
@@ -6742,14 +6706,6 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
 
 /* 7) Maç Günü Afişi Tetikleyicileri (.ph-mdbtn, .qs-mdb) */
 .ph-topr{display:inline-flex;align-items:center;gap:var(--sp-6);flex-wrap:wrap;justify-content:flex-end}
-.ph-mdbtn{
-  display:inline-flex;align-items:center;gap:var(--sp-4);padding:var(--sp-3) var(--sp-9);border-radius:var(--r-pill);
-  font:inherit;font-size:var(--fs-xs);font-weight:700;letter-spacing:.03em;cursor:pointer;
-  color:var(--tx);background:var(--k-127-150-140-a14);border:1px solid var(--gbd);
-  -webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .15s;
-}
-.ph-mdbtn:active{transform:scale(.95)}
-.ph-mdbtn svg{width:12px;height:12px;color:var(--gold)}
 .qs-mdb{min-height:30px;padding:var(--sp-3) var(--sp-10);font-size:var(--fs-sm);font-weight:700;margin-right:var(--sp-4)}
 
 /* 8) Koyu Cam Yayın Skor Tabelası (.sbcard / .sbsc) & İç Çerçeve Sadeleştirmesi */
