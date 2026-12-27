@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.82
+- Düzeltme: «Maçını Gir» düğmesine basınca maç girişi penceresi açılıyor.
+
 ## v31.81
 - Kod değişikliği yok; 31.80’de telefonda eski kalan çekiliş dosyalarının yeniden indirilmesi için sürüm yükseltildi.
 
