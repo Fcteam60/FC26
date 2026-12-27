@@ -29,7 +29,18 @@ function luStat(s,name){
   const grp=Object.keys(g).sort((a,b)=>g[b]-g[a])[0]||null;
   /* o hatta en çok oynadığı mevki; eşitlikte asıl mevkisi */
   const pos=Object.keys(rs).filter(r=>(SQP[r]||"M")===grp).sort((a,b)=>rs[b]-rs[a]||(b===(p&&p.p))-(a===(p&&p.p)))[0]||null;
-  return{m:n,cs,grp,pos};
+  return{m:n,cs,grp,pos,rs};
+}
+/* Kariyer ve Evren 11'i: 11 kayıtlarında en çok oynanan hat ve mevki kadro mevkisinin önüne geçer */
+const luAddRs=(o,lu)=>{if(!lu)return;o.apps=(o.apps||0)+lu.m;o.rs=o.rs||{};Object.entries(lu.rs).forEach(([r,v])=>{o.rs[r]=(o.rs[r]||0)+v})};
+function luPlayed(o){
+  const R=Object.entries(o.rs||{}),g={};if(!R.length)return o;
+  R.forEach(([r,v])=>{const c=SQP[r]||"M";g[c]=(g[c]||0)+v});
+  const top=Math.max(...Object.values(g));
+  if(top*2<o.apps)return o; /* çoğunlukla sonradan girdiyse tek tük ilk 11 kaydı mevkisini değiştirmez */
+  const grp=g[o.grp]===top?o.grp:Object.keys(g).find(c=>g[c]===top);
+  o.pos=R.filter(([r])=>(SQP[r]||"M")===grp).sort((a,b)=>b[1]-a[1]||(b[0]===o.pos)-(a[0]===o.pos))[0][0];o.grp=grp;
+  return o;
 }
 const LU_TR={GK:"KL",LB:"SLB",CB:"STP",RB:"SĞB",LWB:"SLKB",RWB:"SĞKB",CDM:"DOS",CM:"MO",CAM:"OOS",LM:"SLO",RM:"SĞO",LW:"SLK",RW:"SĞK",ST:"SF",CF:"SF",LF:"SLF",RF:"SĞF"};
 const trp=p=>LU_TR[p]||p;

@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.83
+- Düzeltme: Kariyer ve Evren Efsaneleri 11’i, oyuncuyu kadro mevkisine göre değil, 11 kayıtlarında en çok oynadığı mevkiye göre diziyor.
+
 ## v31.82
 - Düzeltme: «Maçını Gir» düğmesine basınca maç girişi penceresi açılıyor.
 

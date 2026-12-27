@@ -1496,6 +1496,7 @@ function collectUniversePlayers(mode){
       const isCh=sp.ti===chTi,isRu=sp.ti===ruTi;
       const lu=sp.ti===s.my?luStat(s,sp.n):null;
       if(lu&&!lu.m&&!sp.g&&!sp.a&&!sp.mom)return;
+      luAddRs(o,lu);
       o.g+=sp.g;o.a+=sp.a;o.mom+=sp.mom;o.cs+=lu?lu.cs:sp.cs;o.m+=lu?lu.m:sp.m;
       o.totsCnt+=sp.totsCnt;o.topGCnt+=sp.topGCnt;o.mvpCnt+=sp.mvpCnt;
       if(isCh&&luHalf(s,lu))o.ch++;
@@ -1525,6 +1526,7 @@ function universeLegendsXi(mode){
     const clubList=Object.values(o.clubs).sort((a,b)=>b.w-a.w);
     const topC=clubList[0]||null;
     if(!topC||!T[topC.ti])return null;
+    luPlayed(o);
     const avgWr=o.wrN?o.wrSum/o.wrN:0,avgDp=o.dpN?o.dpSum/o.dpN:0;
     const csRate=o.m?o.p.cs/o.m:0,longevity=Math.min(o.sCnt,6)*0.9,ga=o.g+o.a;
     const hasContrib=ga>0||o.mom>0||o.totsCnt>0||o.topGCnt>0||o.mvpCnt>0;
@@ -2765,7 +2767,7 @@ function careerLegendsXi(mode){
       /* 11 kaydı yoksa as oyuncu tüm sezonu, diğerleri yalnız kayıtlı maçlarını oynamış sayılır */
       const st1=!lu&&sq.some(p=>p.t==="S"&&nz(p.n)===nz(r.n)),myCs=lu?lu.cs:st1?csCnt:e.mtCs;
       seenInSeason.add(r.key);
-      o.bench=false;
+      o.bench=false;luAddRs(o,lu);
       const full=luHalf(s,lu);
       o.g+=g;o.a+=a;o.mom+=mom;o.m+=lu?Math.max(lu.m,e.mtM):st1?Math.max(mCnt,pm):Math.max(pm,1);
       o.p.g+=g*cw;o.p.a+=a*cw;o.p.mom+=mom*cw;o.p.cs+=myCs*cw;if(isCh&&full)o.p.ch+=cw;
@@ -2786,6 +2788,7 @@ function careerLegendsXi(mode){
         const o=ensurePl(r.key,p.n,s.my,p.p,p.g,p.o);
         const reg=lu?luHalf(s,lu):p.t==="S";
         if(reg)o.bench=false;
+        luAddRs(o,lu);
         const stMult=lu?lu.m/mCnt:p.t==="S"?1:0.35;
         o.m+=Math.round(mCnt*stMult);
         const myCs=lu?lu.cs:Math.round(csCnt*stMult);
@@ -2801,6 +2804,7 @@ function careerLegendsXi(mode){
   if(totMatches<1)return null;
 
   const list=Object.values(pool).map(o=>{
+    luPlayed(o);
     const clubList=Object.values(o.clubs).sort((a,b)=>b.w-a.w);
     const ti=clubList.length?clubList[0].ti:null;
     if(ti==null||!T[ti])return null;
