@@ -1,5 +1,12 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.70
+- Turnuva, Kariyer ve Evren 11’i paylaşım görselleri ekrandaki etiketler ve TOTS rozetiyle aynı.
+
+## v31.69
+- 11 sahalarında etiket hep gol ve asisti gösterir; ikisi de yoksa MOTM ya da temiz kale.
+- Evren Efsaneleri 11’inde TOTS seçilme sayısı kartın köşesindeki rozette.
+
 ## v31.68
 - 11 sahalarında çim dokusu ve üstteki ışık yumuşatıldı.
 - 4-4-2’de orta saha yukarı alındı.

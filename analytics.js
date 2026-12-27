@@ -1630,11 +1630,7 @@ function uvPlayerDlg(){
 function universeNode(xi){
   const mvpP=xi.mvp;
   return p=>{
-    const isMvp=mvpP&&(p.uid?p.uid===mvpP.uid:(p.n===mvpP.n&&p.ti===mvpP.ti)),st=[];
-    if(p.g)st.push(`${p.g}G`);
-    if(p.a)st.push(`${p.a}A`);
-    if(st.length<2){if(p.totsCnt>=2)st.push(`${p.totsCnt}×TOTS`);else if(p.mom)st.push(`${p.mom}★`)}
-    if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
+    const isMvp=mvpP&&(p.uid?p.uid===mvpP.uid:(p.n===mvpP.n&&p.ti===mvpP.ti)),st=xiEtiket(p);
     return{cls:isMvp?" mvp":"",tag:isMvp?"MVP":"",stats:st,aria:"evren profili",
       attr:`data-a="uvpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-u="${esc(p.uid||"")}" data-v="${esc(xi.mode)}"`};
   };
@@ -1668,7 +1664,7 @@ function universeLegendsCard(forcedMode){
       `<div><b>${kpi3Val}</b><span>${kpi3Lbl}</span></div>`+
     `</div>`+
     pitch+`</div>`+
-    `<div class="note" style="margin:8px 0 10px">Seçili turnuvada en yüksek performansı sergileyen oyunculardan oluşur. Evren profili için oyuncuya dokun.</div>`+
+    `<div class="note" style="margin:8px 0 10px">Seçili turnuvada en yüksek performansı sergileyen oyunculardan oluşur. Evren profili için oyuncuya dokun.${xi.totTots>0?" Köşedeki rozet TOTS seçilme sayısıdır.":""}</div>`+
     shareBtn;
   return psetCard("compass","gold","Evren Efsaneleri 11’i",`${subScope} · ${xi.nSeasons} sezon · ${xi.nClubs} kulüp`,xi.dispFmt,body);
 }
@@ -2852,11 +2848,7 @@ function careerLegendsXi(mode){
 function careerNode(xi){
   const mvpP=xi.mvp;
   return p=>{
-    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti,st=[];
-    if(p.g)st.push(`${p.g}G`);
-    if(p.a)st.push(`${p.a}A`);
-    if(p.mom&&st.length<2)st.push(`${p.mom}★`);
-    if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
+    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti,st=xiEtiket(p);
     return{cls:isMvp?" mvp":"",tag:isMvp?"EFSANE":"",stats:st,aria:"kariyer profili",attr:`data-a="pinfo" data-n="${esc(p.n)}"`};
   };
 }

@@ -2129,6 +2129,13 @@ function cvXiCard(c,st,q,o){
     const g=c.createLinearGradient(0,ty,0,ty+th);g.addColorStop(0,"#ffe9a6");g.addColorStop(1,"#d9a520");
     c.fillStyle=g;rr(c,cx-tw/2,ty,tw,th,th/2);c.fill();put(o.tag,cx,ty+th/2,tf,"#1d1500");
   }
+  if(p.totsCnt){
+    /* TOTS rozeti: ekrandaki .xcr ile aynı köşe */
+    const t=p.totsCnt+"×",bf=st.tagFs,bh=bf*1.35+2*s;c.font="800 "+bf+"px "+NUMF;
+    const bw2=Math.max(20*s,c.measureText(t).width+8*s),bx=left+cw+5*s-bw2,by=top-5*s;
+    c.fillStyle="#070b12";rr(c,bx,by,bw2,bh,bh/2);c.fill();c.lineWidth=s;c.strokeStyle="rgba(243,217,143,.8)";c.stroke();
+    put(t,bx+bw2/2,by+bh/2,bf,"#f6e7b4");
+  }
 }
 /* B · Gece Maçı: lacivert sahne, altın başlık, KPI şeridi, gece sahası */
 function cvXiHead(c,title,sub,kpis){

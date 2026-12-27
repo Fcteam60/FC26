@@ -109,12 +109,15 @@ function totsKpiHtml(xi){
     `<div><b>${m}★</b><span>MOTM</span></div>`+
   `</div>`;
 }
+/* Kart etiketi (ekran ve paylaşım görseli): gol ve asist; ikisi de yoksa MOTM, o da yoksa temiz kale. TOTS sayısı köşe rozetinde */
+const xiEtiket=p=>{const st=[];if(p.g)st.push(`${p.g}G`);if(p.a)st.push(`${p.a}A`);return st.length?st:[p.mom?`${p.mom}★`:p.cs?`${p.cs} TK`:"—"]};
 /* En iyi 11 sahası: İlk 11 ile aynı çim ve kart tasarımı */
 function totsFieldHtml(xi,label,node){
   return `<div class="lup xip${luTight(totsDispFmt(xi))}" role="region" aria-label="${esc(label)} ${esc(totsDispFmt(xi))} dizilişi">${LU_ART}${totsSlots(xi).map(q=>{
     const y=q.y>=90?90.5:11.6+(q.y-11)*60.5/64,p=q.p,o=node(p),nm=luName(p.n);
-    return `<button class="lus xc${o.cls}" style="left:${luPx(q.x,y).toFixed(1)}%;top:${y.toFixed(1)}%" ${o.attr} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) ${o.aria}">`+
+    return `<button class="lus xc${o.cls}" style="left:${luPx(q.x,y).toFixed(1)}%;top:${y.toFixed(1)}%" ${o.attr} aria-label="${esc(p.n)} (${esc(T[p.ti].n)})${p.totsCnt?`, ${p.totsCnt} kez TOTS`:""} ${o.aria}">`+
       (o.tag?`<span class="xct">${o.tag}</span>`:"")+
+      (p.totsCnt?`<span class="xcr" aria-hidden="true">${p.totsCnt}×</span>`:"")+
       `<span class="luc ${luTier(+p.ovr)}"><span class="lucr2${luPale(p.ti)}" aria-hidden="true">${badge(p.ti,16)}</span><span class="lucf"><u>${p.ovr||"–"}</u><i>${esc(trp(p.pos))}</i></span><b${nm.length>8?' class="long"':""}>${esc(nm)}</b></span>`+
       `<span class="xcs">${o.stats.join("<i>·</i>")}</span></button>`}).join("")}</div>`;
 }
@@ -125,11 +128,7 @@ function totsPitchHtml(xi,sid,gTi){
 function totsNode(xi,sid,gTi){
   const mvpP=totsFindMvp(xi),sidAttr=sid!=null?` data-s="${sid}"`:"";
   return p=>{
-    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti,isGu=gTi!=null&&p.ti===gTi,st=[];
-    if(p.g)st.push(`${p.g}G`);
-    if(p.a)st.push(`${p.a}A`);
-    if(p.mom&&st.length<2)st.push(`${p.mom}★`);
-    if(!st.length)st.push(p.cs?`${p.cs} TK`:"—");
+    const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti,isGu=gTi!=null&&p.ti===gTi,st=xiEtiket(p);
     return{cls:(isMvp?" mvp":"")+(p.mine?" mine":"")+(isGu?" cp-gpl":""),tag:isMvp?"MVP":"",stats:st,aria:"sezon istatistikleri",
       attr:`data-a="tpinfo" data-n="${esc(p.n)}" data-i="${p.ti}"${sidAttr}`};
   };
