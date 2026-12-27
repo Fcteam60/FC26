@@ -2156,14 +2156,13 @@ function mcLiveInner(s,o){
     `<div class="mc-grid${cells.length===2?" n2":""}">${cells.map(c=>`<div class="mc-cell ${c.cls}"><span>${c.lbl}</span><b><small>%</small>${c.val}</b>${c.d}<i class="mc-pb"><u style="width:${Math.max(c.val?4:0,c.val)}%"></u></i></div>`).join("")}</div>`+
     foot;
 }
-/* Canlı olasılık kartının açık/kapalı tercihi bu cihazda hatırlanır */
-function mcFold(open){try{localStorage.setItem("fc26lig4_mcfold",open?"0":"1")}catch(e){}}
-const mcFolded=()=>{try{return localStorage.getItem("fc26lig4_mcfold")==="1"}catch(e){return false}};
+/* Canlı olasılık kartı kapalı gelir; açılırsa uygulama kapanana kadar açık kalır */
+function mcFold(open){(st.fo=st.fo||{}).mc=open}
 function mcLiveBar(s){
   if(!s||!s.G||s.my==null||typeof mcGet!=="function")return "";
   const o=mcGet(s);if(!o)return "";
   const key=mcStateKey(s);
-  return `<details id="mc_live_box" class="card pglass mc-bar"${mcFolded()?"":" open"} ontoggle="mcFold(this.open)" data-k="${esc(key)}" aria-label="Canlı turnuva olasılıkları">${mcLiveInner(s,o)}</details>`;
+  return `<details id="mc_live_box" class="card pglass mc-bar"${st.fo&&st.fo.mc?" open":""} ontoggle="mcFold(this.open)" data-k="${esc(key)}" aria-label="Canlı turnuva olasılıkları">${mcLiveInner(s,o)}</details>`;
 }
 function mcWhatIfInner(wi){
   if(!wi||!wi.base||!wi.w||!wi.l)return "";

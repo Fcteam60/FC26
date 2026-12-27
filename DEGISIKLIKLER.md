@@ -1,5 +1,11 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.79
+- Canlı Olasılıklar kapalı gelir.
+
+## v31.78
+- Düzeltme: Canlı Olasılıklar’da değişim yazısı olmayan sütunun çizgisi diğerleriyle aynı hizada.
+
 ## v31.77
 - Turnuva Simülasyon Merkezi ve Canlı Olasılıklar yeni tasarımda: koyu-altın kart, sıradaki hafta başlığı, hafta ilerleme çizgisi, büyük yüzdeler.
 - Canlı Olasılıklar başlığına dokununca katlanır; kapalıyken yüzdeler tek satırda görünür ve tercih hatırlanır.
