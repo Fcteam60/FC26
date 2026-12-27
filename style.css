@@ -1768,13 +1768,13 @@ details.xfold .xfb{margin-top:var(--sp-12);padding-top:var(--sp-10);border-top:1
 .mk-nm{color:#ffe26c;position:absolute;left:0;right:0;top:21.6cqw;font-size:4.4cqw;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-nm.long{font-size:max(11px,3.3cqw)}
 .mk-vs{color:#ffe26c;position:absolute;left:30cqw;width:40cqw;top:11.1cqw;font-size:24cqw;line-height:1;text-align:center}
-.mk-stk{position:absolute;left:2cqw;right:2cqw;top:40.5cqw;text-align:center;font-size:max(13px,4.4cqw);color:#ff8f8f;text-transform:uppercase}
+.mk-stk{position:absolute;left:2cqw;right:2cqw;top:42.4cqw;text-align:center;font-size:max(13px,4.4cqw);color:#ff8f8f;text-transform:uppercase}
 .mk-stk.w{color:#f3dc9a}
 .mk-col{position:absolute;top:54cqw;width:49cqw;height:15cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw}
 .mk-col.l{left:0;border-right:1px solid #f3dc9a}.mk-col.r{right:0}
 .mk-col b{color:#ffe26c;font-size:max(15px,4.4cqw)}
 .mk-col span{font-size:max(11px,3.1cqw);color:#8494ad}
-.mk-acts{display:flex;gap:1.9cqw;padding:1.8cqw 3.7cqw 3.6cqw}
+.mk-acts{display:flex;gap:1.9cqw;padding:1.8cqw 3.7cqw 1.7cqw}
 .mkart .mk-go{flex:1;min-height:max(44px,12.2cqw);display:flex;align-items:center;justify-content:center;gap:var(--sp-6);border-radius:2.8cqw;background:#ffe26c;color:#000;font-size:5.9cqw}
 .mkart .mk-go svg{display:none}
 .mkart .mk-af{min-width:22cqw;border:1px solid #f3dc9a;border-radius:2.8cqw;color:#ffe26c;font-size:max(14px,4.8cqw)}
@@ -1788,14 +1788,15 @@ details.xfold .xfb{margin-top:var(--sp-12);padding-top:var(--sp-10);border-top:1
 .xi11-p{position:absolute;left:3.6cqw;top:3.1cqw;width:15.4cqw;height:20.5cqw}
 .xi11 .xi11-t{position:absolute;left:23.6cqw;top:4.6cqw}
 .xi11 .xi11-t>span{display:flex;align-items:baseline;gap:2.5cqw;white-space:nowrap}
-.xi11 .xi11-t b{font-size:7.2cqw}
+.xi11 .xi11-t b{min-width:18cqw;font-size:7.2cqw}
 .xi11 .xi11-t em{font-size:4.6cqw;color:#f3dc9a}
 .xi11 .xi11-t small{margin-top:2cqw;font-size:max(11px,3.6cqw);color:#8494ad;white-space:nowrap}
-.xi11 .xi11-o{position:absolute;right:11.3cqw;top:6.7cqw;width:17cqw;text-align:right;border-left:1px solid rgba(243,220,154,.3)}
+.xi11 .xi11-o{position:absolute;right:11.3cqw;top:6.7cqw;width:17cqw;text-align:right}
+.xi11 .xi11-o::before{content:"";position:absolute;left:4.6cqw;top:-1cqw;width:1px;height:15.4cqw;background:linear-gradient(transparent,rgba(243,220,154,.5),transparent)}
 .xi11 .xi11-o b{font-size:11.8cqw;line-height:1.1;background:linear-gradient(180deg,#fff3c4,#f3dc9a 45%,#b8903f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .xi11 .xi11-o small{font-size:max(11px,3.1cqw);color:#8494ad}
 .xi11 .xi11-go{position:absolute;right:3cqw;top:8cqw;font-size:8.2cqw}
-.xi11 .xi11-b{display:flex;align-items:center;justify-content:center;min-height:max(44px,9.7cqw);border-top:1px solid rgba(243,220,154,.2);font-size:7.2cqw;letter-spacing:.03em;color:#f3dc9a}
+.xi11 .xi11-b{display:flex;align-items:center;justify-content:center;height:9.7cqw;border-top:3px solid #000;font-size:7.2cqw;color:#ffe26c}
 .mkart+.xi11{margin:0 0 var(--sp-13)}
 /* 2) Matchday Broadcast Hero (.big.hero.phero) */
 .big.hero.phero{

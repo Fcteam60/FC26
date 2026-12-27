@@ -123,7 +123,7 @@ function luCard(s){
   if(s._coop||s.my==null)return "";
   const x=luOf(s),f=x&&LU_F[x.f]?x.f:luBestF(s),n=x?x.p.map(q=>q.n):luAuto(s,f),roles=LU_F[f].split(",");
   const line=g=>luAvg(s,n.filter((q,i)=>g.includes(SQP[roles[i]])));
-  return `<button class="xi11" data-lu="open" style="--c1:rgb(${cvMacTint(s.my)})"><span class="xi11-top"><span class="xi11-wm" aria-hidden="true">${luCrest(s,50)}</span>${luMini(f)}<span class="xi11-t"><span><b>İlk 11</b><em>${f}</em></span><small>Hücum ${line(["F"])} · Orta ${line(["M"])} · Savunma ${line(["D","K"])}</small></span><span class="xi11-o"><b>${luAvg(s,n)}</b><small>GEN</small></span><span class="xi11-go" aria-hidden="true">›</span></span><span class="xi11-b">${x?"Kadroyu düzenle":"Kadronu kur"} ›</span></button>`;
+  return `<button class="xi11" data-lu="open" style="--c1:rgb(${cvMacTint(s.my)})"><span class="xi11-top"><span class="xi11-wm" aria-hidden="true">${luCrest(s,50)}</span>${luMini(f)}<span class="xi11-t"><span><b>İLK 11</b><em>${f}</em></span><small>Hücum ${line(["F"])} · Orta ${line(["M"])} · Savunma ${line(["D","K"])}</small></span><span class="xi11-o"><b>${luAvg(s,n)}</b><small>GEN</small></span><span class="xi11-go" aria-hidden="true">›</span></span><span class="xi11-b">Kadro Düzenle</span></button>`;
 }
 let LU_D=null;
 /* mid verilirse yalnız o maçın 11'i düzenlenir, güncel 11 (s.xi) değişmez */

@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.75
+- Sıradaki maç kartı ve İlk 11 kartı gönderilen tasarıma göre: «İLK 11» başlığı, sarı «Kadro Düzenle», ortalamanın yanında ince ayraç, seri bilgisi biraz aşağıda, düğmelerin altında daha az boşluk.
+
 ## v31.74
 - İlk 11 kartı ince tasarımda: mini diziliş, hat güçleri, altın ortalama ve «Kadroyu düzenle».
 - Sıradaki maç kartında takım adları, VS ve güç değerleri sarı.
