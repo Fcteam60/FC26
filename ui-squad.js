@@ -79,90 +79,61 @@ function teamOrderLine(arr,role){
   }
   return L;
 }
-function teamXiData(i){
+/* Kadro penceresinin 11'i: kendi takımında İlk 11 ekranındakiyle aynı, diğerlerinde varsayılan 11 */
+function teamXiData(i,s){
   const L=squadOf(i);if(!L.length)return null;
-  let xi=L.filter(p=>p.t==="S");
-  if(xi.length<11){
-    const used=new Set(xi.map(p=>p.n));
+  const own=!!s&&!s._coop&&i===s.my;
+  let f,names,saved=false,pool=L;
+  if(own){
+    const x=luOf(s);saved=!!x;
+    f=x&&LU_F[x.f]?x.f:luBestF(s);
+    names=x?x.p.map(q=>q.n):luAuto(s,f);
+    pool=seasonSquad(s,i);
+  }else{
+    const xi=L.filter(p=>p.t==="S").slice(0,11),used=new Set(xi.map(p=>p.n));
     L.filter(p=>!used.has(p.n)).sort((a,b)=>(a.t==="B"?0:1)-(b.t==="B"?0:1)||b.o-a.o).forEach(p=>{if(xi.length<11)xi.push(p)});
+    /* eşit uyumda 11'in defans-orta saha-forvet sayısına en yakın diziliş */
+    const cnt=g=>xi.filter(p=>p.g===g).length;
+    const gap=k=>{const R=LU_F[k].split(",");return["D","M","F"].reduce((a,g)=>a+Math.abs(R.filter(r=>SQP[r]===g).length-cnt(g)),0)};
+    const best=Object.keys(LU_F).map(k=>luFit(xi,k)).reduce((a,b)=>b.v>a.v||(b.v===a.v&&gap(b.f)<gap(a.f))?b:a);
+    f=best.f;names=best.names;
   }
-  const K=xi.filter(p=>p.g==="K").slice(0,1);
-  const out=xi.filter(p=>p.g!=="K");
-  let D=out.filter(p=>p.g==="D"),M=out.filter(p=>p.g==="M"),F=out.filter(p=>p.g==="F");
-  // Normalize rare >5 line counts into neighboring line so pitch layout stays crisp
-  while(M.length>5){const mv=M.pop();if(F.length<3)F.push(mv);else D.push(mv)}
-  while(D.length>5){M.push(D.pop())}
-  while(F.length>4){M.push(F.pop())}
-  D=teamOrderLine(D,"D");M=teamOrderLine(M,"M");F=teamOrderLine(F,"F");
-  const fmtStr=`${D.length}-${M.length}-${F.length}`;
-  const xo=xi.length?xi.reduce((a,p)=>a+p.o,0)/xi.length:0;
-  const bench=L.filter(p=>p.t==="B").sort((a,b)=>b.o-a.o);
-  return{K,D,M,F,fmt:fmtStr,xo,bench};
+  const info=n=>pool.find(p=>p.n===n)||L.find(p=>p.n===n)||{n};
+  const inXi=new Set(names.filter(Boolean));
+  const ovr=names.map(n=>+info(n).o).filter(Boolean);
+  const bench=(own?pool.filter(p=>!inXi.has(p.n)&&p.t!=="R"&&(p.t==="B"||p.t==="S")):L.filter(p=>p.t==="B"&&!inXi.has(p.n))).sort((a,b)=>b.o-a.o);
+  return{f,names,info,own,saved,bench,xo:ovr.length?ovr.reduce((a,v)=>a+v,0)/ovr.length:0};
 }
 function teamPitchHtml(i,s){
-  const xi=teamXiData(i);if(!xi)return `<div class="note">Bu takım için kadro verisi yok.</div>`;
-  const stMap=tiSeasonStats(s,i);
-  const tierCls=o=>o>=85?"t1":o>=80?"t2":o>=75?"t3":"t0";
-  const node=(p,cols)=>{
-    const ps=stMap[nz(p.n)];
-    const parts=[];
-    if(ps){
-      if(ps.g)parts.push(`${ps.g}G`);
-      if(ps.a)parts.push(`${ps.a}A`);
-      if(ps.mom)parts.push(`${ps.mom}<i class="tots-star">★</i>`);
-    }
-    const hasStat=parts.length>0;
-    const sep=cols>=4?`<i class="tots-dot">·</i>`:` <i class="tots-dot">·</i> `;
-    const subHtml=hasStat?parts.join(sep):`${p.a} yaş`;
-    const nmTxt=totsDispName(p.n,cols);
-    return `<button class="tots-pl xi-pl${hasStat?" has-st":""}" data-a="tpinfo" data-n="${esc(p.n)}" data-i="${i}" data-s="${s.id}" aria-label="${esc(p.n)} (${trp(p.p)}, ${p.o} GEN)">`+
-      `<span class="xi-med ${tierCls(p.o)}">`+
-        (p.j?`<i class="xi-no">#${p.j}</i>`:"")+
-        `<b>${p.o}</b>`+
-        `<i class="tots-pos p-${p.g}">${esc(trp(p.p))}</i>`+
-      `</span>`+
-      `<span class="tots-nm${(cols>=4&&nmTxt.length>=10)||(cols<=3&&nmTxt.length>=12)?" long":""}">${esc(nmTxt)}</span>`+
-      `<span class="tots-st${hasStat?"":" xi-age"}">${subHtml}</span>`+
-    `</button>`;
-  };
+  const xi=teamXiData(i,s);if(!xi)return `<div class="note">Bu takım için kadro verisi yok.</div>`;
+  const stMap=tiSeasonStats(s,i),R=LU_F[xi.f].split(","),XY=LU_XY[xi.f].split(","),cr=badge(i,16),pale=luPale(i);
+  const who=n=>`data-a="tpinfo" data-n="${esc(n)}" data-i="${i}" data-s="${s.id}"`;
+  const nodes=R.map((r,k)=>{
+    const n=xi.names[k];if(!n)return "";
+    const p=xi.info(n),ps=stMap[nz(n)],[x,y]=XY[k].split(" ").map(Number);
+    const lbl=!ps?"":ps.g||ps.a?[ps.g?ps.g+"G":"",ps.a?ps.a+"A":""].filter(Boolean).join("<i>·</i>"):ps.mom?ps.mom+"★":"";
+    const off=p.g&&p.g!==SQP[r];
+    return `<button class="lus xc${off?" off":""}" style="left:${luPx(x,y).toFixed(1)}%;top:${y}%" ${who(n)} aria-label="${esc(n)} (${trp(r)}, ${p.o||"–"} GEN)">${luFace(p,r,cr,pale)}${lbl?`<span class="xcs">${lbl}</span>`:""}</button>`;
+  }).join("");
   const benchHtml=xi.bench.length
     ? `<div class="xi-bench"><div class="xi-bh"><span>Yedek Kulübesi</span><small>${xi.bench.length} oyuncu · dokunarak detay gör</small></div><div class="xi-bchips">`+
       xi.bench.map(p=>{
         const ps=stMap[nz(p.n)];
         const stTag=ps?` <em>${ps.g?ps.g+"G":""}${ps.a?(ps.g?" ":"")+ps.a+"A":""}</em>`:"";
-        return `<button class="xi-bc" data-a="tpinfo" data-n="${esc(p.n)}" data-i="${i}" data-s="${s.id}"><i class="xi-bp p-${p.g}">${esc(trp(p.p))}</i><span>${esc(totsDispName(p.n,3))}</span><b>${p.o}</b>${stTag}</button>`;
+        return `<button class="xi-bc" ${who(p.n)}><i class="xi-bp p-${p.g}">${esc(trp(p.p))}</i><span>${esc(totsDispName(p.n,3))}</span><b>${p.o}</b>${stTag}</button>`;
       }).join("")+`</div></div>`
     : "";
-  return `<div class="tots-pitch xi-pitch" role="region" aria-label="${esc(T[i].n)} İlk 11 (${esc(xi.fmt)})">`+
-    `<div class="xi-ptop"><span class="xi-pill">${esc(xi.fmt)} DİZİLİŞ</span><span class="xi-pill mut">İlk 11 Ort. <b>${fx(xi.xo)}</b></span></div>`+
-    `<svg class="tots-lines" viewBox="0 0 360 470" preserveAspectRatio="none" aria-hidden="true">`+
-      `<polygon points="50,16 310,16 350,454 10,454"/>`+
-      `<polygon points="112,16 248,16 258,74 102,74"/>`+
-      `<polygon points="145,16 215,16 219,39 141,39"/>`+
-      `<path d="M154,74 Q180,92 206,74"/>`+
-      `<line x1="33" y1="214" x2="327" y2="214"/>`+
-      `<ellipse cx="180" cy="214" rx="54" ry="37"/>`+
-      `<circle cx="180" cy="214" r="3" fill="currentColor"/>`+
-      `<polygon points="92,370 268,370 286,454 74,454"/>`+
-      `<polygon points="133,416 227,416 233,454 127,454"/>`+
-      `<path d="M148,370 Q180,350 212,370"/>`+
-    `</svg>`+
-    `<div class="tots-rows">`+
-      (xi.F.length?`<div class="tots-row r${xi.F.length} frow">${xi.F.map(p=>node(p,xi.F.length)).join("")}</div>`:"")+
-      (xi.M.length?`<div class="tots-row r${xi.M.length} mrow">${xi.M.map(p=>node(p,xi.M.length)).join("")}</div>`:"")+
-      (xi.D.length?`<div class="tots-row r${xi.D.length} drow">${xi.D.map(p=>node(p,xi.D.length)).join("")}</div>`:"")+
-      (xi.K.length?`<div class="tots-row r1 krow">${xi.K.map(p=>node(p,1)).join("")}</div>`:"")+
-    `</div>`+
-  `</div>`+benchHtml;
+  return `<div class="xiw tixi"><div class="tixh"><b>${xi.f}</b><span>${xi.own?(xi.saved?"Kayıtlı 11’in":"En güçlü 11"):"Varsayılan 11"}</span><em>11 ort. <strong>${Math.round(xi.xo)||"–"}</strong></em></div>`+
+    `<div class="lup xip${luTight(xi.f)}" role="region" aria-label="${esc(T[i].n)} İlk 11 (${xi.f})">${LU_ART}${nodes}</div></div>`+benchHtml;
 }
 function tiBody(i){
   const L=squadOf(i),f=st.tif||"A",tq=nz(st.tiq||""),s=tiActiveSeason();
   if(!L.length)return `<div class="note">Bu takım için kadro verisi yok.</div>`;
-  const stMap=tiSeasonStats(s,i);
+  const stMap=tiSeasonStats(s,i),inXi=new Set((teamXiData(i,s)||{names:[]}).names);
   const row=p=>{
     const ps=stMap[nz(p.n)];
     const bdg=ps?`<span class="sqst" aria-label="Sezon istatistiği">${ps.g?`<i class="sg">${ps.g}G</i>`:""}${ps.a?`<i class="sa">${ps.a}A</i>`:""}${ps.mom?`<i class="sm">${ps.mom}★</i>`:""}</span>`:"";
-    return `<button class="sqr sqr-btn${p.t=="R"?" rz":""}${ps?" hasst":""}" data-a="tpinfo" data-n="${esc(p.n)}" data-i="${i}" data-s="${s.id}"><span class="sqn">${p.j||""}</span><span class="sqm"><span class="sqnm">${esc(p.n)}${p.t=="S"?`<i class="xi" aria-label="İlk 11">●</i>`:""}</span>${bdg}</span><span class="sqp p-${p.g}">${trp(p.p)}</span><span class="sqa">${p.a}</span><span class="sqo">${rb(p.o)}</span></button>`;
+    return `<button class="sqr sqr-btn${p.t=="R"?" rz":""}${ps?" hasst":""}" data-a="tpinfo" data-n="${esc(p.n)}" data-i="${i}" data-s="${s.id}"><span class="sqn">${p.j||""}</span><span class="sqm"><span class="sqnm">${esc(p.n)}${inXi.has(p.n)?`<i class="xi" aria-label="İlk 11">●</i>`:""}</span>${bdg}</span><span class="sqp p-${p.g}">${trp(p.p)}</span><span class="sqa">${p.a}</span><span class="sqo">${rb(p.o)}</span></button>`;
   };
   let body="";
   ["K","D","M","F"].filter(g=>f=="A"||f==g).forEach(g=>{const G=L.filter(p=>p.g==g&&(!tq||nz(p.n).includes(tq)));if(G.length)body+=`<div class="rt">${SQL[g]} <small>${G.length}</small></div>`+G.map(row).join("")});
@@ -198,7 +169,7 @@ function tiDlg(){
     const mine=i===s.my,riv=!mine&&s.my!=null&&rivals(s).includes(i);
     tag=mine?` · <b>Senin takımın</b>`:riv?` · <b>Grup rakibin</b>`:"";
   }
-  const xi=L.filter(p=>p.t=="S"),ag=L.length?L.reduce((a,p)=>a+p.a,0)/L.length:0,xo=xi.length?xi.reduce((a,p)=>a+p.o,0)/xi.length:0;
+  const xd=teamXiData(i,s),ag=L.length?L.reduce((a,p)=>a+p.a,0)/L.length:0,xo=xd?xd.xo:0;
   const stVals=Object.values(tiSeasonStats(s,i));
   const topSc=stVals.filter(x=>x.g>0).sort((a,b)=>b.g-a.g||b.a-a.a)[0];
   const topAs=stVals.filter(x=>x.a>0).sort((a,b)=>b.a-a.a||b.g-a.g)[0];
@@ -207,7 +178,7 @@ function tiDlg(){
   const content=!L.length
     ? `<div class="note">Bu takım için kadro verisi yok.</div>`
     : (tiv==="xi"
-      ? teamPitchHtml(i,s)+`<div class="note" style="margin:8px 0 0">Simülasyonlarda bu İlk 11 (%82–85 ağırlık) ve yedek kulübesi baz alınır. Oyuncuya dokunarak sezon maç dökümünü görebilirsin.</div>`
+      ? teamPitchHtml(i,s)+`<div class="note" style="margin:8px 0 0">${xd.own?"Simülasyonlarda takımın varsayılan 11’i ve yedek kulübesi baz alınır.":"Simülasyonlarda bu 11 ve yedek kulübesi baz alınır."} Oyuncuya dokunarak sezon maç dökümünü görebilirsin.</div>`
       : `<div class="note" style="margin:2px 0 4px">${L.length} oyuncu · yaş ort. ${fx(ag)} · ilk 11 ort. ${fx(xo)}</div>${sqChips("tif",f)}<input id="tiq" class="f" type="search" placeholder="Kadroda oyuncu ara" value="${esc(st.tiq||"")}" autocomplete="off" aria-label="Kadroda oyuncu ara"><div class="sqh"><span class="sqn">No</span><span class="sqm">Oyuncu</span><span class="sqp">Poz</span><span class="sqa">Yaş</span><span class="sqo">GEN</span></div><div id="tiL">${tiBody(i)}</div><div class="note">● ilk 11 · soluk satırlar rezerv · oyuncuya dokunarak sezon detayını görebilirsin.</div>`);
   return `<div class="dlg ti"><button class="tibk" data-a="no" aria-label="Kapat"></button><div class="dbox tisheet plsheet"${sty} role="dialog" aria-label="${esc(T[i].n)} kadrosu"><div class="tih">${badge(i,46)}<div class="tim"><b>${esc(T[i].n)}</b><span>${fl(T[i].c)} ${CN[T[i].c][0]}${tag}</span></div><div class="tmo2"><b>${r.g}</b><i>GEN</i></div></div><div class="tix"><span>HÜC<b>${r.a}</b></span><span>ORT<b>${r.o}</b></span><span>DEF<b>${r.d}</b></span></div>${tiCareerStrip(i)}${snStrip}${!s._coop&&i===s.my?`<button class="btn" data-lu="open">11’i Düzenle</button>`:""}${swBar}${content}<div class="bar"><button class="btn p" data-a="no" style="flex:1">Kapat</button></div></div></div>`}
 let ALLDL_DONE=false;

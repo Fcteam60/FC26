@@ -344,7 +344,7 @@ function cmpCard(){
     const stCls=x.res?(x.res.st==7?"gold":"fin"):"live";
     const stShort=x.res?rlb(x.res,x.cfg,x.grk).split(" · ")[0]:"Devam ediyor";
     const fmtShort=isUcl(x.cfg)?"36T · "+swName(x.cfg):isLg(x.cfg)?`${x.cfg.N}T · Lig`:`${x.cfg.N}T`+(x.cfg.gs?` · ${x.cfg.gs}’lü Grup`:" · Eleme");
-    return{x,w,d,l,n,gf,ga,gd,pts,wr,ppm,gfm,gam,pg,pa,pga,topP,xgAvg,tm,cb,stCls,stShort,fmtShort,oy:oyTxt(x)};
+    return{x,w,d,l,n,gf,ga,gd,pts,wr,ppm,gfm,gam,pg,pa,pga,topP,xgAvg,tm,cb,stCls,stShort,fmtShort};
   };
   const A=info(a),B=info(b);
   const swIc='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11M14 4l4 3-4 3M17 17H6M10 14l-4 3 4 3"/></svg>';
@@ -401,9 +401,6 @@ function cmpCard(){
   const footCells=[];
   if(A.topP||B.topP){
     footCells.push(`<div class="cmp-fitem"><span>En Golcü</span><div class="cmp-fpair"><b class="ui-lbl">${A.topP?`${uiIco("ball")}<span>${esc(A.topP.n)} (${A.topP.g}G)</span>`:"—"}</b><b class="ui-lbl" style="justify-content:flex-end">${B.topP?`${uiIco("ball")}<span>${esc(B.topP.n)} (${B.topP.g}G)</span>`:"—"}</b></div></div>`);
-  }
-  if(A.oy||B.oy){
-    footCells.push(`<div class="cmp-fitem"><span>Oyun Ayarı</span><div class="cmp-fpair"><b>${esc(A.oy||"—")}</b><b>${esc(B.oy||"—")}</b></div></div>`);
   }
   const footHtml=footCells.length?`<div class="cmp-foot">${footCells.join("")}</div>`:"";
   const sameNote=a.id===b.id?`<div class="note" style="margin:8px 0 0;text-align:center">Farklı bir sezon seçerek karşılaştırmayı görebilirsin.</div>`:"";

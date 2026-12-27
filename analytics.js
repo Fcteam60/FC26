@@ -184,8 +184,8 @@ function formCard(ML){const L=ML.slice(-10),n=L.length;if(n<2)return "";
     `<div class="mfr" style="margin-top:8px">${L.map(m=>`<div class="mfc"><i class="${mres(m)}">${LT[mres(m)]}</i><span>${m.gf}-${m.ga}</span></div>`).join("")}</div>`+
     `<div class="note" style="margin:8px 0 0">Çizgi: son 3 maçın ortalama puanı (G=3, B=1, M=0).</div>`
   )}
-function matchTab(){const A0=allM(),ds=new Set(A0.map(dOf)),fd=ds.has(st.sfd)?st.sfd:"",A=fd?A0.filter(e=>dOf(e)==fd):A0,ML=A.map(e=>e.m),fb=oyFilter(A0,fd);
-  if(!ML.length)return fb+psetCard("chart","sky","Maç İstatistikleri","Kariyer maç ortalamaları",null,emp("Maç sonuçları girildikçe ortalamalar, form ve skorlar burada görünür."));
+function matchTab(){const A=allM(),ML=A.map(e=>e.m);
+  if(!ML.length)return psetCard("chart","sky","Maç İstatistikleri","Kariyer maç ortalamaları",null,emp("Maç sonuçları girildikçe ortalamalar, form ve skorlar burada görünür."));
   const curS=store.seasons.find(x=>x.id==store.cur),C=tally(ML),S=tally((curS&&curS.mt)||[]),ad=C.gf-C.ga;
   const c1=psetCard("shield","emr","Genel Görünüm","Kariyer maç özeti",`${C.n} maç`,`<div class="mtl">${tile(C.n,"maç")}${tile(pct(C.w,C.n),"galibiyet")}${tile((ad>0?"+":"")+ad,"averaj",C.gf+" - "+C.ga)}</div>`+sbar(C)+`<div class="mgl"><span class="w">${C.w} G</span><span class="d">${C.d} B</span><span class="l">${C.l} M</span></div>`);
   const sv=f=>S.n?"bu sezon "+f(S):"";
@@ -203,8 +203,8 @@ function matchTab(){const A0=allM(),ds=new Set(A0.map(dOf)),fd=ds.has(st.sfd)?st
   const cl=Object.entries(CO).map(([c,L])=>({c:c,o:tally(L)})).sort((a,b)=>b.o.n-a.o.n),cm=cl[0]?cl[0].o.n:1;
   const bst=cl.filter(x=>x.o.n>=3).sort((a,b)=>b.o.w/b.o.n-a.o.w/a.o.n)[0];
   const c7=cl.length?psetCard("compass","emr","Rakip Ülkeler","Ülke bazlı karşılaşma geçmişi",`${cl.length} ülke`,(bst?`<div class="note" style="margin:0 0 8px">En başarılı olduğun ülke: <b>${CN[bst.c][0]}</b> (%${Math.round(bst.o.w/bst.o.n*100)} galibiyet)</div>`:"")+cl.slice(0,8).map(x=>`<div class="row"><span class="n" style="flex:0 0 116px">${fl(x.c)} ${CN[x.c][0]}</span><div class="bk"><i style="width:${x.o.n/cm*100}%"></i></div><b>${x.o.n}</b><span class="lb" style="min-width:38px;text-align:right">%${Math.round(x.o.w/x.o.n*100)}</span></div>`).join("")+`<div class="note" style="margin:8px 0 0">Sağdaki: o ülkeye karşı galibiyet oranı.</div>`):"";
-  const dnaO={career:true,matches:ML,fd:fd},dnaOk=!!calcTacticalDNA(null,dnaO);
-  return fb+eloCard(A)+mhCard(A)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c1+formCard(ML)+c3+oppPowerCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+oyDiff(A0)+c7+thinGroup([!dnaOk&&thinRow("dna","Genel Menajer Profili","«Gelişmiş İstatistik Ekle» ile oluşur")])}
+  const dnaO={career:true,matches:ML},dnaOk=!!calcTacticalDNA(null,dnaO);
+  return eloCard(A)+mhCard(A)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c1+formCard(ML)+c3+oppPowerCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+c7+thinGroup([!dnaOk&&thinRow("dna","Genel Menajer Profili","«Gelişmiş İstatistik Ekle» ile oluşur")])}
 
 /* ---------- v18.43 (Paket 3): Derin Analitik Motoru (Rakip Katmanı, Yakın Maç/Clutch, Rövanş, Oyuncu Profili) ---------- */
 function marginCard(ML){
@@ -630,11 +630,11 @@ const pSplit=z=>{const p=1/(1+Math.exp(-z)),pd=.22*(1-Math.abs(2*p-1)*.6);return
 const pBase=(x,mi,oi)=>pSplit((V(RT(x,mi))-V(RT(x,oi)))/PSC);
 function pastM(){const o=[];store.seasons.forEach(x=>{if(x.my==null||!T[x.my])return;(x.mt||[]).forEach(m=>{const oi=m.opp!=null&&T[m.opp]?m.opp:ixOf(m.on);if(oi==null||oi<0||!T[oi])return;o.push({x,m,oi,b:pBase(x,x.my,oi),r:mres(m)})})});return o}
 function predict(s,oi){if(s.my==null||oi==null||!T[oi]||!T[s.my])return null;
-  const z0=(V(RT(s,s.my))-V(RT(s,oi)))/PSC,H=pastM(),dd=oyOf(s).d,same=dd?H.filter(e=>oyOf(e.x).d==dd):[],use=same.length>=5,pool=use?same:H,n=pool.length,cl=(v,m)=>Math.max(-m,Math.min(m,v));
-  let off=0;if(n){const E=pool.reduce((a,e)=>a+e.b[0],0),A=pool.filter(e=>e.r=="w").length;off=cl((A-E)/(n+8)*4,1.2)}
+  const z0=(V(RT(s,s.my))-V(RT(s,oi)))/PSC,H=pastM(),n=H.length,cl=(v,m)=>Math.max(-m,Math.min(m,v));
+  let off=0;if(n){const E=H.reduce((a,e)=>a+e.b[0],0),A=H.filter(e=>e.r=="w").length;off=cl((A-E)/(n+8)*4,1.2)}
   const hh=H.filter(e=>e.oi==oi),hn=hh.length;if(hn>=2){const w=hh.filter(e=>e.r=="w").length,l=hh.filter(e=>e.r=="l").length;off+=cl((w-l)/(hn+4)*.8,.5)}
   const q=pSplit(z0+off),w=Math.round(q[0]*100),d=Math.round(q[1]*100);
-  return{w,d,l:Math.max(0,100-w-d),n,same:use,hn}}
+  return{w,d,l:Math.max(0,100-w-d),n,hn}}
 function predLine(s,i){const p=predict(s,i);if(!p)return "";
   const fav=p.w>=55?"favori sensin":p.l>=55?"rakip favori":"dengeli maç";
   return `<div class="pbx"><div class="mstt"><b>Tahmin: %${p.w} galibiyet</b><span class="lb">${fav}</span></div><div class="msb" role="img" aria-label="Galibiyet %${p.w}, beraberlik %${p.d}, mağlubiyet %${p.l}">${[["w",p.w],["d",p.d],["l",p.l]].map(([k,v])=>v?`<i class="${k}" style="flex:${v}"></i>`:"").join("")}</div><div class="note" style="margin:3px 0 0">Beraberlik %${p.d} · Mağlubiyet %${p.l}${p.hn>=2?` · ${p.hn} H2H`:""}</div></div>`}
@@ -734,7 +734,7 @@ function calcTacticalDNA(s,opt){
     const rawL=Array.isArray(opt.matches)?opt.matches:store.seasons.flatMap(x=>x.mt||[]);
     src=rawL.filter(m=>m&&m.stats);
     if(!src.length)return null;
-    scopeLbl=opt.fd?`${opt.fd} (${src.length} istatistikli maç)`:`Tüm kariyer (${src.length} istatistikli maç)`;
+    scopeLbl=`Tüm kariyer (${src.length} istatistikli maç)`;
   }else{
     const curM=((s&&s.mt)||[]).filter(m=>m.stats);
     if(onlySeason&&!curM.length)return null;
@@ -1004,7 +1004,7 @@ function tacticalDnaCard(s,careerOpt){
       <div><dt>Top & Pas Kontrolü</dt><dd>Topla oynama (%55; %30 = 0 puan, %70 = tam puan) + pas isabeti (%45; %65 = 0 puan, %93 = tam puan).</dd></div>
       <div><dt>Savunma Direnci</dt><dd>Rakip xG’sini baskılama (%50; 0,50 xG = tam puan) + rakip şut kalitesini düşürme (%25) + rakip isabetli şutunu kısıtlama (%25).</dd></div>
       <div><dt>Bitiricilik Verimi</dt><dd>Maç başı (Gol − xG) farkı ve gol / şut dönüşümü. Beklentiyle aynı gol sayısı yaklaşık 55 puan verir; fazlası puanı yükseltir.</dd></div>
-      <div><dt>Hangi maçlar sayılır?</dt><dd>${isCareer?"Kariyerindeki (ve varsa seçili zorluk filtresindeki) istatistik girilmiş tüm maçlar genel menajer profiline dahil edilir.":"Bu sezonda istatistik girilmiş tüm maçlar dahil edilir. Bu sezonda henüz veri yoksa tüm kariyerin kullanılır."}</dd></div>
+      <div><dt>Hangi maçlar sayılır?</dt><dd>${isCareer?"Kariyerindeki istatistik girilmiş tüm maçlar genel menajer profiline dahil edilir.":"Bu sezonda istatistik girilmiş tüm maçlar dahil edilir. Bu sezonda henüz veri yoksa tüm kariyerin kullanılır."}</dd></div>
     </dl></details>
   </div>`;
 }

@@ -387,7 +387,6 @@ document.addEventListener("click",async e=>{
   else if(a=="upchk"){st.uchk="Denetleniyor…";render();(SWR?SWR.update():Promise.reject()).then(()=>new Promise(r=>setTimeout(r,2500))).then(()=>{st.uchk=st.upd?"Yeni sürüm bulundu.":"Güncelsin.";render()}).catch(()=>{st.uchk=SWR?"Denetlenemedi, çevrimdışı olabilirsin.":"Bu tarayıcıda otomatik güncelleme yok.";render()});return}
   else if(a=="errcp"){const t=errReport(),fb=()=>{st.rep=t;render()};try{navigator.clipboard.writeText(t).then(()=>ntf("Hata raporu kopyalandı")).catch(fb)}catch(e){fb()}return}
   else if(a=="elclr"){safeCall(()=>localStorage.removeItem(ELK));st.rep=null;render();ntf("Hata günlüğü temizlendi");return}
-  else if(a=="sfd"){st.sfd=dv;st.scdot=null}
   else if(a=="sfopen")st.sfopen=!st.sfopen;
   else if(a=="sfx"){st.sfm="all";st.sfr="all";st.sft="";st.sfc="";st.sfq="";st.sall=false}
   else if(a=="sfqclr"){st.sfq="";st.sall=false;setTimeout(()=>{const e=$("sfq");if(e)e.focus()},20)}
@@ -473,7 +472,6 @@ document.addEventListener("change",e=>{
   const d=e.target.dataset,v=e.target.value;
   if(d.rs){const s0=cur();s0.rl[d.rs]=+v;if(d.rs=="gmin"&&s0.rl.gmax<s0.rl.gmin)s0.rl.gmax=99;if(d.rs=="gmax"&&s0.rl.gmin>s0.rl.gmax)s0.rl.gmin=0;syncCupTag(s0);save();render()}
   else if(d.cprs&&typeof coopSetRuleNum==="function"){coopSetRuleNum(d.cprs,+v);return}
-  else if(d.sg){const s=cur();s.oy=s.oy?toNob(s.oy):Object.assign(nob(),{d:"",h:"",c:""});s.oy[d.sg]=v;save();render()}
   else if(e.target.id=="df"){store.diff=+v;save();render()}
   else if(e.target.id=="sft"){st.sft=v;render()}
   else if(e.target.id=="sfc"){st.sfc=v;render()}
@@ -498,7 +496,7 @@ document.addEventListener("change",e=>{
   else if(e.target.id=="mlg"){st.mlg=+v;render()}
   else if(e.target.id=="imf"){const f=e.target.files&&e.target.files[0];e.target.value="";if(f)readImp(f)}
   else if(e.target.id=="stg")$("ptw").style.display=(e.target.value=="0"||isLg(cur().cfg))?"block":"none";flush()});
-/* ---------- YENİ: SÜRÜM, HATA RAPORU, OYUN AYARLARI, REKABET, MAÇ KARTI, ARAMA ---------- */
+/* ---------- YENİ: SÜRÜM, HATA RAPORU, REKABET, MAÇ KARTI, ARAMA ---------- */
 function errReport(){const S=store.seasons,nm=S.reduce((a,x)=>a+(x.mt||[]).length,0),L=elogGet().slice().reverse();let sz="?";try{sz=Math.round(JSON.stringify(store).length/1024)+" KB"}catch(e){elog("rapor",e&&e.message,"errReport")}const bm=(typeof kv!=="undefined"&&kv.mode)?kv.mode():"?";
   return ["FC 27 Grup Ligi · hata raporu","Sürüm: "+VER+" ("+bm+")","Tarih: "+new Date().toISOString(),"Tarayıcı: "+navigator.userAgent,"Ekran: "+innerWidth+"x"+innerHeight+(matchMedia("(display-mode: standalone)").matches?" · kurulu uygulama":""),"Sezon: "+S.length+" · maç: "+nm+" · kayıt boyutu: "+sz,"Sekme: "+st.tab+(st.sf?" · kayıt hatası var":"")+(loadWarn?" · açılış uyarısı: "+loadWarn.slice(0,120):""),"","Son hatalar ("+L.length+"):"].concat(L.length?L.map(o=>"- "+new Date(o.t).toISOString().slice(0,19)+" ["+o.k+"] "+o.m+(o.w?" @ "+o.w:"")):["(kayıtlı hata yok)"]).join("\n")}
 const updBan=()=>`<div class="big" role="status" style="text-align:left"><b>Yeni sürüm var</b><div class="note" style="margin:4px 0 8px">Uygulama güncellendi. Yenileyince yeni sürümü kullanırsın, verilerin korunur.</div><button class="btn p" data-a="reload">Yenile</button></div>`;
@@ -514,17 +512,6 @@ const errCard=()=>{const n=elogGet().length;
     `${st.rep?`<textarea id="rp" class="f" rows="6" readonly>${esc(st.rep)}</textarea><div class="note">Otomatik kopyalanamadı. Metni seçip kopyala.</div>`:""}`
   )};
 
-/* Oyun ayarları: zorluk, yarı süresi, kontrol (sezon başına) */
-const OYD=["Acemi","Amatör","Yarı Profesyonel","Profesyonel","Dünya Klasmanı","Efsane","Ultimate"],OYH=["4","5","6","8","10","12","15","20"],OYC=["Klasik","Alternatif","Diğer"];
-const oyOf=x=>(x&&x.oy)||{},oyTxt=x=>{const o=oyOf(x);return [o.d,o.h?o.h+" dk":"",o.c].filter(Boolean).join(" · ")};
-function oyCard(s,inFold){const o=oyOf(s),op=a=>[["","Seçilmedi"]].concat(a.map(v=>[v,v]));
-  const inner=`<div class="note" style="margin:0 0 6px">Zorluk, yarı süresi ve kontrol sonuçları etkiler. İstatistikleri zorluğa göre süzebilirsin.</div>`+rrow("Zorluk",sel("sg","d",op(OYD),o.d||""))+rrow("Yarı süresi",sel("sg","h",[["","Seçilmedi"]].concat(OYH.map(v=>[v,v+" dk"])),o.h||""))+rrow("Kontrol",sel("sg","c",op(OYC),o.c||""));
-  return inFold?inner:cd(`Oyun ayarları<small>${esc(s.name)}</small>`,inner)}
-const dOf=e=>oyOf(e.x).d||"—";
-function oyFilter(A0,fd){if(!A0.some(e=>oyOf(e.x).d))return "";const set=[...new Set(A0.map(dOf))];
-  return psetCard("sliders","sky","Zorluğa Göre Süz","Maç istatistiklerini oyun zorluğuna göre filtrele",fd||( "Tümü"),`<div class="cw" style="margin:0">${[["","Tümü"]].concat(set.map(v=>[v,v=="—"?"Seçilmedi":v])).map(([v,l])=>`<button class="chip ${fd==v?"on":""}" data-a="sfd" data-v="${esc(v)}">${esc(l)}</button>`).join("")}</div>`)}
-function oyDiff(A0){const set=[...new Set(A0.map(dOf))].filter(v=>v!="—");if(set.length<2)return "";
-  return psetCard("sliders","emr","Zorluğa Göre Başarı","Farklı zorluk seviyelerindeki galibiyet oranın",`${set.length} seviye`,set.sort((a,b)=>OYD.indexOf(a)-OYD.indexOf(b)).map(d=>{const o=tally(A0.filter(e=>dOf(e)==d).map(e=>e.m));return `<div class="mstg"><div class="mstt"><b>${esc(d)}</b><span class="lb">${o.n} maç · ${gbmT(o)} · %${Math.round(o.w/o.n*100)}</span></div>${sbar(o)}</div>`}).join("")+`<div class="note" style="margin:8px 0 0">Aynı takımla farklı zorlukta galibiyet oranın nasıl değişiyor, buradan görebilirsin.</div>`)}
 
 /* Rekabet: seri, eleyen, intikam */
 function rivBlk(o){const L=o.m.map(q=>q.m),n=L.length;if(!n)return "";let cw=0,cl=0,bw=0,bl=0;

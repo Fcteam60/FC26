@@ -95,7 +95,11 @@ function luAssign(roles,pool){
 /* En güçlü 11: toplam reytingi en yüksek dağılım (aynı hatta -2, hat dışı -25) */
 const LU_MEMO=new Map();
 function luBest(s,f){
-  const sq=seasonSquad(s,s.my),key=f+"|"+sq.map(p=>p.n+p.p+p.o).join();
+  return luFit(seasonSquad(s,s.my),f);
+}
+/* Verilen oyuncu havuzunu dizilişe en uygun şekilde yerleştirir */
+function luFit(sq,f){
+  const key=f+"|"+sq.map(p=>p.n+p.p+p.o).join();
   if(LU_MEMO.has(key))return LU_MEMO.get(key);
   const roles=LU_F[f].split(","),dp=new Array(2048).fill(-1e9),pick=sq.map(()=>new Int8Array(2048).fill(-1));dp[0]=0;
   sq.forEach((p,k)=>{for(let m=2047;m>=0;m--){if(dp[m]<0)continue;
@@ -133,6 +137,7 @@ function luDraw(){
   const {s,f,names,last,subs,pick}=LU_D,el=document.getElementById("lu"),top=el.querySelector(".lubody")?.scrollTop||0;
   const all=[...new Set([...squadOf(s.my).map(p=>p.n),...(s.pl||[]).map(p=>p.n)])];
   const off=names.some((n,i)=>{const g=luInfo(s,n).g;return g&&g!==SQP[LU_F[f].split(",")[i]]});
+  const fx=el.querySelector(".luf")?.scrollLeft||0;
   el.innerHTML=`<div class="dbox lubox" role="dialog" aria-label="İlk 11">
   <div class="luh"><span class="lucr">${luCrest(s,32)}</span><h3>${LU_D.one?"Maçın 11’i":"İlk 11"}<small>${esc(LU_D.one?"Rakip: "+LU_D.one.on:(typeof T!=="undefined"&&T[s.my]||{}).n||"")}</small></h3><p><b>${luAvg(s,names)}</b><span>11 ort.</span></p></div>
   <div class="luf">${Object.keys(LU_F).map(k=>`<button class="${k===f?"on":""}" aria-pressed="${k===f}" data-lu="f" data-f="${k}">${k}</button>`).join("")}</div>
@@ -140,6 +145,9 @@ function luDraw(){
   ${last?`<details><summary>${LU_D.one?"Bu maçta":"Son maçta"} sonradan girenler (${esc(last.on)})</summary>${all.filter(n=>!(LU_D.one?names:last.xi.map(q=>q.n)).includes(n)).map(n=>`<label class="chip"><input type="checkbox" class="luS" value="${esc(n)}"${subs.has(n)?" checked":""}> ${esc(n)}</label>`).join("")}</details>`:""}</div>
   <p id="luE" role="alert"></p><div class="lubar"><button data-lu="x">Vazgeç</button><button data-lu="img">Paylaş</button><button class="ok" data-lu="ok">Kaydet</button></div>${pick!=null?luSheet(s,f,names,pick):""}</div>`;
   el.querySelector(".lubody").scrollTop=top;
+  /* şerit yerinde kalır; seçili diziliş görünmüyorsa ortaya gelir */
+  const bar=el.querySelector(".luf"),on=bar.querySelector(".on");bar.scrollLeft=fx;
+  if(on&&(on.offsetLeft<bar.scrollLeft||on.offsetLeft+on.offsetWidth>bar.scrollLeft+bar.clientWidth))bar.scrollLeft=on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-lu]");if(!b)return;

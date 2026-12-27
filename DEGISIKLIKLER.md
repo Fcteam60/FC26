@@ -1,5 +1,10 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.72
+- «Takımı İncele · Kadro» penceresindeki saha, İlk 11 ile aynı «Gece Maçı» tasarımında. Kendi takımında kayıtlı İlk 11’in (yoksa en güçlü 11) görünür; Tam Kadro listesindeki işaretler de aynı 11’i gösterir.
+- İlk 11 ekranında diziliş seçici tek satır, yana kaydırmalı.
+- Kaldırıldı: «Oyun Ayarları» (zorluk, yarı süresi, kontrol) ve buna bağlı süzme/kıyas kartları. Eski kayıtlardaki veriler silinmez.
+
 ## v31.71
 - Maç sonucu paylaşım görseli yeni tasarımda: takım renkli skor bölümü, goller ve asistler, maçın adamı kartı, istatistikler.
 - Kaldırıldı: karttaki «Son 5 maç formu» şeridi ve bitiricilik (Gol − xG) yorumu.
