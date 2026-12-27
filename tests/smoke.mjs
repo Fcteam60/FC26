@@ -201,13 +201,12 @@ check("Eski app.js kalıntısı yok", !fs.existsSync(path.join(ROOT, "app.js")) 
   check("Betikler tek global kapsamda çakışmasız yüklenir (0 yeniden bildirim)", ok, err);
 }
 
+// Aynı adlı iki işlev birbirini ezer (ör. matchCard: maç girişi açılmıyordu)
 {
-  /* Aynı adlı iki üst düzey fonksiyon hata vermeden birbirini ezer (maç girişi ekranı bu yüzden açılmıyordu) */
   const seen = {}, dup = [];
-  for (const f of loadOrder) for (const m of read(f).matchAll(/^(?:async\s+)?function\*?\s+([A-Za-z_$][\w$]*)/gm)) {
-    if (seen[m[1]]) dup.push(`${m[1]} (${seen[m[1]]}, ${f})`); else seen[m[1]] = f;
-  }
-  check("Aynı adlı iki fonksiyon yok", dup.length === 0, dup.join("; "));
+  for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith(".js") && f !== "sw.js"))
+    for (const m of read(f).matchAll(/^(?:async )?function ([\w$]+)/gm)) seen[m[1]] ? dup.push(`${m[1]} (${seen[m[1]]}, ${f})`) : (seen[m[1]] = f);
+  check("Aynı adlı iki üst düzey işlev yok", !dup.length, dup.join("; "));
 }
 
 console.log(`\nSonuç: ${pass} geçti, ${fail} başarısız.`);
