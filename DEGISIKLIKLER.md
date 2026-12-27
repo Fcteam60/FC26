@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.81
+- Kod değişikliği yok; 31.80’de telefonda eski kalan çekiliş dosyalarının yeniden indirilmesi için sürüm yükseltildi.
+
 ## v31.80
 - Rastgele takım çekilişi sinematik tasarımda (tek oyunculu ve 2P): 3B makara, arma uçuşu, takım renkli kart, sesler.
 - «Atla», «Tekrar çek» ve Ayarlar’da «Hızlı Çekiliş».
