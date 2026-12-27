@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.76
+- Düzeltme: İlk 11 ve diğer pencereler açıkken kenarlara dokunup kaydırınca arkadaki sayfa hareket etmiyor.
+
 ## v31.75
 - Sıradaki maç kartı ve İlk 11 kartı gönderilen tasarıma göre: «İLK 11» başlığı, sarı «Kadro Düzenle», ortalamanın yanında ince ayraç, seri bilgisi biraz aşağıda, düğmelerin altında daha az boşluk.
 
