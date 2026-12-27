@@ -1,7 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
 ## v31.80
-- Düzeltme: «Maç Gir» ve maç düzenleme ekranı açılmıyordu (v31.73’ten beri).
+- Rastgele takım çekilişi sinematik tasarımda (tek oyunculu ve 2P): 3B makara, arma uçuşu, takım renkli kart, sesler.
+- «Atla», «Tekrar çek» ve Ayarlar’da «Hızlı Çekiliş».
 
 ## v31.79
 - Canlı Olasılıklar kapalı gelir.

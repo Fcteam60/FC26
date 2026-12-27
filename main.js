@@ -392,6 +392,7 @@ document.addEventListener("click",async e=>{
   else if(a=="sfqclr"){st.sfq="";st.sall=false;setTimeout(()=>{const e=$("sfq");if(e)e.focus()},20)}
   else if(a=="ro")st.ro=st.ro==dv?null:dv;
   else if(a=="mot")store.motion=+dv;
+  else if(a=="qdraw")store.quick=+dv;
   else if(a=="cupbg")store.cupBg=+dv;
   else if(a=="lock"){
     if(s.loop)loopApplyCfg(s);

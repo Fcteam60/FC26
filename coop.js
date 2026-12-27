@@ -1664,28 +1664,9 @@ async function coopSpin(S){
   if(!base.length)return;
   const cdList=coopRecentCooldownList(S2);
   const c=typeof applyTeamCooldown==="function"?applyTeamCooldown(base,cdList,S2.myTi):(base.filter(x=>x!==S2.myTi).length?base.filter(x=>x!==S2.myTi):base);
-  const pk=()=>c[(Math.random()*c.length)|0],fin=pk(),origTid=S2.t.id;
-  let over=false;
-  const done=()=>{
-    if(over)return;
-    over=true;clearTimeout(st.slt);st.slot=null;render();scrollTo(0,0);
-    coopCommitPick(origTid,fin);
-  };
-  if(rm()||c.length<2){done();return}
-  const N=22;let k=0,r=[pk(),pk(),pk()];
-  st.slot={r,done};render();
-  try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
-  const paint=()=>{[0,1,2].forEach(j=>{const e=$("r"+j);if(e)e.innerHTML=reelHtml(r[j])});if(st.slot)st.slot.r=r};
-  const tick=()=>{
-    if(over)return;
-    k++;
-    let nx=k==N-1?fin:pk();
-    if(k!=N-1&&c.length>2)for(let g=0;g<6&&(nx===r[1]||nx===r[2]);g++)nx=pk();
-    r=[r[1],r[2],nx];paint();
-    if(k>=N){const e=$("r1");if(e)e.classList.add("win");try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(x){}st.slt=setTimeout(done,900);return}
-    st.slt=setTimeout(tick,55+Math.pow(k/N,2)*240);
-  };
-  st.slt=setTimeout(tick,60);
+  const origTid=S2.t.id,done=fin=>{render();scrollTo(0,0);coopCommitPick(origTid,fin)};
+  if(rm()||c.length<2){done(c[(Math.random()*c.length)|0]);return}
+  openDraw(c,done);
 }
 
 async function coopSetRuleNum(k,val){

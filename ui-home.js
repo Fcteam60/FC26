@@ -676,7 +676,7 @@ function seasonStatBox(s){
   </div>`}
 const PITCH_ART=`<div class="pitchart" aria-hidden="true"><svg viewBox="0 0 320 190" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="308" height="178" rx="10"/><path d="M160 6V184"/><circle cx="160" cy="95" r="28"/><circle cx="160" cy="95" r="2.5" fill="currentColor"/><path d="M6 52H52V138H6M314 52H268V138H314"/><path d="M6 76H24V114H6M314 76H296V114H314"/></svg><p>Maçları girdikçe istatistikler ve rozetler kendiliğinden oluşur.</p></div>`;
 /* Sıradaki maç kartı: paylaşım görselinin (macCv) takım renkli düzeni. main = skor düğmesi + İlk 11 */
-function nextMatchCard(s,k,afis,main){
+function matchCard(s,k,afis,main){
   let c1=cvMacTint(s.my);const c2=cvMacTint(k.opp);
   if(Math.hypot(c1[0]-c2[0],c1[1]-c2[1],c1[2]-c2[2])<70)c1=[28,28,31];
   const f=streaks(),stk=f.u>=3?f.u+" maçtır yenilmez":f.w>=2?f.w+" maç üst üste galibiyet":f.nl>=3?f.nl+" maçtır galibiyet yok":"";
@@ -790,7 +790,7 @@ function homeView(s){
   const topR=`${!fin?stkPill():""}`;
   const topBar=ey||topR?`<div class="ph-top">${ey?`<span class="ph-ey"><i class="ph-dot"></i>${esc(ey)}</span>`:""}<div class="ph-topr">${topR}</div></div>`:"";
   const acts=`<div class="ph-acts${sec?" two":""}">${main}${sec}</div>`;
-  if(mk)h+=nextMatchCard(s,mk,mdBtn,main);
+  if(mk)h+=matchCard(s,mk,mdBtn,main);
   else h+=`<div class="big hero phero${fin&&s.res.st==7?" gold":""}">${wmHtml}${topBar}${mid}${acts}</div>`;
   h+=lockerStrip(s,st.lk)+goalCard(s);st.lk=null;
   if(!s.lk)h+=PITCH_ART;h+=iosPwaRemind()+bkRemind();

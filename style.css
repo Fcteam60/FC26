@@ -207,9 +207,6 @@ button{transition:transform .08s}button:active{transform:scale(.96)}
 .ach{padding:var(--sp-8) 0;border-top:1px solid var(--bd)}.ach:first-of-type{border-top:0}.ach:not(.un) .n{color:var(--mut)}.ach .ok{color:var(--ac)}.ach .bk{margin-top:var(--sp-6)}
 .dif{display:flex;align-items:center;gap:var(--sp-8);margin-top:var(--sp-8);font-size:var(--fs-md)}.dif .stars{letter-spacing:2px;font-size:var(--fs-lg)}
 .dl{flex:0 0 auto;display:flex;gap:var(--sp-8);font-family:var(--num);font-size:var(--fs-lg)}
-.reel{display:grid;gap:var(--sp-6);margin:var(--sp-12) 0}.rl{display:flex;align-items:center;min-height:46px;padding:0 var(--sp-12);border:1px solid var(--bd);border-radius:var(--r-sm);opacity:.4;overflow:hidden}
-.rl.on{opacity:1;min-height:64px;border:2px solid var(--ac);background:var(--hi);font-family:var(--num);font-size:var(--fs-n2)}
-.rl.win{border-color:var(--gold);box-shadow:0 0 0 3px var(--hi);animation:flash .9s both}
 .rc{display:flex;align-items:center;gap:var(--sp-8);width:100%;min-width:0;animation:rollin .12s ease-out}
 .rc .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes rollin{from{transform:translateY(-16px);opacity:.2}to{transform:none;opacity:1}}
@@ -4428,44 +4425,83 @@ details.su-limfold > summary::-webkit-details-marker{display:none}
 
 /* İlk 11 Saha Görünümü — 4'lü Hat Ferahlığı & Rozet Boşluğu */
 
-/* Takım Çekilişi (Slot) Obsidiyen Broadcast Penceresi */
-.dbox.slotbox{
-  max-width:360px;padding:var(--sp-18) var(--sp-16) var(--sp-15);border-radius:var(--r-card);color:var(--k-f8fafc);
-  background:
-    radial-gradient(85% 90% at 10% 6%,rgba(46,229,157,.22) 0%,transparent 55%),
-    radial-gradient(85% 90% at 90% 6%,var(--k-240-194-75-a22) 0%,transparent 55%),
-    linear-gradient(165deg,var(--k-0c131d) 0%,#080d14 100%);
-  border:1px solid rgba(240,194,75,.34);
-  box-shadow:0 24px 50px -12px rgba(4,9,16,.72),inset 0 1px 0 var(--k-255-255-255-a16);
-}
-.slot-ey{
-  text-align:center;font-size:var(--fs-xs);font-weight:800;letter-spacing:.16em;
-  color:rgba(240,194,75,.86);margin-bottom:var(--sp-4);
-}
-.dbox.slotbox .rs{
-  display:block;text-align:center;background:transparent;color:var(--k-f8fafc);
-  font-family:var(--num);font-size:var(--fs-n2);letter-spacing:.02em;margin:0 0 var(--sp-10);padding:0;
-}
-.dbox.slotbox .reel{gap:var(--sp-7);margin:var(--sp-10) 0 var(--sp-14)}
-.dbox.slotbox .rl{
-  background:rgba(255,255,255,.04);border-color:var(--k-255-255-255-a1);color:var(--k-cbd5e1);
-  border-radius:var(--r-card);opacity:.42;
-}
-.dbox.slotbox .rl.on{
-  opacity:1;color:var(--k-f8fafc);
-  background:linear-gradient(135deg,var(--k-46-229-157-a18),var(--k-240-194-75-a12));
-  border:1.5px solid rgba(46,229,157,.65);
-  box-shadow:0 0 22px rgba(46,229,157,.22),inset 0 1px 0 var(--k-255-255-255-a18);
-}
-.dbox.slotbox .rl.win{
-  border-color:var(--k-f0c24b);
-  background:linear-gradient(135deg,var(--k-240-194-75-a24),rgba(46,229,157,.16));
-  box-shadow:0 0 28px var(--k-240-194-75-a42),inset 0 1px 0 var(--k-255-255-255-a28);
-}
-.dbox.slotbox .slot-skip{
-  width:100%;background:var(--k-255-255-255-a08);color:var(--k-e2e8f0);
-  border:1px solid var(--k-255-255-255-a18);border-radius:var(--r-card);font-weight:700;
-}
+/* Takım Çekilişi — sinematik pencere (renkler tasarım örneğiyle birebir) */
+.fcd{position:fixed;inset:0;z-index:1000;background:#010208;color:#eef3ff;touch-action:none;overscroll-behavior:contain;font-family:var(--num);font-weight:800;line-height:normal;-webkit-user-select:none;user-select:none}
+.fcd-s{position:relative;height:100%;max-width:460px;margin:auto;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 68%,#14285a,#050a1c 45%,#010208 80%)}
+.fcd-s>i{pointer-events:none}
+.fcd-beam{position:absolute;top:-10%;width:110px;height:90%;border-radius:50%;background:radial-gradient(ellipse at 50% 0,#a9ccff66,transparent 70%);filter:blur(16px);transform-origin:top;animation:fcd-sway 3.2s ease-in-out infinite alternate}
+.fcd-beam.a{left:0}.fcd-beam.b{right:0;animation-delay:-3.2s}
+@keyframes fcd-sway{from{rotate:-28deg}to{rotate:28deg}}
+.fcd-h{font-size:34px;margin-bottom:18px;z-index:1;background:linear-gradient(100deg,#b8913f,#fff3c4,#b8913f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fcd-ped{position:absolute;left:50%;top:calc(50% + 70px);width:330px;height:90px;margin-left:-165px;border-radius:50%;background:radial-gradient(closest-side,#fbe9ad99,#e9c56533 45%,transparent);pointer-events:none}
+.fcd-w{position:relative;width:100%;height:300px;flex:none;perspective:900px;z-index:1;-webkit-mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);transition:scale 1.6s}
+.fcd .go.slow .fcd-w,.fcd .fcd-s.go.slow .fcd-w{scale:1.16}
+.fcd-i,.fcd-c{--sh:path('M68 0C78 10 96 6 107 13Q122 15 136 23C130 41 133 57 134 74L132 147C128 173 95 182 68 200C41 182 8 173 4 147L2 74C3 57 6 41 0 23Q14 15 29 13C40 6 58 10 68 0Z');background:conic-gradient(from 200deg,#8a6420,#fff6c8,#b8862f,#fbe9ad,#7a5618,#fff1b8,#a87b28,#8a6420);clip-path:var(--sh)}
+.fcd-i{position:absolute;left:50%;top:45px;width:136px;height:200px;margin-left:-68px;padding:26px 10px 24px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;backface-visibility:hidden;overflow:hidden;transition:filter .5s,scale .6s cubic-bezier(.2,.9,.2,1.4)}
+.fcd-i::before{content:"";position:absolute;inset:0;clip-path:var(--sh);transform:scale(.94,.955);background:radial-gradient(circle at 50% 32%,#3552a8,transparent 55%),repeating-conic-gradient(at 50% 32%,#fbe9ad14 0 6deg,transparent 0 14deg),linear-gradient(170deg,#1a2244,#070a18 70%)}
+.fcd-i>*{position:relative}
+.fcd-i .bd{width:70px;height:70px;flex:none;object-fit:contain;filter:drop-shadow(0 6px 10px #000a)}
+.fcd-i span{display:block;width:100%;overflow:hidden;font-size:18px;line-height:1;white-space:nowrap;color:#fbe9ad}
+.fcd-i b{margin-top:auto;font-size:38px;line-height:1;color:#fff}
+.fcd .pick .fcd-i{filter:opacity(.12)}
+.fcd .pick .fcd-i.sel{filter:drop-shadow(0 0 16px #e9c565);scale:1.14}
+.fcd-btn{position:relative;z-index:4;flex:none;width:100%;margin-top:18px;padding:14px;border:0;border-radius:99px;font:800 22px var(--num);color:#041027;background:linear-gradient(100deg,#b8913f,#fbe9ad 50%,#b8913f);box-shadow:0 8px 30px #e9c56540;cursor:pointer}
+.fcd-r{--team:#1f5bff;position:absolute;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--team) 55%,transparent),#060b1ff2 55%,#010207 85%)}
+.fcd-r::after{content:"";position:absolute;left:5%;right:5%;top:calc(50% + 165px);height:80px;background:radial-gradient(closest-side,color-mix(in srgb,var(--team) 60%,#e9c565),transparent);opacity:.35;pointer-events:none}
+.fcd .win .fcd-r{display:flex}
+.fcd .win .fcd-w,.fcd .win .fcd-h,.fcd .win .fcd-go,.fcd .win .fcd-ped{visibility:hidden}
+.fcd .win .fcd-beam{z-index:3;width:190px;opacity:.6;animation-duration:1.4s}
+.fcd-ray{position:absolute;width:900px;height:900px;border-radius:50%;opacity:.7;background:repeating-conic-gradient(#e9c56520 0 6deg,transparent 0 18deg);-webkit-mask:radial-gradient(#000,transparent 65%);mask:radial-gradient(#000,transparent 65%);animation:fcd-spin 30s linear infinite}
+@keyframes fcd-spin{to{rotate:360deg}}
+.fcd-r canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fcd-sw{position:absolute;left:50%;top:44%;width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid #fbe9ad;box-shadow:0 0 30px #e9c565,inset 0 0 30px #e9c565;opacity:0;pointer-events:none}
+.fcd .win .fcd-sw{animation:fcd-wave 1.3s cubic-bezier(.1,.7,.3,1) both}
+.fcd .win .fcd-sw+.fcd-sw{animation-delay:.22s}
+@keyframes fcd-wave{from{scale:.2;opacity:1}to{scale:7;opacity:0}}
+.fcd-halo{position:relative;z-index:1;flex:none;width:300px;height:462px;margin-bottom:6px;zoom:var(--z,1);animation:fcd-rise .8s both}
+@keyframes fcd-rise{from{opacity:0;scale:.92}}
+.fcd .done .fcd-halo{animation:fcd-hover 4s ease-in-out infinite alternate}
+@keyframes fcd-hover{to{translate:0 -10px}}
+.fcd-sh,.fcd-c{position:absolute;inset:0}
+.fcd-sh{filter:drop-shadow(0 0 22px #e9c565aa) drop-shadow(0 18px 30px #000)}
+.fcd-sh i,.fcd-c{--sh:path('M150 0C176 22 214 14 236 30Q268 34 300 52C286 92 294 130 296 170L292 340C284 400 204 420 150 462C96 420 16 400 8 340L4 170C6 130 14 92 0 52Q32 34 64 30C86 14 124 22 150 0Z');clip-path:var(--sh)}
+.fcd-sh i{position:absolute;inset:0;background:#8a6420}
+.fcd-c{text-align:center;transition:transform .15s}
+.fcd-c::before{content:"";position:absolute;inset:0;clip-path:var(--sh);transform:scale(.955,.97);background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--team) 70%,#fff0),transparent 52%),repeating-conic-gradient(from 0deg at 50% 32%,#fbe9ad12 0 5deg,transparent 0 12deg),linear-gradient(170deg,#1a2244,#070a18 70%)}
+.fcd-c::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#7ff6ff26 46%,#fff7 50%,#ff9be826 54%,transparent 60%);mix-blend-mode:overlay}
+.fcd .done .fcd-c::after{background:linear-gradient(115deg,transparent 42%,#fff5 50%,transparent 58%);mix-blend-mode:screen;animation:fcd-glint 4s 1s infinite both}
+@keyframes fcd-glint{from{translate:-100% 0}35%,to{translate:100% 0}}
+.fcd-c>div{position:absolute;z-index:2}
+.fcd-c .rt{left:28px;top:66px;width:58px;display:flex;flex-direction:column;align-items:center;color:#fbe9ad}
+.fcd-c .rt b{font-size:58px;line-height:.9;text-shadow:0 3px 0 #5c4210,0 6px 14px #000}
+.fcd-c .rt small{font-size:14px;letter-spacing:3px;margin:2px 0 8px}
+.fcd-c .rt .fg{width:34px;height:23px;border-radius:3px;box-shadow:0 0 0 1px #fbe9ad}
+.fcd-c .cr{left:96px;top:58px;width:166px;height:172px;filter:drop-shadow(0 0 18px #fbe9ad66) drop-shadow(0 12px 14px #000c);animation:fcd-float 3s ease-in-out infinite alternate}
+.fcd-c .cr .bd{width:100%;height:100%;object-fit:contain}
+@keyframes fcd-float{from{translate:0 4px}to{translate:0 -6px}}
+.fcd-c .nm{left:10px;right:10px;top:256px;overflow:hidden;white-space:nowrap;font-size:38px;background:linear-gradient(#fff 30%,#f1d589 60%,#b98d33);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 4px #000)}
+.fcd-c .nm.long{font-size:30px;top:262px}
+.fcd .win .fcd-c .nm{animation:fcd-title .8s .55s both}
+@keyframes fcd-title{from{letter-spacing:.4em;opacity:0;filter:blur(8px)}}
+.fcd-c .orn{left:40px;right:40px;top:304px;display:flex;align-items:center;gap:10px;color:#fbe9ad;font-size:13px}
+.fcd-c .orn::before,.fcd-c .orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#fbe9ad)}
+.fcd-c .orn::after{scale:-1}
+.fcd-c .stt{left:36px;right:36px;top:328px;display:flex}
+.fcd-c .stt span{flex:1}
+.fcd-c .stt span+span{box-shadow:-1px 0 #fbe9ad44}
+.fcd-c .stt b{display:block;font-size:38px;line-height:1;color:#fff}
+.fcd-c .stt small{color:#d9bd72;font-size:14px;letter-spacing:2px}
+.fcd-ok{width:min(100%,300px)}
+.fcd-go{z-index:6}
+.fcd-re{position:relative;z-index:4;margin-top:8px;padding:8px 20px;border:0;background:none;color:#9fb0d0;font:800 18px var(--num);cursor:pointer}
+.fcd .win:not(.done) .fcd-ok,.fcd .win:not(.done) .fcd-re{visibility:hidden}
+.fcd .win:not(.done)>.fcd-go{visibility:visible;position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));width:min(100% - 40px,300px)}
+.fcd-vg{position:absolute;inset:0;box-shadow:inset 0 0 110px 30px #000}
+.fcd-k{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#132552,#000 68%);opacity:0}
+.fcd-k.on{opacity:1;transition:background .6s}
+.fcd-k .bd{width:220px;height:220px;object-fit:contain;filter:drop-shadow(0 0 30px #fbe9adaa)}
+.fcd-x{position:absolute;inset:0;z-index:5;opacity:0;background:radial-gradient(circle at 50% 40%,#fff3c4 0,#e9c565cc 14%,#e9c56533 38%,transparent 65%)}
+@media(max-height:700px){.fcd-halo{--z:.8}}
 
 /* Maç Günlüğü Kart Üstü Hafta & Tarih Dengesi */
 .sbtop-l{display:flex;align-items:center;gap:var(--sp-6);min-width:0;flex-wrap:wrap}
@@ -4532,9 +4568,6 @@ details.su-limfold > summary::-webkit-details-marker{display:none}
 }
 .dl-msscore .me.dlhi{text-shadow:0 0 18px rgba(46,229,157,.52)}
 .dl-msscore .op.dlhi{text-shadow:0 0 18px rgba(240,194,75,.52)}
-.dbox.slotbox .rl img.bd-img{
-  filter:drop-shadow(0 0 6px rgba(255,255,255,.35));
-}
 /* ===== v20.45: Nötr Bilgi Satırı (.dl-trow.neu — GEN Bağlam Satırları) ===== */
 .dl-trow.neu .dl-tv{color:var(--tx);opacity:.82}
 .dl-trow.neu .dl-tbL i,.dl-trow.neu .dl-tbR i{
