@@ -1,5 +1,13 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.67
+- 11 sahaları gündüz aydınlığında: daha canlı çim, biçim şeritleri ve çim yaprağı dokusu (ekran ve paylaşım görselleri).
+- Düzeltme: saha dokusu ekranda sahanın altında kalıp görünmüyordu.
+
+## v31.66
+- İlk 11 ve en iyi 11’ler «Gece Maçı» tasarımında: gece sahası, daha büyük kartlar, büyük armalar ve isimler.
+- Paylaşım görselleri aynı tasarımda; İlk 11 ekranına «Paylaş» düğmesi eklendi.
+
 ## v31.65
 - Turnuvanın En İyi 11’i, Kariyer Efsaneleri 11’i ve Evren Efsaneleri 11’i paylaşım görselleri ekrandaki yeni çim ve kart tasarımıyla çiziliyor.
 

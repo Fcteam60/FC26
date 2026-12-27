@@ -16,6 +16,7 @@ const OPT_ASSETS = [
 ];
 const FILES = [
   "./gol.mp3",
+  "./cim.png",
   "./duduk-baslama.wav",
   "./duduk-bitis.wav",
   "./",

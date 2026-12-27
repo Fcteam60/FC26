@@ -111,11 +111,11 @@ function totsKpiHtml(xi){
 }
 /* En iyi 11 sahası: İlk 11 ile aynı çim ve kart tasarımı */
 function totsFieldHtml(xi,label,node){
-  return `<div class="lup xip" role="region" aria-label="${esc(label)} ${esc(totsDispFmt(xi))} dizilişi">${LU_ART}${totsSlots(xi).map(q=>{
+  return `<div class="lup xip${luTight(totsDispFmt(xi))}" role="region" aria-label="${esc(label)} ${esc(totsDispFmt(xi))} dizilişi">${LU_ART}${totsSlots(xi).map(q=>{
     const y=q.y>=90?90.5:10+(q.y-11)*62/64,p=q.p,o=node(p),nm=luName(p.n);
     return `<button class="lus xc${o.cls}" style="left:${luPx(q.x,y).toFixed(1)}%;top:${y.toFixed(1)}%" ${o.attr} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) ${o.aria}">`+
       (o.tag?`<span class="xct">${o.tag}</span>`:"")+
-      `<span class="luc ${luTier(+p.ovr)}"><span class="lucr2" aria-hidden="true">${badge(p.ti,16)}</span><span class="lucf"><u>${p.ovr||"–"}</u><i>${esc(trp(p.pos))}</i></span><b${nm.length>10?' class="long"':""}>${esc(nm)}</b></span>`+
+      `<span class="luc ${luTier(+p.ovr)}"><span class="lucr2" aria-hidden="true">${badge(p.ti,16)}</span><span class="lucf"><u>${p.ovr||"–"}</u><i>${esc(trp(p.pos))}</i></span><b${nm.length>8?' class="long"':""}>${esc(nm)}</b></span>`+
       `<span class="xcs">${o.stats.join("<i>·</i>")}</span></button>`}).join("")}</div>`;
 }
 function totsPitchHtml(xi,sid,gTi){
@@ -293,7 +293,7 @@ function tpDlg(){
 function totsPitchCard(s,st2){
   const xi=tourneyTots(s,st2);if(!xi)return "";
   const fmtStr=totsDispFmt(xi);
-  const pitch=totsKpiHtml(xi)+totsPitchHtml(xi,s.id)+`<div class="bar" style="margin:10px 0 0"><button class="btn pset-sec" data-a="totsg" data-id="${s.id}" style="width:100%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>En İyi 11’i Görsel Olarak Paylaş</span></button></div><div class="note" style="margin:8px 0 0">Rol uyumlu ve mevki dengeli performans puanına göre en uygun formasyon otomatik seçilir. Oyuncuya dokunarak kime gol/asist attığını görebilirsin.</div>`;
+  const pitch=`<div class="xiw">${totsKpiHtml(xi)+totsPitchHtml(xi,s.id)}</div><div class="bar" style="margin:10px 0 0"><button class="btn pset-sec" data-a="totsg" data-id="${s.id}" style="width:100%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>En İyi 11’i Görsel Olarak Paylaş</span></button></div><div class="note" style="margin:8px 0 0">Rol uyumlu ve mevki dengeli performans puanına göre en uygun formasyon otomatik seçilir. Oyuncuya dokunarak kime gol/asist attığını görebilirsin.</div>`;
   return psetCard("trophy","gold","Turnuvanın En İyi 11’i",(s.res&&s.res.tots?"Sezon arşivi":"Canlı performans seçkisi")+" · "+fmtStr,"TOTS",pitch);
 }
 function totsDlg(){
@@ -302,7 +302,7 @@ function totsDlg(){
   const mvp=x.res&&x.res.mvp,fmtStr=totsDispFmt(xi);
   return `<div class="dlg ti"><button class="tibk" data-a="no" aria-label="Kapat"></button><div class="dbox tisheet" role="dialog" aria-modal="true" aria-label="${esc(x.name)} En İyi 11">`+
     `<div class="tots-dlg-hd"><div><b>${esc(x.name)} · En İyi 11 (${esc(fmtStr)})</b><small>${mvp?`Turnuva MVP: ${esc(mvp.n)} (${mvp.g}G ${mvp.a}A ${mvp.mom}★)`:esc(fmt(x.cfg))}</small></div><button class="mb sc-ic" data-a="no" aria-label="Kapat">✕</button></div>`+
-    totsKpiHtml(xi)+totsPitchHtml(xi,x.id)+
+    `<div class="xiw">${totsKpiHtml(xi)+totsPitchHtml(xi,x.id)}</div>`+
     `<div class="bar" style="margin:10px 0 0"><button class="btn p pset-pri" data-a="totsg" data-id="${x.id}" style="flex:1">Görsel Olarak Paylaş</button><button class="btn pset-sec" data-a="no">Kapat</button></div>`+
   `</div></div>`;
 }

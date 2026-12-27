@@ -1232,7 +1232,7 @@ function coopTourneyStatsView(S,st2){
   const xi=tourneyTots(vSeason,st2);
   if(xi){
     h+=psetCard("trophy","gold","Turnuvanın En İyi 11’i (TOTS)",`★ ${esc(S.hName)} · ◆ ${esc(S.gName)} · oyuncuya dokun`,totsDispFmt(xi),
-      totsPitchHtml(xi,t.id,S.gTi)+
+      `<div class="xiw">${totsPitchHtml(xi,t.id,S.gTi)}</div>`+
       `<button class="btn p pset-pri ui-btn" data-a="cppos" data-v="tots" style="width:100%;margin-top:10px">${UICO.trophy}<span>TOTS Posterini Paylaş (PNG)</span></button>`
     );
   }

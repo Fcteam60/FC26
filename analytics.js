@@ -1662,12 +1662,12 @@ function universeLegendsCard(forcedMode){
   const kpi3Val=xi.totTots>0?`${xi.totTots}×`:`${xi.totMom}★`;
   const kpi3Lbl=xi.totTots>0?"TOTS SEÇİMİ":"MOTM";
   const shareBtn=`<button class="btn p pset-pri leg-btn" data-a="uvefsaneler" data-v="${esc(xi.mode)}">${UICO.trophy}<span>Evren Efsaneleri 11’i Posterini Paylaş (PNG)</span></button>`;
-  const body=fltBar+`<div class="leg-kpi">`+
+  const body=fltBar+`<div class="xiw"><div class="leg-kpi">`+
       `<div><b>${xi.totGA}</b><span>11 TOPLAM G+A</span></div>`+
       `<div><b>${xi.totG}G · ${xi.totA}A</b><span>GOL &amp; ASİST</span></div>`+
       `<div><b>${kpi3Val}</b><span>${kpi3Lbl}</span></div>`+
     `</div>`+
-    pitch+
+    pitch+`</div>`+
     `<div class="note" style="margin:8px 0 10px">Seçili turnuvada en yüksek performansı sergileyen oyunculardan oluşur. Evren profili için oyuncuya dokun.</div>`+
     shareBtn;
   return psetCard("compass","gold","Evren Efsaneleri 11’i",`${subScope} · ${xi.nSeasons} sezon · ${xi.nClubs} kulüp`,xi.dispFmt,body);
@@ -2885,6 +2885,6 @@ function careerLegendsCard(forcedMode){
   const shareBtn=`<button class="btn p pset-pri leg-btn" data-a="efsaneler" data-v="${esc(xi.mode)}">${UICO.trophy}<span>Efsaneler 11’i Posterini Paylaş (PNG)</span></button>`;
   const modeSub=legScopeLabel(mode,"career");
   return psetCard("trophy","gold","Kariyer Efsaneleri 11’i",`${modeSub} · ${xi.nSeasons} sezon · ${xi.nMatches} maç`,`${xi.dispFmt}`,
-    fltBar+kpis+pitch+`<div class="note" style="margin:8px 0 10px">Yönettiğin takımlardaki en yüksek kariyer katkısına göre seçilir. Profil için oyuncuya dokun.</div>`+shareBtn
+    fltBar+`<div class="xiw">`+kpis+pitch+`</div>`+`<div class="note" style="margin:8px 0 10px">Yönettiğin takımlardaki en yüksek kariyer katkısına göre seçilir. Profil için oyuncuya dokun.</div>`+shareBtn
   );
 }
