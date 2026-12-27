@@ -1,5 +1,10 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.68
+- 11 sahalarında çim dokusu ve üstteki ışık yumuşatıldı.
+- 4-4-2’de orta saha yukarı alındı.
+- Düzeltme: MVP etiketi sahanın dışına taşmıyor; Ajax arması kartta seçiliyor.
+
 ## v31.67
 - 11 sahaları gündüz aydınlığında: daha canlı çim, biçim şeritleri ve çim yaprağı dokusu (ekran ve paylaşım görselleri).
 - Düzeltme: saha dokusu ekranda sahanın altında kalıp görünmüyordu.

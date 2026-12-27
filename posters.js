@@ -2087,16 +2087,16 @@ async function cvXiPitch(c,st){
   c.save();c.shadowColor="#1d3a16";c.shadowOffsetY=8*s;c.drawImage(im,px,py,pw,ph);c.restore();
   c.save();
   c.beginPath();c.moveTo(px+.07*pw,py);c.lineTo(px+.93*pw,py);c.lineTo(px+pw,py+ph);c.lineTo(px,py+ph);c.closePath();c.clip();
-  if(st.noise){c.save();c.globalCompositeOperation="overlay";c.globalAlpha=.36;c.translate(px,py);const k=200*s/st.noise.width;c.scale(k,k);c.fillStyle=c.createPattern(st.noise,"repeat");c.fillRect(0,0,pw/k,ph/k);c.restore()}
+  if(st.noise){c.save();c.globalCompositeOperation="overlay";c.globalAlpha=.22;c.translate(px,py);const k=180*s/st.noise.width;c.scale(k,k);c.fillStyle=c.createPattern(st.noise,"repeat");c.fillRect(0,0,pw/k,ph/k);c.restore()}
   const oval=(x,y,rx,ry,stops)=>{c.save();c.translate(px+x*pw,py+y*ph);c.scale(rx*pw,ry*ph);const g=c.createRadialGradient(0,0,0,0,0,1);stops.forEach(q=>g.addColorStop(q[0],q[1]));c.fillStyle=g;c.fillRect(-4,-4,8,8);c.restore()};
-  oval(.04,0,.5,.34,[[0,"rgba(230,245,255,.32)"],[1,"rgba(230,245,255,0)"]]);
-  oval(.96,0,.5,.34,[[0,"rgba(230,245,255,.32)"],[1,"rgba(230,245,255,0)"]]);
+  oval(.04,0,.5,.34,[[0,"rgba(230,245,255,.12)"],[1,"rgba(230,245,255,0)"]]);
+  oval(.96,0,.5,.34,[[0,"rgba(230,245,255,.12)"],[1,"rgba(230,245,255,0)"]]);
   oval(.5,.46,.7,.55,[[0,"rgba(255,250,210,.1)"],[1,"rgba(0,12,0,.16)"]]);
   c.restore();
 }
 function cvXiCard(c,st,q,o){
   const{px,py,pw}=XIP,ph=pw*724/400,{s,cw,ch,fs}=st,p=q.p,mvp=/\bmvp\b/.test(o.cls),gu=/\bcp-gpl\b/.test(o.cls),off=/\boff\b/.test(o.cls),pill=o.stats.length;
-  const y=q.y>=90?90.5:10+(q.y-11)*62/64,cx=px+luPx(q.x,y)/100*pw,ph2=fs*1.25+6*s,total=pill?ch+3*s+ph2:ch,top=py+y/100*ph-total/2,left=cx-cw/2;
+  const y=q.y>=90?90.5:11.6+(q.y-11)*60.5/64,cx=px+luPx(q.x,y)/100*pw,ph2=fs*1.25+6*s,total=pill?ch+3*s+ph2:ch,top=py+y/100*ph-total/2,left=cx-cw/2;
   c.save();c.translate(cx,top+total);c.scale(cw*.42,6*s);
   const sh=c.createRadialGradient(0,0,0,0,0,1);sh.addColorStop(0,"rgba(0,0,0,.6)");sh.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=sh;c.fillRect(-1,-1,2,2);c.restore();
   const face=st[off?"off":mvp?"mvp":luTier(+p.ovr)];
@@ -2106,7 +2106,7 @@ function cvXiCard(c,st,q,o){
   put(String(p.ovr||"–"),lx,ty0+16*u,31*u,ink);
   put(trp(p.pos),lx,ty0+40*u,14*u,ink);
   const bw=40*u*46/53;
-  c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=2*s;c.shadowOffsetY=2*s;drawBadge(c,p.ti,left+70*u-bw/2,top+.17*ch+20*u-bw*53/92,bw);c.restore();
+  c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=2*s;c.shadowOffsetY=2*s;if(luPale(p.ti)){c.shadowColor="transparent";c.fillStyle="#141a26";c.beginPath();c.arc(left+70*u,top+.17*ch+20*u,21*u,0,Math.PI*2);c.fill()}drawBadge(c,p.ti,left+70*u-bw/2,top+.17*ch+20*u-bw*53/92,bw);c.restore();
   const nm=luName(p.n),nf=(nm.length>8?16.5:19.5)*u;
   put(nm,cx,top+.655*ch+nf*.575,nf,"#fff",cw*.9);
   if(pill){

@@ -112,10 +112,10 @@ function totsKpiHtml(xi){
 /* En iyi 11 sahası: İlk 11 ile aynı çim ve kart tasarımı */
 function totsFieldHtml(xi,label,node){
   return `<div class="lup xip${luTight(totsDispFmt(xi))}" role="region" aria-label="${esc(label)} ${esc(totsDispFmt(xi))} dizilişi">${LU_ART}${totsSlots(xi).map(q=>{
-    const y=q.y>=90?90.5:10+(q.y-11)*62/64,p=q.p,o=node(p),nm=luName(p.n);
+    const y=q.y>=90?90.5:11.6+(q.y-11)*60.5/64,p=q.p,o=node(p),nm=luName(p.n);
     return `<button class="lus xc${o.cls}" style="left:${luPx(q.x,y).toFixed(1)}%;top:${y.toFixed(1)}%" ${o.attr} aria-label="${esc(p.n)} (${esc(T[p.ti].n)}) ${o.aria}">`+
       (o.tag?`<span class="xct">${o.tag}</span>`:"")+
-      `<span class="luc ${luTier(+p.ovr)}"><span class="lucr2" aria-hidden="true">${badge(p.ti,16)}</span><span class="lucf"><u>${p.ovr||"–"}</u><i>${esc(trp(p.pos))}</i></span><b${nm.length>8?' class="long"':""}>${esc(nm)}</b></span>`+
+      `<span class="luc ${luTier(+p.ovr)}"><span class="lucr2${luPale(p.ti)}" aria-hidden="true">${badge(p.ti,16)}</span><span class="lucf"><u>${p.ovr||"–"}</u><i>${esc(trp(p.pos))}</i></span><b${nm.length>8?' class="long"':""}>${esc(nm)}</b></span>`+
       `<span class="xcs">${o.stats.join("<i>·</i>")}</span></button>`}).join("")}</div>`;
 }
 function totsPitchHtml(xi,sid,gTi){

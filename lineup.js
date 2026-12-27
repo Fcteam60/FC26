@@ -33,7 +33,7 @@ function luStat(s,name){
 }
 const LU_TR={GK:"KL",LB:"SLB",CB:"STP",RB:"SĞB",LWB:"SLKB",RWB:"SĞKB",CDM:"DOS",CM:"MO",CAM:"OOS",LM:"SLO",RM:"SĞO",LW:"SLK",RW:"SĞK",ST:"SF",CF:"SF",LF:"SLF",RF:"SĞF"};
 const trp=p=>LU_TR[p]||p;
-const LU_XY={"4-3-1-2":"50 91,11 70,35 74,65 74,89 70,25 47,50 53,75 47,50 32,30 11,70 11","4-3-3":"50 90,11 70,36 74,64 74,89 70,27 47,50 55,73 47,17 19,50 12,83 19","4-2-3-1":"50 90,11 70,36 74,64 74,89 70,35 54,65 54,17 31,50 33,83 31,50 11","4-1-4-1":"50 91,11 70,36 74,64 74,89 70,50 54,10 35,31 37,69 37,90 35,50 12","4-4-2":"50 90,11 70,36 74,64 74,89 70,11 45,36 49,64 49,89 45,32 17,68 17","3-5-2":"50 91,23 73,50 74,77 73,10 46,30 39,50 56,70 39,90 46,32 14,68 14","3-4-3":"50 91,23 73,50 74,77 73,10 47,37 51,63 51,90 47,17 19,50 11,83 19","3-4-1-2":"50 91,23 73,50 74,77 73,10 49,37 54,63 54,90 49,50 33,32 13,68 13","5-3-2":"50 91,10 54,30 72,50 74,70 72,90 54,28 35,50 49,72 35,32 14,68 14","5-4-1":"50 91,10 54,30 72,50 74,70 72,90 54,12 34,37 45,63 45,88 34,50 12"};
+const LU_XY={"4-3-1-2":"50 91,11 70,35 74,65 74,89 70,25 47,50 53,75 47,50 32,30 11,70 11","4-3-3":"50 90,11 70,36 74,64 74,89 70,27 47,50 55,73 47,17 19,50 12,83 19","4-2-3-1":"50 90,11 70,36 74,64 74,89 70,35 54,65 54,17 31,50 33,83 31,50 11","4-1-4-1":"50 91,11 70,36 74,64 74,89 70,50 54,10 35,31 37,69 37,90 35,50 12","4-4-2":"50 90,11 70,36 74,64 74,89 70,11 41,36 45,64 45,89 41,32 16,68 16","3-5-2":"50 91,23 73,50 74,77 73,10 46,30 39,50 56,70 39,90 46,32 14,68 14","3-4-3":"50 91,23 73,50 74,77 73,10 47,37 51,63 51,90 47,17 19,50 11,83 19","3-4-1-2":"50 91,23 73,50 74,77 73,10 49,37 54,63 54,90 49,50 33,32 13,68 13","5-3-2":"50 91,10 54,30 72,50 74,70 72,90 54,28 35,50 49,72 35,32 14,68 14","5-4-1":"50 91,10 54,30 72,50 74,70 72,90 54,12 34,37 45,63 45,88 34,50 12"};
 /* Turnuva, Kariyer ve Evren 11'leri İlk 11 ile aynı diziliş tanımını kullanır */
 const LU_PREF={LB:["LB","LWB"],RB:["RB","RWB"],LWB:["LWB","LB"],RWB:["RWB","RB"],LM:["LM","LW","LF"],RM:["RM","RW","RF"],LW:["LW","LF","LM"],RW:["RW","RF","RM"],ST:["ST","CF"]};
 const TOTS_FMTS=Object.entries(LU_F).map(([f,r])=>{const R=r.split(","),L=g=>R.filter(x=>SQP[x]===g).map(x=>LU_PREF[x]||[x]);return[f,L("F"),L("M"),L("D")]});
@@ -53,6 +53,9 @@ const luTight=f=>["5-3-2","5-4-1","3-5-2","4-1-4-1"].includes(f)?" tight":"";
 const luName=n=>{if(!n)return "Seç";const r=n.split(" ").slice(n.includes(" ")?1:0).join(" ");return /^jr\.?$/i.test(r)?n:r};
 const luInfo=(s,n)=>seasonSquad(s,s.my).find(p=>p.n===n)||squadOf(s.my).find(p=>p.n===n)||{};
 const luAvg=(s,names)=>{const o=names.map(n=>+luInfo(s,n).o).filter(Boolean);return o.length?Math.round(o.reduce((a,b)=>a+b,0)/o.length):"–"};
+/* Açık renkli kartta kaybolan beyaz armalar */
+const LU_PALE=new Set(["Ajax"]);
+const luPale=ti=>T[ti]&&LU_PALE.has(T[ti].n)?" pale":"";
 const luTier=o=>o>=75?"au":o>=65?"ag":"br";
 const luCrest=(s,w)=>typeof badge==="function"?badge(s.my,w):"";
 /* Perspektif: uzak (üst) taraf daha dar */
@@ -61,14 +64,14 @@ const LU_ART=(()=>{const P=(x,y)=>`${(luPx(x,y)*4).toFixed(1)},${(y*5.3).toFixed
   poly=(a,c)=>`<polygon points="${a.map(q=>P(...q)).join(" ")}" ${c}/>`,box=(x,y,X,Y,c)=>poly([[x,y],[X,y],[X,Y],[x,Y]],c),
   ln='fill="none" stroke="#f0ffe8" stroke-opacity=".6" stroke-width="1.6" vector-effect="non-scaling-stroke"',
   curve=(a,c,b)=>`<path d="M${P(...a)}Q${P(...c)} ${P(...b)}" ${ln}/>`;
-  return `<svg class="lubg" viewBox="0 0 400 530" preserveAspectRatio="none" aria-hidden="true">${box(0,0,100,100,'fill="#468a2f"')}${[0,2,4,6,8].map(i=>box(0,i*10,100,i*10+10,'fill="#fff" fill-opacity=".13"')).join("")}${[0,2,4,6].map(i=>box(i*100/7,0,(i+1)*100/7,100,'fill="#001a00" fill-opacity=".16"')).join("")}${box(4,3,96,97,ln)}${box(22,3,78,17,ln)}${box(36,3,64,8,ln)}${box(22,83,78,97,ln)}${box(36,92,64,97,ln)}${box(43,.8,57,3,ln)}${box(43,97,57,99.2,ln)}${curve([38,17],[50,26],[62,17])}${curve([38,83],[50,74],[62,83])}${curve([4,5.5],[7,5.5],[7,3])}${curve([93,3],[93,5.5],[96,5.5])}${curve([4,94.5],[7,94.5],[7,97])}${curve([93,97],[93,94.5],[96,94.5])}${poly([[4,50],[96,50]],ln)}<ellipse cx="200" cy="265" rx="62" ry="50" ${ln}/><circle cx="200" cy="265" r="3" fill="#eafff3" opacity=".6"/></svg>`})();
-const luFace=(p,r,cr)=>`<span class="luc ${luTier(+p.o)}">${cr?`<span class="lucr2" aria-hidden="true">${cr}</span>`:""}<span class="lucf"><u>${p.o||"–"}</u><i>${trp(r)}</i></span><b${p.n&&luName(p.n).length>8?' class="long"':""}>${esc(p.n?luName(p.n):"Seç")}</b></span>`;
+  return `<svg class="lubg" viewBox="0 0 400 530" preserveAspectRatio="none" aria-hidden="true">${box(0,0,100,100,'fill="#468a2f"')}${[0,2,4,6,8].map(i=>box(0,i*10,100,i*10+10,'fill="#fff" fill-opacity=".10"')).join("")}${[0,2,4,6].map(i=>box(i*100/7,0,(i+1)*100/7,100,'fill="#001a00" fill-opacity=".16"')).join("")}${box(4,3,96,97,ln)}${box(22,3,78,17,ln)}${box(36,3,64,8,ln)}${box(22,83,78,97,ln)}${box(36,92,64,97,ln)}${box(43,.8,57,3,ln)}${box(43,97,57,99.2,ln)}${curve([38,17],[50,26],[62,17])}${curve([38,83],[50,74],[62,83])}${curve([4,5.5],[7,5.5],[7,3])}${curve([93,3],[93,5.5],[96,5.5])}${curve([4,94.5],[7,94.5],[7,97])}${curve([93,97],[93,94.5],[96,94.5])}${poly([[4,50],[96,50]],ln)}<ellipse cx="200" cy="265" rx="62" ry="50" ${ln}/><circle cx="200" cy="265" r="3" fill="#eafff3" opacity=".6"/></svg>`})();
+const luFace=(p,r,cr,pale="")=>`<span class="luc ${luTier(+p.o)}">${cr?`<span class="lucr2${pale}" aria-hidden="true">${cr}</span>`:""}<span class="lucf"><u>${p.o||"–"}</u><i>${trp(r)}</i></span><b${p.n&&luName(p.n).length>8?' class="long"':""}>${esc(p.n?luName(p.n):"Seç")}</b></span>`;
 function luPitch(s,f,names,edit){
   const xy=LU_XY[f].split(",");
   return `<div class="lup${edit?luTight(f):" mini"}">${LU_ART}${LU_F[f].split(",").map((r,i)=>{const [x,y]=xy[i].split(" ").map(Number),pos=`style="left:${luPx(x,y).toFixed(1)}%;top:${y}%"`;
     if(!edit)return `<span class="lus" ${pos}></span>`;
     const p=luInfo(s,names[i]),off=p.g&&p.g!==SQP[r];
-    return `<button class="lus${off?" off":""}" ${pos} data-lu="p" data-i="${i}" aria-label="${trp(r)}: ${esc(names[i])}, değiştir">${luFace(p,r,luCrest(s,16))}</button>`}).join("")}</div>`;
+    return `<button class="lus${off?" off":""}" ${pos} data-lu="p" data-i="${i}" aria-label="${trp(r)}: ${esc(names[i])}, değiştir">${luFace(p,r,luCrest(s,16),luPale(s.my))}</button>`}).join("")}</div>`;
 }
 function luLines(s,f,names){
   const roles=LU_F[f].split(",");
