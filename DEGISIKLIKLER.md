@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.71
+- Maç sonucu paylaşım görseli yeni tasarımda: takım renkli skor bölümü, goller ve asistler, maçın adamı kartı, istatistikler.
+- Kaldırıldı: karttaki «Son 5 maç formu» şeridi ve bitiricilik (Gol − xG) yorumu.
+
 ## v31.70
 - Turnuva, Kariyer ve Evren 11’i paylaşım görselleri ekrandaki etiketler ve TOTS rozetiyle aynı.
 

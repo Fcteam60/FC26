@@ -1266,208 +1266,116 @@ async function kariyerCv(){const mode=st.hmod||"all",d=careerData(mode),isL=mode
 
 /* Maç kartı görseli */
 const findM=id=>{for(const x of store.seasons){const m=(x.mt||[]).find(q=>q.id==id);if(m)return{id,x,m,name:"mac-"+id}}return null};
-async function macCv(q){const x=q.x,m=q.m,r=mres(m),oi=m.opp!=null&&T[m.opp]?m.opp:ixOf(m.on),me=x.my!=null&&T[x.my]?x.my:null;
-  if(typeof preloadLogos==="function")await preloadLogos([me,oi]);
-  const cHome=me!=null?bspec(me).c1:"#0f9d6b",cAway=oi!=null&&oi>=0&&T[oi]?bspec(oi).c1:"#f97316";
-  const hasGls=Array.isArray(m.gls)&&m.gls.some(g=>g&&g.sc);
-  const glList=hasGls?m.gls.filter(g=>g&&g.sc):[];
-  const sc=Object.entries(m.sc||{}).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]),as=Object.entries(m.as||{}).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]);
-  const ogList=Array.isArray(m.og)?m.og.filter(o=>o&&o.sc):[];
-  const n=hasGls?Math.min(6,glList.length):Math.min(6,sc.length),ex=hasGls?glList.length>6:sc.length>6,na=hasGls?0:Math.min(4,as.length);
-  const des=matchDeserve(m),eff=xgEffInfo(m),stObj=m.stats;
-  const stRows=[];
-  if(stObj){
-    if(stObj.myPos!=null||stObj.oppPos!=null){const a=stObj.myPos??50,b=stObj.oppPos??(100-a);stRows.push(["TOPLA OYNAMA","%"+a,"%"+b,a,b])}
-    if(stObj.myShots!=null||stObj.oppShots!=null){const a=stObj.myShots??0,b=stObj.oppShots??0;stRows.push(["TOPLAM ŞUT",String(a),String(b),a,b])}
-    if(stObj.mySot!=null||stObj.oppSot!=null){const a=stObj.mySot??0,b=stObj.oppSot??0;stRows.push(["İSABETLİ ŞUT",String(a),String(b),a,b])}
-    if(stObj.myPass!=null||stObj.oppPass!=null){const a=stObj.myPass??0,b=stObj.oppPass??0;stRows.push(["PAS İSABETİ","%"+a,"%"+b,a,b])}
-    if(stObj.myXg!=null||stObj.oppXg!=null){const a=stObj.myXg??0,b=stObj.oppXg??0;stRows.push(["GOL BEKLENTİSİ (xG)",a.toFixed(2).replace(".",","),b.toFixed(2).replace(".",","),a,b])}
-  }
-  const stBoxH=stRows.length?(90+stRows.length*72+(eff?62:0)+16):0;
-  const autoH2h=m.h2h&&!m.mom&&!m.gMom&&typeof coopAutoH2hMom==="function"?coopAutoH2hMom(m,me):null;
-  const momStr=m.mom||(m.h2h&&m.gMom?m.gMom:autoH2h?autoH2h.n:(m.omom||(oi!=null&&oi>=0&&T[oi]?pickOppMom(oi,m.og,m.gf,m.ga):"")));
-  const momIsMine=!!(m.mom||(autoH2h&&autoH2h.ti===me));
-  const momDisp=momIsMine?momStr:(momStr?`${momStr} (${m.on})`:"");
-  const gRowCnt=n+(ex?1:0)+(na?1:0);
-  const hasOppG=ogList.length>0;
-  const ogLines=[];
-  if(hasOppG){
-    const pref=(m.on||"RAKİP").upN()+" GOLLERİ: ";
-    const parts=ogList.map(o=>o.sc+(o.as?" ("+o.as+")":""));
-    let curL=pref;
-    parts.forEach((pt,idx)=>{
-      const sep=idx===0?"":", ";
-      if(curL.length+sep.length+pt.length>56&&curL!==pref){
-        ogLines.push(curL);curL=pt;
-      }else curL+=sep+pt;
-    });
-    if(curL)ogLines.push(curL);
-  }
-  const ogBoxH=hasOppG?(26+ogLines.length*30):0;
-  const ch=(gRowCnt||hasOppG||momDisp)?(78+gRowCnt*54+(hasOppG?(ogBoxH+16):0)+(momDisp?86:0)+18):0;
-  const W=1080,H=616+(stBoxH?stBoxH+24:0)+(ch?ch+24:0)+104+80;
-  const cv=mkCv(W,H),c=cv.getContext("2d");
+/* Maç kartı: üstte takım renkleri ve skor, altında goller, en altta maçın adamı kartı ve istatistikler */
+function cvMacTint(ti){
+  const rgb=ti!=null&&T[ti]?_rgbOf(bspec(ti).c1):null;if(!rgb)return[28,28,31];
+  /* beyaz yazı okunsun diye açık ve parlak renkler koyulaştırılır */
+  const l=(.299*rgb[0]+.587*rgb[1]+.114*rgb[2])/255,k=Math.min(1,.3/l,150/Math.max(...rgb,1));
+  return rgb.map(v=>Math.round(v*k));
+}
+async function macCv(q){const x=q.x,m=q.m,r=mres(m),oi=m.opp!=null&&T[m.opp]?m.opp:ixOf(m.on),me=x.my!=null&&T[x.my]?x.my:null,op=oi!=null&&T[oi]?oi:null;
+  if(typeof preloadLogos==="function")await preloadLogos([me,op].filter(i=>i!=null));
   try{await document.fonts.load('700 30px "FC Sayi"')}catch(e){}
-  dkBg(c,W,H,cHome,cAway,false,typeof activeCupOf==="function"?activeCupOf(x):"");
 
-  // Header
-  const rdDisp=m.rd==="Grup"?(isUcl(x.cfg)?"Lig Aşaması":isLg(x.cfg)?"Lig":"Grup"):m.rd;
-  const stageTag=(rdDisp+(m.lg?" · "+m.lg+". MAÇ":"")).upN();
-  drawPill(c,"MAÇ SONUCU",48,40,164,38,"rgba(240,194,75,.18)","rgba(240,194,75,.06)","rgba(240,194,75,.52)","#fbeaa8",20);
-  drawPill(c,stageTag,224,40,Math.min(340,Math.max(120,stageTag.length*15+36)),38,"rgba(255,255,255,.08)",null,"rgba(255,255,255,.18)","#e2e8f0",19);
-  c.font="700 50px "+NUMF;
-  tx(c,fit(c,x.name.upN(),800),48,114,50,"#f8fafc","left",700);
-  tx(c,new Date(m.id).toLocaleDateString("tr-TR"),W-48,112,26,"#94a3b8","right",600);
+  /* goller */
+  const gol=g=>({n:isKK(g.sc)?"Kendi kalesine":g.sc,a:g.as&&!isKK(g.sc)?"asist "+g.as:""});
+  const gls=Array.isArray(m.gls)?m.gls.filter(g=>g&&g.sc):[];
+  let mine=gls.map(gol),asLine="";
+  if(!gls.length){
+    mine=Object.entries(m.sc||{}).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).map(([n,g])=>({n:(isKK(n)?"Kendi kalesine":n)+(g>1?" ×"+g:""),a:""}));
+    const as=Object.entries(m.as||{}).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).map(([n,a])=>n+(a>1?" ×"+a:""));
+    if(as.length)asLine="Asist: "+as.join(", ");
+  }
+  const theirs=(Array.isArray(m.og)?m.og.filter(o=>o&&o.sc):[]).map(gol);
+  const cut=L=>L.length>8?L.slice(0,7).concat({n:"+ "+(L.length-7)+" gol daha",a:""}):L;
+  const cols=[cut(mine),cut(theirs)],colH=cols.map(L=>L.reduce((h,g)=>h+(g.a?66:48),0)),goalH=Math.max(...colH);
 
-  // Hero Broadcast Scoreboard
-  const vBg1={w:"#12b886",d:"#64748b",l:"#e03131"}[r];
-  const vBg2={w:"#0a7c56",d:"#475569",l:"#991b1b"}[r];
-  const vBdr={w:"#3ee6a8",d:"#94a3b8",l:"#ff6b6b"}[r];
+  /* maçın adamı */
+  const autoH2h=m.h2h&&!m.mom&&!m.gMom&&typeof coopAutoH2hMom==="function"?coopAutoH2hMom(m,me):null;
+  const momStr=m.mom||(m.h2h&&m.gMom?m.gMom:autoH2h?autoH2h.n:(m.omom||(op!=null?pickOppMom(op,m.og,m.gf,m.ga):"")));
+  const momTi=m.mom||(autoH2h&&autoH2h.ti===me)?me:op;
+  const momP=momStr&&momTi!=null?seasonSquad(x,momTi).find(p=>nz(p.n)===nz(momStr))||squadOf(momTi).find(p=>nz(p.n)===nz(momStr))||{}:{};
+
+  /* istatistikler */
+  const S=m.stats||{},rows=[];
+  const row=(lbl,a,b,fmt)=>{if(a!=null||b!=null)rows.push([lbl,+a||0,+b||0,fmt(+a||0),fmt(+b||0)])};
+  if(S.myPos!=null||S.oppPos!=null){const a=S.myPos??100-S.oppPos;row("Topla oynama",a,S.oppPos??100-a,v=>"%"+v)}
+  row("Şut",S.myShots,S.oppShots,String);
+  row("İsabetli şut",S.mySot,S.oppSot,String);
+  row("Pas isabeti",S.myPass,S.oppPass,v=>"%"+v);
+  row("xG",S.myXg,S.oppXg,v=>v.toFixed(2).replace(".",","));
+
   const hasP=m.pf!=null&&m.pa!=null;
-  const baseLab=hasP?(r=="w"?"PENALTILARLA GALİBİYET":r=="l"?"PENALTILARLA MAĞLUBİYET":"BERABERLİK"):(m.et?({w:"UZATMADA GALİBİYET",d:"BERABERLİK (UZ)",l:"UZATMADA MAĞLUBİYET"}[r]):({w:"GALİBİYET",d:"BERABERLİK",l:"MAĞLUBİYET"}[r]));
-  const lab=baseLab.upN();
+  const lab=(hasP?(r=="w"?"Penaltılarla galibiyet":r=="l"?"Penaltılarla mağlubiyet":"Beraberlik"):(m.et?({w:"Uzatmada galibiyet",d:"Beraberlik (uz)",l:"Uzatmada mağlubiyet"}[r]):({w:"Galibiyet",d:"Beraberlik",l:"Mağlubiyet"}[r]))).upN();
 
-  const hy=178,hh=412;
-  glassBox(c,44,hy,992,hh,28,"rgba(255,255,255,.18)");
-  // Dual-club interior spotlight wash
-  c.save();rr(c,44,hy,992,hh,28);c.clip();
-  c.globalAlpha=.26;
-  const sh1=c.createRadialGradient(204,hy+138,10,204,hy+138,340);sh1.addColorStop(0,cHome);sh1.addColorStop(1,"transparent");
-  c.fillStyle=sh1;c.fillRect(44,hy,500,hh);
-  const sh2=c.createRadialGradient(876,hy+138,10,876,hy+138,340);sh2.addColorStop(0,cAway);sh2.addColorStop(1,"transparent");
-  c.fillStyle=sh2;c.fillRect(540,hy,496,hh);
-  c.globalAlpha=1;
-  const topBar=c.createLinearGradient(44,0,1036,0);
-  topBar.addColorStop(0,cHome);topBar.addColorStop(.5,"#f0c24b");topBar.addColorStop(1,cAway);
-  c.fillStyle=topBar;c.fillRect(44,hy,992,5);
+  const W=1080,top=hasP?660:590,goalsY=top+10,goalsEnd=goalsY+goalH+(asLine?44:0)+(goalH||asLine?20:0);
+  const panelH=rows.length?rows.length*82+30:0,momH=momStr?78+284*1.22:0,lowH=Math.max(panelH?panelH+28:0,momH);
+  const H=Math.round(goalsEnd+(lowH?lowH+30:0)+96);
+  const cv=mkCv(W,H),c=cv.getContext("2d");
+  const t=(s,px,py,sz,col,al,max)=>{c.font="700 "+sz+"px "+NUMF;tx(c,max?fit(c,s,max):s,px,py,sz,col,al||"center",700)};
+  const box=(px,py,w,h,rad,fill,stroke)=>{rr(c,px,py,w,h,rad);c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=2;c.strokeStyle=stroke;c.stroke()}};
+  const line=py=>{c.fillStyle="rgba(243,217,143,.28)";c.fillRect(48,py,W-96,2)};
+
+  /* takım renkli üst bölüm */
+  c.fillStyle="#0a0d14";c.fillRect(0,0,W,H);
+  let c1=cvMacTint(me);const c2=cvMacTint(op);
+  if(Math.hypot(c1[0]-c2[0],c1[1]-c2[1],c1[2]-c2[2])<70)c1=[28,28,31];
+  const poly=(pts,col)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fillStyle="rgb("+col+")";c.fill()};
+  poly([[0,0],[610,0],[470,top],[0,top]],c1);poly([[610,0],[W,0],[W,top],[470,top]],c2);
+  c.save();c.beginPath();c.rect(0,0,W,top);c.clip();c.globalAlpha=.09;
+  if(me!=null)drawBadge(c,me,-130,120,520);
+  if(op!=null)drawBadge(c,op,690,120,520);
   c.restore();
+  const fade=c.createLinearGradient(0,top-260,0,top);fade.addColorStop(0,"rgba(10,13,20,0)");fade.addColorStop(1,"#0a0d14");c.fillStyle=fade;c.fillRect(0,top-260,W,262);
 
-  // Frosted crest halos + drop-shadowed club crests
-  const drawHaloCrest=(ti,cx,cy)=>{
-    c.save();
-    c.fillStyle="rgba(255,255,255,.085)";c.beginPath();c.arc(cx,cy,82,0,Math.PI*2);c.fill();
-    c.lineWidth=1.8;c.strokeStyle="rgba(255,255,255,.16)";c.stroke();
-    c.shadowColor="rgba(0,0,0,.6)";c.shadowBlur=22;c.shadowOffsetY=8;
-    if(ti!=null&&ti>=0&&T[ti])drawBadge(c,ti,cx-64,cy-74,128);
-    c.restore();
-  };
-  drawHaloCrest(me,204,hy+128);
-  drawHaloCrest(oi,876,hy+128);
-  c.font="700 42px "+NUMF;
-  tx(c,fit(c,(me!=null?T[me].n:"Takımım").upN(),284),204,hy+246,42,"#f8fafc","center",700);
-  tx(c,fit(c,(m.on||"Rakip").upN(),284),876,hy+246,42,"#f8fafc","center",700);
-  if(me!=null)tx(c,CN[T[me].c][0],204,hy+288,25,"#94a3b8","center",600);
-  if(oi!=null&&oi>=0&&T[oi])tx(c,CN[T[oi].c][0],876,hy+288,25,"#94a3b8","center",600);
+  const rd=m.rd==="Grup"?(isUcl(x.cfg)?"Lig Aşaması":isLg(x.cfg)?"Lig":"Grup"):m.rd;
+  t([x.name,rd,m.lg?m.lg+". maç":""].filter(Boolean).join(" · ").upN(),540,54,30,"rgba(255,255,255,.78)","center",980);
+  if(me!=null)drawBadge(c,me,110,112,190);
+  if(op!=null)drawBadge(c,op,780,112,190);
+  t((me!=null?T[me].n:"Takımım").upN(),205,372,48,"#fff","center",330);
+  t((m.on||"Rakip").upN(),875,372,48,"#fff","center",330);
+  const sz=Math.max(+m.gf,+m.ga)>9?170:260,dim="rgba(255,255,255,.6)";
+  t(String(m.gf),420,250,sz,r=="l"?dim:"#fff");t(String(m.ga),660,250,sz,r=="w"?dim:"#fff");
+  c.fillStyle="#f3dc9a";c.fillRect(522,246,36,12);
+  let vs=128;c.font="700 "+vs+"px "+NUMF;while(vs>60&&c.measureText(lab).width>980)c.font="700 "+(vs-=4)+"px "+NUMF;
+  t(lab,540,486,vs,{w:"#f3dc9a",d:"#e2e8f0",l:"#ff8f8f"}[r]);
+  if(hasP)t("PENALTILAR  "+m.pf+" – "+m.pa,540,590,40,"#fff");
 
-  // Sculpted Broadcast Scoreplate Capsule
-  const spW=316,spH=152,spX=540-spW/2,spY=hy+52;
-  c.save();
-  c.fillStyle="rgba(6,13,22,.74)";rr(c,spX,spY,spW,spH,24);c.fill();
-  c.lineWidth=1.8;c.strokeStyle="rgba(240,194,75,.34)";c.stroke();
-  c.fillStyle="rgba(255,255,255,.10)";c.fillRect(539,spY+26,2,spH-52);
-  c.shadowColor="rgba(251,234,168,.26)";c.shadowBlur=22;
-  tx(c,String(m.gf),spX+spW*0.25,spY+spH/2+4,116,m.gf>m.ga?"#3ee6a8":m.gf<m.ga?"#cbd5e1":"#fbeaa8","center",700);
-  tx(c,String(m.ga),spX+spW*0.75,spY+spH/2+4,116,m.ga>m.gf?"#fb923c":m.ga<m.gf?"#cbd5e1":"#fbeaa8","center",700);
-  c.restore();
+  /* goller: solda bizim, sağda rakip */
+  cols.forEach((L,side)=>{let gy=goalsY;L.forEach(g=>{const px=side?580:500,al=side?"left":"right";
+    t(g.n,px,gy,36,"#fff",al,450);if(g.a)t(g.a,px,gy+31,24,"#8494ad",al,450);gy+=g.a?66:48})});
+  if(goalH){c.fillStyle="#f3dc9a";c.fillRect(539,goalsY-16,2,goalH)}
+  if(asLine)t(asLine,540,goalsY+goalH+8,26,"#8494ad","center",980);
 
-  if(hasP)drawPill(c,`PENALTILAR  ${m.pf} – ${m.pa}`,400,hy+222,280,40,"rgba(16,185,129,.18)",null,"rgba(62,230,168,.45)","#3ee6a8",22);
-  else if(m.et)drawPill(c,"UZATMA SONUNDA (UZ)",405,hy+222,270,38,"rgba(240,194,75,.16)",null,"rgba(240,194,75,.45)","#fbeaa8",21);
-
-  // Verdict Pill
-  drawPill(c,lab,270,hy+324,540,58,vBg1,vBg2,vBdr,"#ffffff",29);
-
-  let y=hy+hh+24;
-  // Opta / Broadcast Match Analysis (no duplicate verdict pill!)
-  if(stBoxH){
-    glassBox(c,44,y,992,stBoxH,24,"rgba(255,255,255,.12)");
-    tx(c,"MAÇ ANALİZİ",74,y+42,27,"#f0c24b","left",700);
-    const metaTag=(des&&des.k!=="fair")?des.t.upN():(stObj&&stObj.myXg!=null&&stObj.oppXg!=null?`xG FARKI: ${xgS2(stObj.myXg-stObj.oppXg)}`:"MAÇ TELEMETRİSİ");
-    const mCol=(des&&des.k==="unlucky")?"#fb923c":(des&&des.k==="undeserved")?"#60a5fa":(des&&des.k==="deserved")?"#3ee6a8":"#e2e8f0";
-    c.font="700 18px "+NUMF;const mW=Math.min(340,Math.max(200,Math.ceil(c.measureText(metaTag).width)+36));
-    drawPill(c,fit(c,metaTag,mW-24),1006-mW,y+23,mW,36,"rgba(255,255,255,.07)",null,mCol,mCol,18);
-    let sy=y+98;
-    stRows.forEach(([lbl,v1,v2,n1,n2])=>{
-      const aNum=+n1||0,bNum=+n2||0,leadA=aNum>bNum,leadB=bNum>aNum,tie=aNum===bNum;
-      tx(c,v1,74,sy,36,leadA?"#3ee6a8":tie?"#f8fafc":"#94a3b8","left",700);
-      tx(c,lbl,540,sy-6,22,"#cbd5e1","center",700);
-      tx(c,v2,1006,sy,36,leadB?"#fb923c":tie?"#f8fafc":"#94a3b8","right",700);
-      const tot=aNum+bNum,p1=tot>0?aNum/tot:0.5;
-      const bx=188,bw=704,by=sy+18,bh=12,w1=Math.round(bw*p1);
-      c.fillStyle="rgba(255,255,255,.08)";rr(c,bx,by,bw,bh,6);c.fill();
-      if(w1>0){c.fillStyle=leadA||tie?"#12b886":"rgba(18,184,134,.42)";rr(c,bx,by,Math.max(10,w1-3),bh,6);c.fill()}
-      if(bw-w1>0){c.fillStyle=leadB||tie?"#f97316":"rgba(249,115,22,.42)";rr(c,bx+w1+3,by,Math.max(10,bw-w1-3),bh,6);c.fill()}
-      sy+=72;
-    });
-    if(eff){
-      const ec=eff.cls=="pos"?"#3ee6a8":eff.cls=="neg"?"#fb923c":"#cbd5e1";
-      const eBg=eff.cls=="pos"?"rgba(16,185,129,.15)":eff.cls=="neg"?"rgba(249,115,22,.15)":"rgba(148,163,184,.13)";
-      drawPill(c,"Gol − xG: "+eff.t,190,sy-4,700,46,eBg,null,ec,ec,24);
+  if(lowH){
+    const y0=goalsEnd;line(y0);
+    if(momStr){
+      const cw=284,ch=cw*1.22,u=cw/100,mx=rows.length?206:540,left=mx-cw/2,cy=y0+78;
+      t("MAÇIN ADAMI",mx,y0+46,32,"#f3dc9a");
+      const d=document.createElement("div");d.style.cssText="position:fixed;left:-9999px;top:0;visibility:hidden";
+      d.innerHTML=`<div class="lup xip"><span class="luc ${momP.o?luTier(+momP.o):"au"}"></span></div>`;document.body.appendChild(d);
+      const bg=getComputedStyle(d.querySelector(".luc")).backgroundImage;d.remove();
+      const face=await cvCssImg(bg,cw,ch);if(face)c.drawImage(face,left,cy,cw,ch);
+      const ink="#2b1f04";
+      t(String(momP.o||"–"),left+27*u,cy+.12*ch+16*u,31*u,ink);
+      if(momP.p)t(trp(momP.p),left+27*u,cy+.12*ch+40*u,14*u,ink);
+      if(momTi!=null){
+        const bw=40*u*46/53,bx=left+70*u,by=cy+.17*ch+20*u;
+        if(luPale(momTi)){c.fillStyle="#141a26";c.beginPath();c.arc(bx,by,21*u,0,Math.PI*2);c.fill()}
+        drawBadge(c,momTi,bx-bw/2,by-bw*53/92,bw);
+      }
+      const nm=luName(momStr),nf=(nm.length>8?16.5:19.5)*u;
+      t(nm,mx,cy+.655*ch+nf*.575,nf,"#fff","center",cw*.9);
     }
-    y+=stBoxH+24;
+    if(rows.length){
+      const px=momStr?392:48,pw=W-48-px,py=y0+28,l=px+30,rt=px+pw-30;
+      box(px,py,pw,panelH,24,"rgba(255,255,255,.045)","rgba(243,217,143,.2)");
+      rows.forEach(([lbl,a,b,as,bs],i)=>{const sy=py+42+i*82,w=rt-l,p=a+b>0?a/(a+b):.5,w1=Math.max(8,Math.min(w-8,w*p));
+        t(as,l,sy,36,a>b?"#f3dc9a":"#fff","left");t(bs,rt,sy,36,b>a?"#f3dc9a":"#fff","right");t(lbl,px+pw/2,sy,27,"#9fb0c8");
+        box(l,sy+27,w1-4,8,4,a>b?"#f3dc9a":"#46546e");box(l+w1+4,sy+27,w-w1-4,8,4,b>a?"#f3dc9a":"#46546e")});
+    }
   }
-
-  // Match Details & Goals
-  if(ch){
-    glassBox(c,44,y,992,ch,24,"rgba(255,255,255,.12)");
-    tx(c,"GOLLER VE MAÇ DETAYLARI",74,y+42,27,"#f0c24b","left",700);
-    let ry=y+92;
-    if(hasGls){
-      glList.slice(0,6).forEach((g,idx)=>{
-        const kk=isKK(g.sc);
-        c.fillStyle="rgba(255,255,255,.045)";rr(c,72,ry-21,936,46,12);c.fill();
-        c.fillStyle=kk?"#ef4444":"#10b981";rr(c,82,ry-14,32,32,16);c.fill();
-        tx(c,kk?"KK":(idx+1),98,ry+3,19,kk?"#fff":"#052e16","center",700);
-        c.font="700 32px "+NUMF;
-        tx(c,fit(c,kk?"Kendi Kalesine (KK)":g.sc,520),128,ry+3,32,kk?"#ff6b6b":"#f8fafc","left",700);
-        if(!kk&&g.as){
-          c.font="600 22px "+NUMF;const aTxt=fit(c,"ASİST · "+g.as,320);
-          drawPill(c,aTxt,676,ry-15,320,34,"rgba(62,230,168,.14)",null,"rgba(62,230,168,.38)","#3ee6a8",21);
-        }
-        ry+=54;
-      });
-      if(ex){tx(c,"+ "+(glList.length-6)+" gol daha",84,ry+2,24,"#94a3b8","left",600);ry+=54}
-    }else{
-      sc.slice(0,6).forEach(([nm,g],idx)=>{
-        const kk=isKK(nm);
-        c.fillStyle="rgba(255,255,255,.045)";rr(c,72,ry-21,936,46,12);c.fill();
-        c.fillStyle=kk?"#ef4444":"#10b981";rr(c,82,ry-14,32,32,16);c.fill();
-        tx(c,kk?"KK":(idx+1),98,ry+3,19,kk?"#fff":"#052e16","center",700);
-        c.font="700 32px "+NUMF;tx(c,fit(c,kk?"Kendi Kalesine (KK)":nm,720),128,ry+3,32,"#f8fafc","left",700);
-        drawPill(c,"× "+g,910,ry-15,86,34,"rgba(62,230,168,.16)",null,"rgba(62,230,168,.38)","#3ee6a8",22);
-        ry+=54;
-      });
-      if(ex){tx(c,"+ "+(sc.length-6)+" golcü daha",84,ry+2,24,"#94a3b8","left",600);ry+=54}
-      if(na){c.font="600 25px "+NUMF;tx(c,fit(c,"ASİST: "+as.slice(0,4).map(([nm,a])=>nm+(a>1?" (×"+a+")":"")).join(", "),910),84,ry+2,25,"#3ee6a8","left",600);ry+=54}
-    }
-    if(hasOppG){
-      const boxTop=ry-20;
-      c.fillStyle="rgba(249,115,22,.08)";rr(c,72,boxTop,936,ogBoxH,11);c.fill();
-      c.lineWidth=1;c.strokeStyle="rgba(249,115,22,.28)";c.stroke();
-      c.font="600 22px "+NUMF;
-      ogLines.forEach((ln,li)=>{
-        tx(c,fit(c,ln,904),90,boxTop+27+li*30,22,"#fdba74","left",600);
-      });
-      ry+=ogBoxH+16;
-    }
-    if(momDisp){
-      const my2=ry-6;
-      c.save();
-      c.fillStyle=grad(c,72,1008,"rgba(240,194,75,.24)","rgba(240,194,75,.07)");
-      rr(c,72,my2,936,68,16);c.fill();
-      c.lineWidth=1.8;c.strokeStyle="rgba(240,194,75,.58)";c.stroke();
-      drawPill(c,"★ MOTM",88,my2+15,126,38,"#fbeaa8","#d4a017",null,"#2b2000",21);
-      c.font="700 34px "+NUMF;tx(c,fit(c,momDisp,744),232,my2+35,34,"#fff7d6","left",700);
-      c.restore();
-    }
-    y+=ch+24;
-  }
-
-  // Son 5 Maç Form Strip
-  const ms=(x.mt||[]),ix=ms.findIndex(q=>q.id==m.id),fm=ms.slice(Math.max(0,ix-4),ix+1);
-  glassBox(c,44,y,992,80,20,"rgba(255,255,255,.11)");
-  tx(c,"SON 5 MAÇ FORMU",74,y+41,24,"#94a3b8","left",700);
-  drawFormRow(c,fm,1006,y+40,true);
-  drawPosterFooter(c,W,H,x.name.upN()+" · "+stageTag);
+  drawPosterFooter(c,W,H,new Date(m.id).toLocaleDateString("tr-TR"));
   return cv}
 async function duelloCv(x){
   const me=x.me,opp=x.opp,mode=x.mode||"all",W=1080,hasDna=!!(me.dna||opp.dna),hasStar=!!(me.star||opp.star),H=hasDna?1520:(hasStar?1170:1030);
