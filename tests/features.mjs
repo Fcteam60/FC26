@@ -203,5 +203,17 @@ check("Kılavuz: 10 takım beklemesi", /son 10 sezonun/.test(ev("guideDlg()")) &
 check("Rozetler: her birinin kendine ait SVG madalyası var", ev("achList().every(a=>!!ACH_GL[a.id]) && new Set(achList().map(a=>ACH_GL[a.id])).size===achList().length"), ev("achList().filter(a=>!ACH_GL[a.id]).map(a=>a.id).join()"));
 check("Rozet kartında emoji ikon yok", ev("(function(){const h=achCard();return /class=\"medal\"/.test(h)&&!/[\\u{1F300}-\\u{1FAFF}]/u.test(h)})()"));
 
+/* ---- v31.58 ---- */
+check("İlk 11 kaydı değişiklik zamanını (s.ut) günceller", /if\(snap\(\)!==before\)s\.ut=Date\.now\(\);\s*save\(\)/.test(fs.readFileSync(path.join(ROOT, "lineup.js"), "utf8")));
+check("Listeden kalkan takımın İlk 11'i silinir", ev(`(function(){const tn=[...TN];tn[0]="Silinmiş Takım";const s=mk(1,1);s.my=0;s.xi={f:"4-3-3",p:[],my:0};return remap({tn,seasons:[s],trash:[]}).seasons[0].xi===undefined})()`));
+
+/* ---- v31.59 ---- */
+check("Sıfırlanan sezona eski sonuç ve simülasyon dönmez", ev(`(function(){const o=mk(1,1);o.ut=1;o.res={st:7};const a=cp(o);doReset(a);a.ut=2;return !mergeSeasons(a,o).res&&!mergeSeasons(o,a).res})()`));
+check("Geri alınan sonlandırma eski kopyadan dönmez", ev(`(function(){const o=mk(1,1);o.ut=1;o.res={st:7};const a=cp(o);a.res=null;a.uf=5;a.ut=5;return !mergeSeasons(a,o).res})()`));
+check("İlk 11 kartı: 'V. Jr.' yalnız 'Jr.' yazılmaz", ev(`luName("V. Jr.")==="V. Jr."&&luName("K. De Bruyne")==="De Bruyne"`));
+
+/* ---- v31.60 ---- */
+check("Kayıtsız maçlarda gol atan / ilk kayıtlı 11'deki oyuncu oynamış sayılır", ev(`(function(){const s=mk(1,1);s.my=0;const p=seasonSquad(s,0).find(q=>q.t!=="S"),o=seasonSquad(s,0).find(q=>q.t!=="S"&&q!==p);s.mt=[{sc:{[p.n]:1}},{sc:{}},{xi:[{n:o.n,r:"ST"}],sc:{}}];return luStat(s,p.n).m===1&&luStat(s,o.n).m===3})()`));
+
 console.log(`\nSonuç: ${pass} geçti, ${fail} başarısız.`);
 process.exit(fail ? 1 : 0);

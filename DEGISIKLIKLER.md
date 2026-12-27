@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.80
+- Düzeltme: «Maç Gir» ve maç düzenleme ekranı açılmıyordu (v31.73’ten beri).
+
 ## v31.79
 - Canlı Olasılıklar kapalı gelir.
 

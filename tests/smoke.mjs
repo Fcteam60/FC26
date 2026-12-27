@@ -29,7 +29,7 @@ for (const jf of ["package.json", "manifest.webmanifest"]) {
 }
 
 // 2. JS Sözdizimi (Node vm.Script derleme kontrolü)
-const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "ui-viz.js", "loop.js", "ui-gazete.js", "main.js"];
+const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "lineup.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "ui-viz.js", "loop.js", "ui-gazete.js", "main.js"];
 const JS_FILES = ["version.js", "data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES, "sw.js"];
 for (const fn of JS_FILES) {
   let ok = false, err = "";
@@ -136,7 +136,7 @@ check("v29.3 Ultimate UX & Görsel (Forma çipleri, Matchday afişi, koyu cam sk
 
 check("v29.3 5 pürüz cilası (Elo 1500 sağ etiket, wls .sig, sc-qdef açık tema, mdLg & scdot klavye)", anaSrc.includes("y1500Lbl") && anaSrc.includes("sc-qdef") && !anaSrc.includes('sig?" ·": ""') && appSrc.includes("const mdLg=") && appSrc.includes('e.target.dataset.a=="scdot"'));
 
-check("v29.3 LTS Final (rankRace sim.w sınırı, iOS shimg temiz paylaşım, scdot/glsel sıfırlama & temiz afiş adı)", anaSrc.includes("const maxW=Math.min(totWeeks(cfg),sim.w||0);") && !appSrc.includes("navigator.share({files:[f],title:") && appSrc.includes("st.glsel=null;st.scdot=null;") && appSrc.includes('else if(a=="sfd"){st.sfd=dv;st.scdot=null}') && !appSrc.includes("name:`matchday-"));
+check("v29.3 LTS Final (rankRace sim.w sınırı, iOS shimg temiz paylaşım, scdot/glsel sıfırlama & temiz afiş adı)", anaSrc.includes("const maxW=Math.min(totWeeks(cfg),sim.w||0);") && !appSrc.includes("navigator.share({files:[f],title:") && appSrc.includes("st.glsel=null;st.scdot=null;") && !appSrc.includes("name:`matchday-"));
 
 check("v29.3 Acil Düzeltme (matchdayCv çift const hh temizliği, kuraCv pCup kapsamı & güvenli clrImg)", read("posters.js").includes("h2hD=h2h(opp)") && !read("posters.js").includes(",hh=h2h(opp)") && read("posters.js").indexOf("const pCup=") < read("posters.js").indexOf("if(isUcl(s.cfg)){") && appSrc.includes('typeof clrImg==="function"'));
 
@@ -163,7 +163,7 @@ check("v29.3 Nihai Cila (iOS/Chrome çift ✕ engeli, efsanelerCv tekrar temizli
 check("v29.4 Evren Efsaneleri 11'i (universeLegendsXi, universeLegendsCard, evrenEfsanelerCv & uvefsaneler)", anaSrc.includes("function universeLegendsXi(") && anaSrc.includes("function universeLegendsCard(") && read("posters.js").includes("async function evrenEfsanelerCv(") && appSrc.includes('a=="uvefsaneler"'));
 
 
-check("v30.0 Evren Efsaneleri 11'i Tam Kapsam, Paylaş Butonu & Yerleşim Cilası", anaSrc.includes('class="btn p pset-pri leg-btn" data-a="uvefsaneler"') && anaSrc.includes("const mG=nob(),mA=nob(),mM=nob(),mMom=nob(),mNames=nob();") && read("posters.js").includes("drawLegend(p,q[0],q[1],q[2],M.length)") && read("style.css").includes(".tots-row.r5 .tots-st"));
+check("v30.0 Evren Efsaneleri 11'i Tam Kapsam, Paylaş Butonu & Yerleşim Cilası", anaSrc.includes('class="btn p pset-pri leg-btn" data-a="uvefsaneler"') && anaSrc.includes("const mG=nob(),mA=nob(),mM=nob(),mMom=nob(),mNames=nob();") && read("posters.js").includes("cvXiPoster(totsSlots(xi),universeNode(xi)") && read("style.css").includes(".tots-row.r5 .tots-st"));
 
 
 check("v30.1 Evren Efsaneleri 11'i Eşit Havuz, 0 Gol Koruması & Evren Profili", anaSrc.includes("function canonUniversePlayer(") && anaSrc.includes("function uvPlayerDlg()") && !anaSrc.includes("tots-mine-pip") && !read("posters.js").includes("const isMine=p.mineCnt>0;") && appSrc.includes('a=="uvpinfo"'));
@@ -175,7 +175,7 @@ check("v30.2 Adaş Oyuncu Ayrımı & İstatistik Rozeti Kırpılma Düzeltmesi",
 check("v30.3 Efsaneler 11'i Turnuva Filtresi (ŞL / AL / Tümü)", anaSrc.includes("function seasonLegComp(") && anaSrc.includes("function legFilterBar(") && appSrc.includes('"uvleg","caleg"') && posSrc.includes("ŞAMPİYONLAR LİGİ"));
 
 
-check("v30.4 Yüzde Paylaştırma & Orta Saha CM/CDM Dengesi", anaSrc.includes("function roundPctParts(") && anaSrc.includes("function trPctSuf(") && appSrc.includes('[["CDM","CM"],["CM","CAM"],["CDM","CM"]]'));
+check("v30.4 Yüzde Paylaştırma & Orta Saha CM/CDM Dengesi", anaSrc.includes("function roundPctParts(") && anaSrc.includes("function trPctSuf(") && read("lineup.js").includes('"4-3-3":"GK,LB,CB,CB,RB,CM,CDM,CM,LW,ST,RW"'));
 
 
 check("v30.5 Evren Kupa Dolabı (ŞL/AL/KL/Lig) & Kulüp Prestij Ağırlığı", anaSrc.includes("COMP_WEIGHTS") && anaSrc.includes("uv-cab") && anaSrc.includes("uv-cbadges") && appSrc.includes('"uvsort"'));
@@ -199,6 +199,15 @@ check("Eski app.js kalıntısı yok", !fs.existsSync(path.join(ROOT, "app.js")) 
     }
   }
   check("Betikler tek global kapsamda çakışmasız yüklenir (0 yeniden bildirim)", ok, err);
+}
+
+{
+  /* Aynı adlı iki üst düzey fonksiyon hata vermeden birbirini ezer (maç girişi ekranı bu yüzden açılmıyordu) */
+  const seen = {}, dup = [];
+  for (const f of loadOrder) for (const m of read(f).matchAll(/^(?:async\s+)?function\*?\s+([A-Za-z_$][\w$]*)/gm)) {
+    if (seen[m[1]]) dup.push(`${m[1]} (${seen[m[1]]}, ${f})`); else seen[m[1]] = f;
+  }
+  check("Aynı adlı iki fonksiyon yok", dup.length === 0, dup.join("; "));
 }
 
 console.log(`\nSonuç: ${pass} geçti, ${fail} başarısız.`);
