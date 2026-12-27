@@ -682,7 +682,7 @@ function matchCard(s,k,afis,main){
   const f=streaks(),stk=f.u>=3?f.u+" maçtır yenilmez":f.w>=2?f.w+" maç üst üste galibiyet":f.nl>=3?f.nl+" maçtır galibiyet yok":"";
   const long=n=>n.length>11?" long":"";
   const tm=n=>`<b class="mk-nm${long(n)}">${esc(n.upN())}</b>`;
-  const cut=main.indexOf('<button class="lucard"'),go=(cut<0?main:main.slice(0,cut)).replace("btn p ph-cta","mk-go"),xi=cut<0?"":main.slice(cut);
+  const cut=main.indexOf('<button class="xi11"'),go=(cut<0?main:main.slice(0,cut)).replace("btn p ph-cta","mk-go"),xi=cut<0?"":main.slice(cut);
   return `<div class="mkart" style="--c1:rgb(${c1});--c2:rgb(${c2})"><div class="mk-face">`+
     `<div class="mk-bg" aria-hidden="true"><span class="mk-wm l">${badge(s.my,50)}</span><span class="mk-wm r">${badge(k.opp,50)}</span></div>`+
     `<div class="mk-head">${esc(k.head)}</div>`+

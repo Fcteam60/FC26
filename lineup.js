@@ -113,10 +113,17 @@ function luFit(sq,f){
 }
 const luAuto=(s,f)=>[...luBest(s,f).names];
 const luBestF=s=>Object.keys(LU_F).map(f=>luBest(s,f)).reduce((a,b)=>b.v>a.v?b:a).f;
+/* Sezon ekranındaki ince İlk 11 kartı: mini diziliş, hat güçleri ve ortalama. Dokununca kadro açılır. */
+function luMini(f){
+  const xy=LU_XY[f].split(",").map(q=>q.split(" ").map(Number)),top=Math.min(...xy.map(q=>q[1]));
+  const dots=xy.map(([x,y])=>{const cx=(4+luPx(x,y)*.52).toFixed(1),cy=(1+y*.78).toFixed(1),st=y===top;
+    return (st?`<circle cx="${cx}" cy="${cy}" r="5.5" fill="#ffe26c" opacity=".3"/>`:"")+`<circle cx="${cx}" cy="${cy}" r="2.8" fill="${st?"#ffe26c":"#fff"}"/>`}).join("");
+  return `<svg class="xi11-p" viewBox="0 0 60 80" aria-hidden="true"><defs><linearGradient id="xiz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a4a"/><stop offset="1" stop-color="#090c16"/></linearGradient></defs><path d="M7 1H53L59 79H1Z" fill="url(#xiz)" stroke="#f3dc9a"/><path fill="none" stroke="#f3dc9a" stroke-opacity=".3" d="M4 40H56M19 1L18 13H42L41 1M16 79L17 67H43L44 79M21 40a9 7 0 1 0 18 0a9 7 0 1 0-18 0"/>${dots}</svg>`}
 function luCard(s){
   if(s._coop||s.my==null)return "";
-  const x=luOf(s),f=x&&LU_F[x.f]?x.f:luBestF(s),n=x?x.p.map(q=>q.n):luAuto(s,f);
-  return `<button class="lucard" data-lu="open"><span class="lutop">${luPitch(s,f,null,false)}<span class="lut"><b>İlk 11</b><em>${f}</em><small>${x?"Kadron kayıtlı":"En güçlü 11"}</small></span><span class="luovr"><b>${luAvg(s,n)}</b><small>11 ort.</small></span></span>${luLines(s,f,n)}<span class="lugo">${x?"11’i Düzenle":"Kadronu Kur"}</span></button>`;
+  const x=luOf(s),f=x&&LU_F[x.f]?x.f:luBestF(s),n=x?x.p.map(q=>q.n):luAuto(s,f),roles=LU_F[f].split(",");
+  const line=g=>luAvg(s,n.filter((q,i)=>g.includes(SQP[roles[i]])));
+  return `<button class="xi11" data-lu="open" style="--c1:rgb(${cvMacTint(s.my)})"><span class="xi11-top"><span class="xi11-wm" aria-hidden="true">${luCrest(s,50)}</span>${luMini(f)}<span class="xi11-t"><span><b>İlk 11</b><em>${f}</em></span><small>Hücum ${line(["F"])} · Orta ${line(["M"])} · Savunma ${line(["D","K"])}</small></span><span class="xi11-o"><b>${luAvg(s,n)}</b><small>GEN</small></span><span class="xi11-go" aria-hidden="true">›</span></span><span class="xi11-b">${x?"Kadroyu düzenle":"Kadronu kur"} ›</span></button>`;
 }
 let LU_D=null;
 /* mid verilirse yalnız o maçın 11'i düzenlenir, güncel 11 (s.xi) değişmez */

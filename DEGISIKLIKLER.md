@@ -1,5 +1,9 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.74
+- İlk 11 kartı ince tasarımda: mini diziliş, hat güçleri, altın ortalama ve «Kadroyu düzenle».
+- Sıradaki maç kartında takım adları, VS ve güç değerleri sarı.
+
 ## v31.73
 - Sezon ekranındaki sıradaki maç kartı yeni tasarımda: takım renkli çapraz zemin, iki armanın filigranı, büyük VS, seri bilgisi, güç sütunları, «Maç Merkezi» ve «Afiş» düğmeleri.
 

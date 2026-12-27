@@ -1765,21 +1765,38 @@ details.xfold .xfb{margin-top:var(--sp-12);padding-top:var(--sp-10);border-top:1
 .mk-tm{position:absolute;top:10.4cqw;width:30.6cqw;height:27cqw}
 .mk-tm.l{left:3.7cqw}.mk-tm.r{right:3.7cqw}
 .mk-tm>:first-child{position:absolute;left:6.5cqw;top:0;max-width:17.6cqw;max-height:17.6cqw}
-.mk-nm{position:absolute;left:0;right:0;top:21.6cqw;font-size:4.4cqw;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-nm{color:#ffe26c;position:absolute;left:0;right:0;top:21.6cqw;font-size:4.4cqw;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-nm.long{font-size:max(11px,3.3cqw)}
-.mk-vs{position:absolute;left:30cqw;width:40cqw;top:11.1cqw;font-size:24cqw;line-height:1;text-align:center}
+.mk-vs{color:#ffe26c;position:absolute;left:30cqw;width:40cqw;top:11.1cqw;font-size:24cqw;line-height:1;text-align:center}
 .mk-stk{position:absolute;left:2cqw;right:2cqw;top:40.5cqw;text-align:center;font-size:max(13px,4.4cqw);color:#ff8f8f;text-transform:uppercase}
 .mk-stk.w{color:#f3dc9a}
 .mk-col{position:absolute;top:54cqw;width:49cqw;height:15cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw}
 .mk-col.l{left:0;border-right:1px solid #f3dc9a}.mk-col.r{right:0}
-.mk-col b{font-size:max(15px,4.4cqw)}
+.mk-col b{color:#ffe26c;font-size:max(15px,4.4cqw)}
 .mk-col span{font-size:max(11px,3.1cqw);color:#8494ad}
 .mk-acts{display:flex;gap:1.9cqw;padding:1.8cqw 3.7cqw 3.6cqw}
 .mkart .mk-go{flex:1;min-height:max(44px,12.2cqw);display:flex;align-items:center;justify-content:center;gap:var(--sp-6);border-radius:2.8cqw;background:#ffe26c;color:#000;font-size:5.9cqw}
 .mkart .mk-go svg{display:none}
 .mkart .mk-af{min-width:22cqw;border:1px solid #f3dc9a;border-radius:2.8cqw;color:#ffe26c;font-size:max(14px,4.8cqw)}
 .mkart .mk-af>:first-child{display:none}
-.mkart+.lucard{margin:0 0 var(--sp-13)}
+/* İnce İlk 11 kartı (.xi11): maç kartıyla aynı palet; ölçüler 390 birimlik tasarımdan (cqw). */
+.xi11{container-type:inline-size;display:block;width:100%;padding:0;overflow:hidden;cursor:pointer;text-align:left;border-radius:18px;border:1px solid rgba(243,220,154,.4);background:#0a0d14;color:#fff;font-family:"FC Sayi","Barlow Condensed","Arial Narrow",sans-serif;font-weight:700}
+.xi11 span,.xi11 b,.xi11 em,.xi11 small{display:block;font-style:normal}
+.xi11 .xi11-top{position:relative;overflow:hidden;height:26.7cqw;background:linear-gradient(105deg,color-mix(in srgb,var(--c1),#fff 10%),color-mix(in srgb,var(--c1),#000 20%) 17%,#f3dc9a 17.1% 17.5%,#121a30 17.6%,#0a0d14 70%)}
+.xi11 .xi11-wm{position:absolute;left:55cqw;top:-6cqw;width:38.5cqw;height:38.5cqw;opacity:.07}
+.xi11 .xi11-wm>*{width:100%;height:100%;object-fit:contain}
+.xi11-p{position:absolute;left:3.6cqw;top:3.1cqw;width:15.4cqw;height:20.5cqw}
+.xi11 .xi11-t{position:absolute;left:23.6cqw;top:4.6cqw}
+.xi11 .xi11-t>span{display:flex;align-items:baseline;gap:2.5cqw;white-space:nowrap}
+.xi11 .xi11-t b{font-size:7.2cqw}
+.xi11 .xi11-t em{font-size:4.6cqw;color:#f3dc9a}
+.xi11 .xi11-t small{margin-top:2cqw;font-size:max(11px,3.6cqw);color:#8494ad;white-space:nowrap}
+.xi11 .xi11-o{position:absolute;right:11.3cqw;top:6.7cqw;width:17cqw;text-align:right;border-left:1px solid rgba(243,220,154,.3)}
+.xi11 .xi11-o b{font-size:11.8cqw;line-height:1.1;background:linear-gradient(180deg,#fff3c4,#f3dc9a 45%,#b8903f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.xi11 .xi11-o small{font-size:max(11px,3.1cqw);color:#8494ad}
+.xi11 .xi11-go{position:absolute;right:3cqw;top:8cqw;font-size:8.2cqw}
+.xi11 .xi11-b{display:flex;align-items:center;justify-content:center;min-height:max(44px,9.7cqw);border-top:1px solid rgba(243,220,154,.2);font-size:7.2cqw;letter-spacing:.03em;color:#f3dc9a}
+.mkart+.xi11{margin:0 0 var(--sp-13)}
 /* 2) Matchday Broadcast Hero (.big.hero.phero) */
 .big.hero.phero{
   padding:var(--sp-15) var(--sp-15) var(--sp-14);margin-bottom:var(--sp-10);border-radius:var(--r-card);text-align:left;min-height:0;
@@ -8357,10 +8374,6 @@ button.lus:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .lurow em{padding:1px 7px;border-radius:99px;border:1px solid rgba(243,217,143,.4);font-style:normal;font-size:10.5px;font-weight:700;color:#f3d98f}
 .lurow strong{font:700 17px var(--num);color:#8d99a9;font-variant-numeric:tabular-nums}
 .lurow strong.up{color:#6fdca4}.lurow strong.dn{color:#ff8a8a}
-.lucard{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:10px;padding:14px;border-radius:18px;border:1px solid rgba(243,217,143,.35);background:radial-gradient(ellipse at 100% 0,rgba(243,217,143,.16),transparent 55%),linear-gradient(160deg,#171e29,#090c12);color:#fff;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.35)}
-.lutop{display:flex;align-items:center;gap:14px}
-.lup.mini{width:66px;flex:none;margin:0}
-.mini .lus{width:7px;height:7px;border-radius:50%;background:#f8e6a8}
 /* En iyi 11: İlk 11 kartı + altında sezon katkısı */
 .lup.xip{aspect-ratio:400/724;margin-top:var(--sp-10)}
 .lup.tight button.lus{width:19%}
@@ -8386,9 +8399,5 @@ button.lus:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .xct{position:absolute;top:-9px;letter-spacing:.08em;left:50%;transform:translateX(-50%);z-index:1;padding:0 var(--sp-5);border-radius:var(--r-pill);background:linear-gradient(#ffe9a6,#d9a520);color:#1d1500;font-size:var(--fs-xs);font-weight:800;line-height:1.2}
 .xcr{position:absolute;top:-5px;right:-5px;z-index:1;min-width:20px;padding:0 var(--sp-3);border-radius:var(--r-pill);background:#070b12;border:1px solid rgba(243,217,143,.8);color:#f6e7b4;font-size:var(--fs-xs);font-weight:800;line-height:1.35;text-align:center}
 .xc.cp-gpl .xcs{border-color:#38bdf8;color:#bae6fd}
-.lut{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.lut b{font:700 24px var(--num)}.lut em{font-style:normal;font-weight:700;color:#f3d98f}.lut small{font-size:12px;color:#9aa6b5}
-.luovr{text-align:center}.luovr b{display:block;font:700 40px/1 var(--num);color:#f3d98f}.luovr small{font-size:11px;color:#9aa6b5}
-.lugo{display:grid;place-items:center;min-height:44px;border-radius:12px;background:var(--ac);color:var(--acx);font:700 17px var(--num)}
 
 .lubest{display:block;width:100%;min-height:48px;margin:0 0 12px;border-radius:14px;border:1px solid rgba(243,217,143,.6);background:linear-gradient(180deg,rgba(80,62,34,.55),rgba(24,22,22,.85));color:#f3d98f;font:700 18px var(--num);box-shadow:inset 0 1px 0 rgba(255,235,180,.3),0 6px 16px rgba(0,0,0,.4)}
