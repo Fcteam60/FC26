@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.95
+- Kura sıfırlama gerçek bir düğme oldu; fikstür kartının altın çerçevesi düzeltildi; torba kartları aynı dile geçti.
+
 ## v31.94
 - Kura ekranı: fikstür premium tabloya geçti (arma, rakip özeti, metal güç plakaları); torba kartları aynı çerçeveyi kullanıyor.
 

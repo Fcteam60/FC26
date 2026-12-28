@@ -8525,3 +8525,16 @@ button.lus:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .kfx-v.au{background:linear-gradient(160deg,#fff1bd,#d9b055 55%,#9c7624)}
 .kfx-f{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 6px;margin-bottom:10px;font-size:12px;color:var(--mut)}
 .kfx-f button{min-height:44px;border:0;background:transparent;color:var(--wr);font:600 12px inherit;font-family:inherit;cursor:pointer}
+
+/* v31.95 · Kura: altın çerçeve, belirgin sıfırlama düğmesi, torba satırları */
+:root .card.kfx.kfx,:root .card.kgc.kpot.kpot{border:1.5px solid transparent!important;border-radius:24px;background:radial-gradient(280px 190px at 10% 0,#e8c35a30,transparent) padding-box,radial-gradient(300px 260px at 105% 10%,#1f9c6b30,transparent) padding-box,linear-gradient(#0e2018,#07120e) padding-box,linear-gradient(165deg,#ffe9a6,#8a6a1f 18%,#2b4034 45%,#1d3a2d 75%,#c9a24a) border-box!important}
+:root .kfx-f{flex-direction:column;align-items:stretch;gap:8px;text-align:center;padding:0;margin:0 0 14px}
+:root .kfx-f button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--wr) 60%,transparent);background:linear-gradient(color-mix(in srgb,var(--wr) 22%,#0b1511),color-mix(in srgb,var(--wr) 10%,#0b1511));box-shadow:inset 0 1px 0 #ffffff1f,0 6px 14px #0007;color:#ffb0b0;font-size:15px;font-weight:700}
+.kfx-f button:active{transform:translateY(1px);box-shadow:none}
+.kfx-f button svg{width:18px;height:18px;flex:none}
+:root .kpot.kpot::before{display:none}
+:root .card.kpot .kgl{border-radius:50%;color:#2a1e03;background:linear-gradient(150deg,#fff3c4,#d9b055 50%,#9c7624);box-shadow:inset 0 1px 0 #fffc,0 0 0 3px #07120e,0 0 0 4px #c9ad6c66,0 6px 12px #000a}
+:root .card.kpot .ucl-pr{min-height:52px;margin:0;border:0;border-top:1px solid #ffffff12;border-radius:0;background:transparent;box-shadow:none;color:#f1f4f2}
+:root .card.kpot .ucl-pr.kme{background:linear-gradient(90deg,#e8c35a2e,transparent)}
+:root .card.kpot .ucl-pr .g{min-width:36px;height:30px;border:0;border-radius:9px;display:grid;place-items:center;color:#10170f;background:linear-gradient(160deg,#fff1bd,#d9b055 55%,#9c7624);box-shadow:inset 0 1px 0 #fffc,0 4px 9px #0009}
+:root .card.kpot .ucl-pr .g.t6{background:linear-gradient(160deg,#f4f7f6,#aab7b2 55%,#73827d)}

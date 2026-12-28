@@ -232,7 +232,7 @@ function uclDrawView(s){
       `<div class="kfx-s">${stat(byWk.filter(q=>q[2]).length,"İç saha")}${stat(byWk.filter(q=>!q[2]).length,"Deplasman")}${stat(avg,"Rakip ortalaması")}</div>`+
       `<div class="kfx-g kfx-c"><span>#</span><span class="kfx-rk">Rakip${drawn.length<n?` (${drawn.length}/${n})`:""}</span><span>Saha</span><span>Torba</span><span>Gen</span></div>`+
       byWk.map(([ti,pt,hm,wk])=>{const g=RT(s,ti).g;return `<button class="kfx-g kfx-r" data-a="tinfo" data-i="${ti}"><span class="kfx-w" title="${wk}. hafta">${wk}</span><span class="kfx-cr">${badge(ti,24)}</span><span class="n">${esc(T[ti].n)}</span><span class="kfx-ha ${hm?"h":"a"}">${hm?"Ev":"Dep"}</span><span class="kfx-p">${pt+1}</span><b class="kfx-v${g>=75?" au":""}">${g}</b></button>`}).join("")+
-      `</section>`+(locked?`<div class="kfx-f"><span>Kura onaylandı${s.dn>1?` · ${s.dn}. denemede`:""}</span><button data-a="chteam">Kurayı ve takımı sıfırla</button></div>`:"");
+      `</section>`+(locked?`<div class="kfx-f"><span>Kura onaylandı${s.dn>1?` · ${s.dn}. denemede`:""}</span><button data-a="chteam">${KI.reset}<span>Kurayı ve takımı sıfırla</span></button></div>`:"");
   }
   const potCards=`<div class="grid">${pots.map((pt,pi)=>{
     const hasMe=pt.includes(s.my);
