@@ -210,15 +210,25 @@ karneDnaCv=async x=>{
 };
 /* yıldız kartları: 11 görsellerindeki kart yüzü */
 let pgStarDone=false;
-const pgStars=async()=>{if(pgStarDone||!document.querySelector(".vz-st"))return;pgStarDone=true;const im=(await cvXiStyle(false)).au,fc=mkCv(300,366);fc.getContext("2d").drawImage(im,0,0,300,366);const face=fc.toDataURL(),el=document.createElement("style");
-  el.textContent=`.pop-nm,.pop-nm *{white-space:normal!important}
-  .vz-st>div{background:url(${face}) center top/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;aspect-ratio:1/1.22;position:relative;padding:0!important;color:#2b1f04!important;display:block!important;container-type:inline-size}
+const pgStars=async()=>{if(pgStarDone||!document.querySelector(".vz-st"))return;pgStarDone=true;
+  const st_=await cvXiStyle(false),url=im=>{const c=mkCv(300,366);c.getContext("2d").drawImage(im,0,0,300,366);return c.toDataURL()};
+  const el=document.createElement("style");
+  el.textContent=`.vz-st{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px 7px!important;padding:14px 2px!important;background:radial-gradient(120% 45% at 50% 0,rgba(243,205,110,.16),transparent 70%),linear-gradient(#0b0f17,#07090e);border-radius:18px;border:1px solid rgba(243,217,143,.22)}
+  .vz-st>div{display:block!important;position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 62px!important;container-type:inline-size;color:#2b1f04!important;overflow:visible!important}
+  .vz-st>div::before{content:"";display:block;aspect-ratio:1/1.22;background:url(${url(st_.au)}) center/100% 100% no-repeat;filter:drop-shadow(0 8px 10px rgba(0,0,0,.65))}
+  .vz-sp.s .vz-st>div::before{background-image:url(${url(st_.ag)})}
+  .vz-sp.b .vz-st>div::before{background-image:url(${url(st_.br)})}
   .vz-st>div>*{position:absolute;margin:0;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .vz-st>div>em{left:12%;top:13%;font-size:25cqw!important;font-style:normal;color:#2b1f04!important}
-  .vz-st>div>:nth-child(2){left:52%;top:17%;width:34%!important;height:auto!important}
-  .vz-st>div>b{left:8%;right:8%;top:65%;text-align:center;color:#fff!important;font-size:13cqw!important}
-  .vz-st>div>small{left:6%;right:6%;top:78%;text-align:center;color:#f3dc9a!important;font-size:8cqw!important}
-  .vz-st>div>span{left:25%;right:25%;top:47%;text-align:center;color:#2b1f04!important;font-size:8cqw!important}`;
+  .vz-st>div>em{left:13%;top:15cqw;font-size:31cqw!important;font-style:normal;color:#2b1f04!important}
+  .vz-st>div>:nth-child(2){left:51%;top:21cqw;width:35%!important;height:auto!important}
+  .vz-st>div>b{left:4%;right:4%;top:82cqw;text-align:center;color:#fff!important;font-size:13.5cqw!important}
+  .vz-st>div>small{display:grid!important;grid-template-columns:repeat(3,1fr);left:4px;right:4px;bottom:16px;padding:5px 0 4px;text-align:center;background:linear-gradient(180deg,#1d2130,#0d1018);border:1px solid rgba(236,199,106,.55);box-shadow:inset 0 1px 0 rgba(255,246,208,.18),0 6px 14px rgba(0,0,0,.5);border-radius:11px}
+  .vz-st>div>small i{font-style:normal;font-size:19px;font-weight:700;color:#ffe9a6;border-left:1px solid rgba(236,199,106,.22)}.vz-st>div>small i:first-child{border:0}
+  .vz-st>div>small u{display:block;text-decoration:none;font-size:9px;letter-spacing:.08em;color:#b9a97c}
+  .vz-st>div>span{left:0;right:0;bottom:0;text-align:center;font-size:10.5px!important;letter-spacing:.16em;text-transform:uppercase;color:#c9b27a!important}
+  .vz-sp.g>.vz-st>div:nth-child(-n+3)::before{background-image:url(${url(st_.mvp)});filter:drop-shadow(0 0 9px rgba(243,200,90,.75))}
+  .vz-sp.g>.vz-st>div:nth-child(-n+3)>:is(em,b){color:#ffe9a6!important}
+  .vz-sp.g>.vz-st>div:nth-child(-n+3)>small{border-color:#f3d37c;box-shadow:0 0 14px rgba(243,200,90,.35)}`;
   document.head.appendChild(el)};
 
 if(document.head)document.head.appendChild(Object.assign(document.createElement("style"),{textContent:".pop-nm,.pop-nm *{white-space:normal!important}"}));
@@ -230,3 +240,7 @@ loopHistoryHtml=()=>pgOldLoop().replace(/<ul class="lh-shelf" aria-label="Döng�
 /* sezon DNA kartı: radar yerine paylaşım görseli; ayrıntılar altında kalır */
 const pgOldDna=tacticalDnaCard;
 tacticalDnaCard=(s,o)=>{const h=pgOldDna(s,o);return o&&o.career?h:h.replace(/<div class="dnaradar">[\s\S]*?<\/svg>\s*<\/div>/,()=>pgHolder("dna",s.id))};
+
+/* yıldız kartı dökümü: gol · asist · ★ üç sütun */
+const pgOldStars=starsCard;
+starsCard=()=>pgOldStars().replace(/<small>(\d+)G · (\d+)A · (\d+)★<\/small>/g,(m,g,a,y)=>`<small><i>${g}<u>GOL</u></i><i>${a}<u>ASİST</u></i><i>${y}<u>★</u></i></small>`);

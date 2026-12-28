@@ -1,5 +1,17 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.92
+- Lig puan tablosunun köşesindeki yıldız kutusu yerine defne çelenkli gravür arma geldi.
+
+## v31.91
+- Puan tablosu koyu temada premium görünüme geçti: altın-zümrüt çerçeve, tek panel, kabartmalı sıra rozetleri ve Son 16 hattı.
+
+## v31.90
+- Yıldız Kartları üçlü dizilimde premium tasarıma geçti: ilk üç siyah-altın, gümüş ve bronz kendi metal renginde, döküm altın çerçeveli plakada.
+
+## v31.89
+- Yıldız Kartları ikili dizildi; yazılar büyüdü, puan dökümü ve sezon kartın altına alındı.
+
 ## v31.88
 - Döngü sekmesi ve sezon Taktiksel DNA kartı, paylaşım görseliyle aynı çizimi kullanıyor.
 
