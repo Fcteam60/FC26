@@ -1,8 +1,9 @@
 /* FC 27 Grup Ligi — Broadcast PNG Poster Motoru (posters.js · v30.11) */
 /* ---------- PAYLAŞILABİLİR GÖRSELLER ---------- */
 const NUMF='"FC Sayi","Barlow Condensed","Oswald","Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
-const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#f3f6f8","#b9c3cb","#1b2328"],3:["#f0c9a2","#be7f47","#2a1500"],0:["#ffffff","#dfeee6","#12211a"]};
-const tierOf=v=>v>=85?1:v>=80?2:v>=75?3:0;
+/* takım reytingi: 85+ altın, 80-84 yeşil, 77-79 mavi, 75-76 turuncu, 74 ve altı koyu gri */
+const TCOL={1:["#fbeaa8","#e0b43a","#2b2000"],2:["#6ee7b7","#10b981","#032b1d"],3:["#93c5fd","#3b82f6","#04173a"],4:["#fdba74","#f97316","#2f1200"],0:["#64748b","#475569","#ffffff"]};
+const tierOf=v=>v>=85?1:v>=80?2:v>=77?3:v>=75?4:0;
 const flagCache=Object.create(null);
 const flagImg=k=>flagCache[k]||(flagCache[k]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 16" width="72" height="48">${FLG[k]||""}</svg>`)}));
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
