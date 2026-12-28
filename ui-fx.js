@@ -206,7 +206,7 @@ function preloadLogos(idxs){
 function badgeSvg(i,w){const b=bspec(i),fs=b.ini.length>2?14:b.ini.length==2?17:21;
   return `<svg class="bd" viewBox="0 0 46 53" width="${w}" height="${Math.round(w*53/46)}" ${w<40?'aria-hidden="true"':`role="img" aria-label="${esc(T[i].n)} arması"`}><g clip-path="url(#shd-clip)"><rect width="46" height="53" fill="${b.c1}"/><path d="${b.p}" fill="${b.c2}"/></g><path d="${SHD}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="2"/><text x="23" y="29" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="#fff" style="font-family:var(--num);paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:2.6px;stroke-linejoin:round">${esc(b.ini)}</text></svg>`}
 const NARROW_CRESTS=new Set(["Estudiantes","PAOK","Sporting","Club Brugge","Freiburg","Juventus","Braga","Alavés","Hamburger SV","Union Berlin"]);
-const DARK_CRESTS=new Set(["Juventus","Tottenham","Liverpool","Beşiktaş","Newcastle","Fulham","Freiburg","PAOK","Nottingham Forest","Estudiantes","Club Brugge","M'gladbach","Sunderland","Al Ittihad","Udinese","Torino","Rennes","Nice","Lille","Strasbourg","Wolverhampton","Frankfurt","Celta Vigo","Osasuna","Alavés","Bergamo Calcio","Lombardia FC"]);
+const DARK_CRESTS=new Set(["Palermo","Juventus","Tottenham","Liverpool","Beşiktaş","Newcastle","Fulham","Freiburg","PAOK","Nottingham Forest","Estudiantes","Club Brugge","M'gladbach","Sunderland","Al Ittihad","Udinese","Torino","Rennes","Nice","Lille","Strasbourg","Wolverhampton","Frankfurt","Celta Vigo","Osasuna","Alavés","Bergamo Calcio","Lombardia FC"]);
 function badge(i,w){
   const u=logoUrl(i);
   if(u){

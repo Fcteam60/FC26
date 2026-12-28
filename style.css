@@ -8538,3 +8538,6 @@ button.lus:focus-visible{outline:2px solid #fff;outline-offset:2px}
 :root .card.kpot .ucl-pr.kme{background:linear-gradient(90deg,#e8c35a2e,transparent)}
 :root .card.kpot .ucl-pr .g{min-width:36px;height:30px;border:0;border-radius:9px;display:grid;place-items:center;color:#10170f;background:linear-gradient(160deg,#fff1bd,#d9b055 55%,#9c7624);box-shadow:inset 0 1px 0 #fffc,0 4px 9px #0009}
 :root .card.kpot .ucl-pr .g.t6{background:linear-gradient(160deg,#f4f7f6,#aab7b2 55%,#73827d)}
+
+/* Palermo arması: yuvarlak köşe, alttaki "PALERMO" yazısını kesmesin */
+.bd-img[src$="logos/palermo.png"]{border-radius:0!important}
