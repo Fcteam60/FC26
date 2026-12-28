@@ -2839,6 +2839,10 @@ function careerLegendsXi(mode){
   if(best)best.K=[keepers[0]];
   if(!best)return null;
   const all11=[...best.F,...best.M,...best.D,...best.K];
+  /* kart köşesindeki N×: oyuncunun, yönettiğin takımla sezonun en iyi 11'ine kaç kez girdiği (yalnız gösterim) */
+  all11.forEach(p=>{p.totsCnt=S.filter(x=>{const t=x.res&&x.res.tots;return t&&["F","M","D","K"].some(g=>(t[g]||[]).some(q=>{
+    if(!q||!q.n||q.ti!==x.my)return false;
+    const c=canonUniversePlayer(x.my,q.n);return nz(q.n)===nz(p.n)||!!c&&nz(c.n)===nz(p.n)}))}).length});
   const mvp=totsFindMvp(best)||all11[0];
   const dispFmt=best.fmt;
   return{
