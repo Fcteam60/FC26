@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.99
+- 36 takımlı kupaların eleme ağacı yeni tasarıma geçti (ekran ve paylaşım): kupa ortada, final altında. Uzatma ve penaltı eşleşmelerinde 1. ve 2. maç skorları da yazılır. Uzun takım adları kısaltılmak yerine küçülür.
+
 ## v31.95
 - Kura sıfırlama gerçek bir düğme oldu; fikstür kartının altın çerçevesi düzeltildi; torba kartları aynı dile geçti.
 

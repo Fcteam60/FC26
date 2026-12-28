@@ -21,40 +21,44 @@ async function pgTable(s){
 }
 async function pgKo(s){
   initKoBracket(s,false);const ko=ensureSim(s).ko,RDs=rds(s.cfg).filter(r=>r!=="Grup");
-  const W=2800,H=1650,CX=1400,cv=mkCv(W,H),c=cv.getContext("2d"),k=pgKit(c,W,H),hits=[];
+  const W=2500,H=1160,CX=1250,cv=mkCv(W,H),c=cv.getContext("2d"),k=pgKit(c,W,H),hits=[];
   const ids=RDs.flatMap(r=>(ko[r]||[]).flatMap(p=>[p.t1,p.t2])).filter(i=>i!=null&&T[i]);await preloadLogos(ids);
   try{await document.fonts.load('700 30px "FC Sayi"')}catch(e){elog("pg",e&&e.message,"font")}
   const cup=await cvImg("cups/"+(s.cfg.sw||"ucl")+".png").catch(()=>null);
-  c.fillStyle="#04060b";c.fillRect(0,0,W,H);k.glow(CX,520,1300,"34,66,112,.75");k.glow(CX,560,520,"243,205,110,.22");
-  for(let i=-5;i<=5;i++){c.beginPath();c.moveTo(CX,-200);c.lineTo(CX+i*330-60,H);c.lineTo(CX+i*330+60,H);c.fillStyle="rgba(180,205,255,.018)";c.fill()}
-  [[24,3],[38,1]].forEach(([m,lw])=>{c.lineWidth=lw;c.strokeStyle=k.gold(0,H);c.globalAlpha=.6;rr(c,m,m,W-2*m,H-2*m,26);c.stroke();c.globalAlpha=1});
-  k.t(swUp(s.cfg),CX,85,34,"#9fb0c8");k.t("ELEME AĞACI",CX,170,116,k.gold(115,225));k.t(s.name.upN(),CX,252,30,"#9fb0c8");
-  const WS=[310,310,240,230],XL=[60,400,740,1010],CNT=[4,4,2,1],Y=(n,i)=>380+1180/n*(i+.5),X=(d,r)=>d?W-XL[r]-WS[r]:XL[r];
+  c.fillStyle="#05060a";c.fillRect(0,0,W,H);k.glow(CX,330,800,"30,52,88,.8");k.glow(CX,300,320,"243,205,110,.20");
+  rr(c,8,8,W-16,H-16,22);c.lineWidth=2;c.strokeStyle="rgba(217,184,106,.6)";c.stroke();
+  const XS=[[20,330,640,950],[2190,1880,1570,1260]],CW=290,CNT=[4,4,2,1],YS=[[212,477,742,1007],[212,477,742,1007],[345,875],[610]];
   const pair=(r,d,i)=>(ko[RDs[r]]||[])[d*CNT[r]+i]||null;
-  const link=(d,r,y1,y2,on)=>{const a=d?X(d,r):X(d,r)+WS[r],b=d?X(d,r+1)+WS[r+1]:X(d,r+1),m=(a+b)/2,q=Math.min(14,Math.abs(y2-y1)/2);
-    c.save();c.beginPath();c.moveTo(a,y1);c.arcTo(m,y1,m,y2,q);c.arcTo(m,y2,b,y2,q);c.lineTo(b,y2);c.lineWidth=on?5:2;c.strokeStyle=on?"#f3d37c":"rgba(150,175,215,.3)";c.stroke();c.restore()};
-  const panel=(x,y,w,h,hi)=>{c.save();c.shadowColor=hi?"rgba(243,200,90,.55)":"rgba(0,0,0,.7)";c.shadowBlur=hi?34:22;rr(c,x,y,w,h,16);
-    const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,hi?"#4a3c1c":"#1b2740");g.addColorStop(1,hi?"#1f190c":"#0b111f");c.fillStyle=g;c.fill();c.restore();
-    rr(c,x,y,w,h,16);c.lineWidth=hi?3:1.5;c.strokeStyle=hi?k.gold(y,y+h):"rgba(243,217,143,.3)";c.stroke()};
-  const tie=(x,y,w,p)=>{const done=!!(p&&p.w!=null),mine=!!(p&&(p.t1===s.my||p.t2===s.my));
-    const note=!done?"":[p.leg1&&p.leg2?p.leg1[0]+"–"+p.leg1[1]+" · "+p.leg2[0]+"–"+p.leg2[1]:"",p.pf!=null?"pen "+p.pf+"–"+p.pa:p.et?"uz.":""].filter(Boolean).join("  ");
-    const h=note?132:112,y0=y-h/2;panel(x,y0,w,h,mine);
-    [0,1].forEach(n=>{const ti=p?(n?p.t2:p.t1):null,yy=y0+30+n*52,lose=done&&p.w!==ti;
-      if(ti==null||!T[ti]){c.fillStyle="rgba(150,175,215,.18)";c.fillRect(x+62,yy-4,w*.45,8);return}
-      c.fillStyle=bspec(ti).c1;rr(c,x+5,yy-17,6,34,3);c.fill();c.save();if(lose)c.globalAlpha=.45;drawBadge(c,ti,x+22,yy-23,28);c.restore();
-      k.t(T[ti].n,x+68,yy,29,lose?"#6f7f9b":ti===s.my?"#ffe9a6":"#fff","left",w-130);
-      if(done){if(!lose){rr(c,x+w-52,yy-21,40,42,9);c.fillStyle=k.gold(yy-21,yy+21);c.fill()}k.t(String(n?p.g2:p.g1),x+w-32,yy+1,32,lose?"#6f7f9b":"#1d1500")}
-      hits.push({x,y:yy-26,w,h:52,ti})});
-    if(note)k.t(note,x+w/2,y0+h-16,20,"#8d9cb8",null,w-16)};
   const mine=p=>!!(p&&(p.t1===s.my||p.t2===s.my));
+  const line=(pts,on)=>{c.save();c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=on?4:2.5;c.strokeStyle=on?"#f3d37c":"rgba(190,165,95,.55)";c.stroke();c.restore()};
+  const tie=(x,y,p,fin)=>{const done=!!(p&&p.w!=null);
+    /* 1. ve 2. maç skorları uzatma/penaltı notundan bağımsız, her zaman yazılır */
+    const note=!done?"":[p.leg1&&p.leg2?p.leg1[0]+"–"+p.leg1[1]+" · "+p.leg2[0]+"–"+p.leg2[1]:"",p.pf!=null?"pen "+p.pf+"–"+p.pa:p.et?"uz.":""].filter(Boolean).join(" · ");
+    const h=note||fin?132:110,w=fin?400:CW,y0=y-h/2,my=mine(p);
+    c.save();if(fin){c.shadowColor="rgba(243,200,90,.45)";c.shadowBlur=28}rr(c,x,y0,w,h,14);
+    const g=c.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,"#1b2540");g.addColorStop(1,"#0d1221");c.fillStyle=g;c.fill();c.restore();
+    rr(c,x,y0,w,h,14);c.lineWidth=fin?3:my?2.5:1.5;c.strokeStyle=fin?k.gold(y0,y0+h):my?"#f3d37c":"rgba(217,190,130,.35)";c.stroke();
+    [0,1].forEach(n=>{const ti=p?(n?p.t2:p.t1):null,yy=y0+29+n*50,lose=done&&p.w!==ti;
+      if(ti==null||!T[ti]){c.fillStyle="rgba(150,175,215,.18)";c.fillRect(x+60,yy-4,w*.45,8);return}
+      c.save();if(lose)c.globalAlpha=.45;drawBadge(c,ti,x+14,yy-20,35);c.restore();
+      let z=31;c.font="700 31px "+NUMF;while(z>22&&c.measureText(T[ti].n).width>w-116)c.font="700 "+(--z)+"px "+NUMF;
+      k.t(T[ti].n,x+56,yy+1,z,lose?"#7886a3":ti===s.my?"#ffe9a6":"#fff","left",w-112);
+      if(done){if(!lose){rr(c,x+w-50,yy-20,38,40,9);c.fillStyle=k.gold(yy-20,yy+20);c.fill()}k.t(String(n?p.g2:p.g1),x+w-31,yy+1,31,lose?"#7886a3":"#1d1500")}
+      hits.push({x,y:yy-25,w,h:50,ti})});
+    if(note)k.t(note,x+w/2,y0+h-15,21,"#8d9cb8",null,w-16)};
   [0,1].forEach(d=>{
-    [0,1,2].forEach(r=>{for(let i=0;i<CNT[r];i++){const j=r?i>>1:i;link(d,r,Y(CNT[r],i),Y(CNT[r+1],j),mine(pair(r,d,i))&&mine(pair(r+1,d,j)))}});
-    [0,1,2,3].forEach(r=>{for(let i=0;i<CNT[r];i++)tie(X(d,r),Y(CNT[r],i),WS[r],pair(r,d,i));k.t(["PLAY-OFF","SON 16","ÇEYREK FİNAL","YARI FİNAL"][r],X(d,r)+WS[r]/2,345,28,"#ecc76a")});
-    c.beginPath();c.moveTo(d?X(d,3):X(d,3)+WS[3],Y(1,0));c.lineTo(CX,Y(1,0));c.lineTo(CX,1070);c.lineWidth=2;c.strokeStyle="rgba(150,175,215,.3)";c.stroke()});
-  if(cup){const th=600,tw=th*cup.width/cup.height;c.save();c.shadowColor="rgba(255,214,120,.55)";c.shadowBlur=70;c.drawImage(cup,CX-tw/2,385,tw,th);c.restore()}
-  const f=(ko[RDs[4]]||[])[0];k.t("FİNAL",CX,1040,54,k.gold(1010,1070));tie(CX-210,1180,420,f);
-  k.t("ŞAMPİYON",CX,1350,34,"#9fb0c8");k.t(f&&f.w!=null?T[f.w].n.upN():"★  ★  ★",CX,1420,52,k.gold(1395,1445),null,600);
-  k.t("FC 27 GRUP LİGİ",90,1595,28,"#ecc76a","left");return{cv,hits}
+    const out=r=>XS[d][r]+(d?0:CW),inn=r=>XS[d][r]+(d?CW:0);
+    for(let i=0;i<4;i++)line([[out(0),YS[0][i]],[inn(1),YS[1][i]]],mine(pair(0,d,i))&&mine(pair(1,d,i)));
+    [1,2].forEach(r=>{for(let i=0;i<CNT[r];i++){const j=i>>1,a=out(r),b=inn(r+1),m=(a+b)/2;
+      line([[a,YS[r][i]],[m,YS[r][i]],[m,YS[r+1][j]],[b,YS[r+1][j]]],mine(pair(r,d,i))&&mine(pair(r+1,d,j)))}});
+    const sx=XS[d][3]+CW/2;line([[sx,610],[sx,718],[CX,718]],mine(pair(3,d,0))&&mine(pair(4,0,0)));
+    [0,1,2,3].forEach(r=>{for(let i=0;i<CNT[r];i++)tie(XS[d][r],YS[r][i],pair(r,d,i));
+      k.t(["PLAY-OFF","SON 16","ÇEYREK FİNAL","YARI FİNAL"][r],r==3?(d?1405:1095):XS[d][r]+CW/2,47,31,"#ecc76a")});
+  });
+  if(cup){const th=330,tw=th*cup.width/cup.height;c.save();c.shadowColor="rgba(255,214,120,.55)";c.shadowBlur=45;c.drawImage(cup,CX-tw/2,135,tw,th);c.restore()}
+  const f=(ko[RDs[4]]||[])[0];k.t("FİNAL",CX,745,44,k.gold(725,765));tie(1050,840,f,true);
+  k.t("ŞAMPİYON",CX,973,31,"#9fb0c8");k.t(f&&f.w!=null?T[f.w].n.upN():"★  ★  ★",CX,1029,56,k.gold(1003,1055),null,600);
+  return{cv,hits}
 }
 /* paylaşım: 36 takımlı kupada yeni çizim, diğer biçimler eskisi gibi */
 const pgOldKura=kuraCv,pgOldKo=koCv;
