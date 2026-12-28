@@ -77,7 +77,7 @@ function grpCard(g,gi){
     `<div class="kgt"><b>${gname(s,gi)}</b><small>Gen ${fx(ravg("g"))}${ucl?" · İlk 8 Son 16 · 9–24 Play-Off":lg?" · Puan Ligi":` · İlk ${qMax} çıkar`}${mn&&!ucl?` · <i class="kgm">★ Senin grubun</i>`:""}</small></div>`+
     `${maxW?`<span class="xfpill ${mn?"sky":"emr"}">${ucl?`${maxW}/${lmW(s.cfg)} Hafta`:`${maxW}. Hafta`}</span>`:""}`+
     `</div><i class="gb kgb"><u style="width:${pc}%"></u></i>`;
-  if(pgSw(s)&&rows.some(r=>r.o))return `<div class="card">${pgHolder("tbl")}</div>`;
+  
   let uclStrip="";
   if(ucl&&s.my!=null&&rows.length>=24){
     const myI=rows.findIndex(r=>r.ti===s.my);

@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.93
+- Maç sonucu girildikten sonra puan durumu görsel tabloya dönmüyor; premium tablo aynen kalıyor.
+
 ## v31.92
 - Lig puan tablosunun köşesindeki yıldız kutusu yerine defne çelenkli gravür arma geldi.
 
