@@ -51,6 +51,10 @@ const FILES = [
   "./fonts/pf-latin-ext-500-italic.woff2",
   "./main.js" + V,
   "./pg.js" + V,
+  "./pg-kupa.png",
+  "./pg-stad-l.png",
+  "./pg-stad-r.png",
+  "./fonts/pg-dar-700.woff",
   "./manifest.webmanifest"
 ];
 
