@@ -1,5 +1,21 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.88
+- Döngü sekmesi ve sezon Taktiksel DNA kartı, paylaşım görseliyle aynı çizimi kullanıyor.
+
+## v31.87
+- Sezon karnesi, Taktiksel DNA ve Yıldız Kartları yeni tasarımda.
+- İntikam Listesi “Lig Aşaması” yazıyor; kariyer görseli “biten sezon” diyor.
+
+## v31.86
+- Kariyer özeti (ekran ve paylaşım) ile Döngü görseli yeni tasarımda; maç günü afişine tur şansı kutuları ve tarih geri geldi.
+
+## v31.85
+- Maç günü afişi ve ısı haritası yeni tasarımda (ısı haritasında ekran ve paylaşım aynı çizim).
+
+## v31.84
+- 36 takımlı Avrupa kupalarında puan durumu ve eleme ağacı yeni tasarımda; ekran ve paylaşım görseli aynı çizim.
+
 ## v31.83
 - Düzeltme: Kariyer ve Evren Efsaneleri 11’i, oyuncuyu kadro mevkisine göre değil, 11 kayıtlarında en çok oynadığı mevkiye göre diziyor.
 

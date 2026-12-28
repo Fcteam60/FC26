@@ -1255,7 +1255,7 @@ function koBracketCard(s){
   const viewSw=canTree?`<div class="stabs seg2" style="margin:0 0 10px" role="tablist" aria-label="Eleme görünümü"><button class="chip ui-btn ${bkv==="tree"?"on":""}" role="tab" aria-selected="${bkv==="tree"}" data-a="bkv" data-v="tree">${uiIco("tree")}<span>Ağaç Görünümü</span></button><button class="chip ui-btn ${bkv==="list"?"on":""}" role="tab" aria-selected="${bkv==="list"}" data-a="bkv" data-v="list">${uiIco("list")}<span>Detaylı Liste</span></button></div>`:"";
   let content="";
   if(bkv==="tree"){
-    content=koTreeHtml(s,ko,RDs);
+    content=pgSw(s)?pgHolder("ko"):koTreeHtml(s,ko,RDs);
   }else{
     content=RDs.filter(rd=>Array.isArray(ko[rd])&&ko[rd].length).map(rd=>{
       const pairs=ko[rd];
