@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v31.94
+- Kura ekranı: fikstür premium tabloya geçti (arma, rakip özeti, metal güç plakaları); torba kartları aynı çerçeveyi kullanıyor.
+
 ## v31.93
 - Maç sonucu girildikten sonra puan durumu görsel tabloya dönmüyor; premium tablo aynen kalıyor.
 

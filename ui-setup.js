@@ -226,9 +226,13 @@ function uclDrawView(s){
   let mySchedHtml="";
   if(drawn.length){
     const byWk=drawn.slice().sort((a,b)=>a[3]-b[3]);
-    mySchedHtml=psetCard("cal","sky",`${esc(T[s.my].n)} · ${lmW(s.cfg)} Maçlık Fikstür`,`${lmW(s.cfg)/2} İç Saha · ${lmW(s.cfg)/2} Deplasman`,`${drawn.length}/${lmW(s.cfg)} rakip`,
-      `<div class="ucl-fx">${byWk.map(([ti,pt,hm,wk])=>`<button class="ucl-fxr" data-a="tinfo" data-i="${ti}"><span class="ucl-wk">H${wk}</span>${badge(ti,22)}<span class="n">${esc(T[ti].n)}</span><span class="ucl-pt">T${pt+1}</span><span class="ucl-ha ${hm?"h":"a"}">${hm?"EV":"DEP"}</span>${rb(RT(s,ti).g)}</button>`).join("")}</div>`
-    );
+    const n=lmW(s.cfg),avg=fx(byWk.reduce((t,q)=>t+RT(s,q[0]).g,0)/byWk.length);
+    const stat=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
+    mySchedHtml=`<section class="card kfx"><div class="kfx-h">${PT_ARMA}<div><h3>Lig Fikstürü</h3><small>${swName(s.cfg)}, ${esc(T[s.my].n)}</small></div></div>`+
+      `<div class="kfx-s">${stat(byWk.filter(q=>q[2]).length,"İç saha")}${stat(byWk.filter(q=>!q[2]).length,"Deplasman")}${stat(avg,"Rakip ortalaması")}</div>`+
+      `<div class="kfx-g kfx-c"><span>#</span><span class="kfx-rk">Rakip${drawn.length<n?` (${drawn.length}/${n})`:""}</span><span>Saha</span><span>Torba</span><span>Gen</span></div>`+
+      byWk.map(([ti,pt,hm,wk])=>{const g=RT(s,ti).g;return `<button class="kfx-g kfx-r" data-a="tinfo" data-i="${ti}"><span class="kfx-w" title="${wk}. hafta">${wk}</span><span class="kfx-cr">${badge(ti,24)}</span><span class="n">${esc(T[ti].n)}</span><span class="kfx-ha ${hm?"h":"a"}">${hm?"Ev":"Dep"}</span><span class="kfx-p">${pt+1}</span><b class="kfx-v${g>=75?" au":""}">${g}</b></button>`}).join("")+
+      `</section>`+(locked?`<div class="kfx-f"><span>Kura onaylandı${s.dn>1?` · ${s.dn}. denemede`:""}</span><button data-a="chteam">Kurayı ve takımı sıfırla</button></div>`:"");
   }
   const potCards=`<div class="grid">${pots.map((pt,pi)=>{
     const hasMe=pt.includes(s.my);
@@ -236,9 +240,9 @@ function uclDrawView(s){
       const t=RT(s,ti),isMe=ti===s.my,op=oppMap.get(ti);
       return `<button class="row tb ucl-pr${isMe?" kme":""}${op?" qrow":""}" data-a="tinfo" data-i="${ti}">${badge(ti,22)}<span class="n">${isMe?"★ ":""}${esc(t.n)}</span>${op?`<span class="ucl-ha ${op[2]?"h":"a"}">${op[2]?"EV":"DEP"} · H${op[3]}</span>`:""}${rb(t.g)}</button>`;
     }).join("");
-    return `<div class="card kgc${hasMe?" mine":""}"><div class="kgh"><span class="kgl">${pi+1}</span><div class="kgt"><b>Torba ${pi+1}</b><small>${pt.length} takım · Ort ${fx(pt.reduce((a,i)=>a+RT(s,i).g,0)/pt.length)}</small></div></div>${rows}</div>`;
+    return `<div class="card kgc kpot${hasMe?" mine":""}"><div class="kgh"><span class="kgl">${pi+1}</span><div class="kgt"><b>Torba ${pi+1}</b><small>${pt.length} takım · Ort ${fx(pt.reduce((a,i)=>a+RT(s,i).g,0)/pt.length)}</small></div></div>${rows}</div>`;
   }).join("")}</div>`;
-  return (locked?lockDraw(s):`<div class="bar dr-acts"><button class="btn p pset-pri" data-a="new" style="flex:1">Yeni kura hazırla</button><button class="btn pset-sec" data-a="bal" style="flex:1">Hızlı kura kur</button></div>`)+(s.dn&&!locked?`<div class="note" style="margin:0 0 8px">Bu sezon hazırlanan kura sayısı: <b>${s.dn}</b></div>`:"")+stageHtml+mySchedHtml+potCards;
+  return (locked?(mySchedHtml?"":lockDraw(s)):`<div class="bar dr-acts"><button class="btn p pset-pri" data-a="new" style="flex:1">Yeni kura hazırla</button><button class="btn pset-sec" data-a="bal" style="flex:1">Hızlı kura kur</button></div>`)+(s.dn&&!locked?`<div class="note" style="margin:0 0 8px">Bu sezon hazırlanan kura sayısı: <b>${s.dn}</b></div>`:"")+stageHtml+mySchedHtml+potCards;
 }
 function drawView(s){
   if(!s.lk)return `<div class="big">Kura için önce turnuvayı kur.<br><button class="btn p" data-t="0" style="margin-top:10px">Kuruluma git</button></div>`;
