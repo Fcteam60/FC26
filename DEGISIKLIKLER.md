@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.02
+- Yeniden yükleme sürümü: sürüm numarası yükseltildi, telefonlardaki önbellek yenilenir. Uygulama davranışı değişmedi.
+
 ## v32.00
 - 36 takımlı kupaların eleme ağacı (ekran ve paylaşım) soldan sağa yeni düzene geçti: sağda oynanan turnuvanın kupası, şampiyon ve kupaya giden yol.
 
