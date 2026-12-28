@@ -1042,7 +1042,7 @@ function coopPickGridHtml(S){
   return `<div class="cp-tgrid">${filtered.map(i=>{
     const isH=i===S.hTi,isG=i===S.gTi,takenByOp=i===opPick;
     return `<button class="cp-tbtn${isH?" is-h":""}${isG?" is-g":""}${takenByOp?" dis":""}" data-a="cppick" data-i="${i}" ${takenByOp?"disabled":""}>`+
-      `${badge(i,26)}<span class="n">${esc(T[i].n)}</span>${isH?`<em class="cp-tg h">K</em>`:isG?`<em class="cp-tg cp-g">M</em>`:""}${rb(T[i].g)}`+
+      `${badge(i,26)}<span class="n">${esc(T[i].n)}</span>${isH?`<em class="cp-tg h">K</em>`:isG?`<em class="cp-tg cp-g">M</em>`:""}${rbt(T[i].g)}`+
     `</button>`;
   }).join("")}</div>`;
 }

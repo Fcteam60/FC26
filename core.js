@@ -45,6 +45,10 @@ SUI:'<rect width="24" height="16" fill="#d52b1e"/><rect x="10" y="3" width="4" h
 USA:'<rect width="24" height="16" fill="#fff"/>'+[0,4.57,9.14,13.71].map(y=>`<rect y="${y}" width="24" height="2.29" fill="#b22234"/>`).join("")+'<rect width="10" height="9.1" fill="#3c3b6e"/>',
 URU:ST("#fff","#0038a8")+'<rect width="8.9" height="8.9" fill="#fff"/><circle cx="4.4" cy="4.4" r="2" fill="#fcd116"/>',MEX:V3("#006847","#fff","#ce1126")+'<circle cx="12" cy="8" r="1.6" fill="#6b4a00"/>'};
 const fl=c=>`<svg class="fg" viewBox="0 0 24 16" role="img" aria-label="${CN[c][0]}">${FLG[c]||""}</svg>`;
+/* kura ekranı reyting grubu (posters.js tierOf ile aynı sınırlar) */
+const rtc=v=>v>=85?"r1":v>=80?"r2":v>=77?"r3":v>=75?"r4":"r5";
+/* takım reytingi (oyuncu reytingi rb ile gösterilir) */
+const rbt=v=>`<span class="g ${rtc(v)}">${v}</span>`;
 const rb=v=>`<span class="g ${v>=85?"t1":v>=82?"t2":v>=80?"t3":v>=78?"t4":v>=75?"t5":"t6"}">${v}</span>`;
 const cn=c=>fl(c)+" "+CN[c][0];
 

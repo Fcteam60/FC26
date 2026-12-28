@@ -632,10 +632,10 @@ function koBox(s){
   }
   return cd("Eleme yolu",`<div class="kobr">${rows}</div>`+koSimBar)}
 function tmini(s){
-  const t=RT(s,s.my),tr=t.g>=85?1:t.g>=80?2:t.g>=75?3:0,gi=s.G?s.G.findIndex(g=>g.includes(s.my)):-1;
+  const t=RT(s,s.my),gi=s.G?s.G.findIndex(g=>g.includes(s.my)):-1;
   const bar=v=>Math.max(12,Math.min(100,Math.round((v-55)/40*100)));
   const stats=[["HÜC",t.a],["ORT",t.o],["DEF",t.d]].map(([l,v])=>`<div class="tmst"><div class="tmsh"><span>${l}</span><b>${v}</b></div><i class="tmsb"><u style="width:${bar(v)}%"></u></i></div>`).join("");
-  return `<button class="tmini ptmini t${tr}" data-t="1" aria-label="${esc(t.n)} takım kartını aç">
+  return `<button class="tmini ptmini ${rtc(t.g)}" data-t="1" aria-label="${esc(t.n)} takım kartını aç">
     <div class="ptm-top">
       <div class="ptm-bdg">${badge(s.my,46)}</div>
       <div class="ptm-info">

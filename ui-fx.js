@@ -13,8 +13,8 @@ function analCard(s){
   const me=T[s.my],gi=s.G.findIndex(g=>g.includes(s.my)),so=R.slice().sort((x,y)=>V(T[y])-V(T[x])),hi=so[0],lo=so[so.length-1];
   const sub=`<div class="ran-hd"><span class="xfpill sky">${esc(gname(s,gi))}</span><span class="ran-me">Senin gücün: <b>${me.g} GEN</b> <em>(${me.a}/${me.o}/${me.d})</em></span></div>`;
   const spot=`<div class="ran-spot${so.length>1?"":" one"}">`+
-    `<button class="ran-sc hi" data-a="tinfo" data-i="${hi}" aria-label="${esc(T[hi].n)} kadrosunu incele"><div class="ran-sey"><span>EN TEHLİKELİ</span>${rb(T[hi].g)}</div><div class="ran-stm">${badge(hi,28)}<b>${esc(T[hi].n)}</b></div><small>${esc(edge(me,hi))}</small></button>`+
-    (so.length>1?`<button class="ran-sc lo" data-a="tinfo" data-i="${lo}" aria-label="${esc(T[lo].n)} kadrosunu incele"><div class="ran-sey"><span>EN KOLAY</span>${rb(T[lo].g)}</div><div class="ran-stm">${badge(lo,28)}<b>${esc(T[lo].n)}</b></div><small>${esc(genTxt(me,lo))}</small></button>`:"")+
+    `<button class="ran-sc hi" data-a="tinfo" data-i="${hi}" aria-label="${esc(T[hi].n)} kadrosunu incele"><div class="ran-sey"><span>EN TEHLİKELİ</span>${rbt(T[hi].g)}</div><div class="ran-stm">${badge(hi,28)}<b>${esc(T[hi].n)}</b></div><small>${esc(edge(me,hi))}</small></button>`+
+    (so.length>1?`<button class="ran-sc lo" data-a="tinfo" data-i="${lo}" aria-label="${esc(T[lo].n)} kadrosunu incele"><div class="ran-sey"><span>EN KOLAY</span>${rbt(T[lo].g)}</div><div class="ran-stm">${badge(lo,28)}<b>${esc(T[lo].n)}</b></div><small>${esc(genTxt(me,lo))}</small></button>`:"")+
     `</div>`;
   const rows=so.map(i=>{
     const ti=T[i],gd=ti.g-me.g,gdCls=gd>0?"neg":gd<0?"pos":"neu",gdTxt=gd===0?"=":sg(gd);
@@ -23,7 +23,7 @@ function analCard(s){
       return `<span class="ran-p ${c}"><em>${l}</em><b>${ti[k]}</b><i>${d===0?"=":sg(d)}</i></span>`;
     }).join("");
     return `<button class="ran-r" data-a="tinfo" data-i="${i}" aria-label="${esc(ti.n)} kadrosunu incele">`+
-      `<div class="ran-top">${fl(ti.c)}${badge(i,24)}<b class="ran-nm">${esc(ti.n)}</b><span class="ran-gd ${gdCls}">${gdTxt}</span>${rb(ti.g)}<span class="ran-chv" aria-hidden="true">›</span></div>`+
+      `<div class="ran-top">${fl(ti.c)}${badge(i,24)}<b class="ran-nm">${esc(ti.n)}</b><span class="ran-gd ${gdCls}">${gdTxt}</span>${rbt(ti.g)}<span class="ran-chv" aria-hidden="true">›</span></div>`+
       `<div class="ran-pills">${pills}</div>`+
     `</button>`;
   }).join("");
@@ -66,7 +66,7 @@ function openDraw(pool,accept){
     for(const p of P){p.x+=p.vx;p.y+=p.vy;if(!p.d){p.vy+=.09;p.vx*=.96;p.vy*=.98}const z=p.d?2:5;g.globalAlpha=p.l;g.fillStyle=p.c;g.save();g.translate(p.x,p.y);g.rotate(p.l*9+p.x*.02);g.scale(Math.abs(Math.cos(p.l*30+p.y*.05))+.08,1);g.beginPath();g.moveTo(0,-z*1.6);g.lineTo(z*.7,0);g.lineTo(0,z*1.6);g.lineTo(-z*.7,0);g.fill();g.restore()}
     fx=requestAnimationFrame(sparks)};
   const card=()=>{const t=T[fin],nm=t.n.upN();q(".fcd-r").style.setProperty("--team",fcdColor(fin));
-    halo.innerHTML=`<div class="fcd-sh"><i></i></div><div class="fcd-c"><div class="rt"><b>${t.g}</b><small>GEN</small>${fl(t.c)}</div><div class="cr">${badge(fin,166)}</div><div class="nm${t.n.length>11?" long":""}">${esc(nm)}</div><div class="orn">✦</div><div class="stt">${[["HÜC",t.a],["ORT",t.o],["DEF",t.d]].map(v=>`<span><b>${v[1]}</b><small>${v[0]}</small></span>`).join("")}</div></div>`;
+    halo.innerHTML=`<div class="fcd-sh"><i></i></div><div class="fcd-c"><div class="rt"><b class="${rtc(t.g)}">${t.g}</b><small>GEN</small>${fl(t.c)}</div><div class="cr">${badge(fin,166)}</div><div class="nm${t.n.length>11?" long":""}">${esc(nm)}</div><div class="orn">✦</div><div class="stt">${[["HÜC",t.a],["ORT",t.o],["DEF",t.d]].map(v=>`<span><b>${v[1]}</b><small>${v[0]}</small></span>`).join("")}</div></div>`;
     fit(halo.querySelector(".nm"))};
   const win=()=>{card();anim(q(".fcd-x"),[{opacity:.9},{opacity:0}],600);s.classList.add("win");cv.width=s.clientWidth;cv.height=s.clientHeight;
     buzz([60,40,160]);[523,659,784,1047].forEach((f,i)=>tone(f,.9,.1,"triangle",i*.09));tone(42,1.8,.8,"sine");tone(84,.9,.35,"sine");if(!still)fx=requestAnimationFrame(sparks)};
@@ -80,7 +80,7 @@ function openDraw(pool,accept){
   const reel=()=>{
     const others=pool.filter(i=>i!==fin);for(let i=others.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[others[i],others[j]]=[others[j],others[i]]}
     k=Math.random()*N|0;list=rg(N).map(i=>others.length?others[i%others.length]:fin);list[k]=fin;preloadLogos(list);
-    w.innerHTML=list.map(i=>`<div class="fcd-i">${badge(i,70)}<span>${esc(T[i].n.upN())}</span><b>${T[i].g}</b></div>`).join("");els=[...w.children];els.forEach(e=>fit(e.querySelector("span")));
+    w.innerHTML=list.map(i=>`<div class="fcd-i">${badge(i,70)}<span>${esc(T[i].n.upN())}</span><b class="${rtc(T[i].g)}">${T[i].g}</b></div>`).join("");els=[...w.children];els.forEach(e=>fit(e.querySelector("span")));
     phase="reel";pos=0;draw(0);newBus();rise();h.textContent="Takımın çekiliyor…";buzz(20);
     const to=N*4+k;let t0=null,last=0;
     const f=n=>{if(t0==null)t0=n;const p=Math.max(0,Math.min((n-t0)/D,1));pos=to*(1-Math.pow(1-p,4));draw(pos);

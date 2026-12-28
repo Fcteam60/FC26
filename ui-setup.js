@@ -53,7 +53,7 @@ function setupBlueprint(s){
   }
   return kpis+specHtml+pathHtml}
 function suTeamGrid(list){
-  return `<div class="su-tgrid">${list.map(i=>`<button class="su-trow" data-a="tinfo" data-i="${i}" aria-label="${esc(T[i].n)} kadrosunu incele">${fl(T[i].c)}<span class="n">${nm(i)}</span>${rb(T[i].g)}</button>`).join("")}</div>`}
+  return `<div class="su-tgrid">${list.map(i=>`<button class="su-trow" data-a="tinfo" data-i="${i}" aria-label="${esc(T[i].n)} kadrosunu incele">${fl(T[i].c)}<span class="n">${nm(i)}</span>${rbt(T[i].g)}</button>`).join("")}</div>`}
 function lockedView(s){
   const PS=s.P.slice().sort((x,y)=>V(T[y])-V(T[x]));
   const rulesPills=`<div class="dnamets" style="margin:10px 0 0">${ruleLines(s).map(x=>`<span class="dnam"><em>${esc(x)}</em></span>`).join("")}</div>`;
@@ -158,7 +158,7 @@ function qualSummary(s){
   const gqs=s.gqs||{},qMax=s.cfg.q||2,totNeed=s.G.length*qMax;
   const allQ=[];s.G.forEach((g,gi)=>{((gqs[gi])||[]).forEach((ti,idx)=>allQ.push({ti,gi,rk:idx+1}))});
   if(!allQ.length)return "";
-  return `<div class="card pglass" style="margin:0 0 10px"><h3>Gruptan çıkanlar <small>${allQ.length}/${totNeed} takım</small></h3><div class="pg">${allQ.map(o=>`<button class="row tb${o.ti===s.my?" kme":""}" data-a="tinfo" data-i="${o.ti}" aria-label="${esc(T[o.ti].n)} kadrosunu incele"><span class="qbdg">${GL(o.gi)}${o.rk}</span>${badge(o.ti,18)}<span class="n">${nm(o.ti)}</span>${rb(T[o.ti].g)}</button>`).join("")}</div></div>`}
+  return `<div class="card pglass" style="margin:0 0 10px"><h3>Gruptan çıkanlar <small>${allQ.length}/${totNeed} takım</small></h3><div class="pg">${allQ.map(o=>`<button class="row tb${o.ti===s.my?" kme":""}" data-a="tinfo" data-i="${o.ti}" aria-label="${esc(T[o.ti].n)} kadrosunu incele"><span class="qbdg">${GL(o.gi)}${o.rk}</span>${badge(o.ti,18)}<span class="n">${nm(o.ti)}</span>${rbt(T[o.ti].g)}</button>`).join("")}</div></div>`}
 function simBarHtml(s){
   if(!s.G)return "";
   const sim=ensureSim(s),lg=isLg(s.cfg),ucl=isUcl(s.cfg),hasGrp=!!s.cfg.gs||lg||ucl;
@@ -231,14 +231,14 @@ function uclDrawView(s){
     mySchedHtml=`<section class="card kfx"><div class="kfx-h">${PT_ARMA}<div><h3>Lig Fikstürü</h3><small>${swName(s.cfg)}, ${esc(T[s.my].n)}</small></div></div>`+
       `<div class="kfx-s">${stat(byWk.filter(q=>q[2]).length,"İç saha")}${stat(byWk.filter(q=>!q[2]).length,"Deplasman")}${stat(avg,"Rakip ortalaması")}</div>`+
       `<div class="kfx-g kfx-c"><span>#</span><span class="kfx-rk">Rakip${drawn.length<n?` (${drawn.length}/${n})`:""}</span><span>Saha</span><span>Torba</span><span>Gen</span></div>`+
-      byWk.map(([ti,pt,hm,wk])=>{const g=RT(s,ti).g;return `<button class="kfx-g kfx-r" data-a="tinfo" data-i="${ti}"><span class="kfx-w" title="${wk}. hafta">${wk}</span><span class="kfx-cr">${badge(ti,24)}</span><span class="n">${esc(T[ti].n)}</span><span class="kfx-ha ${hm?"h":"a"}">${hm?"Ev":"Dep"}</span><span class="kfx-p">${pt+1}</span><b class="kfx-v${g>=75?" au":""}">${g}</b></button>`}).join("")+
+      byWk.map(([ti,pt,hm,wk])=>{const g=RT(s,ti).g;return `<button class="kfx-g kfx-r" data-a="tinfo" data-i="${ti}"><span class="kfx-w" title="${wk}. hafta">${wk}</span><span class="kfx-cr">${badge(ti,24)}</span><span class="n">${esc(T[ti].n)}</span><span class="kfx-ha ${hm?"h":"a"}">${hm?"Ev":"Dep"}</span><span class="kfx-p">${pt+1}</span><b class="kfx-v ${rtc(g)}">${g}</b></button>`}).join("")+
       `</section>`+(locked?`<div class="kfx-f"><span>Kura onaylandı${s.dn>1?` · ${s.dn}. denemede`:""}</span><button data-a="chteam">${KI.reset}<span>Kurayı ve takımı sıfırla</span></button></div>`:"");
   }
   const potCards=`<div class="grid">${pots.map((pt,pi)=>{
     const hasMe=pt.includes(s.my);
     const rows=pt.map(ti=>{
       const t=RT(s,ti),isMe=ti===s.my,op=oppMap.get(ti);
-      return `<button class="row tb ucl-pr${isMe?" kme":""}${op?" qrow":""}" data-a="tinfo" data-i="${ti}">${badge(ti,22)}<span class="n">${isMe?"★ ":""}${esc(t.n)}</span>${op?`<span class="ucl-ha ${op[2]?"h":"a"}">${op[2]?"EV":"DEP"} · H${op[3]}</span>`:""}${rb(t.g)}</button>`;
+      return `<button class="row tb ucl-pr${isMe?" kme":""}${op?" qrow":""}" data-a="tinfo" data-i="${ti}">${badge(ti,22)}<span class="n">${isMe?"★ ":""}${esc(t.n)}</span>${op?`<span class="ucl-ha ${op[2]?"h":"a"}">${op[2]?"EV":"DEP"} · H${op[3]}</span>`:""}<span class="g ${rtc(t.g)}">${t.g}</span></button>`;
     }).join("");
     return `<div class="card kgc kpot${hasMe?" mine":""}"><div class="kgh"><span class="kgl">${pi+1}</span><div class="kgt"><b>Torba ${pi+1}</b><small>${pt.length} takım · Ort ${fx(pt.reduce((a,i)=>a+RT(s,i).g,0)/pt.length)}</small></div></div>${rows}</div>`;
   }).join("")}</div>`;
@@ -272,9 +272,9 @@ function kInfo(s,c,Gn,N,pot){
   return `<div class="kinfo"><div class="kih"><span class="kii">${KI.pot}</span><div class="kit"><b>${pot?"Torbalı kura":"Rastgele kura"}</b><small>${ds}</small></div></div><div class="kchips">${chips.join("")}</div></div>`}
 
 function tcard(s){
-  const t=RT(s,s.my),gi=s.G?s.G.findIndex(g=>g.includes(s.my)):-1,tr=t.g>=85?1:t.g>=80?2:t.g>=75?3:0;
+  const t=RT(s,s.my),gi=s.G?s.G.findIndex(g=>g.includes(s.my)):-1;
   const st3=[["HÜC",t.a],["ORT",t.o],["DEF",t.d]].map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
-  return `<div class="tcw"><div class="tc t${tr}"><div class="tcin"><i class="foil"></i><i class="gl"></i><div class="tt"><div class="ovr"><b data-cu>${t.g}</b><span>GENEL</span>${fl(t.c)}</div>${badge(s.my,92)}</div><div class="tcn">★ ${esc(t.n)}</div><div class="tcc">${CN[t.c][0]}</div><div class="st3">${st3}</div>${difHtml(s)}</div></div></div><div class="tcap">${gi>=0?gname(s,gi)+" · "+gInfo(s):"Kura bekleniyor"}</div>`}
+  return `<div class="tcw"><div class="tc ${rtc(t.g)}"><div class="tcin"><i class="foil"></i><i class="gl"></i><div class="tt"><div class="ovr"><b data-cu>${t.g}</b><span>GENEL</span>${fl(t.c)}</div>${badge(s.my,92)}</div><div class="tcn">★ ${esc(t.n)}</div><div class="tcc">${CN[t.c][0]}</div><div class="st3">${st3}</div>${difHtml(s)}</div></div></div><div class="tcap">${gi>=0?gname(s,gi)+" · "+gInfo(s):"Kura bekleniyor"}</div>`}
 function grpPts(s){const g=(s.mt||[]).filter(m=>m.rd=="Grup");return g.length?g.reduce((a,m)=>a+(m.gf>m.ga?3:m.gf==m.ga?1:0),0):""}
 const TEAM_COOLDOWN=10;
 /* Kupa şablonunda (ŞL/AL/KL) yalnızca aynı kupadaki önceki sezonların takımları sayılır;

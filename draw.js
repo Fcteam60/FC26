@@ -63,7 +63,7 @@ function grpCard(g,gi){
           `<span class="kt-r"><span class="kr-fl" title="${esc(CN[ti.c][0])}">${fl(ti.c)}</span><span class="kt">${tName}</span>${qTag}</span>`+
           `<span class="kr-st" aria-label="Hücum ${ti.a}, Orta saha ${ti.o}, Defans ${ti.d}">${statItem("HÜC",ti.a,ti.a===mx)}<s class="kr-sep" aria-hidden="true"></s>${statItem("ORT",ti.o,ti.o===mx)}<s class="kr-sep" aria-hidden="true"></s>${statItem("DEF",ti.d,ti.d===mx)}</span>`+
         `</span>`+
-        `<span class="kr-r">${rb(ti.g)}<span class="chev" aria-hidden="true">›</span></span>`+
+        `<span class="kr-r">${rbt(ti.g)}<span class="chev" aria-hidden="true">›</span></span>`+
       `</button>`;
     }).join("");
     return `<div class="card kgc${hl?" hl":""}${mn?" mine":""}${dd?" dead":""}">${head}<div class="kr-list">${rowsHtml||(g.length?"":`<div class="row empty">—</div>`)}</div></div>`;
