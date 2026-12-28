@@ -8547,5 +8547,6 @@ button.lus:focus-visible{outline:2px solid #fff;outline-offset:2px}
   :root:not([data-theme="light"]) .bd-img{filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))!important}
   :root:not([data-theme="light"]) .bd-img.bd-dk{filter:drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 2px 4px rgba(0,0,0,.45))!important}
 }
-/* Maç kartındaki dev soluk arma, öndeki armaya karışıyordu */
-.mkart .mk-wm{display:none}
+/* v31.98: Maç kartının arkasındaki dev soluk arma, sonuç ekranındaki gibi biraz aşağıda durur */
+.mkart .mk-wm{top:14cqw;opacity:.12}
+:root:root .mkart .mk-wm>.bd-img.bd-img{filter:none!important}
