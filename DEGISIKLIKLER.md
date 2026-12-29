@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.09
+- Katsayı Grafiği: "+ Takım ara" ile tüm döngü kulüpleri (kulüp veya ülke adıyla) seçilebilir; kulüp armaları ve toplam puan eklendi, görünüm yenilendi. Puanı olmayan kulüp sıfır çizgisiyle görünür.
+
 ## v32.08
 - Geçmiş › Özet: Genel / Oyuncular / Sonuçlar seçici not kartının hemen altına alındı ve bilgili kartlara dönüştü. Sekme değişince üstteki içerik artık kaybolmuyor, ekran kaymıyor.
 

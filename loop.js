@@ -282,23 +282,47 @@ function loopTiersHtml(){
 }
 /* Katsayı grafiği: seçilen kulüplerin döngü döngü puanı */
 const LOOP_LINE=4;
-function loopTrendHtml(){
+/* Grafik verisi: döngüler, kulüp → döngü puanları, ilk 10 (+ yönettiğin kulüp), seçililer */
+function loopTrendData(){
   const done=loopDone(),cs=[...new Set(done.map(x=>x.loop.c))].sort((a,b)=>a-b);
-  if(cs.length<2)return emp("Grafik için en az 2 döngüde biten turnuva gerekir.");
   const by=new Map();
   done.forEach(s=>loopPts(s).forEach((v,n)=>{const a=by.get(n)||by.set(n,cs.map(()=>0)).get(n);a[cs.indexOf(s.loop.c)]+=v}));
   const sum=a=>a.reduce((x,y)=>x+y,0),rank=[...by].sort((a,b)=>sum(b[1])-sum(a[1])||a[0].localeCompare(b[0],"tr"));
   const s=[...done].reverse().find(x=>x.my!=null&&T[x.my]),mine=s?T[s.my].n:null;
   const opts=rank.slice(0,10).map(x=>x[0]);if(mine&&by.has(mine)&&!opts.includes(mine))opts.push(mine);
-  const sel=(st.lkg||[...new Set([mine&&by.has(mine)?mine:null,...opts.slice(0,3)].filter(Boolean))]).filter(n=>by.has(n)).slice(0,LOOP_LINE);
-  const top=Math.max(1,...sel.flatMap(n=>by.get(n))),W=320,H=170,x=i=>34+i*(W-46)/(cs.length-1),y=v=>12+(H-38)*(1-v/top),num=v=>v.toLocaleString("tr-TR",{maximumFractionDigits:2});
+  const sel=(st.lkg||[...new Set([mine&&by.has(mine)?mine:null,...opts.slice(0,3)].filter(Boolean))]).slice(0,LOOP_LINE);
+  const all=loopNorm(cp(store.seasons.filter(x=>x.loop).pop().loop)),lv=new Map();
+  [["cl","ŞL"],["eu","Avrupa"],["co","Konferans"],["pool","Rezerv"]].forEach(([k,t])=>all[k].forEach(n=>lv.set(n,t)));
+  return{cs,by,opts,sel,mine,lv,pts:n=>by.get(n)||cs.map(()=>0)};
+}
+const loopCrest=(n,w)=>{const i=ixOf(n);return i!=null&&T[i]?badge(i,w):""};
+function loopTrendHtml(){
+  if(new Set(loopDone().map(x=>x.loop.c)).size<2)return emp("Grafik için en az 2 döngüde biten turnuva gerekir.");
+  const{cs,opts,sel,mine,pts}=loopTrendData(),sum=a=>a.reduce((x,y)=>x+y,0);
+  const chips=[...opts,...sel.filter(n=>!opts.includes(n))];
+  const top=Math.max(1,...sel.flatMap(n=>pts(n))),W=320,H=170,x=i=>34+i*(W-46)/(cs.length-1),y=v=>12+(H-38)*(1-v/top),num=v=>v.toLocaleString("tr-TR",{maximumFractionDigits:2});
   const grid=[0,.5,1].map(f=>`<line x1="34" x2="${W-12}" y1="${y(top*f)}" y2="${y(top*f)}" class="lg-grid"/><text x="28" y="${y(top*f)+4}" text-anchor="end">${Math.round(top*f)}</text>`).join("");
   const step=Math.ceil(cs.length/8),ax=cs.map((c,i)=>(cs.length-1-i)%step?"":`<text x="${x(i)}" y="${H-6}" text-anchor="middle">D${c}</text>`).join("");
-  const lines=sel.map((n,j)=>`<g class="lg-s${j}"><polyline points="${by.get(n).map((v,i)=>x(i)+","+y(v)).join(" ")}"/>${by.get(n).map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5"/>`).join("")}</g>`).join("");
-  return`<svg class="lg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Döngü döngü katsayı puanı">${grid}${ax}${lines}</svg>`+
-    `<ul class="lg-key">${sel.map((n,j)=>`<li class="lg-s${j}"><i></i><b>${esc(n)}</b><em>${by.get(n).map(num).join(" · ")}</em></li>`).join("")}</ul>`+
-    `<div class="lg-pick">${opts.map(n=>`<button class="chip ${sel.includes(n)?"on":""}" data-a="lkg" data-v="${esc(n)}" data-sel="${esc(sel.join("|"))}" aria-pressed="${sel.includes(n)}">${esc(n)}</button>`).join("")}</div>`+
+  const lines=sel.map((n,j)=>`<g class="lg-s${j}"><polyline points="${pts(n).map((v,i)=>x(i)+","+y(v)).join(" ")}"/>${pts(n).map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5"/>`).join("")}</g>`).join("");
+  return`<div class="lg-card"><svg class="lg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Döngü döngü katsayı puanı">${grid}${ax}${lines}</svg></div>`+
+    `<ul class="lg-key">${sel.map((n,j)=>`<li class="lg-s${j}">${loopCrest(n,32)}<span><b>${esc(n)}</b><small>${n===mine?"Senin kulübün · ":""}${pts(n).map(num).join(" · ")}</small></span><em>${num(sum(pts(n)))}</em></li>`).join("")}</ul>`+
+    `<div class="lg-pick">${chips.map(n=>`<button class="chip ${sel.includes(n)?"on":""}" data-a="lkg" data-v="${esc(n)}" data-sel="${esc(sel.join("|"))}" aria-pressed="${sel.includes(n)}">${loopCrest(n,18)}${esc(n)}</button>`).join("")}</div>`+
+    `<button class="lg-find" data-a="lgopen">+ Takım ara</button>`+
     `<p class="lk-desc">En fazla ${LOOP_LINE} kulüp seçilir. Puanlar Kulüp Katsayısı ile aynı hesaplanır; süren döngü yalnızca biten turnuvalarını içerir.</p>`;
+}
+/* Takım arama: tüm döngü kulüpleri; kulüp veya ülke adıyla */
+const loopFold=t=>String(t).toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
+function loopPickList(q){
+  const{sel,lv,pts}=loopTrendData(),sum=n=>pts(n).reduce((x,y)=>x+y,0),f=loopFold(q||"").trim();
+  const list=[...lv.keys()].filter(n=>{const c=loopCtry(n);return!f||loopFold(n+" "+(c?CN[c][0]:"")).includes(f)})
+    .sort((a,b)=>sel.includes(b)-sel.includes(a)||sum(b)-sum(a)||a.localeCompare(b,"tr"));
+  if(!list.length)return emp("Bu adla kulüp yok. Başka bir kulüp veya ülke adı dene.");
+  return list.map(n=>{const on=sel.includes(n),v=sum(n);return`<button class="lg-row${on?" on":""}" data-a="lkg" data-v="${esc(n)}" data-sel="${esc(sel.join("|"))}" aria-pressed="${on}">${loopCrest(n,36)}<span><b>${esc(n)}</b><small>${lv.get(n)} · ${v?v.toLocaleString("tr-TR")+" puan":"henüz puanı yok"}</small></span><i aria-hidden="true">${on?"✓":"+"}</i></button>`}).join("");
+}
+function loopPickDlg(){
+  const n=loopTrendData().sel.length;
+  return`<div class="dlg ti"><button class="tibk" data-a="lgclose" aria-label="Kapat"></button><div class="dbox tisheet lg-box" role="dialog" aria-modal="true" aria-label="Takım seç"><div class="lg-hd"><span><b>Takım seç</b><small>Seçili ${n} / ${LOOP_LINE}</small></span><button class="btn pset-sec" data-a="lgclose">Tamam</button></div>`+
+    `<input id="lgq" class="f" type="search" placeholder="Kulüp veya ülke ara" aria-label="Kulüp veya ülke ara" autocomplete="off" value="${esc(st.lgq||"")}"><div id="lgl" class="lg-list">${loopPickList(st.lgq)}</div></div></div>`;
 }
 /* Şeref listesi: tüm döngülerin kupa sayıları */
 function loopHonoursHtml(){
