@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.11
+- Düello: şaka amaçlı "Zehirli Ok Gücü" göstergesi (0-100, rastgele, her eşitlemede değişir). Hesaplara ve posterlere girmez.
+
 ## v32.10
 - Katsayı Grafiği: hazır kulüp düğmeleri ve otomatik seçim kaldırıldı; yalnızca senin seçtiğin kulüpler görünür. Listedeki ✕ ile kulüp grafikten çıkar.
 

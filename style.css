@@ -3988,6 +3988,11 @@ details.su-limfold > summary::-webkit-details-marker{display:none}
 .dl-dombar i{display:block;height:100%;border-radius:var(--r-pill);transition:width .35s ease}
 .dl-dombar i.me{background:linear-gradient(90deg,var(--k-10b981),var(--k-3ee6a8))}
 .dl-dombar i.op{background:linear-gradient(90deg,#f8d477,var(--k-d97706))}
+.dl-ok{position:relative;z-index:1;margin-top:var(--sp-14)}
+.dl-okbar{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-8)}
+.dl-okbar span{display:flex;height:6px;border-radius:var(--r-pill);overflow:hidden;background:color-mix(in srgb,#a855f7 18%,transparent)}
+.dl-okbar span:first-child{justify-content:flex-end}
+.dl-okbar i{display:block;height:100%;border-radius:var(--r-pill);background:linear-gradient(90deg,#84cc16,#a855f7)}
 
 .dl-hkpi{
   position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-6);

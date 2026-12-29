@@ -411,6 +411,15 @@ function duelPickMode(p,mode){
   return{car:normCar,xp:normXp,compat:true};
 }
 
+/* Şaka göstergesi: 0-100 arası, her eşitlemede değişir. Tohum iki tarafın son eşitleme zamanıdır,
+   böylece iki telefon da aynı sayıları görür. Kaydedilmez, hesaplara ve posterlere girmez. */
+function duelPoison(uid,utA,utB){
+  let h=2166136261;
+  for(const ch of `${uid}|${Math.min(utA,utB)}|${Math.max(utA,utB)}`)h=Math.imul(h^ch.charCodeAt(0),16777619);
+  h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);
+  return((h^(h>>>16))>>>0)%101;
+}
+
 let duelPushTimer=null,duelOnlineTimer=null,duelHiddenSeq=0;
 const duelIsHidden=()=>typeof document!=="undefined"&&document.hidden===true;
 const duelIsOffline=()=>typeof navigator!=="undefined"&&navigator.onLine===false;
@@ -1193,6 +1202,9 @@ function duelView(){
     const fxF=v=>v==null?"—":fx(v);
     const sgnI=v=>v==null?"—":(v>0?"+"+v:v<0?"−"+Math.abs(v):"0");
 
+    const myUt=+((cache.peers[cfg.uid]||{}).ut)||0,opUt=+opp.ut||0;
+    const ok1=duelPoison(cfg.uid,myUt,opUt),ok2=duelPoison(opp.uid,myUt,opUt);
+
     // OBSIDIAN STADIUM BROADCAST HERO STAGE
     const hero=`<section class="dl-stage" aria-label="Menajer Düellosu Skor Tabelası">`+
       `<div class="dl-stage-bg" aria-hidden="true"></div>`+
@@ -1224,6 +1236,10 @@ function duelView(){
       `<div class="dl-dom">`+
         `<div class="dl-domlbl"><b class="me">%${dom1}</b><span>KATEGORİ HAKİMİYETİ</span><b class="op">%${dom2}</b></div>`+
         `<div class="dl-dombar"><i class="me" style="width:${dom1}%"></i><i class="op" style="width:${dom2}%"></i></div>`+
+      `</div>`+
+      `<div class="dl-ok">`+
+        `<div class="dl-domlbl"><b class="me">${ok1}</b><span>🏹 ZEHİRLİ OK GÜCÜ ☠️</span><b class="op">${ok2}</b></div>`+
+        `<div class="dl-okbar" aria-hidden="true"><span><i style="width:${ok1}%"></i></span><span><i style="width:${ok2}%"></i></span></div>`+
       `</div>`+
       `<div class="dl-hkpi">`+
         `<div class="dl-hk"><small>ŞAMPİYONLUK</small><div><b class="me${c1.n&&c2.n&&c1.ch>c2.ch?" dlhi":""}">${c1.n?c1.ch:"—"}</b><span>:</span><b class="op${c1.n&&c2.n&&c2.ch>c1.ch?" dlhi":""}">${c2.n?c2.ch:"—"}</b></div></div>`+
