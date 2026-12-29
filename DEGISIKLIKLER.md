@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.08
+- Geçmiş › Özet: Genel / Oyuncular / Sonuçlar seçici not kartının hemen altına alındı ve bilgili kartlara dönüştü. Sekme değişince üstteki içerik artık kaybolmuyor, ekran kaymıyor.
+
 ## v32.07
 - Döngü sekmesi: üstte durum kartı; yeni "Güncel Kademeler", "Katsayı Grafiği" ve "Şeref Listesi" kartları. Puan tablosunun altına kısa yükselme/düşme notu.
 - Döngü Geçmişi: döngü görseli yalnız üç turnuva bitince, kartın en altında görünür.
