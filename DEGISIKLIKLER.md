@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.14
+- Döngü Postası köşe yazıları baştan yazıldı: rastgele cümle birleştirme kaldırıldı, her yazara iki bütün yazı; final skoru yazılara giriyor.
+
 ## v32.13
 - Döngü Postası köşeleri: Necati Çaycı, Erman Derman, Emre Azcan, Fatih Ertim. Cümle havuzu genişletildi.
 
