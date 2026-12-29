@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.16
+- Karşılaşma Isı Haritası yerine Güç Sıralaması: satırlar en iyiden en zora, dokununca sezon dökümü açılır. Poster aynı görünümde, bütün satırlar açık çizilir.
+
 ## v32.15
 - Köşe yazıları: her yazarda 8 yazı, takım paragrafında 3 çeşit.
 

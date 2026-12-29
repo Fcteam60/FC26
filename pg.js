@@ -102,36 +102,13 @@ async function pgMount(){
   await pgStars();
   const s=cur();
   for(const el of document.querySelectorAll("[data-pg]")){
-    const kind=el.dataset.pg,{cv,hits}=await(kind=="ko"?pgKo(s):kind=="isi"?pgHeat():kind=="kar"?pgCareer():kind=="dg"?pgCycle({c:+el.dataset.c}).then(cv=>({cv,hits:[]})):kind=="dna"?karneDnaCv(store.seasons.find(z=>z.id==el.dataset.c)).then(cv=>({cv,hits:[]})):pgTable(s)),pc=(v,t)=>(v/t*100).toFixed(3)+"%";
-    const html=`<div style="position:relative;width:${kind=="ko"?"1400px":"100%"}"><img src="${cv.toDataURL()}" alt="${kind=="ko"?"Eleme ağacı":kind=="isi"?"Isı haritası":kind=="kar"?"Kariyer özeti":kind=="dg"?"Döngü kupaları":kind=="dna"?"Taktiksel DNA":"Puan durumu"}" style="display:block;width:100%;border-radius:12px">${hits.map(h=>`<button data-a="tinfo" data-i="${h.ti}" aria-label="${esc(T[h.ti].n)} kadrosunu incele" style="position:absolute;background:transparent;border:0;padding:0;left:${pc(h.x,cv.width)};top:${pc(h.y,cv.height)};width:${pc(h.w,cv.width)};height:${pc(h.h,cv.height)}"></button>`).join("")}</div>`;
+    const kind=el.dataset.pg,{cv,hits}=await(kind=="ko"?pgKo(s):kind=="kar"?pgCareer():kind=="dg"?pgCycle({c:+el.dataset.c}).then(cv=>({cv,hits:[]})):kind=="dna"?karneDnaCv(store.seasons.find(z=>z.id==el.dataset.c)).then(cv=>({cv,hits:[]})):pgTable(s)),pc=(v,t)=>(v/t*100).toFixed(3)+"%";
+    const html=`<div style="position:relative;width:${kind=="ko"?"1400px":"100%"}"><img src="${cv.toDataURL()}" alt="${kind=="ko"?"Eleme ağacı":kind=="kar"?"Kariyer özeti":kind=="dg"?"Döngü kupaları":kind=="dna"?"Taktiksel DNA":"Puan durumu"}" style="display:block;width:100%;border-radius:12px">${hits.map(h=>`<button data-a="tinfo" data-i="${h.ti}" aria-label="${esc(T[h.ti].n)} kadrosunu incele" style="position:absolute;background:transparent;border:0;padding:0;left:${pc(h.x,cv.width)};top:${pc(h.y,cv.height)};width:${pc(h.w,cv.width)};height:${pc(h.h,cv.height)}"></button>`).join("")}</div>`;
     const key=kind+(el.dataset.c||"");if(pgCache[key]!==html||!el.querySelector("img")){const x=el.scrollLeft;el.innerHTML=pgCache[key]=html;el.scrollLeft=x}
   }
 }
 const pgOldRender=render;
 render=function(){const r=pgOldRender.apply(this,arguments);safeCall(()=>{pgMount().catch(e=>elog("pg",e&&e.message,"pg.js"))});return r};
-
-/* ısı haritası: karttaki sekmeler aynı kalır, harita ve poster tek çizim */
-async function pgHeat(){
-  const mode=hxMode(),met=hxMet(),D=hxData(mode);if(!D)throw new Error("isi: veri yok");
-  const cols=D.cols.slice(-12),n=cols.length,rh=92,W=1080,H=Math.max(1080,230+D.rows.length*rh+290),cv=mkCv(W,H),c=cv.getContext("2d"),k=pgKit(c,W,H),G="#f3dc9a",M="#9fb0c8";
-  await preloadLogos(D.rows.map(r=>r.ti).filter(i=>i!=null));
-  const fl_={};if(mode==="c")await Promise.all(D.rows.map(async r=>{if(r.c)fl_[r.c]=await flagImg(r.c)}));
-  c.fillStyle="#0a0d14";c.fillRect(0,0,W,H);k.glow(540,0,800,"23,50,86,1");
-  k.t("ISI HARİTASI",48,80,66,G,"left");k.t(HX_MODES.find(m=>m[0]===mode)[1]+" · "+(met==="g"?"gol farkı":"maç başı puan")+(D.cols.length>12?" · son 12 sezon":""),48,135,30,M,"left");
-  const x0=300,cw=Math.min(100,660/n),fz=cw>=80?30:cw>=64?27:24; /* dar sütunda yazı taşmasın */
-  cols.forEach((col,i)=>k.t(col.lbl,x0+i*cw+cw/2,200,fz-2,M,"center",cw-4));k.t("Toplam",1000,200,28,G);
-  D.rows.forEach((r,j)=>{const y=230+j*rh,f=fl_[r.c];
-    if(f)c.drawImage(f,48,y+24,44,30);else if(r.ti!=null&&T[r.ti])drawBadge(c,r.ti,48,y+18,44);
-    c.font="700 32px "+NUMF;const lz=Math.max(26,Math.min(32,Math.floor(6080/c.measureText(r.lbl).width))); /* uzun ülke adı önce küçülür, sonra kesilir */
-    k.t(r.lbl,104,y+41,lz,"#fff","left",190);
-    cols.forEach((col,i)=>{const q=D.cell(r,col),x=x0+i*cw;rr(c,x+3,y+4,cw-6,rh-12,10);c.fillStyle=q?hxColor(hxVal(q,met),met):"rgba(255,255,255,.04)";c.fill();if(q)k.t(hxTxt(q,met),x+cw/2,y+42,fz,"#fff","center",cw-8)});
-    const tt=D.tot(r);if(tt)k.t(hxTxt(tt,met),1000,y+41,40,G)});
-  const ex=hxExtremes(D,met);
-  if(ex)[["En rahat olduğun",ex.best,"#4ade80"],["En çok zorlandığın",ex.worst,"#ff8f8f"]].forEach(([l,e,col],i)=>{const x=40+i*510,y=H-260;rr(c,x,y,490,150,22);c.fillStyle="rgba(255,255,255,.045)";c.fill();
-    k.t(l,x+245,y+32,32,M);k.t(e.r.lbl,x+245,y+80,42,"#fff","center",460);k.t(hxTxt(e.t,met),x+245,y+124,34,col)});
-  drawPosterFooter(c,W,H,"ISI HARİTASI");return{cv,hits:[]}
-}
-isiCv=async()=>(await pgHeat()).cv;
 
 /* maç günü afişi */
 matchdayCv=async q=>{
@@ -164,10 +141,6 @@ matchdayCv=async q=>{
     [[wi.isLeg2?"2. maçı alırsan":"Kazanırsan",wi.w,"#4ade80"],["Kaybedersen",wi.l,"#ff8f8f"]].forEach(([cap,r,col],i)=>{const x=40+i*510;rr(c,x,1475,490,120,22);c.fillStyle="rgba(255,255,255,.045)";c.fill();k.t(cap,x+245,1507,28,M);k.t(l+" %"+pick(r),x+245,1558,46,col)})}
   drawPosterFooter(c,W,H,today());return cv
 };
-/* ekrandaki ısı haritası kartında tablo yerine posterin çizimi */
-const pgOldHeat=heatCard;
-heatCard=()=>pgOldHeat().replace(/<div class="hx-wrap">[\s\S]*(?=<div class="bar")/,()=>pgHolder("isi"));
-
 /* kariyer özeti: karttaki sayılar ve paylaşım görseli tek çizim */
 const pgBase=(W,H)=>{const cv=mkCv(W,H),c=cv.getContext("2d"),k=pgKit(c,W,H);c.fillStyle="#0a0d14";c.fillRect(0,0,W,H);k.glow(540,0,800,"23,50,86,1");return{cv,c,k}};
 const pgBox=(c,x,y,w,h,hi)=>{rr(c,x,y,w,h,22);c.fillStyle=hi?"rgba(243,217,143,.16)":"rgba(255,255,255,.045)";c.fill();c.lineWidth=2;c.strokeStyle=hi?"#f3dc9a":"rgba(243,217,143,.2)";c.stroke()};

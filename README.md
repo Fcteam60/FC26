@@ -30,7 +30,7 @@ Proje derleyici veya harici SDK gerektirmez; doğrudan statik dosya olarak çal�
 | `ui-squad.js` | Kadro inceleme, oyuncu ekleme, gol atanlar |
 | `ui-fx.js` | Zorluk yıldızı ve rakip analizi |
 | `ui-records.js` | Genişletilmiş rekorlar (maç, seri, sezon, rakip) ve Rakip Dosyası diyaloğu |
-| `ui-heat.js` | Karşılaşma ısı haritası (3 görünüm, 2 ölçü) ve PNG posteri |
+| `ui-heat.js` | Güç sıralaması (3 görünüm, 2 ölçü) ve aynı görünümde PNG posteri |
 | `ui-story.js` | 9:16 animasyonlu Sezon Hikâyesi: oynatıcı, video (MediaRecorder) ve PNG slaytlar |
 | `ui-viz.js` | Menajer lakabı, kariyer barkodu, skor matrisi, maç sonu kartı, manşetler ve koleksiyon kartları |
 | `main.js` | `render()`, olay yönlendirme (`data-a`) ve uygulama başlatma |

@@ -70,7 +70,7 @@ function render(){
   const focusEl=aeId?$(aeId):null;
   if(focusEl&&document.activeElement!==focusEl){focusEl.focus({preventScroll:true});if(aeSel!=null&&typeof focusEl.setSelectionRange=="function")safeCall(()=>focusEl.setSelectionRange(aeSel,aeSel))}}
 
-const UI_ONLY=new Set(["lgopen","lgclose","lkg","stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","ptdet","umod","uvsort","uvleg","caleg","uhon","sfopen","hm","tropen","trclose","bkadv","madv","mmeta","man","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","rdos","rdsc","hxm","hxt","story","stp","stvid","stpng","stvsh","stpsh","stback","tpinfo","tpclose","lj","ljclose","lkt","lkg","mgr","ovg","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
+const UI_ONLY=new Set(["lgopen","lgclose","lkg","stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","ptdet","umod","uvsort","uvleg","caleg","uhon","sfopen","hm","tropen","trclose","bkadv","madv","mmeta","man","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","rdos","rdsc","hxm","hxt","hxo","story","stp","stvid","stpng","stvsh","stpsh","stback","tpinfo","tpclose","lj","ljclose","lkt","lkg","mgr","ovg","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button,[data-a]");if(!b)return;
   if(b.dataset.t!==undefined){hideToast();st.coopMode=false;st.cpM=null;st.cpRoomDlg=false;st.tab=+b.dataset.t;if(st.tab==6)refreshQuota(true);render();scrollTo(0,0);return}
@@ -432,7 +432,8 @@ document.addEventListener("click",async e=>{
   else if(a=="stback"){storyBack()}
   else if(a=="hxm"){st.hxm=dv}
   else if(a=="hxt"){st.hxt=dv}
-  else if(a=="isig"){mkImg("isi",{name:"isi-haritasi"});return}
+  else if(a=="hxo"){st.hxo=b.getAttribute("aria-expanded")=="true"?"":dv}
+  else if(a=="isig"){mkImg("isi",{name:"guc-siralamasi"});return}
   else if(a=="rdsc"){st.rdsc=dv==="s"?"s":"k"}
   else if(a=="pinfo"){st.tpi=null;st.uvpi=null;st.pi=b.dataset.n||null}
   else if(a=="tinfo"){st.tpi=null;st.uvpi=null;st.ti=i;st.tiv=dv||"xi";st.tif="A";st.tiq=""}
