@@ -47,7 +47,7 @@ function render(){
       let viewHtml="";try{viewHtml=withSn(s0,()=>([setupView,teamView,drawView,groupsView,statView,histView,setView,homeView,fixtureView,tstatView][st.tab]||homeView)(s0))}catch(err){elog("render",err&&err.message,err&&err.stack);viewHtml=`<div class="big"><b class="wr">Görünüm yüklenirken hata oluştu</b><div class="note" style="margin:6px 0">${esc(err&&err.message?err.message:String(err))}</div><button class="btn p" data-t="7">Ana ekrana dön</button></div>`}
       $("app").innerHTML=(st.upd?updBan():"")+(st.sf?sfBan():"")+tabPre(st.tab)+viewHtml;
     }
-    const ap=$("app");if(chg||st.lht!==st.ht){ap.classList.remove("sw");void ap.offsetWidth;ap.classList.add("sw");clearTimeout(st.swt);st.swt=setTimeout(()=>ap.classList.remove("sw"),800)}st.lht=st.ht;
+    const ap=$("app");ap.dataset.tab=st.coopMode?"":st.tab;if(chg||st.lht!==st.ht){ap.classList.remove("sw");void ap.offsetWidth;ap.classList.add("sw");clearTimeout(st.swt);st.swt=setTimeout(()=>ap.classList.remove("sw"),800)}st.lht=st.ht;
   }
   const cpDlgHtml=st.coopMode&&st.cpM&&typeof coopMatchDlg==="function"?coopMatchDlg(coopState()):"";
   $("qs").innerHTML=cpDlgHtml||(st.qs?withSn(s0,()=>sheetHtml(s0,fresh)):"");st.bump=null;st.bumpUp=false;
@@ -70,7 +70,7 @@ function render(){
   const focusEl=aeId?$(aeId):null;
   if(focusEl&&document.activeElement!==focusEl){focusEl.focus({preventScroll:true});if(aeSel!=null&&typeof focusEl.setSelectionRange=="function")safeCall(()=>focusEl.setSelectionRange(aeSel,aeSel))}}
 
-const UI_ONLY=new Set(["stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","ptdet","umod","uvsort","uvleg","caleg","uhon","sfopen","hm","tropen","trclose","bkadv","madv","mmeta","man","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","rdos","rdsc","hxm","hxt","story","stp","stvid","stpng","stvsh","stpsh","stback","tpinfo","tpclose","lj","ljclose","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
+const UI_ONLY=new Set(["stab","mexp","fxw","fxv","bkv","adv","cust","roall","vitall","sall","rstopen","sysopen","ptdet","umod","uvsort","uvleg","caleg","uhon","sfopen","hm","tropen","trclose","bkadv","madv","mmeta","man","qs","medit","mall","qx","gofin","mg","mo","mu","mp","mpf","mpa","glsc","glas","glclr","glasclr","glasno","glasopen","glsel","motmchip","scdot","mdpos","tel","tpl","ht","hmod","sfm","sfr","sv","sfd","sfx","sfqclr","efsaneler","ro","dcancel","next","all","no","tinfo","pinfo","rdos","rdsc","hxm","hxt","story","stp","stvid","stpng","stvsh","stpsh","stback","tpinfo","tpclose","lj","ljclose","lkt","lkg","mgr","ovg","uvpinfo","uvpclose","totsv","guide","cmpsw","gs","gsgo","tif","tiv","ren","own","owno","mman","ex","im","rcv","imgpg","oldlsx","dljoin","dlsync","dledit","dlcancel","dlleave","dlsel","dldel","dlcpcode","dlmycode","dladdcode","dlposter","dlsposter","dlcposter","dlmod","dltab","dlslatest","dllive","dllivetab","dllivewho"]);
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button,[data-a]");if(!b)return;
   if(b.dataset.t!==undefined){hideToast();st.coopMode=false;st.cpM=null;st.cpRoomDlg=false;st.tab=+b.dataset.t;if(st.tab==6)refreshQuota(true);render();scrollTo(0,0);return}
@@ -84,6 +84,10 @@ document.addEventListener("click",async e=>{
   else if(a=="tmpl"){const p=TPL[+dv],wasUcl=isUcl(s.cfg),wasPre=CUP_PRESETS.some(x=>cupPresetOn(s.cfg,s.rl,x));delete s.cfg.ucl;delete s.cfg.sw;delete s.cfg.lm;delete s.cup;if(wasPre||wasUcl){s.rl=cp(DEFR)}if(p[4]===0&&p[2]===p[3]){s.cfg.lg=1;if(!LGN.includes(s.cfg.N))s.cfg.N=p[2];s.cfg.gs=s.cfg.N;s.cfg.q=0;st.cust=true}else{delete s.cfg.lg;s.cfg.N=p[2];s.cfg.gs=p[3];s.cfg.q=p[4];if(wasUcl||wasPre){s.cfg.gl=1;s.cfg.kl=1;s.cfg.fl=1}}s.G=null;s.ucl=null;fixC(s.cfg)}
   else if(a=="loopgo")un=loopGo();
   else if(a=="lhc")st.lhc=+dv;
+  else if(a=="lkt")st.lkt=+dv;
+  else if(a=="mgr")st.mgr=dv;
+  else if(a=="ovg")st.ovg=dv;
+  else if(a=="lkg"){const cur_=(b.dataset.sel||"").split("|").filter(Boolean),has=cur_.includes(dv);if(!has&&cur_.length>=LOOP_LINE){un=`En fazla ${LOOP_LINE} kulüp seçebilirsin`}else st.lkg=has?cur_.filter(n=>n!==dv):cur_.concat(dv)}
   else if(a=="gzc")st.gzc=+dv;
   else if(a=="loopclean"){const ids=store.seasons.filter(x=>isBlank(x)&&x.id!==store.cur).map(x=>x.id);
     ask(ids.length+" boş sezon silinsin mi? Çöp kutusuna taşınır, kalan sezonlar yeniden numaralanır.",()=>{ids.forEach(i=>delSeason(i));loopRenumber();save();render();return"Boş sezonlar temizlendi"});render();return}

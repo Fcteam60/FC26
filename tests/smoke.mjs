@@ -29,7 +29,7 @@ for (const jf of ["package.json", "manifest.webmanifest"]) {
 }
 
 // 2. JS Sözdizimi (Node vm.Script derleme kontrolü)
-const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "lineup.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "ui-viz.js", "loop.js", "ui-gazete.js", "main.js"];
+const APP_MODULES = ["core.js", "draw.js", "store.js", "backup.js", "ui-setup.js", "ui-home.js", "lineup.js", "ui-squad.js", "ui-fx.js", "ui-records.js", "ui-heat.js", "ui-story.js", "ui-viz.js", "loop.js", "ui-gazete.js", "main.js", "pg.js"];
 const JS_FILES = ["version.js", "data.js", "storage.js", "sim.js", "analytics.js", "duel.js", "posters.js", "coop.js", ...APP_MODULES, "sw.js"];
 for (const fn of JS_FILES) {
   let ok = false, err = "";
@@ -150,7 +150,7 @@ check("v29.3 iOS Safari Düello logo görünmeme düzeltmesi (eager badge, LOGO_
 
 check("v29.3 Video Denetimi Final (deplasman fikstür renk/golcü, .lit yıldız, 2P lobi teması, koyu arma halesi, xG/radar/buton cilası)", appSrc.includes("myHome=t1===s.my") && simSrc.includes("function fxUserDet(s,m,away)") && appSrc.includes('class="lit"') && appSrc.includes("DARK_CRESTS") && appSrc.includes("activeCup=cs&&cs.t?activeCupOf(cs.t):soloCup") && anaSrc.includes("const W=320,H=222,cx=160,cy=111,R=60;"));
 
-check("v29.3 Grafik & Özgüllük Finali (bd-dk :is() koruması, drawBadge poster halesi, 2 satırlı DNA radarı, açık tema .sc-qi.sky & t1/t3 mini foil)", read("style.css").includes(".dl-lvcrest) .bd-img.bd-dk") && appSrc.includes("const isDk=!!(t&&DARK_CRESTS.has(t.n));") && anaSrc.includes("const W=320,H=222,cx=160,cy=111,R=60;") && read("style.css").includes(':root[data-theme="light"] .sc-qi.sky{border-left-color:var(--k-0284c7)}') && read("style.css").includes(".tmini.ptmini.t1 .ptm-ovr{background:linear-gradient(145deg,#3b2b08,#140f04)"));
+check("v29.3 Grafik & Özgüllük Finali (bd-dk :is() koruması, drawBadge poster halesi, 2 satırlı DNA radarı, açık tema .sc-qi.sky & r1 mini kart)", read("style.css").includes(".dl-lvcrest) .bd-img.bd-dk") && appSrc.includes("const isDk=!!(t&&DARK_CRESTS.has(t.n));") && anaSrc.includes("const W=320,H=222,cx=160,cy=111,R=60;") && read("style.css").includes(':root[data-theme="light"] .sc-qi.sky{border-left-color:var(--k-0284c7)}') && read("style.css").includes(".tmini.ptmini.r1 .ptm-ovr{"));
 
 check("v29.3 Ultimate Final (Efsaneler 11'i + Poster, Saç Kılı De-Boxing, Düello Zirve Elo, Gruplar Ferahlık, Sezonlar Arama/10'lu Katlama)", anaSrc.includes("function careerLegendsXi(") && anaSrc.includes("function careerLegendsCard(") && read("posters.js").includes("async function efsanelerCv(") && read("duel.js").includes("dl-elo-peak") && appSrc.includes("grp-wrap") && anaSrc.includes('id="sfq"') && read("style.css").includes("--hair:"));
 

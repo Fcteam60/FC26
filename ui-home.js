@@ -676,6 +676,30 @@ function seasonStatBox(s){
   </div>`}
 const PITCH_ART=`<div class="pitchart" aria-hidden="true"><svg viewBox="0 0 320 190" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="308" height="178" rx="10"/><path d="M160 6V184"/><circle cx="160" cy="95" r="28"/><circle cx="160" cy="95" r="2.5" fill="currentColor"/><path d="M6 52H52V138H6M314 52H268V138H314"/><path d="M6 76H24V114H6M314 76H296V114H314"/></svg><p>Maçları girdikçe istatistikler ve rozetler kendiliğinden oluşur.</p></div>`;
 /* Sıradaki maç kartı: paylaşım görselinin (macCv) takım renkli düzeni. main = skor düğmesi + İlk 11 */
+/* Sıradaki maç dosyası: geçmiş, form ve rakibin bu turnuvadaki golcüleri */
+function matchFileBody(s,opp){
+  const hh=h2h(opp),last=allM().slice(-5).map(e=>e.m);
+  const top=tourneyTopScorers(s).filter(p=>p.ti===opp&&p.g>0).slice(0,3);
+  const row=(t,v)=>`<div class="mf-row"><small>${t}</small><div>${v}</div></div>`;
+  return row("Aranızda",hh?`<b>${hh.o.w}G ${hh.o.d}B ${hh.o.l}M</b> · son maç ${hh.last.gf}–${hh.last.ga}`:"İlk karşılaşma")+
+    row("Son formun",last.length?`<span class="mf-form">${last.map(m=>{const r=mres(m);return`<i class="fd ${r}" title="${m.gf}–${m.ga}"></i>`}).join("")}</span>`:"Henüz maç yok")+
+    row("Rakibin golcüleri",top.length?top.map(p=>`<span class="mf-gl">${esc(p.n)} <b>${p.g}</b></span>`).join(""):"Bu turnuvada henüz golü yok");
+}
+/* Rekora yaklaşma: yalnız süren sezonda, rekora en çok 3 kala */
+function nearRecords(s){
+  if(!s||s.res||s.my==null)return[];
+  const others=store.seasons.filter(x=>x!==s&&x.my!=null),out=[];
+  [["g","gol"],["a","asist"]].forEach(([k,w])=>{
+    let rec=null;others.forEach(x=>(x.pl||[]).forEach(p=>{if(!rec||(p[k]||0)>rec.v)rec={v:p[k]||0,n:p.n}}));
+    if(!rec||rec.v<5)return;
+    (s.pl||[]).forEach(p=>{const d=rec.v-(p[k]||0);if(p[k]>0&&d>=0&&d<=2)out.push(`<b>${esc(p.n)}</b> sezon ${w} rekorunu kırmaya ${d+1} ${w} uzakta (rekor ${rec.v}, ${esc(rec.n)}).`)});
+  });
+  const tot=new Map();[...others,s].forEach(x=>(x.pl||[]).forEach(p=>tot.set(p.n,(tot.get(p.n)||0)+(p.g||0))));
+  (s.pl||[]).forEach(p=>{const v=tot.get(p.n)||0,next=Math.ceil((v+1)/25)*25;if(p.g>0&&next-v<=3)out.push(`<b>${esc(p.n)}</b> kariyerinde ${next} gole ${next-v} gol uzakta.`)});
+  let run=0,best=0;store.seasons.slice().sort((a,b)=>a.id-b.id).flatMap(x=>x.my!=null?x.mt||[]:[]).forEach(m=>{run=mres(m)==="w"?run+1:0;best=Math.max(best,run)});
+  if(run>=2&&best>=3&&best-run<=2)out.push(run===best?`Galibiyet serin <b>${run}</b> maçla rekorunda; bir galibiyet daha yeni rekor.`:`Galibiyet serin <b>${run}</b>; rekor ${best}.`);
+  return out.slice(0,4);
+}
 function nextMatchCard(s,k,afis,main){
   let c1=cvMacTint(s.my);const c2=cvMacTint(k.opp);
   if(Math.hypot(c1[0]-c2[0],c1[1]-c2[1],c1[2]-c2[2])<70)c1=[28,28,31];
@@ -792,6 +816,8 @@ function homeView(s){
   const acts=`<div class="ph-acts${sec?" two":""}">${main}${sec}</div>`;
   if(mk)h+=nextMatchCard(s,mk,mdBtn,main);
   else h+=`<div class="big hero phero${fin&&s.res.st==7?" gold":""}">${wmHtml}${topBar}${mid}${acts}</div>`;
+  if(mk){const op=!!(st.hm&&st.hm.mf);h+=uvFold("mf","sky","radar","Maç Dosyası",esc(mk.op.n)+" hakkında",mk.op.g+" GEN",op?matchFileBody(s,mk.opp):"")}
+  const nr=nearRecords(s);if(nr.length)h+=psetCard("trophy","emr","Rekora Yaklaşıyorsun","Bu sezon kırılabilecekler",String(nr.length),`<ul class="nr">${nr.map(t=>`<li>${t}</li>`).join("")}</ul>`);
   h+=lockerStrip(s,st.lk)+goalCard(s);st.lk=null;
   if(!s.lk)h+=PITCH_ART;h+=iosPwaRemind()+bkRemind();
   const fold=(id,ic,tone,ttl,sub,pill,bodyFn)=>{const op=!!(st.hm&&st.hm[id]);return `<div class="pfold ${tone}${op?" open":""}"><button class="acbtn${op?" open":""}" data-a="hm" data-k="${id}" aria-expanded="${op}"><span class="aci">${UICO[ic]}</span><span class="act"><b>${ttl}</b>${sub?`<small>${sub}</small>`:""}</span><span class="acr">${pill?`<span class="xfpill">${pill}</span>`:""}<span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${op?`<div class="acbody">${bodyFn()}</div>`:""}</div>`};

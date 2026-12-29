@@ -1967,7 +1967,7 @@ async function evrenEfsanelerCv(x){
 
 /* 11 posterleri ekrandaki sahanın aynısıdır: çim, kart görselleri ve yazı boyutları CSS'ten okunur */
 /* 393px telefondaki görünümün 1080'e ölçeklenmiş hali */
-const XIP={W:1080,px:22,py:322,pw:1036,H:322+Math.round(1036*724/400)+112};
+const XIP={W:1080,px:22,py:322,pw:1036,H:322+Math.round(1036*745/400)+112};
 const cvImg=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
 /* CSS'teki data: SVG'yi istenen boyutta görsele çevirir */
 function cvCssImg(bg,w,h){
@@ -1979,7 +1979,7 @@ function cvCssImg(bg,w,h){
 }
 /* Ekran kartlarının görsellerini geçici bir sahadan okur (361px = telefondaki saha genişliği) */
 async function cvXiStyle(tight){
-  const box=document.createElement("div"),W=377,s=XIP.pw/W,cw=(tight?.19:.216)*XIP.pw,ch=cw*1.22;
+  const box=document.createElement("div"),W=377,s=XIP.pw/W,cw=(tight?.17:.2)*XIP.pw,ch=cw*1.22;
   box.style.cssText="position:fixed;left:-9999px;top:0;visibility:hidden;width:"+W+"px";
   box.innerHTML=`<div class="lup xip">${["au","ag","br"].map(t=>`<button class="lus xc"><span class="luc ${t}"></span><span class="xcs">0</span></button>`).join("")}<button class="lus xc mvp"><span class="luc au"></span></button><button class="lus off"><span class="luc au"></span></button></div>`;
   document.body.appendChild(box);
@@ -1990,7 +1990,7 @@ async function cvXiStyle(tight){
   return{s,cw,ch,au,ag,br,mvp,off,noise,fs:css.fs*s};
 }
 async function cvXiPitch(c,st){
-  const{px,py,pw}=XIP,ph=pw*724/400,s=st.s;
+  const{px,py,pw}=XIP,ph=pw*745/400,s=st.s;
   const art=LU_ART.replace("<svg ",`<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${Math.round(ph)}" `).replace(/stroke-width="1\.6"/g,`stroke-width="${(1.6*s).toFixed(1)}"`);
   const im=await cvImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(art));
   c.save();c.shadowColor="#1d3a16";c.shadowOffsetY=8*s;c.drawImage(im,px,py,pw,ph);c.restore();
@@ -2004,7 +2004,7 @@ async function cvXiPitch(c,st){
   c.restore();
 }
 function cvXiCard(c,st,q,o){
-  const{px,py,pw}=XIP,ph=pw*724/400,{s,cw,ch,fs}=st,p=q.p,mvp=/\bmvp\b/.test(o.cls),gu=/\bcp-gpl\b/.test(o.cls),off=/\boff\b/.test(o.cls),pill=o.stats.length;
+  const{px,py,pw}=XIP,ph=pw*745/400,{s,cw,ch,fs}=st,p=q.p,mvp=/\bmvp\b/.test(o.cls),gu=/\bcp-gpl\b/.test(o.cls),off=/\boff\b/.test(o.cls),pill=o.stats.length;
   const y=q.y>=90?90.5:11.6+(q.y-11)*60.5/64,cx=px+luPx(q.x,y)/100*pw,ph2=fs*1.25+6*s,total=pill?ch+3*s+ph2:ch,top=py+y/100*ph-total/2,left=cx-cw/2;
   c.save();c.translate(cx,top+total);c.scale(cw*.42,6*s);
   const sh=c.createRadialGradient(0,0,0,0,0,1);sh.addColorStop(0,"rgba(0,0,0,.6)");sh.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=sh;c.fillRect(-1,-1,2,2);c.restore();

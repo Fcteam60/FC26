@@ -483,7 +483,7 @@ function statView(s){
   }else if(sub=="a"){
     const mh=mhCard(ms.map(m=>({m,x:s}))),hint="«Gelişmiş İstatistik Ekle» ile oluşur";
     body=pulseCard(s)+newsCard(s)+nickCard(s)+mh+
-      winLossSplitCard(ms)+xgScatterCard(ms.map(m=>({m,x:s})),"cur",s)+oppPowerCard(ms.map(m=>({m,x:s})))+marginCard(ms)+goalLoadCard([s])+posDistCard([s])+
+      winLossSplitCard(ms)+xgScatterCard(ms.map(m=>({m,x:s})),"cur",s)+oppPowerCard(ms.map(m=>({m,x:s})))+marginCard(ms)+goalLoadCard([s])+keeperCard([s])+posDistCard([s])+
       thinGroup([!mh&&thinRow("dna","Menajer Kimliği",hint),!mh&&thinRow("chart","xG, xPts & Verimlilik",hint)]);
   }else{
     body=awardsCard(s)||cd("Sezon ödülleri",emp("Maçlarda gol, asist veya maçın adamı (MOTM) kaydedildikçe MVP, Altın Ayakkabı ve diğer sezon ödülleri burada belirir."));
@@ -619,9 +619,10 @@ function histView(){
   const modBar=`<div class="stabs seg3 hmod-bar" role="tablist" aria-label="Kariyer türü">${[["all",`Tümü (${ss.length})`],["cup",`Kupa (${cupCnt})`],["lg",`Lig (${lgCnt})`]].map(([k,l])=>`<button class="chip ${hmod==k?"on":""}" role="tab" aria-selected="${hmod==k}" data-a="hmod" data-v="${k}">${l}</button>`).join("")}</div>`;
   const nav=`<div class="ptabs-wrap"><div class="ptabs htabs htabs6 htabs7" role="tablist" aria-label="Geçmiş bölümleri">${[["o","Özet"],["r","Rekorlar"],["k","Koleksiyon"],["e","Evren"],["s","Sezonlar"],["dg","Döngü"],["p","Rakipler"],["m","Maçlar"],["d","Düello"]].map(([k,l])=>`<button class="chip ${ht==k?"on":""}" role="tab" aria-selected="${ht==k}" data-a="ht" data-v="${k}">${l}${k==="dg"&&gzNew()?`<i class="gz-dot" role="img" aria-label="Yeni sayı"></i>`:""}</button>`).join("")}</div></div>`;
   window._lastSeasonCardFn=A6c;
-  const ovBody=ht!="o"?"":!filtS.length?cd(isL?"Lig kariyeri":"Kupa kariyeri",emp(isL?"Henüz puan usulü lig sezonu oluşturmadın. Kurulumdan «Lig» şablonunu seçerek başlayabilirsin.":"Henüz kupa sezonu bulunmuyor.")):careerCard(hmod)+careerLegendsCard()+xpCard(hmod)+goalLoadCard(filtS)+ovCards()+tsCard(filtS)+chartCard(filtS);
-  const body=ht=="k"?collectionView():ht=="r"?nickCard()+barcodeCard()+matrixCard()+atkDefMapCard()+recCard()+(typeof heatCard==="function"?heatCard():"")+A4+posDistCard(store.seasons)+A5+cmpCard():ht=="e"?(typeof universeView==="function"?universeView():""):ht=="dg"?loopHistoryHtml()||psetCard("trophy","emr","Döngü","Konferans, Avrupa ve Şampiyonlar Ligi",null,emp("Döngüyü başlattığında karne, katsayı ve yükselen–düşenler burada görünür.")):ht=="s"?seasonsView(ss,A6c):ht=="p"?oppCard():ht=="m"?matchTab():ht=="d"?(typeof duelView==="function"?duelView():""):`<div class="hmod-grp">${modBar}${ovBody}</div>`;
-  return nav+(ht=="o"?vitrinCard():"")+histHero(ht)+(ht=="o"?careerReportCard():"")+body}
+  const ovg=st.ovg||"g";
+  const ovBody=ht!="o"?"":!filtS.length?cd(isL?"Lig kariyeri":"Kupa kariyeri",emp(isL?"Henüz puan usulü lig sezonu oluşturmadın. Kurulumdan «Lig» şablonunu seçerek başlayabilirsin.":"Henüz kupa sezonu bulunmuyor.")):(ovg==="p"?careerLegendsCard()+goalLoadCard(filtS):ovg==="r"?xpCard(hmod)+ovCards()+tsCard(filtS):careerCard(hmod)+chartCard(filtS));
+  const body=ht=="k"?collectionView():ht=="r"?nickCard()+barcodeCard()+matrixCard()+atkDefMapCard()+recCard()+(typeof heatCard==="function"?heatCard():"")+A4+keeperCard(store.seasons)+posDistCard(store.seasons)+A5+cmpCard():ht=="e"?(typeof universeView==="function"?universeView():""):ht=="dg"?loopHistoryHtml()||psetCard("trophy","emr","Döngü","Konferans, Avrupa ve Şampiyonlar Ligi",null,emp("Döngüyü başlattığında karne, katsayı ve yükselen–düşenler burada görünür.")):ht=="s"?seasonsView(ss,A6c):ht=="p"?oppCard():ht=="m"?matchTab():ht=="d"?(typeof duelView==="function"?duelView():""):grpBar("ovg",ovg,[["g","Genel"],["p","Oyuncular"],["r","Sonuçlar"]],"Özet grupları")+`<div class="hmod-grp">${modBar}${ovBody}</div>`;
+  return nav+(ht=="o"&&ovg==="g"?vitrinCard():"")+histHero(ht)+(ht=="o"&&ovg==="g"?careerReportCard():"")+body}
 
 const TPL=[["Dünya Kupası","32T · 8×4 grup",32,4,2,0],["Klasik 64","64T · 8×8 grup",64,8,2,0],["Mini Lig","16T · 4×4 grup",16,4,2,0],["Direkt Eleme","8T · Eleme",8,0,0,0],["Puan Ligi","4–24T · Lig",16,16,0,0]];
 const tplOn=(c,p)=>(p[4]===0&&p[2]===p[3]?isLg(c):(c.N==p[2]&&(c.gs||0)==p[3]&&(!p[3]||c.q==p[4])&&!isLg(c)&&!isUcl(c)));

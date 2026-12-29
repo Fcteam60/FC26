@@ -1,5 +1,13 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.07
+- Döngü sekmesi: üstte durum kartı; yeni "Güncel Kademeler", "Katsayı Grafiği" ve "Şeref Listesi" kartları. Puan tablosunun altına kısa yükselme/düşme notu.
+- Döngü Geçmişi: döngü görseli yalnız üç turnuva bitince, kartın en altında görünür.
+- 11 posterleri ve ekrandaki 11: üst üste binen yazı ve kartlar düzeltildi (kartlar biraz küçüldü, saha biraz uzadı).
+- İstatistik: "Kale Karnesi", "Maç Dosyası" ve "Rekora Yaklaşıyorsun".
+- Görünüm: Geçmiş › Özet ve Maçlar üçer gruba ayrıldı; Isı Haritası ve Kariyer Özeti yazıları büyüdü; İstat. ve Ayarlar kartlarına koyu temada altın-zümrüt çerçeve; Kariyer notu rozetindeki kesik yazı kaldırıldı.
+- Testler yeni sınıf adına ve gruplara göre güncellendi.
+
 ## v32.02
 - Yeniden yükleme sürümü: sürüm numarası yükseltildi, telefonlardaki önbellek yenilenir. Uygulama davranışı değişmedi.
 

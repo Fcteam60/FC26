@@ -74,7 +74,7 @@ const bad = ev(`(function(){const sv=store.seasons;const x=mk(99,99);x.my=ixOf("
   const r=oppPowerCard(x.mt.map(m=>({m,x})));return r})()`);
 check("Rakip Gücü: zorlanılan grup işaretli ve cümlesi doğru", /class="opx bad"/.test(bad) && /rakiplerde tökezledin: 0G 0B 4M/.test(plain(bad)), plain(bad).slice(-160));
 check("Rakip Gücü: 2 maçtan azında üretilmez", ev("oppPowerCard(allM().slice(0,1))") === "");
-check("Rakip Gücü: Analiz ve Maçlar sekmesinde tek kart", (() => { ev("st.stab='a'"); const a = ev("statView(cur())"); const m = ev("st.ht='m';histView()"); ev("st.ht='o'"); return [a, m].every(h => h.split(">Rakip Gücü<").length === 2 && !h.includes("Rakip Güç Katmanı")); })());
+check("Rakip Gücü: Analiz ve Maçlar sekmesinde tek kart", (() => { ev("st.stab='a'"); const a = ev("statView(cur())"); const m = ev("st.ht='m';st.mgr='r';histView()"); ev("st.ht='o';st.mgr='g'"); return [a, m].every(h => h.split(">Rakip Gücü<").length === 2 && !h.includes("Rakip Güç Katmanı")); })());
 /* Gol Yükü */
 const gl = ev("goalLoadCard([store.seasons[3]])"), glp = plain(gl);
 check("Gol Yükü: 10 gol, A 6 (%60), podyum ve uyarı", /10 gol/.test(glp) && /Oyuncu A 6 gol %60/.test(glp) && /Gollerin %60’ı tek oyuncudan/.test(glp) && /vz-glw warn/.test(gl));
@@ -82,7 +82,7 @@ check("Gol Yükü: podyumda 3 oyuncu", (gl.match(/class="vz-pod /g) || []).lengt
 check("Gol Yükü: dengeli dağılımda uyarı yok", (() => { const h = ev("goalLoadCard([{my:0,pl:[{n:'A',g:3},{n:'B',g:3},{n:'C',g:3},{n:'D',g:3}]}])"); return /Gol yükü dengeli: en çok gol atan oyuncunun payı %25/.test(plain(h)) && !/vz-glw warn/.test(h); })());
 check("Gol Yükü: iki oyuncuda yoğunlaşma cümlesi", /Gollerin %80’i iki oyuncudan/.test(plain(ev("goalLoadCard([{my:0,pl:[{n:'A',g:4},{n:'B',g:4},{n:'C',g:1},{n:'D',g:1}]}])"))));
 check("Gol Yükü: 4 golden azında ve boş veride üretilmez", ev("goalLoadCard([{my:0,pl:[{n:'A',g:3}]}])+goalLoadCard([])+goalLoadCard()") === "");
-check("Gol Yükü: Analiz ve Özet'te", (() => { ev("st.stab='a'"); const a = ev("statView(cur())"); const o = ev("st.ht='o';histView()"); return /Gol Yükü/.test(a) && /Gol Yükü/.test(o); })());
+check("Gol Yükü: Analiz ve Özet'te", (() => { ev("st.stab='a'"); const a = ev("statView(cur())"); const o = ev("st.ht='o';st.ovg='p';histView()"); ev("st.ovg='g'"); return /Gol Yükü/.test(a) && /Gol Yükü/.test(o); })());
 check("Gol Yükü: adaş oyuncular farklı takımlarda birleşmez", (() => { const h = plain(ev("goalLoadCard([{my:1,pl:[{n:'R. Veiga',g:3}]},{my:2,pl:[{n:'R. Veiga',g:3}]}])")); return (h.match(/R\. Veiga 3 gol/g) || []).length === 2; })());
 
 

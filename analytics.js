@@ -184,6 +184,8 @@ function formCard(ML){const L=ML.slice(-10),n=L.length;if(n<2)return "";
     `<div class="mfr" style="margin-top:8px">${L.map(m=>`<div class="mfc"><i class="${mres(m)}">${LT[mres(m)]}</i><span>${m.gf}-${m.ga}</span></div>`).join("")}</div>`+
     `<div class="note" style="margin:8px 0 0">Çizgi: son 3 maçın ortalama puanı (G=3, B=1, M=0).</div>`
   )}
+/* Uzun sayfaları bölen üçlü seçici */
+const grpBar=(a,cur,list,label)=>`<div class="stabs seg3 grp-bar" role="tablist" aria-label="${label}">${list.map(([k,l])=>`<button class="chip ${cur===k?"on":""}" role="tab" aria-selected="${cur===k}" data-a="${a}" data-v="${k}">${l}</button>`).join("")}</div>`;
 function matchTab(){const A=allM(),ML=A.map(e=>e.m);
   if(!ML.length)return psetCard("chart","sky","Maç İstatistikleri","Kariyer maç ortalamaları",null,emp("Maç sonuçları girildikçe ortalamalar, form ve skorlar burada görünür."));
   const curS=store.seasons.find(x=>x.id==store.cur),C=tally(ML),S=tally((curS&&curS.mt)||[]),ad=C.gf-C.ga;
@@ -204,7 +206,10 @@ function matchTab(){const A=allM(),ML=A.map(e=>e.m);
   const bst=cl.filter(x=>x.o.n>=3).sort((a,b)=>b.o.w/b.o.n-a.o.w/a.o.n)[0];
   const c7=cl.length?psetCard("compass","emr","Rakip Ülkeler","Ülke bazlı karşılaşma geçmişi",`${cl.length} ülke`,(bst?`<div class="note" style="margin:0 0 8px">En başarılı olduğun ülke: <b>${CN[bst.c][0]}</b> (%${Math.round(bst.o.w/bst.o.n*100)} galibiyet)</div>`:"")+cl.slice(0,8).map(x=>`<div class="row"><span class="n" style="flex:0 0 116px">${fl(x.c)} ${CN[x.c][0]}</span><div class="bk"><i style="width:${x.o.n/cm*100}%"></i></div><b>${x.o.n}</b><span class="lb" style="min-width:38px;text-align:right">%${Math.round(x.o.w/x.o.n*100)}</span></div>`).join("")+`<div class="note" style="margin:8px 0 0">Sağdaki: o ülkeye karşı galibiyet oranı.</div>`):"";
   const dnaO={career:true,matches:ML},dnaOk=!!calcTacticalDNA(null,dnaO);
-  return eloCard(A)+mhCard(A)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c1+formCard(ML)+c3+oppPowerCard(A)+marginCard(ML)+c4+c5+twoLegCard(A)+etPkCard(ML)+c6+surCard(ML)+c7+thinGroup([!dnaOk&&thinRow("dna","Genel Menajer Profili","«Gelişmiş İstatistik Ekle» ile oluşur")])}
+  const gr=st.mgr||"g",bar=grpBar("mgr",gr,[["g","Genel"],["r","Rakip & skor"],["s","Seriler & anlar"]],"Maç istatistiği grupları");
+  if(gr==="r")return bar+oppPowerCard(A)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c4+c6+c7;
+  if(gr==="s")return bar+c5+marginCard(ML)+twoLegCard(A)+etPkCard(ML)+surCard(ML);
+  return bar+c1+eloCard(A)+formCard(ML)+c3+mhCard(A)+thinGroup([!dnaOk&&thinRow("dna","Genel Menajer Profili","«Gelişmiş İstatistik Ekle» ile oluşur")])}
 
 /* ---------- v18.43 (Paket 3): Derin Analitik Motoru (Rakip Katmanı, Yakın Maç/Clutch, Rövanş, Oyuncu Profili) ---------- */
 function marginCard(ML){

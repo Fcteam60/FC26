@@ -281,7 +281,7 @@ const krPrelimTxt=d=>`Yalnızca ${d.cur.n} maç var; not en az ${KR_MIN} maçta 
 function careerReportHero(){
   const d=careerReport();if(!d)return "";
   return d.prelim?heroCard(d.grade,"Ön not",`${d.cur.x.name}: ${krPrelimTxt(d)}`,"prelim")
-    :heroCard(`${d.grade}<span class="vz-hp">%${d.mean}<i>ortalama</i></span>`,"Kariyer notu",`${d.cur.x.name}, ${d.scope} kıyaslandı · ortalama %${d.mean}`);
+    :heroCard(`${d.grade}<span class="vz-hp">%${d.mean}</span>`,"Kariyer notu",`${d.cur.x.name}, ${d.scope} kıyaslandı · ortalama %${d.mean}`);
 }
 function careerReportCard(){
   const d=careerReport();if(!d)return "";
@@ -361,6 +361,24 @@ function oppPowerCard(A){
   return psetCard("radar","sky","Rakip Gücü","Rakibin GEN gücüne göre sonuçların",`${P.length} maç`,
     `<div class="opx-list-all">${rows}</div><div class="vz-lg"><span><i class="w"></i>Galibiyet</span><span><i class="d"></i>Beraberlik</span><span><i class="l"></i>Mağlubiyet</span></div>`+
     `<div class="note" style="margin:8px 0 0">${info}</div>`);
+}
+
+/* Kale Karnesi: kalesini kapattığın maçlar; kaleci adı İlk 11 kaydından gelir */
+function keeperCard(list){
+  const M=(list||[]).filter(x=>x&&x.my!=null).slice().sort((a,b)=>a.id-b.id).flatMap(x=>x.mt||[]);
+  if(!M.length)return"";
+  let cs=0,ga=0,run=0,best=0;const K=new Map();
+  M.forEach(m=>{
+    const y=+m.ga||0;ga+=y;if(!y){cs++;run++;best=Math.max(best,run)}else run=0;
+    const q=(m.xi||[]).find(q=>q.r==="GK");
+    if(q){const k=K.get(q.n)||{n:q.n,m:0,cs:0,ga:0};k.m++;k.ga+=y;if(!y)k.cs++;K.set(q.n,k)}
+  });
+  const num=v=>v.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const tile=(v,t)=>`<span><b>${v}</b>${t}</span>`;
+  const rows=[...K.values()].sort((a,b)=>b.m-a.m||b.cs-a.cs).slice(0,5).map(k=>`<li><b>${esc(k.n)}</b><span>${k.m} maç · ${k.cs} temiz kale</span><em>${num(k.ga/k.m)}<small>yenen/maç</small></em></li>`).join("");
+  return psetCard("shield","sky","Kale Karnesi","Temiz kale ve yenen gol",`${M.length} maç`,
+    `<div class="ks">${tile(cs,"Temiz kale")}${tile(num(ga/M.length),"Yenen / maç")}${tile(run,"Süren seri")}${tile(best,"En uzun seri")}</div>`+
+    (rows?`<ul class="ks-list">${rows}</ul>`:`<div class="note" style="margin:8px 0 0">İlk 11 kaydettiğin maçlarda kaleci adları da burada görünür.</div>`));
 }
 
 /* Gol Yükü: gollerin oyunculara dağılımı, tek renkli şerit */
