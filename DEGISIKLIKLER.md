@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.15
+- Köşe yazıları: her yazarda 8 yazı, takım paragrafında 3 çeşit.
+
 ## v32.14
 - Döngü Postası köşe yazıları baştan yazıldı: rastgele cümle birleştirme kaldırıldı, her yazara iki bütün yazı; final skoru yazılara giriyor.
 

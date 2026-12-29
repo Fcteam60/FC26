@@ -222,7 +222,7 @@ function gzStats(list){
   const teams=list.map(s=>{const t=gzTable(s);if(!t.length)return"";const at=[...t].sort((x,y)=>y.gf-x.gf)[0],df=[...t].sort((x,y)=>x.ga-y.ga)[0];return`${esc(loopNm(s.loop.k))}: en iyi hücum ${gzB(at.ti)} (${at.gf}), en iyi savunma ${gzB(df.ti)} (${df.ga} yenen)`}).filter(Boolean);
   return race("Gol krallığı","g")+race("Asist krallığı","a")+race("Maçın adamı","m")+gzSec("Sayının 11’i",gzUl(xi))+gzSec("Hücum ve savunma",gzUl(teams));
 }
-/* Köşe yazarları kurgudur. Her yazı baştan sona tek metindir (cümle havuzundan derlenmez); ardışık sayılarda yazı değişir.
+/* Köşe yazarları kurgudur. Her yazı baştan sona tek metindir (cümle havuzundan derlenmez); her yazarın 8 yazısı sırayla döner.
    {C} şampiyon, {R} finalist, {F} final skoru, {S} golcü, {G} golü, {A} asistçi, {B} senin takımın, {K} kupa. Adlara ek getirme. */
 const GZ_W=[
 ["Necati Çaycı","kahvehane muhabiri",[
@@ -275,6 +275,48 @@ const GZ_ME=[
 ["{B} kupayı aldı, menajerine tek lafım var: kadroyu “kazanan bozulmaz” diye dondurursan seneye bu köşede başka türlü anılırsın.","{B} için de açık konuşayım: kupa başkasının müzesinde. Eksik bir transferle kapanacak gibi görünmüyor, önce ne istediğinize karar verin."],
 ["{B} açısından şampiyonluk güçlü bir veri, ama tek veri. Zirvedeki takımın ilk işi, neyin işlediğini unutmadan yazmaktır.","{B} için sonuç eksik, süreç ise incelenmeye değer. Yazın yapılacak en pahalı hata, işleyen parçayı da değiştirmek olur."],
 ["{B} hocasına bir ağabey tavsiyesi: bu gece kutla, yarın en çok sevinen oyuncuna en sert idmanı yaptır.","{B} hocasına da sözüm var: kupa gelmediyse soyunma odasında suçlu arama. Önce “ben neyi eksik yaptım” de, çocuklar arkandan gelir."]];
+/* Ek yazılar: yazar sırası GZ_W ile aynı */
+;[
+[ /* Necati Çaycı */
+["Berberin tahmini","Berber her turnuva öncesi aynanın köşesine bir isim yazar. On yıldır tutturamadı, yine de ciddiyetinden bir şey kaybetmedi. Bu sefer {R} yazmıştı.","Final {F} bitince aynayı silmeye kalktı, bırakmadık. O yazı orada duracak. {C} kupayı aldı, biz de bir ay tıraş olurken gülecek bir şey bulduk.","{S} için {G} gol diyorlar. Berber, onu en baştan bildiğini iddia ediyor. Aynada öyle bir yazı yok."],
+["Kumandayı kim sakladı","{K} finali gecesi kumanda kayboldu. Yarım saat herkes birbirinden şüphelendi. Sonunda muhtarın cebinden çıktı; uğur sayıyormuş.","Uğuru kime yaradıysa artık: {C} güldü, {R} üzüldü, tabela {F} dedi. Muhtar iki taraftan birini tuttuğunu hâlâ söylemiyor, seçim yaklaşıyor çünkü.","Gençler {S} diye ayağa kalktı, {G} golü tek tek saydılar. Ben bardak saydım. İki eksik var, faili belli değil."],
+["Sessiz masa","Bizde bir masa vardır, maçta konuşmaz. Dört emekli, tek bakışla anlaşır. Onlar ayağa kalktıysa bilin ki sahada iş büyüktür.","O gece bir kere kalktılar: {A} topu öyle bir bıraktı ki en yaşlıları “işte bu” dedi. Sonra oturup bir yıl daha sustular.","{C} sevindi, {F} yazıldı, masa hesabı ödeyip gitti. {R} için de tek kelime ettiler: “Olur.” Bu kahvede bundan şefkatli laf yoktur."],
+["Çırağın ilk finali","Çırak bu yaz başladı, hayatında ilk kez final gecesi nöbet tuttu. Ona tek şey öğrettim: penaltıda, frikikte tepsiyle televizyonun önünden geçilmez.","Geçti. Hem de iki kere. {F} biten gecenin yarısını adamların küfür etmeden kızma çabasını dinleyerek geçirdik.","Sabah geldi, {C} atkısı takmış. Dün {R} tutuyordu. Kovacaktım, {S} attığı {G} golü ezbere sayınca vazgeçtim."],
+["Çay parasına iddia","Kahvede kumar yasak, çayına iddia serbest. Defterde bu dönem en kabarık sayfa {C} diyenlerin değil, gülüp geçenlerin.","Final {F}. Tahsilat üç gün sürdü. Biri hasta numarası yaptı, biri köyüne gitti; ikisini de bekliyorum.","{R} diyen bakkal parayı peşin verdi, yüzüne bakamadım. Adam yenilmeyi biliyor. {S} hayranları ise bedava çay istiyor; {G} gol attı diye ocak bedava yanmıyor."],
+["Radyodan dinleyen amca","Köşedeki amca televizyona bakmaz, radyodan dinler. “Gözümle görünce inanmıyorum” der.","{K} gecesi kulaklığı çıkarıp {F} diye bağırdı; biz daha gole bakıyorduk. {C} kazandığını ondan yarım dakika önce öğrenmiş olduk, tadı kaçtı.","Ona {S} nasıl oynadı dedim. “Sesten belli, {G} golcü adam başka anlatılır” dedi. İtiraz edemedim."]
+],
+[ /* Erman Derman */
+["Şampiyonluk sarhoşluğu","{C} taraftarına bir müjde, bir uyarı. Müjde: kupa sizin. Uyarı: en kötü transfer kararları böyle haftalarda alınır.","{F} biten finalin kahramanlarına üç yıllık zam yağacak. Bir gece iyi oynayana ömürlük sözleşme verip sonra “kadro yaşlandı” diye ağlayan çok kulüp gördük.","{S} {G} gol attı, ödüllendirin. Ama hesap makinesiyle, göz yaşıyla değil."],
+["Hakemi rahat bırakın","{R} cephesinden beklenen şarkı gecikmez: bir taç, bir faul, bir uzatma dakikası. Yirmi yıldır aynı plak.","Tabela {F}. Bir takım doksan dakikada sizden fazlasını yapmışsa mesele düdük değildir. {C} sahada çözüm aradı, siz mazeret arıyorsunuz.","Kızacaksınız, kızın. Sonra maçı sesini kapatıp bir daha izleyin. Kızgınlığınız devre arasında geçer."],
+["Yıldız mı, takım mı","Herkes {S} diyor. {G} gol, afiş, forma satışı. Güzel. Peki o golleri hazırlayanların adını sayın desem kaç kişi sayabilir?","{A} sayabileceğiniz ilk isim olmalı. Bizde golü atan düğün sahibi, pası veren davul zurna parasını ödeyen misafirdir.","{C} kupayı tek adamla almadı. Öyle anlatanlar ya maçı izlemedi ya da forma satıyor."],
+["Finalde güzel oyun aramayın","Maçtan sonra “keyifsiz final” diyenler oldu. Keyif istiyorsanız lunapark açık.","Final alınır, seyredilmez. {C} bunu biliyordu; {F} ile eve kupayı götürdü. {R} güzel görünmek istediyse fotoğraf stüdyosuna gitmeliydi.","Estetik meraklılarına reçetem: müzeye gidin. Orada da en çok kupalara bakılıyor."],
+["Başkana açık mektup","Sayın {R} başkanı. Yarın bir açıklama yapacaksınız, “projemize güveniyoruz” diyeceksiniz. Projenin adı var, kendisini gören yok.","{F} size bir şey söylüyor: iyi olmak yetmiyor. Eksiği biliyorsanız alın, bilmiyorsanız bilen birini alın.","Hocayı kovmak en ucuz tiyatrodur. Seyircisi boldur, faydası yoktur."],
+["Ben yanılmışsam","Arada yanıldığım olur, itiraf ederim; yılda bir, o da kalabalık olmayan bir günde.","{C} için başta burun kıvıranlara katılmış olabilirim. {F} biten final beni mahcup etmedi, sadece düzeltti. İkisi farklı şeyler.","Ama şunu geri almıyorum: kupa bir cevaptır, bütün sorular değil. Gelecek döngüde yine sorarım."]
+],
+[ /* Emre Azcan */
+["Boş alanın hikâyesi","Televizyon topu gösterir; maç ise çoğu zaman topun olmadığı yerde kurulur. {K} finalini bir de kenarlardaki boşluklara bakarak düşünün.","{S} {G} golü tek başına üretmedi. Her golün arkasında bir savunmacıyı yanlış yöne çeken, istatistiğe girmeyen bir koşu vardır.","Tabela {F} diyor. {C} güldü, ama benim not defterimde en çok işaret görünmeyen koşuların yanında."],
+["Yorgunluğun vergisi","Uzun bir turnuvanın sonunda takımlar en iyi hallerini değil, kalan hallerini sahaya koyar.","Yorulan ayaktan önce karar yavaşlar: pas yarım saniye gecikir, pres bir adım geç gelir. {F} biten finali {C} lehine okurken bu yarım saniyeleri hesaba katmak gerek.","Rotasyon sıkıcı bir kelimedir. Kupayı kaldırırken kimse anmaz, kaybederken herkes arar. {R} için de {C} için de yazın ilk sorusu bu olmalı."],
+["Pasörün ekonomisi","Gol pahalı bir olaydır, asist ise onun muhasebesi. {A} bu sayıda defteri en iyi tutan isimlerden.","İyi pasör topu boş adama değil, birazdan boşalacak adama verir. Bu fark küçüktür, sonuçları büyüktür.","{S} hanesindeki {G} gol manşette kalacak. Ben transfer masasında önce pas yolunu kimin açtığını sorardım."],
+["Hikâyeye karşı","Sonucu bildikten sonra her şey kaçınılmaz görünür. {C} kazandı; artık herkes bunun belli olduğunu söylüyor. Değildi.","{F} ile biten bir maçta iki takım arasında kalın bir duvar aramak boşuna. {R} birkaç anı farklı yaşasa bu sayfada başka bir kahramanlık destanı okurdunuz.","Bu, şampiyonu küçültmez. Belirsizliğin içinde doğru kalmak, kesinlik içinde parlamaktan zordur."],
+["Kadro derinliği","İlk on bir manşeti, yedek kulübesi takvimi kazanır. {C} yolun tamamında bu ikinci işi yönetmek zorundaydı.","Sonradan giren oyuncunun değeri attığı golle sınırlı değil; oyunun hızını değiştirip rakibin planını eskitir.","{F} sonrası {R} kadrosuna bakarken yıldız eksikliği değil, alternatif eksikliği aramak daha verimli olur."],
+["Gol krallığı ne söyler","{S} {G} golle zirvede. Bu sayı bir oyuncuyu anlatır, ama ona kaç kez fırsat hazırlandığını da anlatır.","Golcüyü sistemden ayırıp değerlendirmek cazip ve yanıltıcıdır. Aynı ayak başka bir takımda yarı yarıya suskun kalabilir.","{C} şampiyonluğunda ders şu: en iyi planlar golcüye bağımlı olmadan golcüyü besler."]
+],
+[ /* Fatih Ertim */
+["İlk on biri açıklamak","Hocalığın en zor saati final sabahıdır. On bir adı okursun, sevinen on bir kişiye bakmazsın; gözün okunmayanlarda kalır.","{C} hocası o sabahı iyi yönetmiş. Kulübedeki küs olsaydı {F} ile biten gece başka biterdi.","{R} hocasına da selam olsun. Hangi ismi yazsan sonradan “öteki” denir. O yük bizim mesleğin kirasıdır."],
+["Devre arası","Devre arasında on beş dakikan var; üçü yürümeye, beşi nefese gider. Kalanında uzun konuşan hoca kendine konuşur.","Ben finallerde tek cümle söylerdim: yanındakini yalnız bırakma. {C} oyuncuları bunu duymuş gibiydi.","Tabela {F} oldu, biri güldü biri ağladı. {R} çocukları, o cümle seneye de geçerli."],
+["Kaleciye dair","Golcüye şiir yazarlar, kaleciye mazeret. {S} {G} gol atmış, ne güzel. Ben yine de önce kaleye bakarım.","Final gecesi kalecinin bağırışı bütün savunmanın pusulasıdır. Sesi titreyen kalecinin önünde kimse düz duramaz.","{C} kupayı kaldırırken kaleci en arkada kalmıştır yine. Kaptan, onu öne çağır."],
+["Genç oyuncuya","Evladım, {K} finalini televizyondan izledin, kendini orada hayal ettin. İyi ettin, hayalsiz adam koşamaz.","Ama bil: {S} attığı {G} golün her birinden önce kimsenin görmediği yüzlerce idman var. {A} o pası ilk denemede öğrenmedi.","{C} sevincine bak, {R} yüzünü de unutma. Bu işe ikisine de razıysan gir."],
+["Kaptanlık","Kol bandı bir parça kumaştır, ağırlığını giyen bilir. Kaptan en iyi oynayan değil, kötü oynarken saklanmayandır.","{F} biten maçta kim topu istedi, ona bakın. {C} tarafında isteyen çoktu. {R} bir ara topu birbirine bıraktıysa yazın konuşacağı konu budur.","Büyük takımın bir kaptanı olmaz, dört beş tane olur; birine band verilir."],
+["Emekliliğin finali","Final geceleri evde oturamıyorum. Ayağa kalkıp olmayan yedek kulübesine “ısın” diye sesleniyorum. Hanım alıştı.","Bu sefer {F} yazılana kadar oturmadım. {C} hocasının yerinde olmak isterdim, sonra {R} hocasının halini gördüm, koltuğuma döndüm.","Yine de sorarsanız, o kenar çizgisine bir kez daha çıkarım. İnsan uykusuzluğunu da özlüyor."]
+]
+].forEach((a,i)=>GZ_W[i][2].push(...a));
+/* Takım paragrafının ek çeşitleri: her çift [kupa senin, kupa başkasının] */
+const GZ_ME_EK=[
+[["{B} sevincinden masaya çıkan oldu. Sandalye kırıldı, parasını istemiyorum.","{B} bu gece konuşulmasın dediler. Konuşulmadı, tam dört dakika."],["{B} için deftere yeni sayfa açtım: başlığı şampiyon, borçlusu çok.","{B} üzgünlerine tavsiyem çaya iki şeker. Bugünlük ocaktan."]],
+[["{B} kazandı, övgü bekliyorsunuz. Buyurun: iyi iş. Şimdi yedeklere bakın.","{B} için “şanssızdık” cümlesini yasaklıyorum. Bir sonrakine geçin."],["{B} zirvede. Zirvede en sık rastlanan hastalık rehavettir, aşısı da yoktur.","{B} yönetimi sabır isteyecek. Sabır güzel şeydir, plan varsa."]],
+[["{B} için kupa doğru işlerin ödülü; yine de hangilerinin doğru olduğunu ayırmak gerek.","{B} açısından tek sonuca bakıp planı yırtmak erken olur."],["{B} bundan sonra analiz edilen takım olacak. Rakipler ders çalışırken aynı kalmak risk.","{B} için en yararlı soru: hangi maçta, hangi bölümde kontrol elden gitti?"]],
+[["{B} soyunma odasına selam: madalyayı takın, yarın çıkarın.","{B} çocukları, üzülmek serbest, küsmek yasak."],["{B} hocası şimdi oynamayanlara teşekkür etsin. Kupada onların da parmağı var.","{B} için sabah yeniden başlar. Sahaya ilk inen kim olacak, onu merak ediyorum."]]];
+GZ_ME_EK.forEach((a,i)=>GZ_ME[i]=[GZ_ME[i],...a]);
 function gzColumns(c,list){
   const s=list[list.length-1],P=gzPlayers(list),top=gzRank(P,"g")[0],as=gzRank(P,"a").find(p=>!top||p.n!==top.n),mine=s.my!=null&&T[s.my];
   const fin=Object.entries((s.sim&&s.sim.ko)||{}).filter(([rd])=>/^Final/.test(rd)).flatMap(([,a])=>a||[]).find(p=>p&&p.w!=null&&p.g1!=null);
@@ -284,7 +326,7 @@ function gzColumns(c,list){
   const fill=t=>t.replace(/\{(\w)\}/g,(_,x)=>esc(v[x]));
   return GZ_W.map(([who,role,essays],w)=>{
     const [title,...ps]=essays[(c+w)%essays.length];
-    if(mine)ps.splice(ps.length-1,0,GZ_ME[w][s.res.ch===s.my?0:1]);
+    if(mine)ps.splice(ps.length-1,0,GZ_ME[w][c%GZ_ME[w].length][s.res.ch===s.my?0:1]);
     return`<article class="gz-col"><h6>${fill(title)}</h6><p class="gz-by">${who}, ${role}</p>${ps.map(p=>`<p>${fill(p)}</p>`).join("")}</article>`;
   }).join("");
 }
