@@ -1,5 +1,11 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.13
+- Döngü Postası köşeleri: Necati Çaycı, Erman Derman, Emre Azcan, Fatih Ertim. Cümle havuzu genişletildi.
+
+## v32.12
+- Döngü Postası beş sayfaya ayrıldı: Manşet, Senin sezonun, Avrupa, İstatistik, Arşiv ve köşe. Hayali yazarlardan dört köşe yazısı eklendi.
+
 ## v32.11
 - Düello: şaka amaçlı "Zehirli Ok Gücü" göstergesi (0-100, rastgele, her eşitlemede değişir). Hesaplara ve posterlere girmez.
 

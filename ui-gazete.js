@@ -157,6 +157,126 @@ function gzStarHtml(p,c){
   const stats=[[p.g,"gol"],[p.a,"asist"],[p.mom,"maçın adamı"]].map(([v,t])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join("");
   return`<article class="gz-star"><div class="gz-face" aria-hidden="true"><span>${esc(ini)}</span>${badge(p.ti,30)}</div><h6>${head}</h6><p class="gz-deck">${esc(p.n)}, ${esc(T[p.ti].n)}</p><p>${text}</p><dl class="gz-box">${stats}</dl></article>`;
 }
+/* ---------- İç sayfalar: Senin sezonun, Avrupa, İstatistik, Arşiv ve köşe. Yalnız okur, kayıt değiştirmez ---------- */
+const GZ_TABS=["Manşet","Senin sezonun","Avrupa","İstatistik","Arşiv ve köşe"];
+const gzSec=(t,h)=>`<section class="gz-sec"><h5>${t}</h5>${h}</section>`;
+const gzUl=a=>a.length?`<ul class="gz-list">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p>Bu sayıda yazılacak kayıt yok.</p>`;
+const gzB=i=>`<b>${esc(gzName(i))}</b>`;
+/* Bütün maçlar: lig aşaması (benimkiler s.mt’den, diğerleri simülasyondan) */
+function gzGames(s){
+  const a=[];
+  Object.values((s.sim&&s.sim.gm)||{}).forEach(w=>(w||[]).forEach(ms=>(ms||[]).forEach(m=>{if(m&&m.length>=4)a.push({h:m[0],w:m[1],a:+m[2]||0,b:+m[3]||0})})));
+  (s.mt||[]).forEach(m=>{if(s.my!=null&&m.rd==="Grup"&&m.opp!=null)a.push({h:s.my,w:m.opp,a:+m.gf||0,b:+m.ga||0})});
+  return a.filter(g=>T[g.h]&&T[g.w]);
+}
+function gzMine(list){
+  return list.map(s=>{
+    const cup=esc(loopNm(s.loop.k)),ms=(s.mt||[]);
+    if(s.my==null||!T[s.my]||!ms.length)return"";
+    let w=0,d=0,f=0,g=0;ms.forEach(m=>{const x=+m.gf||0,y=+m.ga||0;f+=x;g+=y;if(x>y)w++;else if(x===y)d++});
+    const l=ms.length-w-d,rate=(w*3+d)/(ms.length*3),grade=s.res.ch===s.my?"A+":rate>=.7?"A":rate>=.55?"B":rate>=.4?"C":"D";
+    const turn=[...ms].sort((x,y)=>(y.rd!=="Grup")-(x.rd!=="Grup")||Math.abs(x.gf-x.ga)-Math.abs(y.gf-y.ga))[0];
+    const rows=ms.map(m=>`<small>${esc(m.rd)}</small> ${gzB(m.opp)} <b>${+m.gf||0}–${+m.ga||0}</b>${m.pf!=null?` (pen. ${m.pf}–${m.pa})`:""}${m.mom?`<br><small>Maçın adamı: ${esc(m.mom)}</small>`:""}`);
+    return gzSec(`${cup}: karne ${grade}`,`<p>${gzB(s.my)} ${ms.length} maçta ${w} galibiyet, ${d} beraberlik, ${l} yenilgi aldı; ${f} gol attı, ${g} gol yedi. ${s.res.ch===s.my?"Yolun sonunda kupa vardı.":l===0?"Sahada yenilmeden veda etmek ayrı bir sızı.":rate>=.55?"Gövde sağlamdı, son adım eksik kaldı.":"Soyunma odasının konuşacağı çok şey var."}</p><p>Dönüm noktası: ${gzB(turn.opp)} karşısındaki ${+turn.gf||0}–${+turn.ga||0}.</p>${gzUl(rows)}`);
+  }).join("")||gzSec("Senin sezonun",gzUl([]));
+}
+function gzEurope(list){
+  return list.map(s=>{
+    const ko=(s.sim&&s.sim.ko)||{},path=[],back=[];
+    Object.keys(ko).forEach(rd=>(ko[rd]||[]).forEach(p=>{
+      if(!p||p.w==null||!T[p.t1]||!T[p.t2])return;
+      const o=p.w===p.t1?p.t2:p.t1,sc=p.w===p.t1?`${p.g1}–${p.g2}`:`${p.g2}–${p.g1}`,pen=p.pf!=null?", penaltılarla":p.et?", uzatmada":"";
+      if(p.g1!=null&&/Çeyrek|Yarı|Final/.test(rd))path.push(`<small>${esc(rd)}</small> ${gzB(p.w)} ${sc} ${gzB(o)}${pen}`);
+      if(Array.isArray(p.leg1)){const d=p.w===p.t1?p.leg1[0]-p.leg1[1]:p.leg1[1]-p.leg1[0];if(d<0)back.push(`${gzB(p.w)}, ${esc(rd)} turunda ilk maçı ${-d} farkla kaybettiği ${gzB(o)} eşleşmesini çevirdi.`)}
+    }));
+    const G=gzGames(s),str=i=>V(T[i]);
+    const big=[...G].sort((x,y)=>Math.abs(y.a-y.b)-Math.abs(x.a-x.b))[0],fest=[...G].sort((x,y)=>y.a+y.b-x.a-x.b)[0];
+    const up=G.filter(g=>g.a!==g.b).map(g=>g.a>g.b?{w:g.h,l:g.w,sc:`${g.a}–${g.b}`}:{w:g.w,l:g.h,sc:`${g.b}–${g.a}`}).sort((x,y)=>str(y.l)-str(y.w)-(str(x.l)-str(x.w)))[0];
+    const notes=[];
+    if(big)notes.push(`Farkın gecesi: ${gzB(big.h)} ${big.a}–${big.b} ${gzB(big.w)}.`);
+    if(fest)notes.push(`Gol şöleni: ${gzB(fest.h)} ${fest.a}–${fest.b} ${gzB(fest.w)}, tam ${fest.a+fest.b} gol.`);
+    if(up&&str(up.l)>str(up.w))notes.push(`Büyük sürpriz: ${gzB(up.w)}, kâğıt üstünde güçlü ${gzB(up.l)} takımını ${up.sc} yendi.`);
+    return gzSec(esc(loopNm(s.loop.k)),`<h6>Kupaya giden yol</h6>${gzUl(path)}${back.length?`<h6>Geri dönüşler</h6>${gzUl(back.slice(0,4))}`:""}<h6>Lig aşamasından</h6>${gzUl(notes)}`);
+  }).join("");
+}
+function gzPlayers(list){
+  const M=new Map(),get=(n,ti)=>{const k=nz(n)+"|"+ti;let p=M.get(k);if(!p)M.set(k,p={n,ti,g:0,a:0,m:0});return p};
+  list.forEach(s=>{
+    [["sc","g"],["as","a"],["mom","m"]].forEach(([src,f])=>Object.entries((s.sim&&s.sim[src])||{}).forEach(([key,v])=>{
+      const i=key.lastIndexOf("|"),n=key.slice(0,i),ti=+key.slice(i+1);
+      if(i>0&&T[ti]&&ti!==s.my&&!isKK(n))get(n,ti)[f]+=+v||0;
+    }));
+    if(s.my!=null&&T[s.my])(s.mt||[]).forEach(x=>{
+      [[x.sc,"g"],[x.as,"a"]].forEach(([o,f])=>Object.entries(o||{}).forEach(([n,v])=>{if(+v&&!isKK(n))get(n,s.my)[f]+=+v}));
+      if(x.mom&&sqFind(s.my,x.mom))get(x.mom,s.my).m++;
+    });
+  });
+  return[...M.values()];
+}
+const gzRank=(P,f)=>P.filter(p=>p[f]).sort((x,y)=>y[f]-x[f]||x.n.localeCompare(y.n,"tr")).slice(0,5);
+function gzStats(list){
+  const P=gzPlayers(list),who=p=>`<b>${esc(p.n)}</b> <small>${esc(gzName(p.ti))}</small>`;
+  const race=(t,f)=>gzSec(t,gzUl(gzRank(P,f).map((p,i)=>`${i+1}. ${who(p)} <b class="gz-num">${p[f]}</b>`)));
+  const pt=p=>p.g*3+p.a*2+p.m*3,left=[...P].sort((x,y)=>pt(y)-pt(x)),xi=[];
+  [["K",1],["D",4],["M",3],["F",3]].forEach(([g,n])=>left.filter(p=>(sqFind(p.ti,p.n)||{}).g===g).slice(0,n).forEach(p=>xi.push(`<small>${{K:"Kaleci",D:"Defans",M:"Orta saha",F:"Forvet"}[g]}</small> ${who(p)}`)));
+  const teams=list.map(s=>{const t=gzTable(s);if(!t.length)return"";const at=[...t].sort((x,y)=>y.gf-x.gf)[0],df=[...t].sort((x,y)=>x.ga-y.ga)[0];return`${esc(loopNm(s.loop.k))}: en iyi hücum ${gzB(at.ti)} (${at.gf}), en iyi savunma ${gzB(df.ti)} (${df.ga} yenen)`}).filter(Boolean);
+  return race("Gol krallığı","g")+race("Asist krallığı","a")+race("Maçın adamı","m")+gzSec("Sayının 11’i",gzUl(xi))+gzSec("Hücum ve savunma",gzUl(teams));
+}
+/* Köşe yazarları kurgudur. Her paragraf ayrı havuzdan seçilir; ardışık sayılarda aynı cümle gelmez. {C} şampiyon, {R} finalist, {S} golcü, {G} golü, {A} asistçi, {B} senin takımın, {K} kupa */
+const GZ_W=[
+["Necati Çaycı","kahvehane muhabiri",
+["İki demlik süren tartışma","Ocak başından bildiriyorum","Bardaklar boşaldı, laf bitmedi","Köşe masasının hükmü","Şekersiz bir yazı","Tavla kapandı, futbol açıldı"],
+["Kahvede televizyonun sesi açıldı, {C} kupayı kaldırırken kimse çayına dokunmadı.","Muhtar “{C} şanstan aldı” dedi, berber makasını masaya vurdu. Gerisini sorma.","Ben {K} finalini tezgâhın arkasından izledim; {C} sevinince üç bardak kırdım.","Bizim emekli postacı sezon başında {C} demişti. Şimdi herkese çay ısmarlatıyor.","{R} diyenlerle {C} diyenler ayrı masalara oturdu. Gece yarısı hâlâ barışmamışlardı."],
+["{S} tam {G} gol attı; çırak her golde bir tost yaktı.","Ocağın yanındaki amca {S} için “eski topçu gibi” dedi. Onun ağzından bundan büyük övgü çıkmaz.","Gençler {S} konuşuyor, yaşlılar {A} pasını anlatıyor. İkisi de haklı.","{G} gollük {S} için veresiye defterine bir sayfa açtım: ona çay bedava.","{A} pas verdikçe bizim masadan “ver be!” sesleri yükseldi."],
+["{R} üzülmesin, kahveye gelsin; yenilenin çayı bizden.","{R} taraftarı bir köşede sessizce simit yiyordu. Üstüne gitmedik.","Finalde kaybetmek, okey elde beklerken taşı başkasına kaptırmak gibidir; {R} bunu yaşadı.","{R} için “seneye” dediler. Bu kahvede “seneye” lafı hiç eskimez.","Ben {R} formasını da alkışlarım: oraya kadar gelmek az iş değil."],
+["Haydi hesaplar benden, yorumlar sizden.","Çay soğumadan evine dön, maçı yarın yine konuşuruz.","Kupa bir gün, muhabbet bir ömür.","Sandalyeni ayırdım, gelecek sayıda yine aynı saatte.","Bu gece kepengi geç indireceğim."]],
+["Erman Derman","teşhis ve reçete köşesi",
+["Hasta kim, ilaç ne?","Açık konuşma saati","Reçete yazıyorum","Kimse alınmasın","Bu işin röntgeni","Mazeret kabul edilmez"],
+["{C} sağlıklı çıktı: ne istediğini bildi, gerisini oyuna bırakmadı.","{C} kupayı aldı diye her kusuru iyileşmiş sayılmaz. Kontrole yine beklerim.","Teşhisim net: {C} baskı altında ateşi en az yükselen takımdı.","Herkes {C} alkışlıyor. Ben de alkışlarım, ama önce rakiplerin ne kadar dağınık olduğuna bakın.","{K} sahnesinde {C} mazeret üretmedi, iş üretti. Aradaki fark bu."],
+["{R} cephesinde teşhis: cesaret eksikliği. İlacı transfer değil, inat.","{R} finale çıktı, sonra frene bastı. Finalde fren olmaz.","{R} için tavsiyem: ağlamayı bırakıp yedekleri güçlendirin.","{R} yöneticileri şimdi hocayı sorguluyor. Bence önce aynaya baksınlar.","{R} iyi takım. Ama “iyi” lafı vitrine konmuyor."],
+["{S} {G} gol attı. Gerisi ne yaptı? Asıl soru o.","{S} olmasa bu hücumun nabzı atar mıydı, emin değilim.","{A} topu getiriyor, alkışı başkası topluyor. Haksızlık, yazıyorum.","{G} gol küçümsenmez; {S} bu sayıda işini yaptı, itirazı olan da görsün.","{S} güzel de, tek hapla her hastalık geçmez."],
+["Reçete bu. Kullanıp kullanmamak size kalmış.","Darılan olursa gelecek sayıda yine darılır.","Ben söyledim, kayda geçti.","İlaç acı ama süresi dolmadı.","Kontrol randevusu: önümüzdeki döngü."]],
+["Emre Azcan","taktik ve veri yazarı",
+["Sayıların arka odası","Alan, zaman, pas","Tabloda görünmeyen","Bir kupanın anatomisi","Gürültüsüz analiz","İkinci topun peşinde"],
+["{C} için anahtar kelime denge: kupayı tek bir parlak gece değil, tekrar eden alışkanlıklar getirir.","{K} yolunda {C} skorun değil oyunun temposunu yönetmeyi öğrendi.","Tek maçlık elemede pay şansa da düşer; {C} o payı kendine yontmayı bildi.","{C} şampiyonluğunu konuşurken savunmayla hücum arasındaki mesafeye bakmak gerek.","{C} hikâyesinde asıl soru tekrarlanabilirlik. Bir sonraki döngü cevap verecek."],
+["{S} hanesinde {G} gol var. Bitiricilik kadar doğru yerde beklemek de bir beceri.","{A} asist listesinin tepesinde; hücumun yönünü o belirliyor.","{S} üzerine kurulan planın riski açık: o susarsa ikinci yol hazır olmalı.","{G} gol, rakip savunma planlarının yarısını tek isme ayırır. Boşalan alanı kim kullanacak?","{A} ile {S} adları yan yana okunmalı: biri soruyu soruyor, öteki cevaplıyor."],
+["{R} finale kadar doğru şeyler yaptı; tek sonuç bütün süreci silmemeli.","{R} için ders şu: topa sahip olmak ile maça sahip olmak aynı değil.","{R} kadrosunda panik değil, ince ayar gerekiyor.","{R} tarafında bakılacak yer son bölüm: yorgunluk kararları bozar.","{R} bu modeli sürdürürse yeniden buralarda görürüz."],
+["Gelecek sayıda aynı sayılara yeniden bakacağız.","Hüküm için erken, not almak için tam zamanı.","Skor biter, desen kalır.","Defterime bir soru işareti bıraktım.","Örneklem küçük, merak büyük."]],
+["Fatih Ertim","emekli teknik direktör",
+["Soyunma odasından","Şampiyonluk karakter ister","Kulübede bir ömür","Evlatlarıma mektup","Forma ağırdır","Son düdükten sonra"],
+["{C} oyuncularının gözünde o inancı gördüm. İnanan takım yorulmaz.","Bir takımı şampiyon yapan yıldız değil, yedek kulübesinin suratıdır; {C} bunu gösterdi.","{C} hocasını kutlarım: kriz anında sesini değil, aklını yükseltmiş.","{K} kolay kazanılmaz. {C} önce kendi korkusunu yendi.","Ben {C} gibi takımları severim: düşer, silkinir, devam eder."],
+["{R} çocuklarına sözüm: başınız önde çıkmayın, madalyanızı saklayın.","{R} hocası bu gece uyuyamaz. Bilirim, ben de uyuyamazdım.","{R} yenildi ama dağılmadıysa hikâyesi bitmedi.","Kaybedilen final, iyi yönetilirse en sert antrenmandır. {R} bunu kullanmalı.","{R} kaptanı şimdi konuşmalı; sessizlik soyunma odasını çürütür."],
+["{S} {G} gol atmış. Ona söyleyin, ilk pres de ondan başlasın.","{S} yetenekli; ben antrenmana erken gelip gelmediğine bakarım.","{A} gibi arkadaşını parlatan oyuncu her hocanın duasıdır.","{S} golleri güzel, fakat kupayı on bir kişinin ciğeri kazandırır.","{A} için ayrı alkış: bencil olmayan ayak altın değerindedir."],
+["Haydi, yarın sabah idman var.","Büyük takım, ertesi gün yeniden aç olandır.","Armayı ciddiye alan, kupayı da bulur.","Ben sahayı bıraktım, saha beni bırakmadı.","Çalışın; gerisi kendiliğinden gelir."]]];
+const GZ_WIN=["{B} kupayı aldı; asıl zorluk şimdi, aynı açlığı bulmakta.","Menajere not: {B} zirvede, ama zirvede rüzgâr sert eser.","{B} bu gece kutlasın, transfer listesine yarın bakar.","{B} kulübesine şapka çıkarılır; bu kupa tesadüfe benzemiyor.","{B} için yeni hedef belli: unvanı bırakmamak."],
+GZ_LOSE=["{B} bu kez uzaktan izledi; o görüntüyü unutmasın.","Menajere not: {B} için eksik olan bir isimden fazlası olabilir.","{B} taraftarı sabırlı, ama sabrın da bir döngüsü var.","{B} cephesi neyin yarım kaldığını kendi içinde bilir.","{B} bir sonraki sayıda bu sütunu manşete taşıyabilir."];
+function gzColumns(c,list){
+  const s=list[list.length-1],P=gzPlayers(list),top=gzRank(P,"g")[0],as=gzRank(P,"a")[0],mine=s.my!=null&&T[s.my];
+  const v={C:gzChamp(s)||"şampiyon",R:s.res.ru!=null&&T[s.res.ru]?T[s.res.ru].n:"finalist",S:top?top.n:"gol kralı",G:top?top.g:0,A:as?as.n:"oyun kurucu",B:mine?T[s.my].n:"",K:loopNm(s.loop.k)};
+  return GZ_W.map(([who,role,titles,...pools],w)=>{
+    const pick=(a,slot)=>gzPick(a,gzSeed()+"w"+w+slot+"k"+s.loop.k,c).replace(/\{(\w)\}/g,(_,x)=>esc(v[x]));
+    const ps=pools.map((a,i)=>pick(a,i));
+    /* paragraf sırası da sayıdan sayıya değişir */
+    if((c+w)%2)[ps[1],ps[2]]=[ps[2],ps[1]];
+    if(mine)ps.splice(3,0,pick(s.res.ch===s.my?GZ_WIN:GZ_LOSE,"me"));
+    return`<article class="gz-col"><h6>${pick(titles,"t")}</h6><p class="gz-by">${who}, ${role}</p>${ps.map(p=>`<p>${p}</p>`).join("")}</article>`;
+  }).join("");
+}
+function gzArchive(c,list){
+  const all=store.seasons.filter(x=>x.loop&&x.res&&x.loop.c<=c),titles=new Map(),faced=new Map();let big=null;
+  all.forEach(s=>{
+    const n=gzChamp(s);if(n)titles.set(n,(titles.get(n)||0)+1);
+    (s.mt||[]).forEach(m=>{if(s.my==null||!T[m.opp])return;const o=gzName(m.opp),r=faced.get(o)||[0,0,0];r[+m.gf>+m.ga?0:+m.gf<+m.ga?2:1]++;faced.set(o,r)});
+    gzGames(s).forEach(g=>{if(!big||Math.abs(g.a-g.b)>Math.abs(big.a-big.b))big={...g,c:s.loop.c}});
+  });
+  const nat=new Map();loopCoef(all).forEach(([n,v])=>{const k=loopCtry(n);if(k)nat.set(k,(nat.get(k)||0)+v)});
+  const top=m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const rec=big?[`En farklı lig maçı: ${gzB(big.h)} ${big.a}–${big.b} ${gzB(big.w)} (Döngü ${big.c})`]:[];
+  const riv=[...faced].sort((a,b)=>b[1][0]+b[1][1]+b[1][2]-a[1][0]-a[1][1]-a[1][2]).slice(0,3).map(([n,r])=>`<b>${esc(n)}</b>: ${r[0]} galibiyet, ${r[1]} beraberlik, ${r[2]} yenilgi`);
+  const next=list.map(s=>{const m=loopActual(s);return[m.up.length?`${esc(loopNm(s.loop.k))} kulvarından yükselenler: ${m.up.map(esc).join(", ")}`:"",m.down.length?`Düşenler: ${m.down.map(esc).join(", ")}`:""].filter(Boolean).join("<br>")}).filter(Boolean);
+  const curse=gzCurses(c).map(x=>`<b>${esc(x.t)}</b>: ${esc(x.p)}`);
+  return gzSec("Köşe yazıları",gzColumns(c,list))+gzSec("Hanedanlar",gzUl(top(titles).map(([n,v])=>`<b>${esc(n)}</b>: ${v} kupa`)))+gzSec("Rekorlar",gzUl(rec))+gzSec("Ezeli rakiplerin",gzUl(riv))+gzSec("Ülke yarışı (son 3 döngü)",gzUl(top(nat).map(([k,v])=>`${esc(CN[k])}: ${Math.round(v)} puan`)))+gzSec("Lanetler köşesi",gzUl(curse))+gzSec("Gelecek döngü beklentileri",gzUl(next));
+}
 function loopGazetteHtml(){
   const done=store.seasons.filter(x=>x.loop&&x.res);
   if(!done.length)return"";
@@ -210,14 +330,13 @@ function loopGazetteHtml(){
   const li=ixOf(lead.n),club=li!=null&&T[li]?bspec(li).c1:"#8a6a25",ls=list[list.length-1];
   const tb=gzTable(ls),pos=tb.findIndex(r=>gzName(r.ti)===lead.n),r=tb[pos];
   const box=r?`<dl class="gz-box">${[[pos+1+".","sıra"],[r.pts,"puan"],[r.w,"galibiyet"],[r.gf,"gol"]].map(([v,t])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join("")}</dl>`:"";
+  const pg=GZ_TABS[st.gzp]?st.gzp:0;
   return fold(tabs+`<div class="gz" lang="tr">
 <div class="gz-mast"><div class="gz-ears"><span>Kuruluş: Döngü 1</span><i>★ ★ ★</i><span>${say(["Fiyatı: bir kupa","Fiyatı: üç puan","Fiyatı: bir hat-trick","Fiyatı: alın teri"])}</span></div><h4>Döngü Postası</h4><div class="gz-date"><span>Sayı ${c}</span><span>${full?"Sezon sonu baskısı":"Ara baskı"}</span><span>${list.length}/3 kupa</span></div></div>
-<article class="gz-lead"><h3>${lead.h}</h3><p class="gz-deck">${esc(lead.n||"")}, ${esc(loopNm(lead.k))} şampiyonu</p>
+<nav class="gz-nav" aria-label="Gazete sayfaları">${GZ_TABS.map((t,i)=>`<button class="${i===pg?"on":""}" data-a="gzp" data-v="${i}" aria-pressed="${i===pg}">${t}</button>`).join("")}</nav>
+`+(pg?[gzMine,gzEurope,gzStats,l=>gzArchive(c,l)][pg-1](list)+(pg===1?(star?sec("Sayının yıldızı",gzStarHtml(star,c)):"")+sec("Fişi sen çektin",pl||"<p>Bu kez kimsenin hayalini yıkmadın.</p>","gz-plug"):pg===2?sec("Kıl payı",cl?`<ul class="gz-close">${cl}</ul>`:"<p>Bu sayıda çizgiler net ayrıldı.</p>"):""):`<article class="gz-lead"><h3>${lead.h}</h3><p class="gz-deck">${esc(lead.n||"")}, ${esc(loopNm(lead.k))} şampiyonu</p>
 <figure style="--club:${club}"><div class="gz-photo"><span class="gz-cr">${gzCrest(lead.n,128)}</span><img src="./cups/${LOOP_KEYS[lead.k]}.png?v=${VER}" alt=""></div><figcaption>${say([x=>`${x}, kupayla objektif karşısında.`,x=>`Gecenin karesi: ${x} ve gümüş sevgilisi.`,x=>`${x} arması, yeni yol arkadaşının yanında.`,x=>`Foto muhabirimiz ${x} kutlamalarından bildiriyor.`,x=>`Uzun yolun ödülü: ${x} ve kupa.`])(esc(lead.n||""))}</figcaption></figure>${box}<p class="gz-drop">${esc(lead.body)}</p></article>`+
-(finals?sec("Final gecesi",finals):"")+(star?sec("Sayının yıldızı",gzStarHtml(star,c)):"")+
+(finals?sec("Final gecesi",finals):"")+
 (briefs?`<div class="gz-briefs">${briefs}</div>`:"")+
-sec("Kıl payı",cl?`<ul class="gz-close">${cl}</ul>`:`<p>${say(["Bu sayıda çizgiler net ayrıldı.","Fotofiniş yok: herkes yerini erkenden belli etti.","Hesap makinelerine bu kez iş düşmedi."])}</p>`)+
-sec("Fişi sen çektin",pl||`<p>${say(["Bu kez kimsenin hayalini yıkmadın.","Vicdanın rahat: sana beddua eden kulüp yok.","Kimsenin kapısına kara haberi sen götürmedin."])}</p>`,"gz-plug")+
-(curse.length?sec("Lanetler köşesi",curse.map(x=>`<article class="${x.broke?"broke":""}"><h6>${esc(x.t)}</h6><p>${esc(x.p)}</p></article>`).join(""),"gz-curse"):"")+
-sec("Ödül gecesi",aw?`<ul class="gz-aw">${aw}</ul>`:`<p>Zarflar Şampiyonlar Ligi bitince açılacak.</p>`,"gz-night")+`</div>`);
+sec("Ödül gecesi",aw?`<ul class="gz-aw">${aw}</ul>`:`<p>Zarflar Şampiyonlar Ligi bitince açılacak.</p>`,"gz-night"))+`</div>`);
 }

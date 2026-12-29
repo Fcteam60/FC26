@@ -89,6 +89,7 @@ document.addEventListener("click",async e=>{
   else if(a=="ovg")st.ovg=dv;
   else if(a=="lkg"){const cur_=(b.dataset.sel||"").split("|").filter(Boolean),has=cur_.includes(dv);if(!has&&cur_.length>=LOOP_LINE){un=`En fazla ${LOOP_LINE} kulüp seçebilirsin`}else st.lkg=has?cur_.filter(n=>n!==dv):cur_.concat(dv)}
   else if(a=="gzc")st.gzc=+dv;
+  else if(a=="gzp")st.gzp=+dv;
   else if(a=="loopclean"){const ids=store.seasons.filter(x=>isBlank(x)&&x.id!==store.cur).map(x=>x.id);
     ask(ids.length+" boş sezon silinsin mi? Çöp kutusuna taşınır, kalan sezonlar yeniden numaralanır.",()=>{ids.forEach(i=>delSeason(i));loopRenumber();save();render();return"Boş sezonlar temizlendi"});render();return}
   else if(a=="cpreset"){const p=CUP_PRESETS[+dv];if(p){s.cfg=cp(p.cfg);fixC(s.cfg);s.rl=Object.assign(cp(DEFR),cp(p.rl));s.cup=p.id;s.G=null;s.ucl=null;un=p.name+" şablonu uygulandı"}}
