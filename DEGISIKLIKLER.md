@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.10
+- Katsayı Grafiği: hazır kulüp düğmeleri ve otomatik seçim kaldırıldı; yalnızca senin seçtiğin kulüpler görünür. Listedeki ✕ ile kulüp grafikten çıkar.
+
 ## v32.09
 - Katsayı Grafiği: "+ Takım ara" ile tüm döngü kulüpleri (kulüp veya ülke adıyla) seçilebilir; kulüp armaları ve toplam puan eklendi, görünüm yenilendi. Puanı olmayan kulüp sıfır çizgisiyle görünür.
 
