@@ -267,7 +267,7 @@ function loopNowHtml(){
     }
     me=`<p class="ln-me"${ljA(n)}>${badge(s.my,32)}<span><b>${esc(n)}</b><small>${esc(s.name)} · ${esc(txt)}</small></span></p>`;
   }
-  return`<section class="ln" aria-label="Döngü durumu"><h3>Döngü ${c}</h3>${me}${loopCardHtml()}</section>`;
+  return`<section class="ln-card" aria-label="Döngü durumu"><h3>Döngü ${c}</h3>${me}${loopCardHtml()}</section>`;
 }
 /* Güncel kademeler: son kurulan turnuvanın listeleri */
 function loopTiersHtml(){

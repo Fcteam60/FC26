@@ -2,10 +2,21 @@
 const LU_F={"4-3-1-2":"GK,LB,CB,CB,RB,CM,CDM,CM,CAM,ST,ST","4-3-3":"GK,LB,CB,CB,RB,CM,CDM,CM,LW,ST,RW","4-2-3-1":"GK,LB,CB,CB,RB,CDM,CDM,LM,CAM,RM,ST","4-1-4-1":"GK,LB,CB,CB,RB,CDM,LM,CM,CM,RM,ST","4-4-2":"GK,LB,CB,CB,RB,LM,CM,CM,RM,ST,ST","3-5-2":"GK,CB,CB,CB,LM,CM,CDM,CM,RM,ST,ST","3-4-3":"GK,CB,CB,CB,LM,CM,CM,RM,LW,ST,RW","3-4-1-2":"GK,CB,CB,CB,LM,CM,CM,RM,CAM,ST,ST","5-3-2":"GK,LWB,CB,CB,CB,RWB,CM,CDM,CM,ST,ST","5-4-1":"GK,LWB,CB,CB,CB,RWB,LM,CM,CM,RM,ST"};
 let LU_NOW=null;
 /* Kayıtlı 11 yalnız takımı aralıksız yönettiğin sürece taşınır; bırakıp dönersen en güçlü 11 gelir */
-const luOf=s=>{
+const luSaved=s=>{
   if(s.xi&&(s.xi.my==null||s.xi.my===s.my))return s.xi;
   const prev=(store.seasons||[]).filter(x=>x!==s&&!x._coop&&x.my!=null&&x.id<s.id).sort((a,b)=>b.id-a.id)[0];
-  return prev&&prev.my===s.my?luOf(prev):null;
+  return prev&&prev.my===s.my?luSaved(prev):null;
+};
+/* Kadroda ve oyuncu listesinde artık olmayanın yeri en uygun oyuncuyla dolar; kayıtlı veri değişmez */
+const luOf=s=>{
+  const x=luSaved(s);if(!x||s.my==null)return x;
+  const sq=seasonSquad(s,s.my);if(!sq.length)return x;
+  const has=new Set([...sq,...(s.pl||[])].map(p=>nz(p.n)));
+  const gap=x.p.map((q,i)=>has.has(nz(q.n))?-1:i).filter(i=>i>=0);if(!gap.length)return x;
+  const used=new Set(x.p.map(q=>nz(q.n))),pool=sq.filter(p=>!used.has(nz(p.n))).sort((a,b)=>b.o-a.o);
+  const fill=luAssign(gap.map(i=>x.p[i].r),pool),p=x.p.slice();
+  gap.forEach((i,k)=>{p[i]={n:fill[k],r:x.p[i].r}});
+  return{...x,p};
 };
 const luNames=m=>[...Object.keys(m.sc||{}),...Object.keys(m.as||{}),m.mom].filter(Boolean);
 /* Sezonda 11 kaydı varsa maçların en az yarısında oynamış olmalı */
@@ -62,7 +73,7 @@ function totsSlots(xi){
 /* Beş kişilik hattı olan dizilişlerde kartlar biraz daralır */
 const luTight=f=>["5-3-2","5-4-1","3-5-2","4-1-4-1"].includes(f)?" tight":"";
 const luName=n=>{if(!n)return "Seç";const r=n.split(" ").slice(n.includes(" ")?1:0).join(" ");return /^jr\.?$/i.test(r)?n:r};
-const luInfo=(s,n)=>seasonSquad(s,s.my).find(p=>p.n===n)||squadOf(s.my).find(p=>p.n===n)||{};
+const luInfo=(s,n)=>seasonSquad(s,s.my).find(p=>p.n===n)||squadOf(s.my).find(p=>p.n===n)||{n};
 const luAvg=(s,names)=>{const o=names.map(n=>+luInfo(s,n).o).filter(Boolean);return o.length?Math.round(o.reduce((a,b)=>a+b,0)/o.length):"–"};
 /* Açık renkli kartta kaybolan beyaz armalar */
 const LU_PALE=new Set(["Ajax"]);

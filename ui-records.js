@@ -60,7 +60,7 @@ function recCard(){
     `<div class="rkpi sky${usr.n?"":" z"}"><b>${usr.n}</b><span>Yenilmezlik</span></div>`+
     `<div class="rkpi gold${T0.cs?"":" z"}"><b>${T0.cs}</b><span>Temiz Kasa</span></div>`+
     `</div>`;
-  const bs=S.filter(x=>x.res).sort((a,b)=>b.res.st-a.res.st||(b.ts.w||0)-(a.ts.w||0))[0];
+  const bs=S.filter(x=>x.res).sort((a,b)=>(b.res.st===7)-(a.res.st===7)||isLg(a.cfg)-isLg(b.cfg)||b.res.st-a.res.st||(b.ts.w||0)-(a.ts.w||0))[0];
   const bestH=bs?`<div class="rec-best"><span class="reci">${XGI.pts}</span><div><span class="recl">En İyi Sezon</span><b>${esc(bs.name)} · ${esc(rlb(bs.res,bs.cfg,bs.grk))}</b></div></div>`:"";
   /* Krallık kartlarıyla aynı başlık (tsFold): kapalıyken öne çıkan rekor görünür */
   const bwOk=mres(bw.m)=="w"&&bw.m.gf>bw.m.ga;
@@ -83,7 +83,7 @@ function rdosData(name,scope){
   const L=scope==="s"&&hasCur?all.filter(e=>e.x.id===cs.id):all;
   const ML=L.map(e=>e.m),o=tally(ML),n=o.n;
   const pts=ML.reduce((a,m)=>a+({w:3,d:1,l:0})[mres(m)],0);
-  const wins=L.filter(e=>mres(e.m)=="w"),loss=L.filter(e=>mres(e.m)=="l");
+  const wins=L.filter(e=>e.m.gf>e.m.ga),loss=L.filter(e=>e.m.ga>e.m.gf);
   const bw=wins.length?wins.reduce((a,b)=>(b.m.gf-b.m.ga)>(a.m.gf-a.m.ga)?b:a):null;
   const bl=loss.length?loss.reduce((a,b)=>(b.m.ga-b.m.gf)>(a.m.ga-a.m.gf)?b:a):null;
   const bySeason=[];const idx=new Map();

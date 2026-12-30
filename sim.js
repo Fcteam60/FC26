@@ -766,6 +766,9 @@ function simNextWeek(s){
     return `${targetW}. hafta simüle edildi · ${ucl?"Lig Aşaması tamamlandı · Play-Off & Son 16 kuruldu!":(lg?"Lig":"Grup")+" aşaması tamamlandı!"}`;
   }
   return `${targetW}. hafta maçları simüle edildi`}
+/* Eleme maçı kayıtlıyken ağaç yeniden kurulmaz: rakip değişirse maç sahipsiz kalır */
+const koLocked=s=>(s.mt||[]).some(m=>m.rd!=="Grup");
+const KO_LOCK_MSG="Eleme maçı kayıtlıyken bu işlem yapılamaz: eleme ağacı yeniden kurulursa rakibin değişebilir. Önce eleme maçlarını sil.";
 function simUndoWeek(s){
   const sim=ensureSim(s);if(sim.w<=0)return null;
   const w=sim.w,totW=totWeeks(s.cfg);

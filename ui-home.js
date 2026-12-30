@@ -135,7 +135,7 @@ function totsNode(xi,sid,gTi){
 }
 function tourneyPlayerDetail(s,name,ti){
   if(!s||!name||ti==null||!T[ti])return null;
-  const k=nz(name),sq=squadOf(ti),f=sq.find(p=>nz(p.n)===k)||(sqFindAny(name)&&sqFindAny(name).p);
+  const k=nz(name),sq=squadOf(ti),f=seasonSquad(s,ti).find(p=>nz(p.n)===k)||sq.find(p=>nz(p.n)===k)||(sqFindAny(name)&&sqFindAny(name).p);
   const st2=s._st2||tourneyStats(s);
   const pStat=(st2.players||[]).find(p=>p.ti===ti&&nz(p.n)===k);
   const tmStat=(st2.teams||[]).find(t=>t.ti===ti);
@@ -281,7 +281,7 @@ function tpDlg(){
     matchHtml=`<div class="pl-sec"><div class="note" style="margin:0">${d.grp==="K"||d.grp==="D"?"Bu sezon gol/asist katkısı yerine savunma ve temiz kasa performansıyla öne çıktı.":"Bu sezon için kayıtlı gol/asist maçı bulunmuyor."}</div></div>`;
   }
   const leftBtn=d.mine&&!s._coop
-    ? `<button class="btn pset-sec" data-a="pinfo" data-n="${esc(d.n)}" style="flex:1">Kariyer Profili</button>`
+    ? `<button class="btn pset-sec" data-a="pinfo" data-n="${esc(d.n)}"${plClub(d.ti)} style="flex:1">Kariyer Profili</button>`
     : `<button class="btn pset-sec" data-a="tinfo" data-i="${d.ti}" data-v="${st.ti===d.ti?"list":"xi"}" style="flex:1">${st.ti===d.ti?"Tam Kadro Listesi":"Takım Kadrosu"}</button>`;
   return `<div class="dlg ti"><button class="tibk" data-a="tpclose" aria-label="Kapat"></button><div class="dbox tisheet plsheet"${sty} role="dialog" aria-modal="true" aria-label="${esc(d.n)} sezon performansı">`+
     `<div class="tih">${badge(d.ti,46)}<div class="tim"><b>${esc(d.n)}</b><span>${sub}</span></div><div class="tmo2"><b>${d.ovr}</b><i>GEN</i></div></div>`+
@@ -694,8 +694,10 @@ function nearRecords(s){
     if(!rec||rec.v<5)return;
     (s.pl||[]).forEach(p=>{const d=rec.v-(p[k]||0);if(p[k]>0&&d>=0&&d<=2)out.push(`<b>${esc(p.n)}</b> sezon ${w} rekorunu kırmaya ${d+1} ${w} uzakta (rekor ${rec.v}, ${esc(rec.n)}).`)});
   });
-  const tot=new Map();[...others,s].forEach(x=>(x.pl||[]).forEach(p=>tot.set(p.n,(tot.get(p.n)||0)+(p.g||0))));
-  (s.pl||[]).forEach(p=>{const v=tot.get(p.n)||0,next=Math.ceil((v+1)/25)*25;if(p.g>0&&next-v<=3)out.push(`<b>${esc(p.n)}</b> kariyerinde ${next} gole ${next-v} gol uzakta.`)});
+  /* aynı adlılar profildeki gibi ad+kulüple ayrılır */
+  const who=(x,p)=>{const k=nz(p.n);return plNamesake(k)?k+"|"+x.my:k};
+  const tot=new Map();[...others,s].forEach(x=>(x.pl||[]).forEach(p=>tot.set(who(x,p),(tot.get(who(x,p))||0)+(p.g||0))));
+  (s.pl||[]).forEach(p=>{const v=tot.get(who(s,p))||0,next=Math.ceil((v+1)/25)*25;if(p.g>0&&next-v<=3)out.push(`<b>${esc(p.n)}</b> kariyerinde ${next} gole ${next-v} gol uzakta.`)});
   let run=0,best=0;store.seasons.slice().sort((a,b)=>a.id-b.id).flatMap(x=>x.my!=null?x.mt||[]:[]).forEach(m=>{run=mres(m)==="w"?run+1:0;best=Math.max(best,run)});
   if(run>=2&&best>=3&&best-run<=2)out.push(run===best?`Galibiyet serin <b>${run}</b> maçla rekorunda; bir galibiyet daha yeni rekor.`:`Galibiyet serin <b>${run}</b>; rekor ${best}.`);
   return out.slice(0,4);

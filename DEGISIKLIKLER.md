@@ -1,5 +1,85 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.35
+- Turnuva MVP’si ve diğer lider kartlarında isim arkasındaki koyu kutu kaldırıldı (Döngü kartı `.ln-card` oldu; `.ln` adı çakışıyordu).
+- Tamamlanan aşamalı bakım günlüğü `BAKIM.md` silindi.
+
+## v32.34
+- Kullanım kılavuzuna Avrupa Döngüsü ve Döngü Postası bölümü eklendi.
+- Test artık her kulübün arma dosyasının diskte olduğunu denetliyor.
+
+## v32.33
+- ŞL kura görselinde fikstür ve torbalar aynı gücü yazar.
+- Eleme ağacında final skoru şampiyonun gözünden yazılır.
+- Görsel üretim hatası hata kaydına düşer; sezon değişince ikinci üretim başlamaz.
+
+## v32.32
+- Gazetede “Senin gol/asist kralın” farklı kulüplerdeki aynı adlı oyuncuları birleştirmez.
+- Sezon Hedefi o sezonun güçleriyle hesaplanır.
+- Yedekteki bozuk döngü alanları reddedilir; sezon toplamları sayıya çevrilir.
+
+## v32.31
+- Döngü Postası “Ülke yarışı”nda ülke adı düzgün yazılır.
+- Eleme ağacı ve kariyer görseli yalnız veri değişince çizilir; sezon ya da Kupa/Lig değişince eski görsel görünmez.
+- Kariyer görseli çizilemezse sayılar yine görünür.
+
+## v32.30
+- Sezon hikâyesinde turnuva gol kralı kayıtlı değilse başlık “Takımın Golcüsü” olur.
+- Video kaydı kesilirse “Video hazır” denmez; pencere kapanınca kayıt durur.
+- “En İyi Sezon” sırası: şampiyonluk, sonra kupa turu, sonra lig sırası.
+- Penaltıyla biten beraberlik rakip dosyasında en büyük galibiyet/mağlubiyet sayılmaz.
+
+## v32.29
+- Yedekten gelen istatistik, maç sırası ve oyuncu gol/asist alanları sayıya çevrilir (HTML taşıyamaz).
+- “Transfer / Başka” ile seçilen oyuncu kadroya yalnız maç kaydedilince eklenir; transfer kutusunun kulübü yeni maçta sıfırlanır.
+- Biten sezonda oyuncu penceresi o sezonun kadrosunu gösterir; kariyer golü hatırlatması aynı adlıları kulübe göre ayırır.
+
+## v32.28
+- İlk 11: kadroda artık olmayan oyuncunun yerine uygun oyuncu geliyor; sonradan eklenen oyuncunun adı kartta görünüyor.
+- Takım seçimi: küçük havuzda “son 10” notu yalnız gerçekten hariç tutulanları yazıyor, kural gevşediyse söylüyor.
+
+## v32.27
+- Düello: bozuk rakip verisi artık ekranı çökertmiyor. Odadan ayrılma ya da oda değiştirmede özet silinemezse söyleniyor ve silinen özet geri yazılmıyor.
+- Takılan sunucu yanıtı “Eşitle” düğmesini kilitlemiyor; gönderilemeyen veri “Eşit” görünmüyor; depo yazılamazsa kimlik değişmiyor.
+
+## v32.26
+- Aynı adlı oyuncularda profil düğmesi artık dokunulan oyuncuyu açıyor. AL/KL sıra yarışı grafiği puan tablosuyla aynı eşitlik kuralını kullanıyor.
+- Yedekten gelen ödül alanları temizleniyor. “Kariyer Kıyas” yalnız daha eski sezonları geçmiş sayıyor.
+
+## v32.25
+- Profil: “Maç” yerine “Katkı verdiği maç”, “G+A / Maç” kaldırıldı; farklı kulüplerdeki aynı adlı oyuncular ayrıldı.
+- Yarı final bonusu artık veriliyor. Kullanılmayan istatistik kartı kodu silindi.
+
+## v32.24
+- Güç kartı, data.js’te olmayan takım numarası yüzünden artık çökmüyor.
+- Maç istatistikleri yalnız açık olan alt sekmenin kartlarını hesaplıyor.
+
+## v32.23
+- Eleme maçı kayıtlıyken hafta geri alma ve eleme ağacını sıfırlayan grup maçı silme/düzeltme engellenir.
+- Ülke koruması metni gerçeğe uyduruldu (kura aynı); AL/KL eşitlik notuna deplasman golü ve rakip puanı eklendi.
+
+## v32.22
+- Birleştirme: sezonu yalnız açmak artık onu “en yeni” yapmaz. Geri tuşu açık pencereyi kapatır.
+- Maç silme onay ister; simülasyona çift dokunma tek sayılır; okuma hatası uyarısı ekranda kalır.
+
+## v32.21
+- Sıfırlama kopyasının ikinci yuvası: tekrar sıfırlayınca bir önceki dolu kayıt da Kurtarma’da kalır (yeni anahtar: fc26lig4_sifirlanan_onceki).
+
+## v32.20
+- Açılış bakımı: yarıda kalan güncelleme çevrimdışı açılışı bozmaz; dosya yüklenemezse "Yenile" düğmesi çıkar.
+- Kurulamayan güncelleme "Güncelsin" demez; logolar arka planda indirilir ve yeni sürümde tazelenir.
+
+## v32.19
+- Yedekten gelen eleme skorları ve etiketleri temizlenir (HTML taşıyamaz).
+
+## v32.18
+- Yedek bakımı: boş kayıt dolu güvenlik kopyasını ezmez; adı değişen sezon çoğalmaz; geri getirilen sezon eski yedekle tekrar silinmez (yeni alan: `rt`); id'siz maçlar korunur.
+- Yedekteki sayı olmayan penaltı skoru silinir; çöp dolunca önce boş sezonlar atılır.
+
+## v32.17
+- Veri kaydı bakımı: kurtarma kopyaları yer açılırken kaybolmaz (kopya alınamazsa birleştirme onay ister), boş sezon/maç açılışı takmaz, ikinci "okunamayan kayıt" yuvası (fc26lig4_bozuk_onceki).
+- IndexedDB yazma hatası günlüğe düşer; eskiyen sekmenin bekleyen yazması iptal edilir.
+
 ## v32.16
 - Karşılaşma Isı Haritası yerine Güç Sıralaması: satırlar en iyiden en zora, dokununca sezon dökümü açılır. Poster aynı görünümde, bütün satırlar açık çizilir.
 

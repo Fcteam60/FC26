@@ -96,7 +96,8 @@ async function kuraCv(s){
     tx(c,"36 TAKIM · "+lmW(s.cfg)/2+" EV · "+lmW(s.cfg)/2+" DEPLASMAN",W-44,112,21,"#3ee6a8","right",600);
     const imgs=nob();
     await Promise.all([...new Set(G[0].map(i=>T[i].c))].map(async k=>{imgs[k]=await flagImg(k)}));
-    if(myBoxH&&s.my!=null&&T[s.my]){
+    /* rakip güçleri torbalarla aynı olsun: sezonun güç kaydı */
+    if(myBoxH&&s.my!=null&&T[s.my])withSn(s,()=>{
       glassBox(c,P,HH,W-2*P,myBoxH,22,"rgba(240,194,75,.58)","#f0c24b");
       drawBadge(c,s.my,P+18,HH+14,34);
       tx(c,(T[s.my].n+" · "+lmW(s.cfg)+" MAÇLIK LİG FİKSTÜRÜ").upN(),P+64,HH+33,28,"#fbeaa8","left",700);
@@ -111,7 +112,7 @@ async function kuraCv(s){
         c.fillStyle=grad(c,rx+420,rx+462,tc[0],tc[1]);rr(c,rx+420,ry+6,42,26,7);c.fill();
         tx(c,T[m.opp].g,rx+441,ry+20,18,tc[2],"center",700);
       });
-    }
+    });
     const myOpps=new Map(sched.map(x=>[x.opp,x.home]));
     withSn(s,()=>pots.forEach((pt,pi)=>{
       const x=P+(pi%2)*(cw+gap),y=potTop+Math.floor(pi/2)*(ch+gap),mine=s.my!=null&&pt.includes(s.my);
@@ -896,7 +897,9 @@ async function koCv(s){
     c.font="700 32px "+NUMF;
     tx(c,fit(c,T[champTi].n.upN(),colW-32),chX+colW/2,chY+166,32,"#fff7d6","center",700);
     const finP=ko[RDs[RDs.length-1]]&&ko[RDs[RDs.length-1]][0];
-    const finSub=finP?`FİNAL SKORU · ${finP.g1}–${finP.g2}${finP.pf!=null?` (PEN ${finP.pf}–${finP.pa})`:finP.et?" (UZ)":""}`:s.name.upN();
+    /* skor ve penaltı şampiyonun gözünden */
+    const sira=(a,b)=>finP.t2===champTi?`${b}–${a}`:`${a}–${b}`;
+    const finSub=finP?`FİNAL SKORU · ${sira(finP.g1,finP.g2)}${finP.pf!=null?` (PEN ${sira(finP.pf,finP.pa)})`:finP.et?" (UZ)":""}`:s.name.upN();
     tx(c,finSub,chX+colW/2,chY+192,16,"#f0c24b","center",700);
   }
 
@@ -1122,7 +1125,7 @@ async function mkImg(kind,x){
     }
     clrImg();hideToast();
     st.img=Object.assign({},p1,{msg:"",x,pg:0,pages,anim:false});
-  }catch(e){hideToast();ask("Görsel oluşturulamadı.")}
+  }catch(e){elog("gorsel",e&&e.message,kind);hideToast();ask("Görsel oluşturulamadı.")}
   finally{st.isGenerating=false;st.genId=null;render()}}
 const imgDlg=()=>{
   const shIc='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';

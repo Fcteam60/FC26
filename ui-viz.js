@@ -181,7 +181,8 @@ function rivalry(s,opp){
 }
 function goalOf(x){
   if(x.my==null||!T[x.my]||!x.P||x.P.length<4||isLg(x.cfg))return null;
-  const q=x.P.filter(i=>T[i]&&T[i].g>T[x.my].g).length/x.P.length;
+  /* sezonun güç kaydıyla: güç güncellemesi geçmiş sezonun hedefini değiştirmez */
+  const my=RT(x,x.my).g,q=x.P.filter(i=>T[i]&&RT(x,i).g>my).length/x.P.length;
   const [st,txt]=q<.12?[7,"Şampiyon ol"]:q<.3?[5,"Yarı finale kal"]:q<.6?[4,"Çeyrek finale kal"]:[1,"Gruptan çık"];
   return{st,txt,done:!!x.res&&x.res.st>=st};
 }
@@ -390,7 +391,7 @@ function goalLoadCard(list){
   const sh=g=>Math.round(g/tot*100),s1=sh(Lst[0].g),s2=sh(Lst[0].g+(Lst[1]?Lst[1].g:0));
   /* eşit gol atanlar aynı sırayı paylaşır */
   const rank=p=>Lst.findIndex(q=>q.g===p.g)+1,bd=(p,w)=>p.my!=null&&T[p.my]?badge(p.my,w):"";
-  const btn=(p,cls,inner)=>`<button class="${cls}" data-a="pinfo" data-n="${esc(p.n)}" aria-label="${esc(p.n)} profilini aç">${inner}</button>`;
+  const btn=(p,cls,inner)=>`<button class="${cls}" data-a="pinfo" data-n="${esc(p.n)}"${plClub(p.my)} aria-label="${esc(p.n)} profilini aç">${inner}</button>`;
   const pod=Lst.slice(0,3).map((p,i)=>btn(p,`vz-pod p${i+1} m${Math.min(3,rank(p))}`,`<span class="vz-med">${rank(p)}</span>${bd(p,34)}<b>${esc(p.n)}</b><strong>${p.g} <small>gol</small></strong><em>%${sh(p.g)}</em>`)).join("");
   const rest=Lst.slice(6).reduce((a,p)=>a+p.g,0),bar=g=>`<u><i style="width:${Math.max(4,Math.round(g/Lst[0].g*100))}%"></i></u>`;
   const rows=Lst.slice(3,6).map(p=>btn(p,"vz-glr",`<span class="vz-rk">${rank(p)}</span>${bd(p,22)}<b>${esc(p.n)}</b><span>${p.g} gol</span><em>%${sh(p.g)}</em>${bar(p.g)}`)).join("");

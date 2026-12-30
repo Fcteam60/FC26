@@ -5,6 +5,8 @@ const nextNo=()=>{const L=store.seasons.map(x=>{const m=/^Sezon (\d+)(?: \(d\))?
 const mk=(id,n,prev)=>({id,name:"Sezon "+n,date:today(),G:null,my:null,res:null,pl:[],mt:[],ts:nob(),cfg:prev?cp(prev.cfg):cp(DEFC),rl:prev?cp(prev.rl):cp(DEFR),P:null,lk:false,oy:prev&&prev.oy?cp(prev.oy):Object.assign(nob(),{d:"",h:"",c:""})});
 /* Eski kurulumlarda ilk sezonun kimliği her cihazda 1'di: bu kimlikler tek başına ayırt edici değildir */
 const sKey=s=>s.id+"|"+s.date+"|"+s.name;
+/* Aynı sezon mu? Yeni sezonlarda id zaman damgasıdır, ad sonradan değişebilir; eski küçük id'lerde ad da gerekir */
+const sameS=(a,b)=>a.id==b.id&&a.date==b.date&&(a.id>=1e9||a.name==b.name);
 const isDel=(s,ids,keys)=>s.id<1e9?keys.has(sKey(s)):ids.has(s.id);
 const freshStore=()=>{const s=mk(Date.now(),1);return{v:4,tn:TN,cur:s.id,nx:1,seasons:[s]}};
 const okS=o=>o&&Array.isArray(o.seasons)&&o.seasons.length;
@@ -143,7 +145,13 @@ function withSn(s,fn){
   try{return fn()}finally{bak.forEach(([t,g,a,o,d])=>{t.g=g;t.a=a;t.o=o;t.d=d})}}
 const RT=(s,i)=>{const t=T[i],q=hasSn(s)&&s.sn[t.n];return Array.isArray(q)&&q.length==4?{n:t.n,c:t.c,g:q[0],a:q[1],o:q[2],d:q[3]}:t};
 const toNob=o=>{const n=nob();if(o&&typeof o=="object"&&!Array.isArray(o))Object.entries(o).forEach(([k,v])=>{if(k!=="__proto__"&&k!=="constructor"&&k!=="prototype")n[k]=v});return n};
-const norm=()=>store.seasons.forEach(s=>{
+/* Kayıttaki boş (null) sezon ve maçları ayıklar; ayıklanan sayısını döner */
+function dropEmpty(o){
+  const isO=x=>!!x&&typeof x=="object";let n=0;
+  const keep=a=>{const r=a.filter(isO);n+=a.length-r.length;return r};
+  o.seasons=keep(o.seasons);o.seasons.forEach(s=>{if(Array.isArray(s.mt))s.mt=keep(s.mt)});
+  return n}
+const norm=()=>(dropEmpty(store),store.seasons).forEach(s=>{
   s.pl=s.pl||[];s.mt=s.mt||[];s.delM=Array.isArray(s.delM)?s.delM:[];s.ts=toNob(s.ts);s.oy=Object.assign(nob(),{d:"",h:"",c:""},s.oy&&typeof s.oy=="object"?toNob(s.oy):{});
   s.cfg=Object.assign(cp(DEFC),s.cfg||{});fixC(s.cfg);
   s.rl=Object.assign(cp(DEFR),s.rl||{});s.rl.xc=s.rl.xc||[];["cap","gcap","gmin","gmax","amin","mmin","dmin"].forEach(k=>{s.rl[k]=+s.rl[k]||0});
@@ -160,7 +168,7 @@ const norm=()=>store.seasons.forEach(s=>{
 norm();
 const cur=()=>store.seasons.find(s=>s.id==store.cur)||store.seasons[0];
 const defMst=()=>({myPos:"",oppPos:"",myShots:"",oppShots:"",mySot:"",oppSot:"",myPass:"",oppPass:"",myXg:"",oppXg:""});
-const sync=()=>{st.ti=null;st.tiv="xi";st.pi=null;st.tpi=null;st.uvpi=null;st.totsv=null;st.guide=false;st.dr=null;st.k=0;st.mg=0;st.mo=0;st.mu=0;st.mp=0;st.mpf=0;st.mpa=0;st.mgls=[];st.msc=nob();st.mas=nob();st.mmom="";st.mop=null;st.mlg=null;st.qs=false;st.trm=null;st.glsel=null;st.scdot=null;st.fxw=0;st.fxv=null;st.bkv=null;st.med=null;st.mall=false;st.sall=false;st.sfq="";st.madv=false;st.isGenerating=false;st.mst=defMst();st.mexp=nob();st.fined=false;if(!st.stab)st.stab="m"};
+const sync=()=>{st.ti=null;st.tiv="xi";st.pi=null;st.tpi=null;st.uvpi=null;st.totsv=null;st.guide=false;st.dr=null;st.k=0;st.mg=0;st.mo=0;st.mu=0;st.mp=0;st.mpf=0;st.mpa=0;st.mgls=[];st.msc=nob();st.mas=nob();st.mmom="";st.mop=null;st.mlg=null;st.qs=false;st.trm=null;st.glsel=null;st.scdot=null;st.fxw=0;st.fxv=null;st.bkv=null;st.med=null;st.mall=false;st.sall=false;st.sfq="";st.madv=false;st.mst=defMst();st.mexp=nob();st.fined=false;if(!st.stab)st.stab="m"};
 function refreshQuota(reRender){
   if(typeof estimateStorage!=="function")return Promise.resolve(null);
   return estimateStorage().then(est=>{

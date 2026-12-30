@@ -1,5 +1,5 @@
 /* ---------- SEZON ÖZETİ HİKÂYESİ (v30.11) · 9:16 animasyonlu slaytlar, video ve PNG çıktısı ---------- */
-const STORY_MS=3400,STORY_IN=650,STORY_OUT=350,SW_=1080,SH_=1920;
+const STORY_GAP=1500,STORY_MS=3400,STORY_IN=650,STORY_OUT=350,SW_=1080,SH_=1920;
 const stGold="#f0c24b",stTx="#f8fafc",stMut="#94a3b8";
 function storyData(x){
   if(!x)return null;
@@ -9,12 +9,13 @@ function storyData(x){
   const ch=r&&r.ch!=null&&T[r.ch]?r.ch:null,ru=r&&r.ru!=null&&T[r.ru]?r.ru:null;
   let aw=null;safeCall(()=>{aw=seasonAwards(x)});
   const boot=r&&r.topG&&r.topG.n?{n:r.topG.n,v:r.topG.g,ti:r.topG.ti}:(aw&&aw.boot?{n:aw.boot.n,v:aw.boot.v,ti:ti}:null);
+  const own=!(r&&r.topG&&r.topG.n);
   const mvp=r&&r.mvp&&r.mvp.n?{n:r.mvp.n,ti:r.mvp.ti,g:r.mvp.g||0,a:r.mvp.a||0}:(aw&&aw.mvp?{n:aw.mvp.n,ti:ti,g:aw.mvp.g,a:aw.mvp.a}:null);
   let bw=null;ML.forEach(m=>{if(mres(m)=="w"&&m.gf>m.ga&&(!bw||(m.gf-m.ga)>(bw.gf-bw.ga)||((m.gf-m.ga)==(bw.gf-bw.ga)&&m.gf>bw.gf)))bw=m});
   let sur=null;safeCall(()=>{if(x.G&&typeof tourneyStats==="function"){const l=surpriseList(x,tourneyStats(x));if(l&&l[0])sur=l[0]}});
   const tc=ti!=null?teamCols(ti):["#38bdf8",stGold];
   let lbl="";safeCall(()=>{lbl=r?rlb(r,x.cfg,x.grk):""});
-  return{x,ti,o,ch,ru,boot,mvp,bw,sur,tc,lbl,champ:!!(r&&r.st==7)||(ch!=null&&ch===ti),name:x.name||"Sezon"}}
+  return{x,ti,o,ch,ru,boot,own,mvp,bw,sur,tc,lbl,champ:!!(r&&r.st==7)||(ch!=null&&ch===ti),name:x.name||"Sezon"}}
 const stEase=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
 function stShow(c,e,dy,fn){c.save();c.globalAlpha=Math.max(0,Math.min(1,e));c.translate(0,(1-e)*(dy||50));try{fn()}finally{c.restore()}}
 const stCx=(c,t,y,sz,col,wt,w)=>{c.font=(wt||700)+" "+sz+"px "+NUMF;tx(c,w?fit(c,String(t),w):t,SW_/2,y,sz,col||stTx,"center",wt||700)};
@@ -43,7 +44,7 @@ const stSlides={
       stCx(c,D.ch===D.ti?"BU KUPA SENİN!":(D.ru!=null?"FİNALİST · "+T[D.ru].n:D.name),1240,38,D.ch===D.ti?"#fbeaa8":stMut,600,900)})},
   scorer(c,D,e){
     const b=D.boot,m=D.mvp;
-    stShow(c,e,40,()=>stHead(c,D,b?"GOL KRALI":"SEZONUN MVP'Sİ",stGold));
+    stShow(c,e,40,()=>stHead(c,D,b?(D.own?"TAKIMIN GOLCÜSÜ":"GOL KRALI"):"SEZONUN MVP'Sİ",stGold));
     if(b){
       stShow(c,stEase((e-.1)/.9),60,()=>{stCx(c,b.n.upN(),520,84,stTx,700,940);
         tx(c,Math.round(b.v*stEase(e)),SW_/2,860,330,stGold,"center",700);stCx(c,"GOL",1060,44,stMut,700)});
@@ -146,6 +147,7 @@ async function storyPngs(){
     for(let i=0;i<D.slides.length;i++){
       const cv=mkCv(SW_,SH_),c=cv.getContext("2d");storyFrame(c,D,0,true,i);
       const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+      if(st.story!==S){out.forEach(p=>URL.revokeObjectURL(p.url));return}
       out.push({url:URL.createObjectURL(blob),blob,name:`fc27-hikaye-${i+1}.png`});
       safeCall(()=>{cv.width=0;cv.height=0})}
     (S.pngs||[]).forEach(p=>safeCall(()=>URL.revokeObjectURL(p.url)));
@@ -166,11 +168,15 @@ async function storyRecord(){
     const chunks=[];rec.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
     const stopped=new Promise(r=>{rec.onstop=r});
     storyFrame(c,D,0);rec.start(250);
-    const t0=performance.now();
-    await new Promise(res=>{const f=()=>{const t=performance.now()-t0;storyFrame(c,D,Math.min(t,total-1));if(t<total)requestAnimationFrame(f);else res()};requestAnimationFrame(f)});
+    let last=performance.now(),t=0,cut=false;
+    await new Promise(res=>{const f=()=>{if(st.story!==S)return res();const now=performance.now(),gap=now-last;last=now;
+      if(gap>STORY_GAP){cut=true;return res()}
+      t+=gap;storyFrame(c,D,Math.min(t,total-1));if(t<total)requestAnimationFrame(f);else res()};requestAnimationFrame(f)});
     await new Promise(r=>setTimeout(r,250));
     rec.stop();await stopped;
     safeCall(()=>stream.getTracks().forEach(t=>t.stop()));
+    if(st.story!==S)return;
+    if(cut){S.msg="Kayıt kesildi (uygulama arka plana geçmiş olabilir). Ekran açıkken tekrar dene.";S.rec=false;S.paused=false;S.last=0;render();return}
     const type=((rec.mimeType||mt||"video/webm").split(";")[0])||"video/webm",blob=new Blob(chunks,{type});
     if(!blob.size)throw new Error("boş video");
     const ext=type.includes("mp4")?"mp4":"webm";

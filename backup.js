@@ -15,6 +15,12 @@ function vS(s){
   if(s.gqs!=null&&typeof s.gqs!="object")return false;
   if(s.gqs){Object.keys(s.gqs).forEach(k=>{if(!Array.isArray(s.gqs[k]))delete s.gqs[k];else s.gqs[k]=s.gqs[k].map(x=>+x).filter(Number.isInteger)})}
   if(s.sim!=null&&typeof s.sim!="object")delete s.sim;
+  /* Eleme alanları HTML'e doğrudan basılır: skorlar sayı olmalı, etiketlerde işaretleme olamaz */
+  if(s.sim&&s.sim.ko&&typeof s.sim.ko=="object")for(const p of Object.values(s.sim.ko).flat()){
+    if(!p||typeof p!="object")continue;
+    for(const [k,d] of [["g1",0],["g2",0],["pf",null],["pa",null]])if(p[k]!=null)p[k]=Number.isFinite(+p[k])?+p[k]:d;
+    for(const k of ["leg1","leg2"])if(p[k]!=null)p[k]=Array.isArray(p[k])&&p[k].length>=2&&p[k].every(x=>Number.isFinite(+x))?p[k].map(Number):null;
+    for(const k of ["l1","l2"])if(p[k]!=null)p[k]=String(p[k]).replace(/[<>&"']/g,"").slice(0,24)}
   if(s.ucl!=null){
     if(typeof s.ucl!="object")delete s.ucl;
     else{
@@ -25,8 +31,20 @@ function vS(s){
     }
   }
   if(s.res!=null&&!(typeof s.res=="object"&&Number.isInteger(s.res.st)&&s.res.st>=0&&s.res.st<=7))return false;
+  /* Döngü alanları: sıra ve tur numarası geçerli, kulüp listeleri metin olmalı */
+  if(s.loop!=null){const w=s.loop,str=a=>Array.isArray(a)&&a.every(n=>typeof n=="string");
+    if(typeof w!="object"||![0,1,2].includes(w.k)||!Number.isSafeInteger(w.c)||w.c<1||!["cl","eu","co","pool"].every(k=>str(w[k]))||(w.up!=null&&!str(w.up))||(w.sw!=null&&!(Array.isArray(w.sw)&&w.sw.every(p=>str(p)&&p.length==2))))return false;
+    if(w.r!=null&&w.r!==2)delete w.r}
+  if(s.ts)for(const k of ["w","d","l","gf","ga"])if(s.ts[k]!=null)s.ts[k]=Number.isFinite(+s.ts[k])?+s.ts[k]:0;
   s.date=String(s.date||"");
+  if(s.rt!=null&&!Number.isFinite(s.rt))delete s.rt;
   if(s.res){s.res.date=String(s.res.date||"");if(s.res.pts!=null&&!Number.isFinite(+s.res.pts))s.res.pts=null;if(s.res.grk!=null&&!Number.isFinite(+s.res.grk))s.res.grk=null}
+  /* Ödül alanları HTML'e doğrudan basılır: sayılar sayı, mevki grubu bilinen harf olmalı */
+  if(s.res){const t=s.res.tots;for(const p of [s.res.topG,s.res.mvp,...(t&&typeof t=="object"?["F","M","D","K"].flatMap(g=>Array.isArray(t[g])?t[g]:[]):[])]){
+    if(!p||typeof p!="object")continue;
+    for(const k of ["g","a","mom","m"])if(p[k]!=null)p[k]=Number.isFinite(+p[k])?+p[k]:0;
+    if(p.grp!=null&&!["F","M","D","K"].includes(p.grp))delete p.grp;
+    if(p.pos!=null)p.pos=String(p.pos).replace(/[<>&"']/g,"").slice(0,8)}}
   if(s.pSnap!=null){
     if(typeof s.pSnap!="object")delete s.pSnap;
     else{
@@ -37,11 +55,17 @@ function vS(s){
       if(ps.ch==null&&ps.q==null)delete s.pSnap;
     }
   }
+  /* Oyuncu sayaçları, maç sırası ve istatistikler de HTML'e basılır: sayı olmalı */
+  if(s.pl){s.pl=s.pl.filter(p=>p&&typeof p=="object");
+    for(const p of s.pl){p.n=String(p.n||"");
+      for(const o of [p,p.b])if(o&&typeof o=="object")for(const k of ["g","a","m","mom","k"])if(o[k]!=null)o[k]=Number.isFinite(+o[k])?+o[k]:0}}
   for(const m of (s.mt||[])){
     if(!m||typeof m!="object"||!Number.isFinite(+m.gf)||!Number.isFinite(+m.ga))return false;
-    m.gf=+m.gf;m.ga=+m.ga;if(m.id!=null){if(Number.isSafeInteger(+m.id))m.id=+m.id;else delete m.id}m.on=String(m.on||"");m.rd=String(m.rd||"");
+    m.gf=+m.gf;m.ga=+m.ga;for(const k of ["pf","pa"])if(m[k]!=null){if(Number.isFinite(+m[k]))m[k]=+m[k];else delete m[k]}if(m.id!=null){if(Number.isSafeInteger(+m.id))m.id=+m.id;else delete m.id}m.on=String(m.on||"");m.rd=String(m.rd||"");
     if(m.gls!=null){if(!Array.isArray(m.gls))delete m.gls;else m.gls=m.gls.filter(g=>g&&typeof g=="object"&&g.sc).map(g=>({sc:String(g.sc||"").slice(0,30),as:String(g.as||"").slice(0,30)}))}
     if(m.stats!=null&&typeof m.stats!="object")m.stats=null;
+    if(m.stats)for(const k of Object.keys(m.stats)){const v=m.stats[k];if(v!=null){const n=parseFloat(String(v).replace(",","."));m.stats[k]=Number.isFinite(n)?n:null}}
+    if(m.lg!=null){if(Number.isFinite(+m.lg))m.lg=+m.lg;else delete m.lg}
     if(m.imp!=null){
       if(typeof m.imp!="object"||(!Number.isFinite(+m.imp.dq)&&!Number.isFinite(+m.imp.dch)))delete m.imp;
       else m.imp={dq:Number.isFinite(+m.imp.dq)?Math.round(+m.imp.dq):0,dch:Number.isFinite(+m.imp.dch)?Math.round(+m.imp.dch):0,ql:String(m.imp.ql||"Tur").slice(0,16)};
@@ -63,20 +87,35 @@ function b64Enc(s){if(typeof TextEncoder!="undefined"){const u=new TextEncoder()
 function parseBk(t){t=(t||"").trim();if(!t)return null;let o;
   try{o=JSON.parse(t)}catch(e){try{o=JSON.parse(b64Dec(t))}catch(e2){return null}}
   return vBk(o)}
+/* rt: sezonun çöpten "geri getirildiği" zaman */
+const keepRt=(out,a,b)=>{const r=Math.max(a.rt||0,b.rt||0);if(r)out.rt=r};
+/* Geri getirme, ondan eski silmeyi geçersiz kılar. Silme zamanı çöp kaydından okunur */
+function revived(loc,inc,ids,keys){
+  const at=(b,s)=>Math.max(0,...(b.trash||[]).filter(t=>sameS(t.s,s)).map(t=>+t.t||0));
+  const R=[];
+  /* bu cihazda geri getirilmiş: yedekte daha yeni bir silme yoksa kalır */
+  loc.seasons.forEach(s=>{if(s.rt&&isDel(s,ids,keys)&&!(at(inc,s)>s.rt))R.push(s)});
+  /* yedekte geri getirilmiş: yalnız buradaki silmenin daha eski olduğu biliniyorsa döner */
+  inc.seasons.forEach(s=>{if(s.rt&&isDel(s,ids,keys)){const d=at(loc,s);if(d&&d<s.rt)R.push(s)}});
+  return R}
 function mergeSeasons(loc,inc){
   /* Sezon bir tarafta sıfırlandıysa sıfırlama öncesi kopyanın verisi geri gelmez */
   const wl=loc.wt||0,wi=inc.wt||0;
-  if(wl!==wi){const w=cp(wl>wi?loc:inc);w.delM=[...new Set([...(loc.delM||[]),...(inc.delM||[])])];return w}
+  if(wl!==wi){const w=cp(wl>wi?loc:inc);w.delM=[...new Set([...(loc.delM||[]),...(inc.delM||[])])];keepRt(w,loc,inc);return w}
   const newer=(inc.ut||0)>(loc.ut||0)?inc:loc,older=newer===inc?loc:inc;
   const sOld=cp(older),sNew=cp(newer);
   rePl(sOld);rePl(sNew);
   const out=cp(sNew),delSet=new Set([...(sOld.delM||[]),...(sNew.delM||[])]);
-  out.delM=Array.from(delSet);
+  out.delM=Array.from(delSet);keepRt(out,loc,inc);
   if(!out.xi&&sOld.xi)out.xi=sOld.xi;
   const mMap=new Map();
   (sOld.mt||[]).forEach(m=>{if(m&&m.id!=null&&!delSet.has(m.id))mMap.set(m.id,cp(m))});
   (sNew.mt||[]).forEach(m=>{if(m&&m.id!=null&&!delSet.has(m.id))mMap.set(m.id,cp(m))});
-  out.mt=Array.from(mMap.values()).sort((a,b)=>(a.id||0)-(b.id||0));
+  /* id'siz maçlar içerikle eşlenir: iki taraftaki sayının büyüğü kadar tutulur */
+  const sig=m=>{const j=ixOf(m.on);return JSON.stringify([m.rd||"",j!==undefined?j:m.opp!=null?m.opp:m.on,m.lg||0,m.gf,m.ga,m.pf??null,m.pa??null,m.et?1:0,(m.gls||[]).map(g=>[g.sc,g.as||""])])};
+  const noId=a=>(a.mt||[]).filter(m=>m&&m.id==null),extra=noId(sNew),left=extra.map(sig);
+  noId(sOld).forEach(m=>{const i=left.indexOf(sig(m));if(i<0)extra.push(m);else left[i]=null});
+  out.mt=extra.concat(Array.from(mMap.values())).sort((a,b)=>(a.id||0)-(b.id||0));
   const pMap=new Map();
   (sOld.pl||[]).forEach(p=>{if(p&&p.n)pMap.set(nz(p.n),cp(p))});
   (sNew.pl||[]).forEach(p=>{
@@ -131,19 +170,23 @@ function mergeSeasons(loc,inc){
   rebuildSimScorers(out);
   if(out.res&&(loc.sq||inc.sq))out.sq=Object.assign({},inc.sq,loc.sq); // bu cihazdaki kayıtlı kadro öncelikli
   return out}
-async function mergeBk(o){
+async function mergeBk(o,force){
   const snapOk=await snapKeep("fc26lig4_birlesme_oncesi");
+  if(!snapOk&&!force){
+    ask("Birleştirmeden önceki durum saklanamadı (depolama dolu olabilir). Yine de birleştirilsin mi? Birleştirme geri alınamayabilir; emin değilsen vazgeç ve önce yedek al.",async()=>{const r=await mergeBk(o,true);fixTots();await save();return r});
+    return null}
   DROP=[];mig(o);const dr=[...new Set(DROP)];DROP=[];let add=0,upd=0,same=0,skp=0;
   const delSSet=new Set([...(store.delS||[]),...(o.delS||[])]);
   store.delS=Array.from(delSSet);
   /* eski sürümde silinmiş, çöp kutusunda duran kayıtların anahtarları da sayılır */
   const delKeys=new Set([store,o].flatMap(b=>[...(b.delK||[]),...(b.trash||[]).filter(t=>delSSet.has(t.s.id)).map(t=>sKey(t.s))]));
-  store.delK=Array.from(delKeys);
+  revived(store,o,delSSet,delKeys).forEach(s=>{delSSet.delete(s.id);delKeys.delete(sKey(s))});
+  store.delS=Array.from(delSSet);store.delK=Array.from(delKeys);
   const gone=store.seasons.filter(x=>isDel(x,delSSet,delKeys));
   store.seasons=store.seasons.filter(x=>!gone.includes(x));
   o.seasons.forEach(s=>{
     if(isDel(s,delSSet,delKeys)){skp++;return}
-    const l=store.seasons.find(x=>x.id==s.id&&x.name==s.name&&x.date==s.date);
+    const l=store.seasons.find(x=>sameS(x,s));
     if(l){
       const merged=mergeSeasons(l,s);
       if(JSON.stringify(merged)!==JSON.stringify(l)){store.seasons[store.seasons.indexOf(l)]=merged;upd++}
@@ -153,7 +196,7 @@ async function mergeBk(o){
     store.seasons.push(s);add++});
   if(!store.seasons.length){store.nx=1;store.seasons.push(mk(Date.now(),1));store.cur=store.seasons[0].id}
   else if(!store.seasons.some(x=>x.id==store.cur))store.cur=store.seasons[store.seasons.length-1].id;
-  store.trash=gone.map(s=>({s,t:Date.now()})).concat(store.trash||[],o.trash||[]).filter(t=>t&&t.s&&!store.seasons.some(x=>sKey(x)===sKey(t.s))).slice(0,10);
+  store.trash=trimTrash(gone.map(s=>({s,t:Date.now()})).concat(store.trash||[],o.trash||[]).filter(t=>t&&t.s&&!store.seasons.some(x=>sameS(x,t.s))));
   store.ach=Array.from(new Set((store.ach||[]).concat(o.ach||[])));store.achd=Object.assign(nob(),toNob(o.achd),toNob(store.achd));
   norm();store.seasons.sort((a,b)=>a.id-b.id);sync();
   st.tab=7;
@@ -202,23 +245,29 @@ function bkRemind(){
   const msg=sFin?(store.lb?`${esc(s.name)} bitti · son yedekten beri ${nw} yeni kayıt.`:`${esc(s.name)} bitti · henüz hiç yedek almadın.`):(store.lb?(nw>0?`Son yedekten (${dTR(store.lb)}) beri ${nw} maç eklendi.`:`Son yedeğinin üzerinden ${Math.floor(days)} gün geçti.`):`${t} maç kaydettin, henüz yedek yok. Verilerini güvenceye al.`);
   return `<div class="bks pbks" role="status"><span class="pbks-ic">${UICO.backup}</span><div class="bkt"><b>Yedek Zamanı</b><span>${msg}</span> <button class="bkl" data-t="6">Ayarlar ›</button></div><button class="btn pbks-btn" data-a="exf">Yedekle</button><button class="pbks-x" data-a="bksnooze" aria-label="7 gün ertele" title="7 gün ertele">✕</button></div>`}
 const sfBan=()=>`<div class="big" role="alert" style="text-align:left"><b class="wr">Değişiklikler kaydedilemedi.</b><div class="note" style="margin:4px 0 8px">Tarayıcı depolaması dolu ya da kapalı olabilir (özel sekme?). Sekmeyi kapatırsan son girdiğin veriler kaybolur. Şimdi yedek al.</div><button class="btn p" data-t="6">Yedek al</button></div>`;
+/* Çöp en çok 10 kayıt tutar (yeniden eskiye). Taşınca önce en eski boş sezonlar atılır */
+function trimTrash(L){
+  for(let i=L.length-1;i>=0&&L.length>10;i--)if(isBlank(L[i].s))L.splice(i,1);
+  return L.slice(0,10)}
 function delSeason(id){
   const x=store.seasons.find(q=>q.id==id);if(!x)return;
   store.delS=Array.from(new Set([...(store.delS||[]),x.id]));
   store.delK=Array.from(new Set([...(store.delK||[]),sKey(x)]));
-  store.trash=[{s:x,t:Date.now()}].concat(store.trash||[]).slice(0,10);
+  store.trash=trimTrash([{s:x,t:Date.now()}].concat(store.trash||[]));
+  const kept=store.trash.some(t=>t.s===x);
   store.seasons=store.seasons.filter(q=>q.id!=id);
   const fresh=!store.seasons.length;
   if(fresh){store.nx=1;store.seasons.push(mk(Date.now(),1))}else store.nx=Math.max(0,...store.seasons.map(q=>{const m=/^Sezon (\d+)(?: \(d\))?$/.exec(q.name||"");return m?+m[1]:0}))
   if(fresh||store.cur==id)store.cur=store.seasons[store.seasons.length-1].id;
   sync();st.mode=null;
-  return fresh?"Sezon silindi, boş yeni sezon açıldı":"Sezon silindi · Ayarlar › Son silinenler’den geri getirilebilir"}
+  return fresh?"Sezon silindi, boş yeni sezon açıldı":!kept?"Boş sezon silindi":"Sezon silindi · Ayarlar › Son silinenler’den geri getirilebilir"}
 function restoreSeason(id){
   const j=(store.trash||[]).findIndex(t=>t.s.id==id);if(j<0)return;
   const s=store.trash.splice(j,1)[0].s;
   store.delS=(store.delS||[]).filter(x=>x!=s.id);
   store.delK=(store.delK||[]).filter(k=>k!==sKey(s));
   if(store.seasons.some(x=>x.id==s.id))s.id=newId();
+  s.rt=Date.now();
   store.seasons.push(s);norm();store.seasons.sort((a,b)=>a.id-b.id);
   return "Sezon geri getirildi: "+s.name}
 const slug=s=>String(s||"").replace(/ı/g,"i").replace(/İ/g,"I").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,20);
@@ -229,12 +278,28 @@ function impWarn(o){let h="";
   if(ownDiff(o))h+=`<div class="note wr" role="alert" style="margin:0 0 8px">Bu yedek <b>${esc(o.owner)}</b> adına, bu cihazdaki kayıtlar <b>${esc(store.owner)}</b> adına. “Hepsini değiştir” kendi kayıtlarını siler. Emin değilsen vazgeç.</div>`;
   if(o&&o.app&&verGt(o.app,VER))h+=`<div class="note wr" role="alert" style="margin:0 0 8px">Bu yedek daha yeni bir sürümde (v${esc(o.app)}) alınmış. Önce uygulamayı güncelle.</div>`;
   return h}
-async function snapKeep(k){
-  const raw=JSON.stringify(store);
+const bkHasData=o=>[...(o.seasons||[]),...(o.trash||[]).map(t=>t&&t.s)].some(x=>x&&!isBlank(x));
+/* Kopyayı yazar; yer yoksa diğer kopyalar silinir ("okunamayan kayıt" ve korunanlar hariç), yine olmazsa geri konur */
+async function keepCopy(k,raw,safe=[]){
   if(await kv.set(k,raw))return true;
-  const others=RCV.map(x=>x[0]).filter(x=>x!==k&&rcvGet(x));
-  for(const ok of others){await kv.del(ok);if(await kv.set(k,raw))return true}
+  const held=[];
+  for(const x of RCV.map(x=>x[0]).filter(x=>x!==k&&!safe.includes(x)&&!x.includes("_bozuk"))){
+    const v=rcvGet(x);if(!v)continue;
+    held.push([x,v]);await kv.del(x);
+    if(await kv.set(k,raw))return true}
+  for(const [x,v] of held)await kv.set(x,v);
   return false}
+async function snapKeep(k){
+  let oldRaw=null,old=null;
+  try{oldRaw=(await kv.get(k))||rcvGet(k);old=JSON.parse(oldRaw)}catch(e){elog("kopya",k+": "+(e&&e.message))}
+  const full=!!old&&bkHasData(old);
+  /* Verisiz kayıt, verili kopyanın üzerine yazmaz (art arda sıfırlama kopyayı boşaltmasın) */
+  if(full&&!bkHasData(store))return true;
+  const raw=JSON.stringify(store);
+  /* Sıfırlama kopyasının ikinci yuvası var: eski dolu kopya önce oraya taşınır, taşınamazsa hiçbir şey ezilmez */
+  const two=k==="fc26lig4_sifirlanan",prev=k+"_onceki";
+  if(two&&full&&oldRaw!==raw&&!(await keepCopy(prev,oldRaw,[k])))return false;
+  return keepCopy(k,raw,two?[prev]:[])}
 const ownDlg=()=>`<div class="dlg"><div class="dbox pmodal" role="dialog" aria-modal="true"><div class="pm-hd"><span class="aci">${UICO.shield}</span><div><b>Bu Kimin Kayıtları?</b><small>Yedek dosya adına ve Düello profiline yazılır</small></div></div><input id="ow" class="f" maxlength="20" placeholder="Adın" value="${esc(store.owner||"")}" aria-label="Ad" autocomplete="off"><div class="bar"><button class="btn p pset-pri" data-a="owns" style="flex:1">Kaydet</button><button class="btn pset-sec" data-a="owno">Şimdilik atla</button></div></div></div>`;
 async function resetAll(){
   if(!(await snapKeep("fc26lig4_sifirlanan")))return "Sıfırlanmadı: eski kayıt güvenliğe alınamadı (depolama dolu olabilir). Önce yedek al ya da Kurtarma kayıtlarını sil.";

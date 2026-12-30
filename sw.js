@@ -85,6 +85,28 @@ self.addEventListener("activate", e => {
   );
 });
 
+/* Logolar: eksikler arka planda indirilir; yeni sürümde eldekiler de tazelenir (inmeyenin eskisi kalır) */
+async function syncLogos(list) {
+  const c = await caches.open(LOGO_CACHE), MARK = "./logos/__surum";
+  const m = await c.match(MARK), stale = !m || (await m.text()) !== VER;
+  const urls = list.filter(u => typeof u === "string" && u.startsWith("logos/") && !u.includes(".."));
+  let all = true;
+  for (let i = 0; i < urls.length; i += 6) {
+    await Promise.all(urls.slice(i, i + 6).map(async u => {
+      if (!stale && (await c.match("./" + u, { ignoreSearch: true }))) return;
+      try {
+        const r = await fetch("./" + u, { cache: "no-cache" });
+        if (r && r.ok) await c.put("./" + u, r); else all = false;
+      } catch (err) { all = false; }
+    }));
+  }
+  if (all) await c.put(MARK, new Response(VER));
+}
+self.addEventListener("message", e => {
+  const d = e.data;
+  if (d && d.type === "LOGOS" && Array.isArray(d.list)) e.waitUntil(syncLogos(d.list));
+});
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -111,35 +133,19 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // HTML / Navigasyon: Stale-While-Revalidate (önbellekten anında aç, arka planda güncelle)
+  // HTML / Navigasyon: kurulu sürümün sayfası önbellekten açılır. Ağdan gelen sayfa önbelleğe YAZILMAZ:
+  // yeni index.html eski betiklerin yanına düşerse, yeni kurulum yarıda kaldığında uygulama çevrimdışı açılmaz.
+  // Yeni sürüm yalnız servis çalışanı kurulumuyla (version.js değişince) gelir.
   const isNav = req.mode === "navigate" || /\.html$/i.test(url.pathname) || url.pathname.endsWith("/");
   if (isNav) {
     e.respondWith(
       caches.open(CACHE).then(c =>
-        c.match(req, { ignoreSearch: true })
-          .then(m => m || (req.mode === "navigate" ? c.match("./index.html", { ignoreSearch: true }) : null))
-          .then(cached => {
-            const net = fetch(req.url, { cache: "no-cache" })
-              .then(r => {
-                if (r && r.ok) {
-                  const cl1 = r.clone();
-                  const cl2 = req.mode === "navigate" ? r.clone() : null;
-                  e.waitUntil(
-                    Promise.all([
-                      c.put(req, cl1),
-                      cl2 ? c.put("./index.html", cl2) : Promise.resolve()
-                    ]).catch(() => null)
-                  );
-                }
-                return r;
-              })
-              .catch(() => cached);
-            if (cached) {
-              e.waitUntil(net);
-              return cached;
-            }
-            return net;
+        c.match(req, { ignoreSearch: true }).then(cached =>
+          cached || fetch(req.url, { cache: "no-cache" }).catch(err => {
+            if (req.mode !== "navigate") throw err;
+            return c.match("./index.html").then(m => m || Response.error());
           })
+        )
       )
     );
     return;

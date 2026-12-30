@@ -75,7 +75,7 @@ function setupView(s){
   const gmn=[[0,"Yok"]].concat(rg(15).map(i=>[71+i,71+i])),gmx=[[99,"Yok"]].concat(rg(15).map(i=>[85-i,85-i]));
   const capO=[[0,"Sınırsız"]].concat([1,2,3,4,5,6,8,10,12].map(v=>[v,"En fazla "+v]));
   const uclMode=isUcl(c),lgMode=isLg(c),isDefRl=JSON.stringify(r)==JSON.stringify(DEFR);
-  const gcO=uclMode?[[1,"UEFA Ülke Koruması (Aynı ülke yok)"],[0,"Sınırsız"]]:c.gs?[[0,"Sınırsız"],[1,"En fazla 1"],[2,"En fazla 2"],[3,"En fazla 3"],[4,"En fazla 4"],[5,"En fazla 5"]]:[[0,"Sınırsız"],[1,"Aynı ülke eşleşmesin"]];
+  const gcO=uclMode?[[1,cProtOn(c)?"Azalt (tam engellemez)":"Bu kupada uygulanmıyor"],[0,"Sınırsız"]]:c.gs?[[0,"Sınırsız"],[1,"En fazla 1"],[2,"En fazla 2"],[3,"En fazla 3"],[4,"En fazla 4"],[5,"En fazla 5"]]:[[0,"Sınırsız"],[1,"Aynı ülke eşleşmesin"]];
   const modeBar=`<div class="stabs seg2" style="margin:0 0 10px" role="tablist" aria-label="Turnuva modu"><button class="chip on" role="tab" aria-selected="true">Bireysel</button><button class="chip" role="tab" aria-selected="false" data-a="cpopen">${uiIco("duo")} Arkadaşla (2P)</button></div>`;
   const hero=modeBar+`<div class="su-hero"><div class="su-htop"><span class="ph-ey"><i class="ph-dot"></i>TURNUVA MİMARI</span><span class="xfpill emr">${esc(s.name)}</span></div><h2>Turnuvanı Tasarla</h2><p>Hazır bir şablon seç veya formatı ve havuz kurallarını dilediğin gibi özelleştir.</p></div>`;
 
@@ -200,7 +200,7 @@ const groupsView=s=>{
   if(!s.G)return `<div class="big">${isLg(s.cfg)?"Lig tablosu":"Gruplar"} henüz belirlenmedi.<br><button class="btn p" data-t="${s.my==null?1:2}" style="margin-top:10px">${s.my==null?"Takım seç":"Kuraya git"}</button></div>`;
   const lg=isLg(s.cfg),ucl=isUcl(s.cfg),hasTbl=(s.sim&&s.sim.w>0)||(s.mt||[]).some(m=>m.rd==="Grup");
   const shareBar=`<div class="bar grp-share"><button class="btn pset-sec ui-btn" data-a="kurag" style="width:100%"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>${hasTbl?(ucl?swShort(s.cfg)+" Puan Durumunu Paylaş (PNG)":lg?"Lig Puan Durumunu Paylaş (PNG)":"Puan Durumunu Paylaş (PNG)"):(ucl?swShort(s.cfg)+" Kurasını ve "+lmW(s.cfg)+" Rakibini Paylaş":lg?"Lig Tablosunu Paylaş (PNG)":"Kurayı Paylaş (PNG)")}</span></button></div>`;
-  const ruleNote=`<div class="note grp-rules">${fmt(s.cfg)}${hasTbl?(ucl?" · Eşitlikte: Averaj (AV), Atılan Gol (AG), Galibiyet (G) ve takım gücü.":" · Puan eşitliğinde sırasıyla genel averaj (AV), atılan gol (AG) ve takım gücü baz alınır."):""}</div>`;
+  const ruleNote=`<div class="note grp-rules">${fmt(s.cfg)}${hasTbl?(s.cfg.sw?" · Eşitlikte sırasıyla: Averaj (AV), Atılan Gol (AG), deplasman golü, Galibiyet (G), rakiplerin toplam puanı ve takım gücü.":ucl?" · Eşitlikte: Averaj (AV), Atılan Gol (AG), Galibiyet (G) ve takım gücü.":" · Puan eşitliğinde sırasıyla genel averaj (AV), atılan gol (AG) ve takım gücü baz alınır."):""}</div>`;
   const tables=`<div class="grid${hasTbl||ucl?" tblgrid":""}">${s.G.map((g,i)=>[g,i]).sort((a,b)=>b[0].includes(s.my)-a[0].includes(s.my)).map(([g,i])=>grpCard(g,i)).join("")}</div>`;
   return `<div class="grp-wrap">`+simBarHtml(s)+mcLiveBar(s)+koLink(s)+tables+shareBar+qualSummary(s)+ruleNote+`</div>`};
 
@@ -221,7 +221,7 @@ function uclDrawView(s){
       : `<div>${swName(s.cfg)} kurası hazır. ${lmW(s.cfg)===6?6:4} torbadan ${lmW(s.cfg)} rakibini tek tek çek!</div>`;
     stageHtml=`<div class="dock"><div class="big ${last?"":"pop"}">${stgBody}</div><div class="bar dr-acts">${done?`<button class="btn p pset-pri" data-a="use" style="flex:1">Bu kurayı kullan</button>`:`<button class="btn p pset-pri" data-a="next" style="flex:1">Sıradaki rakibi çek (${k}/${lmW(s.cfg)})</button><button class="btn pset-sec" data-a="all" style="flex:1">${lmW(s.cfg)} Rakibi Göster</button>`}</div></div>`;
   }else if(!locked){
-    stageHtml=`<div class="kinfo"><div class="kih"><span class="kii">${KI.pot}</span><div class="kit"><b>UEFA ${swName(s.cfg)} Kurası</b><small>36 takım ${lmW(s.cfg)===6?"6’şarlı 6":"9’arlı 4"} torbaya ayrılır. ${lmW(s.cfg)===6?"Her torbadan 1 rakip, 3 ev ve 3 deplasman toplam 6 rakip çekilir.":"Her torbadan 1 ev, 1 deplasman toplam 8 rakip çekilir."}</small></div></div><div class="kchips"><span class="kchip"><b>36</b> takım</span><span class="kchip"><b>${lmW(s.cfg)===6?6:4}</b> torba</span><span class="kchip"><b>${lmW(s.cfg)}</b> hafta</span>${s.rl.gcap?`<span class="kchip kchip-w">Aynı ülke eşleşmez</span>`:""}</div></div>`;
+    stageHtml=`<div class="kinfo"><div class="kih"><span class="kii">${KI.pot}</span><div class="kit"><b>UEFA ${swName(s.cfg)} Kurası</b><small>36 takım ${lmW(s.cfg)===6?"6’şarlı 6":"9’arlı 4"} torbaya ayrılır. ${lmW(s.cfg)===6?"Her torbadan 1 rakip, 3 ev ve 3 deplasman toplam 6 rakip çekilir.":"Her torbadan 1 ev, 1 deplasman toplam 8 rakip çekilir."}</small></div></div><div class="kchips"><span class="kchip"><b>36</b> takım</span><span class="kchip"><b>${lmW(s.cfg)===6?6:4}</b> torba</span><span class="kchip"><b>${lmW(s.cfg)}</b> hafta</span>${s.rl.gcap&&cProtOn(s.cfg)?`<span class="kchip kchip-w">Aynı ülke eşleşmesi azaltılır</span>`:""}</div></div>`;
   }
   let mySchedHtml="";
   if(drawn.length){
@@ -316,7 +316,7 @@ function applyTeamCooldown(base,cdList,curTi){
 }
 function teamView(s){
   if(!s.lk)return `<div class="big">Önce turnuvayı kur: kuralları ve formatı seç.<br><button class="btn p" data-t="0" style="margin-top:10px">Kuruluma git</button></div>`;
-  const PS=s.P.slice().sort((x,y)=>V(T[y])-V(T[x])),dv=store.diff||0,dk=dcut(s,dv),cdList=recentCooldownList(s),pSet=new Set(s.P),cdNames=cdList.filter(i=>pSet.has(i)&&T[i]).map(i=>T[i].n);
+  const PS=s.P.slice().sort((x,y)=>V(T[y])-V(T[x])),dv=store.diff||0,dk=dcut(s,dv),cdList=recentCooldownList(s),cdBase=PS.slice(dk),cdOpen=applyTeamCooldown(cdBase,cdList,s.my),cdIn=cdList.filter(i=>cdBase.includes(i)&&T[i]),cdNames=cdIn.filter(i=>!cdOpen.includes(i)).map(i=>T[i].n),cdLoose=cdIn.some(i=>cdOpen.includes(i));
   let h="";
   if(s.my!=null){
     const sqLen=squadOf(s.my).length;
@@ -335,7 +335,7 @@ function teamView(s){
         `<button class="su-tcard${st.mode=="man"?" on":""}" data-a="mman"><span class="su-tic">${UICO.sliders}</span><span class="su-tm"><b>Takımımı Kendim Seçeyim</b><small>${s.P.length} katılımcı arasından seç</small></span></button>`+
       `</div>`+
       (st.mode=="man"?`<div class="su-fld" style="margin-top:10px"><label for="mt">Katılımcı Kulüp</label><select id="mt" class="sel"><option value="">Takım seç…</option>${PS.map(i=>`<option value="${i}" ${s.my===i?"selected":""}>${T[i].n} (${T[i].c} · ${T[i].g})</option>`).join("")}</select></div>`:"")+
-      `<div class="note" style="margin:10px 0 0">${dk?`Rastgele seçimde en güçlü ${dk} takım hariç tutulur.`:`${s.P.length} katılımcının tamamı arasından çekilir.`}${cdNames.length?` <b>Bu havuzdan hariç (${s.loop?`${LOOP_COOLDOWN} sezon`:`son ${TEAM_COOLDOWN}`} kuralı):</b> ${esc(cdNames.join(", "))}.`:""}</div>`;
+      `<div class="note" style="margin:10px 0 0">${dk?`Rastgele seçimde en güçlü ${dk} takım hariç tutulur.`:`${s.P.length} katılımcının tamamı arasından çekilir.`}${cdNames.length?` <b>Bu havuzdan hariç (${s.loop?`${LOOP_COOLDOWN} sezon`:`son ${TEAM_COOLDOWN}`} kuralı):</b> ${esc(cdNames.join(", "))}.`:""}${cdLoose?` Havuz küçük olduğu için ${s.loop?`${LOOP_COOLDOWN} sezon`:`son ${TEAM_COOLDOWN}`} kuralı gevşetildi.`:""}</div>`;
     h+=psetCard("shield","emr","Kulüp Seçimi","Kuradan önce takımını belirle",`${s.P.length} aday`,pickBody);
   }
   if(!s.res||s.my==null)return h;

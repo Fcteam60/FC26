@@ -92,7 +92,7 @@ function openDraw(pool,accept){
   const start=()=>{halt();s.className="fcd-s";halo.innerHTML="";ov.classList.remove("on");ov.innerHTML="";ov.style.background="";if(store.quick===1)finish();else reel()};
   const close=()=>{halt();safeCall(()=>bus&&bus.disconnect());bus=null;el.remove();st.slot=null};
   const ok=()=>{if(st.slot!==api)return;const t=fin;close();accept(t)};
-  const api={done:()=>{if(phase!=="done")finish()}};
+  const api={done:()=>{if(phase!=="done")finish()},back:()=>{phase==="done"?ok():api.done()}};
   q(".fcd-go").onclick=api.done;q(".fcd-ok").onclick=ok;
   q(".fcd-re").onclick=()=>{const o=pool.filter(i=>i!==fin);if(o.length)fin=rnd(o);start()};
   el.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();phase==="done"?ok():api.done()}};

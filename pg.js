@@ -97,19 +97,47 @@ kuraCv=async s=>pgSw(s)&&withSn(s,()=>calcGroupTable(s,0)).some(r=>r.o)?(await p
 koCv=async s=>pgSw(s)?(await pgKo(s)).cv:pgOldKo(s);
 /* ekran: aynı canvas resim olarak, üstünde takım dokunma alanları */
 const pgCache={};
-const pgHolder=(kind,c="")=>`<div data-pg="${kind}" data-c="${c}" style="${kind=="ko"?"overflow-x:auto":""}">${pgCache[kind+c]||'<div class="note">Hazırlanıyor…</div>'}</div>`;
-async function pgMount(){
-  await pgStars();
-  const s=cur();
-  for(const el of document.querySelectorAll("[data-pg]")){
-    const kind=el.dataset.pg,{cv,hits}=await(kind=="ko"?pgKo(s):kind=="kar"?pgCareer():kind=="dg"?pgCycle({c:+el.dataset.c}).then(cv=>({cv,hits:[]})):kind=="dna"?karneDnaCv(store.seasons.find(z=>z.id==el.dataset.c)).then(cv=>({cv,hits:[]})):pgTable(s)),pc=(v,t)=>(v/t*100).toFixed(3)+"%";
-    const html=`<div style="position:relative;width:${kind=="ko"?"1400px":"100%"}"><img src="${cv.toDataURL()}" alt="${kind=="ko"?"Eleme ağacı":kind=="kar"?"Kariyer özeti":kind=="dg"?"Döngü kupaları":kind=="dna"?"Taktiksel DNA":"Puan durumu"}" style="display:block;width:100%;border-radius:12px">${hits.map(h=>`<button data-a="tinfo" data-i="${h.ti}" aria-label="${esc(T[h.ti].n)} kadrosunu incele" style="position:absolute;background:transparent;border:0;padding:0;left:${pc(h.x,cv.width)};top:${pc(h.y,cv.height)};width:${pc(h.w,cv.width)};height:${pc(h.h,cv.height)}"></button>`).join("")}</div>`;
-    const key=kind+(el.dataset.c||"");if(pgCache[key]!==html||!el.querySelector("img")){const x=el.scrollLeft;el.innerHTML=pgCache[key]=html;el.scrollLeft=x}
+/* anahtar: ekranda hangi görsel (sezon / Tümü-Kupa-Lig / döngü); imza: çizime giren veri */
+const pgKey=(kind,c)=>kind+c+"|"+(kind=="ko"?cur().id:kind=="kar"?st.hmod||"all":"");
+const pgSig=(kind,c,s)=>{
+  if(kind=="ko"){initKoBracket(s,false);return JSON.stringify([s.name,s.my,s.cfg,ensureSim(s).ko])}
+  if(kind=="kar")return JSON.stringify([careerData(st.hmod||"all"),store.owner,today(),store.seasons.map(x=>x.my)]);
+  return JSON.stringify(loopCycle(+c).map(x=>x&&[x.name,x.my,x.res,x.ts,x.grk,x.cfg]))};
+let pgKarAlt="";
+const pgHolder=(kind,c="")=>`<div data-pg="${kind}" data-c="${c}" style="${kind=="ko"?"overflow-x:auto":""}">${pgCache[pgKey(kind,c)]?.html||(kind=="kar"&&pgCache.karHata&&pgKarAlt)||'<div class="note">Hazırlanıyor…</div>'}</div>`;
+const pgPut=(el,html)=>{const x=el.scrollLeft;el.innerHTML=html;el.scrollLeft=x};
+async function pgDraw(el){
+  const kind=el.dataset.pg,c=el.dataset.c||"",s=cur(),key=pgKey(kind,c);
+  try{
+    const sig=pgSig(kind,c,s),old=pgCache[key];
+    if(old&&old.sig===sig){if(!el.querySelector("img"))pgPut(el,old.html);return}
+    const{cv,hits}=await(kind=="ko"?pgKo(s):kind=="kar"?pgCareer():pgCycle({c:+c}).then(cv=>({cv,hits:[]}))),pc=(v,t)=>(v/t*100).toFixed(3)+"%";
+    const html=`<div style="position:relative;width:${kind=="ko"?"1400px":"100%"}"><img src="${cv.toDataURL()}" alt="${kind=="ko"?"Eleme ağacı":kind=="kar"?"Kariyer özeti":"Döngü kupaları"}" style="display:block;width:100%;border-radius:12px">${hits.map(h=>`<button data-a="tinfo" data-i="${h.ti}" aria-label="${esc(T[h.ti].n)} kadrosunu incele" style="position:absolute;background:transparent;border:0;padding:0;left:${pc(h.x,cv.width)};top:${pc(h.y,cv.height)};width:${pc(h.w,cv.width)};height:${pc(h.h,cv.height)}"></button>`).join("")}</div>`;
+    /* arma ya da yazı tipi henüz gelmediyse imza saklanmaz: sonraki çizimde yeniden denenir */
+    const ready=Object.values(_lImg).every(i=>i.complete)&&(kind!="ko"||!!pgFont);
+    pgCache[key]={sig:ready?sig:null,html};if(kind=="kar")pgCache.karHata=false;
+    if(!old||old.html!==html||!el.querySelector("img"))pgPut(el,html);
+  }catch(e){
+    elog("pg",e&&e.message,"pg.js");
+    const html=kind=="kar"?pgKarAlt:'<div class="note">Görsel hazırlanamadı.</div>';
+    delete pgCache[key];if(kind=="kar")pgCache.karHata=true;pgPut(el,html);
   }
+}
+/* aynı anda tek çizim; çizim sürerken gelen istekler bitince bir kez daha taranır */
+let pgRun=null,pgAgain=false;
+function pgMount(){
+  if(pgRun){pgAgain=true;return pgRun}
+  return pgRun=(async()=>{try{
+    do{pgAgain=false;
+      await pgStars().catch(e=>elog("pg",e&&e.message,"pg.js"));
+      for(const el of document.querySelectorAll("[data-pg]"))if(el.isConnected!==false)await pgDraw(el);
+    }while(pgAgain)
+  }finally{pgRun=null}})();
 }
 const pgOldRender=render;
 render=function(){const r=pgOldRender.apply(this,arguments);safeCall(()=>{pgMount().catch(e=>elog("pg",e&&e.message,"pg.js"))});return r};
 
+const pgFace=(c,im,x,y,w,h)=>{if(im)c.drawImage(im,x,y,w,h);else{const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(.5,"#ecc76a");g.addColorStop(.65,"#3a2c0c");rr(c,x,y,w,h,22);c.fillStyle=g;c.fill()}};
 /* maç günü afişi */
 matchdayCv=async q=>{
   const s=q.x,opp=q.opp,rd=q.rd||"Grup",lg=q.lg||0,me=s&&s.my!=null&&T[s.my]?s.my:null;
@@ -132,7 +160,7 @@ matchdayCv=async q=>{
   k.t("Galibiyet %"+pr.w,60,995,32,"#4ade80","left");k.t("Beraberlik %"+pr.d,540,995,32,"#cbd5e1");k.t("Mağlubiyet %"+pr.l,1020,995,32,"#ff8f8f","right");
   let x=60;[[pr.w,"#4ade80"],[pr.d,"#64748b"],[pr.l,"#ff8f8f"]].forEach(([v,col])=>{c.fillStyle=col;c.fillRect(x,1025,Math.max(0,960*v/100-4),14);x+=960*v/100});
   k.t("KİLİT OYUNCULAR",540,1100,32,G);
-  [[me,200],[opp,680]].forEach(([ti,px])=>{const p=squadOf(ti).slice().sort((m,n)=>n.o-m.o)[0];if(!p)return;c.drawImage(face,px,1135,200,244);
+  [[me,200],[opp,680]].forEach(([ti,px])=>{const p=squadOf(ti).slice().sort((m,n)=>n.o-m.o)[0];if(!p)return;pgFace(c,face,px,1135,200,244);
     k.t(String(p.o),px+54,1196,62,"#2b1f04");k.t(trp(p.p),px+54,1244,26,"#2b1f04");drawBadge(c,ti,px+106,1177,68);k.t(luName(p.n),px+100,1311,34,"#fff","center",176)});
   const hh=h2h(opp);k.t(hh?"Aranızda: "+hh.o.w+"G "+hh.o.d+"B "+hh.o.l+"M · son "+hh.last.gf+"–"+hh.last.ga:"İlk karşılaşma",540,1435,30,M);
   if(has){const isFin=rd===RN[2],ucl8=wi.ucl&&wi.inGrp&&wi.base.q+wi.base.po>=95,isSf=!wi.inGrp&&!wi.lg&&rd===RN[4];
@@ -155,13 +183,13 @@ async function pgCareer(){
   [["Şampiyonluk",d.ch],["Galibiyet oranı","%"+(tot?Math.round(t.w/tot*100):0)],["Averaj",(t.gf>t.ga?"+":"")+(t.gf-t.ga)]].forEach(([l,v],i)=>{const x=40+i*340;pgBox(c,x,190,320,220,!i);k.t(String(v),x+160,280,104,G);k.t(l,x+160,372,34,M,"center",300)});
   [["Galibiyet",t.w,"#4ade80"],["Beraberlik",t.d,"#cbd5e1"],["Mağlubiyet",t.l,"#ff8f8f"],["Gol",t.gf,"#fff"],["Yenen",t.ga,"#fff"]].forEach(([l,v,col],i)=>{const x=40+i*204;pgBox(c,x,430,188,170);k.t(String(v),x+94,500,64,col);k.t(l,x+94,567,31,M,"center",176)});
   let y=630;
-  if(lead.length){lead.forEach(([l,o,u],i)=>{const px=lead.length>1?190+i*400:390,ti=own(o.n);c.drawImage(face,px,y,300,366);k.t(String(o.v),px+82,y+92,92,"#2b1f04");k.t(u,px+82,y+165,40,"#2b1f04");if(ti!=null)drawBadge(c,ti,px+159,y+62,102);k.t(o.n,px+150,y+264,48,"#fff","center",264);k.t(l,px+150,y+408,38,M)});y+=470}
+  if(lead.length){lead.forEach(([l,o,u],i)=>{const px=lead.length>1?190+i*400:390,ti=own(o.n);pgFace(c,face,px,y,300,366);k.t(String(o.v),px+82,y+92,92,"#2b1f04");k.t(u,px+82,y+165,40,"#2b1f04");if(ti!=null)drawBadge(c,ti,px+159,y+62,102);k.t(o.n,px+150,y+264,48,"#fff","center",264);k.t(l,px+150,y+408,38,M)});y+=470}
   extra.forEach(([l,n,v])=>{pgBox(c,40,y,1000,86);k.t(l,70,y+44,32,M,"left",330);k.t(n,420,y+44,38,"#fff","left",390);k.t(v,1010,y+44,36,G,"right",185);y+=100});
   drawPosterFooter(c,W,H,today());return{cv,hits:[]}
 }
 kariyerCv=async()=>(await pgCareer()).cv;
 const pgOldCareer=careerCard;
-careerCard=mode=>pgOldCareer(mode).replace(/<div class="car-kpi">[\s\S]*(?=<div class="bar")/,()=>pgHolder("kar"));
+careerCard=mode=>pgOldCareer(mode).replace(/<div class="car-kpi">[\s\S]*(?=<div class="bar")/,m=>{pgKarAlt=m;return pgHolder("kar")});
 
 /* döngü görseli (uygulama içi önizleme ve paylaşım aynı) */
 const pgCycle=async x=>{
@@ -193,7 +221,7 @@ karneCv=async(x,p,targetCv)=>{
   const oc=(x.res?rlb(x.res,x.cfg,x.grk).trim():"Devam ediyor").split(" · ");k.t(oc[0],540,455,50,G,"center",980);if(oc[1])k.t(oc.slice(1).join(" · "),540,500,30,M);
   [["Galibiyet",v("w")],["Beraberlik",v("d")],["Mağlubiyet",v("l")],["Gol",v("gf")+"–"+v("ga")]].forEach(([l,n],i)=>{const px=40+i*255;pgBox(c,px,520,235,150);k.t(String(n),px+117,580,60,G);k.t(l,px+117,642,26,M)});
   let y=700;
-  if(stars.length){stars.forEach(([l,n],i)=>{const px=540-stars.length*165+i*330+35,o=sq.find(z=>nz(z.n)===nz(n)),st_=(x.pl||[]).find(z=>z.n===n)||{};c.drawImage(face,px,y,260,317);
+  if(stars.length){stars.forEach(([l,n],i)=>{const px=540-stars.length*165+i*330+35,o=sq.find(z=>nz(z.n)===nz(n)),st_=(x.pl||[]).find(z=>z.n===n)||{};pgFace(c,face,px,y,260,317);
       if(o){k.t(String(o.o),px+70,y+78,80,"#2b1f04");k.t(trp(o.p),px+70,y+142,34,"#2b1f04")}drawBadge(c,x.my,px+138,y+54,88);k.t(luName(n),px+130,y+229,44,"#fff","center",228);
       k.t(l,px+130,y+350,30,M);k.t((st_.g||0)+"G · "+(st_.a||0)+"A",px+130,y+395,40,G)});y+=440}
   rows.forEach(([l,n,val])=>{pgBox(c,40,y,1000,76);k.t(l,65,y+39,26,M,"left",290);k.t(n,370,y+39,32,"#fff","left",460);k.t(val,1015,y+39,30,G,"right");y+=88});
@@ -220,7 +248,8 @@ karneDnaCv=async x=>{
 /* yıldız kartları: 11 görsellerindeki kart yüzü */
 let pgStarDone=false;
 const pgStars=async()=>{if(pgStarDone||!document.querySelector(".vz-st"))return;pgStarDone=true;
-  const st_=await cvXiStyle(false),url=im=>{const c=mkCv(300,366);c.getContext("2d").drawImage(im,0,0,300,366);return c.toDataURL()};
+  const st_=await cvXiStyle(false);if(![st_.au,st_.ag,st_.br,st_.mvp].every(Boolean))return;
+  const url=im=>{const c=mkCv(300,366);c.getContext("2d").drawImage(im,0,0,300,366);return c.toDataURL()};
   const el=document.createElement("style");
   el.textContent=`.vz-st{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px 7px!important;padding:14px 2px!important;background:radial-gradient(120% 45% at 50% 0,rgba(243,205,110,.16),transparent 70%),linear-gradient(#0b0f17,#07090e);border-radius:18px;border:1px solid rgba(243,217,143,.22)}
   .vz-st>div{display:block!important;position:relative;border:0!important;box-shadow:none!important;background:none!important;padding:0 0 62px!important;container-type:inline-size;color:#2b1f04!important;overflow:visible!important}
@@ -243,10 +272,6 @@ const pgStars=async()=>{if(pgStarDone||!document.querySelector(".vz-st"))return;
 if(document.head)document.head.appendChild(Object.assign(document.createElement("style"),{textContent:".pop-nm,.pop-nm *{white-space:normal!important}"}));
 
 donguCv=async x=>{if(!loopFull(x.c))throw new Error("döngü bitmedi");return pgCycle(x)};
-/* sezon DNA kartı: radar yerine paylaşım görseli; ayrıntılar altında kalır */
-const pgOldDna=tacticalDnaCard;
-tacticalDnaCard=(s,o)=>{const h=pgOldDna(s,o);return o&&o.career?h:h.replace(/<div class="dnaradar">[\s\S]*?<\/svg>\s*<\/div>/,()=>pgHolder("dna",s.id))};
-
 /* yıldız kartı dökümü: gol · asist · ★ üç sütun */
 const pgOldStars=starsCard;
 starsCard=()=>pgOldStars().replace(/<small>(\d+)G · (\d+)A · (\d+)★<\/small>/g,(m,g,a,y)=>`<small><i>${g}<u>GOL</u></i><i>${a}<u>ASİST</u></i><i>${y}<u>★</u></i></small>`);

@@ -60,8 +60,8 @@ function oppCard(){
 /* ---------- BEKLENENE GÖRE PERFORMANS / TAKIM GÜCÜ ---------- */
 const d1=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1).replace(".",","),dI=v=>(v>0?"+":v<0?"−":"")+Math.abs(v);
 function expSt(r,c){r=Math.ceil(r);if(r<=1)return 7;if(r==2)return 6;if(isLg(c))return r==3?5:r<=Math.ceil(c.N/2)?4:0;if(isUcl(c))return r<=4?5:r<=8?4:r<=16?3:r<=24?2:0;if(c.gs&&r>adv(c))return 0;let t=1;while(t<r)t*=2;return RKM[t]!==undefined?RKM[t]:0}
-function xpData(mode){return store.seasons.filter(x=>(!mode||mode=="all"||(mode=="lg"?isLg(x.cfg):!isLg(x.cfg)))&&x.res&&x.my!=null&&T[x.my]&&x.cfg&&x.P&&x.P.length>=4&&x.P.includes(x.my)).map(x=>withSn(x,()=>{
-  const m=V(T[x.my]),gt=x.P.filter(i=>V(T[i])>m).length,eq=x.P.filter(i=>V(T[i])==m).length,r=1+gt+(eq-1)/2,N=x.P.length;
+function xpData(mode){return store.seasons.filter(x=>(!mode||mode=="all"||(mode=="lg"?isLg(x.cfg):!isLg(x.cfg)))&&x.res&&x.my!=null&&T[x.my]&&x.cfg&&x.P&&x.P.filter(i=>T[i]).length>=4&&x.P.includes(x.my)).map(x=>withSn(x,()=>{
+  const P=x.P.filter(i=>T[i]),m=V(T[x.my]),gt=P.filter(i=>V(T[i])>m).length,eq=P.filter(i=>V(T[i])==m).length,r=1+gt+(eq-1)/2,N=P.length;
   const rk=resRanks(x.cfg),pos=v=>{let i=-1;rk.forEach((q,j)=>{if(q<=v)i=j});return i},ex=expSt(r,x.cfg),ac=x.res.st;
   return{x,r:Math.ceil(r),N,g:T[x.my].g,p:N>1?(Math.ceil(r)-1)/(N-1):0,ex,ac,d:pos(ac)-pos(ex)}}))}
 const dc=d=>d>0?"p":d<0?"n":"z";
@@ -189,26 +189,28 @@ const grpBar=(a,cur,list,label)=>`<div class="stabs seg3 grp-bar" role="tablist"
 function matchTab(){const A=allM(),ML=A.map(e=>e.m);
   if(!ML.length)return psetCard("chart","sky","Maç İstatistikleri","Kariyer maç ortalamaları",null,emp("Maç sonuçları girildikçe ortalamalar, form ve skorlar burada görünür."));
   const curS=store.seasons.find(x=>x.id==store.cur),C=tally(ML),S=tally((curS&&curS.mt)||[]),ad=C.gf-C.ga;
+  const gr=st.mgr||"g",bar=grpBar("mgr",gr,[["g","Genel"],["r","Rakip & skor"],["s","Seriler & anlar"]],"Maç istatistiği grupları");
+  if(gr==="r"){
+    const grp=[["Grup maçları",m=>m.rd=="Grup"],["Eleme maçları",m=>m.rd!="Grup"&&m.rd!=RN[2]],["Final",m=>m.rd==RN[2]]];
+    const st1=grp.map(([t,f])=>{const o=tally(ML.filter(f));return o.n?`<div class="mstg"><div class="mstt"><b>${t}</b><span class="lb">${o.n} maç · ${gbmT(o)} · %${Math.round(o.w/o.n*100)}</span></div>${sbar(o)}</div>`:""}).join("");
+    const go=tally(ML.filter(grp[0][1])),ko=tally(ML.filter(grp[1][1]));
+    const tip=go.n>=3&&ko.n>=3?(go.w/go.n-ko.w/ko.n>=.15?"Grupta daha iyisin, eleme maçlarında düşüyorsun.":ko.w/ko.n-go.w/go.n>=.15?"Eleme maçlarında grup maçlarından daha iyisin.":""):"";
+    const c4=psetCard("trophy","sky","Aşamaya Göre Başarı","Grup, eleme ve final verimi",null,st1+(tip?`<div class="note" style="margin:8px 0 0">${tip}</div>`:""));
+    const SC=nob();ML.forEach(m=>{const q=m.gf+"–"+m.ga;SC[q]=SC[q]||{n:0,r:mres(m)};SC[q].n++});
+    const sl=Object.entries(SC).sort((a,b)=>b[1].n-a[1].n).slice(0,6),mx=sl[0][1].n;
+    const c6=psetCard("list","sky","En Sık Biten Skorlar","Maç sonuç dağılımı",`ilk ${sl.length}`,sl.map(([q,o])=>`<div class="row"><span class="n" style="flex:0 0 48px"><b>${q}</b></span><div class="bk mbr"><i class="${o.r}" style="width:${o.n/mx*100}%"></i></div><b>${o.n}</b></div>`).join("")+`<div class="note" style="margin:8px 0 0">Yeşil: galibiyet, gri: beraberlik, kırmızı: mağlubiyet.</div>`);
+    const CO=nob();ML.forEach(m=>{const ti=T.findIndex(t=>t.n==m.on);if(ti<0)return;(CO[T[ti].c]=CO[T[ti].c]||[]).push(m)});
+    const cl=Object.entries(CO).map(([c,L])=>({c:c,o:tally(L)})).sort((a,b)=>b.o.n-a.o.n),cm=cl[0]?cl[0].o.n:1;
+    const bst=cl.filter(x=>x.o.n>=3).sort((a,b)=>b.o.w/b.o.n-a.o.w/a.o.n)[0];
+    const c7=cl.length?psetCard("compass","emr","Rakip Ülkeler","Ülke bazlı karşılaşma geçmişi",`${cl.length} ülke`,(bst?`<div class="note" style="margin:0 0 8px">En başarılı olduğun ülke: <b>${CN[bst.c][0]}</b> (%${Math.round(bst.o.w/bst.o.n*100)} galibiyet)</div>`:"")+cl.slice(0,8).map(x=>`<div class="row"><span class="n" style="flex:0 0 116px">${fl(x.c)} ${CN[x.c][0]}</span><div class="bk"><i style="width:${x.o.n/cm*100}%"></i></div><b>${x.o.n}</b><span class="lb" style="min-width:38px;text-align:right">%${Math.round(x.o.w/x.o.n*100)}</span></div>`).join("")+`<div class="note" style="margin:8px 0 0">Sağdaki: o ülkeye karşı galibiyet oranı.</div>`):"";
+    return bar+oppPowerCard(A)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c4+c6+c7}
+  if(gr==="s"){
+    const k=streaks(ML),c5=psetCard("flame","emr","Seriler","Aktif ve rekor seriler",null,`<div class="mtl c2" style="margin-bottom:0">${tile(k.u,"maçtır yenilmiyorsun","en uzun "+k.bu)}${tile(k.w,"galibiyet serisi","en uzun "+k.bw)}</div>`);
+    return bar+c5+marginCard(ML)+twoLegCard(A)+etPkCard(ML)+surCard(ML)}
   const c1=psetCard("shield","emr","Genel Görünüm","Kariyer maç özeti",`${C.n} maç`,`<div class="mtl">${tile(C.n,"maç")}${tile(pct(C.w,C.n),"galibiyet")}${tile((ad>0?"+":"")+ad,"averaj",C.gf+" - "+C.ga)}</div>`+sbar(C)+`<div class="mgl"><span class="w">${C.w} G</span><span class="d">${C.d} B</span><span class="l">${C.l} M</span></div>`);
   const sv=f=>S.n?"bu sezon "+f(S):"";
   const c3=psetCard("chart","sky","Maç Başına","Kariyer ve bu sezon ortalamaları",`${C.n} maç`,`<div class="mtl c2" style="margin-bottom:0">${tile(f2(C.gf,C.n),"atılan gol",sv(o=>f2(o.gf,o.n)))}${tile(f2(C.ga,C.n),"yenen gol",sv(o=>f2(o.ga,o.n)))}${tile(pct(C.cs,C.n),"temiz kasa",sv(o=>pct(o.cs,o.n)))}${tile(f2(C.w*3+C.d,C.n),"puan",sv(o=>f2(o.w*3+o.d,o.n)))}</div>`);
-  const grp=[["Grup maçları",m=>m.rd=="Grup"],["Eleme maçları",m=>m.rd!="Grup"&&m.rd!=RN[2]],["Final",m=>m.rd==RN[2]]];
-  const st1=grp.map(([t,f])=>{const o=tally(ML.filter(f));return o.n?`<div class="mstg"><div class="mstt"><b>${t}</b><span class="lb">${o.n} maç · ${gbmT(o)} · %${Math.round(o.w/o.n*100)}</span></div>${sbar(o)}</div>`:""}).join("");
-  const go=tally(ML.filter(grp[0][1])),ko=tally(ML.filter(grp[1][1]));
-  const tip=go.n>=3&&ko.n>=3?(go.w/go.n-ko.w/ko.n>=.15?"Grupta daha iyisin, eleme maçlarında düşüyorsun.":ko.w/ko.n-go.w/go.n>=.15?"Eleme maçlarında grup maçlarından daha iyisin.":""):"";
-  const c4=psetCard("trophy","sky","Aşamaya Göre Başarı","Grup, eleme ve final verimi",null,st1+(tip?`<div class="note" style="margin:8px 0 0">${tip}</div>`:""));
-  const k=streaks(ML),c5=psetCard("flame","emr","Seriler","Aktif ve rekor seriler",null,`<div class="mtl c2" style="margin-bottom:0">${tile(k.u,"maçtır yenilmiyorsun","en uzun "+k.bu)}${tile(k.w,"galibiyet serisi","en uzun "+k.bw)}</div>`);
-  const SC=nob();ML.forEach(m=>{const q=m.gf+"–"+m.ga;SC[q]=SC[q]||{n:0,r:mres(m)};SC[q].n++});
-  const sl=Object.entries(SC).sort((a,b)=>b[1].n-a[1].n).slice(0,6),mx=sl[0][1].n;
-  const c6=psetCard("list","sky","En Sık Biten Skorlar","Maç sonuç dağılımı",`ilk ${sl.length}`,sl.map(([q,o])=>`<div class="row"><span class="n" style="flex:0 0 48px"><b>${q}</b></span><div class="bk mbr"><i class="${o.r}" style="width:${o.n/mx*100}%"></i></div><b>${o.n}</b></div>`).join("")+`<div class="note" style="margin:8px 0 0">Yeşil: galibiyet, gri: beraberlik, kırmızı: mağlubiyet.</div>`);
-  const CO=nob();ML.forEach(m=>{const ti=T.findIndex(t=>t.n==m.on);if(ti<0)return;(CO[T[ti].c]=CO[T[ti].c]||[]).push(m)});
-  const cl=Object.entries(CO).map(([c,L])=>({c:c,o:tally(L)})).sort((a,b)=>b.o.n-a.o.n),cm=cl[0]?cl[0].o.n:1;
-  const bst=cl.filter(x=>x.o.n>=3).sort((a,b)=>b.o.w/b.o.n-a.o.w/a.o.n)[0];
-  const c7=cl.length?psetCard("compass","emr","Rakip Ülkeler","Ülke bazlı karşılaşma geçmişi",`${cl.length} ülke`,(bst?`<div class="note" style="margin:0 0 8px">En başarılı olduğun ülke: <b>${CN[bst.c][0]}</b> (%${Math.round(bst.o.w/bst.o.n*100)} galibiyet)</div>`:"")+cl.slice(0,8).map(x=>`<div class="row"><span class="n" style="flex:0 0 116px">${fl(x.c)} ${CN[x.c][0]}</span><div class="bk"><i style="width:${x.o.n/cm*100}%"></i></div><b>${x.o.n}</b><span class="lb" style="min-width:38px;text-align:right">%${Math.round(x.o.w/x.o.n*100)}</span></div>`).join("")+`<div class="note" style="margin:8px 0 0">Sağdaki: o ülkeye karşı galibiyet oranı.</div>`):"";
-  const dnaO={career:true,matches:ML},dnaOk=!!calcTacticalDNA(null,dnaO);
-  const gr=st.mgr||"g",bar=grpBar("mgr",gr,[["g","Genel"],["r","Rakip & skor"],["s","Seriler & anlar"]],"Maç istatistiği grupları");
-  if(gr==="r")return bar+oppPowerCard(A)+winLossSplitCard(ML)+xgScatterCard(A,"car")+c4+c6+c7;
-  if(gr==="s")return bar+c5+marginCard(ML)+twoLegCard(A)+etPkCard(ML)+surCard(ML);
+  const dnaOk=ML.some(m=>m&&m.stats);
   return bar+c1+eloCard(A)+formCard(ML)+c3+mhCard(A)+thinGroup([!dnaOk&&thinRow("dna","Genel Menajer Profili","«Gelişmiş İstatistik Ekle» ile oluşur")])}
 
 /* ---------- v18.43 (Paket 3): Derin Analitik Motoru (Rakip Katmanı, Yakın Maç/Clutch, Rövanş, Oyuncu Profili) ---------- */
@@ -282,13 +284,24 @@ function twoLegCard(A){
   );
 }
 
-function plProfileData(name){
+/* data.js'te birden çok kulüpte geçen ad: kimlik ad+kulüptür, diğer adlar yalnız adla tutulur (transfer olan bölünmez) */
+const plNamesake=k=>uvNameCount(k)>1;
+const plClub=i=>i!=null&&T[i]?` data-club="${i}"`:"";
+function plProfileData(name,club){
   const k=nz(name);if(!k)return null;
-  const db=sqFindAny(name);
+  let ti=null,others=[];
+  if(plNamesake(k)){
+    const has=x=>x&&x.my!=null&&T[x.my]&&((x.pl||[]).some(q=>q&&nz(q.n)===k)||seasonSquad(x,x.my).some(q=>nz(q.n)===k));
+    const clubs=[...new Set(store.seasons.filter(has).reverse().map(x=>x.my))],c=cur();
+    ti=club!=null&&T[club]?+club:has(c)?c.my:clubs.length?clubs[0]:null;
+    others=clubs.filter(i=>i!==ti);
+  }
+  const S=ti==null?store.seasons:store.seasons.filter(x=>x.my===ti);
+  const own=ti!=null?sqFind(ti,name):null,db=own?{p:own,i:ti}:sqFindAny(name);
   let disp=db?db.p.n:String(name).trim(),totG=0,totA=0,totM=0,totMom=0,clG=0,clA=0,clMom=0;
   const seasons=[],oppMap=nob(),partMap=nob();
   const ensPart=(pn)=>{const pk=nz(pn);if(!pk||pk===k||isKK(pn))return null;return partMap[pk]=partMap[pk]||{n:pn,from:0,to:0}};
-  store.seasons.forEach(x=>{
+  S.forEach(x=>{
     const p=(x.pl||[]).find(q=>q&&nz(q.n)===k);
     if(p){
       if(!db&&p.n)disp=p.n;
@@ -319,8 +332,9 @@ function plProfileData(name){
     });
   });
   let totCs=0;
-  if(!seasons.length){
-    const scanSq=onlyS=>store.seasons.forEach(x=>{
+  const squadOnly=!seasons.length;
+  if(squadOnly){
+    const scanSq=onlyS=>S.forEach(x=>{
       if(!x||x.my==null||!T[x.my])return;
       const ms=x.mt||[];if(!ms.length)return;
       const hit=seasonSquad(x,x.my).find(q=>(!onlyS||q.t==="S")&&nz(q.n)===k);
@@ -332,7 +346,7 @@ function plProfileData(name){
     scanSq(true);
     if(!seasons.length)scanSq(false);
   }else{
-    store.seasons.forEach(x=>{
+    S.forEach(x=>{
       if(!x||x.my==null||!T[x.my])return;
       const ms=x.mt||[];if(!ms.length)return;
       if(seasonSquad(x,x.my).some(q=>q.t==="S"&&(q.g==="K"||q.g==="D")&&nz(q.n)===k)){
@@ -342,7 +356,7 @@ function plProfileData(name){
   }
   const topOpps=Object.entries(oppMap).sort((a,b)=>b[1]-a[1]||TR_CMP(a[0],b[0])).slice(0,5);
   const partners=Object.values(partMap).sort((a,b)=>(b.from+b.to)-(a.from+a.to)||TR_CMP(a.n,b.n)).slice(0,5);
-  return{name:disp,db,totG,totA,totM,totMom,totCs,totGA:totG+totA,clG,clA,clMom,seasons:seasons.reverse(),topOpps,partners};
+  return{name:disp,db,others,squadOnly,totG,totA,totM,totMom,totCs,totGA:totG+totA,clG,clA,clMom,seasons:seasons.reverse(),topOpps,partners};
 }
 
 function plSeasonChartSvg(seasons){
@@ -362,7 +376,7 @@ function plSeasonChartSvg(seasons){
   return `<div class="pl-sec"><div class="pl-chd"><span class="pset-lbl" style="margin:0">Sezon İvmesi (G + A)</span><span class="pl-leg"><i></i>Gol <i class="a"></i>Asist</span></div><div class="pl-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sezonlara göre gol ve asist grafiği"><line class="plb-ax" x1="${pL}" y1="${pT+hh}" x2="${W-pR}" y2="${pT+hh}"/>${bars}</svg></div></div>`;
 }
 function plDlg(){
-  const d=st.pi?plProfileData(st.pi):null;
+  const d=st.pi?plProfileData(st.pi,st.piT):null;
   if(!d)return "";
   const db=d.db,ti=db?db.i:(d.seasons[0]&&d.seasons[0].tmIdx!=null&&T[d.seasons[0].tmIdx]?d.seasons[0].tmIdx:null);
   const cb=ti!=null&&T[ti]?bspec(ti):null;
@@ -373,11 +387,9 @@ function plDlg(){
     `<div class="pk2 sky"><b>${d.totA}</b><span>Asist</span></div>`+
     `<div class="pk2 gold"><b>${d.totMom}</b><span>MOTM</span></div>`+
     `</div>`;
-  const gaPm=d.totM?fx(d.totGA/d.totM):"—";
   const metaPills=`<div class="dnamets" style="margin:0 0 10px">`+
-    `<span class="dnam"><b>${d.totM}</b><em>Maç</em></span>`+
+    `<span class="dnam"><b>${d.totM}</b><em>${d.squadOnly?"Takım maçı":"Katkı verdiği maç"}</em></span>`+
     `<span class="dnam pos"><b>${d.totGA}</b><em>G+A</em></span>`+
-    `<span class="dnam"><b>${gaPm}</b><em>G+A / Maç</em></span>`+
     `<span class="dnam"><b>${d.seasons.length}</b><em>Sezon</em></span>`+
     (d.totCs&&db&&(db.p.g==="K"||db.p.g==="D")?`<span class="dnam pos"><b>${d.totCs}</b><em>Temiz Kasa</em></span>`:"")+
     (d.clG+d.clA+d.clMom?`<span class="dnam"><b>${d.clG}G ${d.clA}A</b><em>Eleme</em></span>`:"")+
@@ -391,6 +403,7 @@ function plDlg(){
     d.seasons.map(x=>`<div class="row">${x.tmIdx!=null&&T[x.tmIdx]?badge(x.tmIdx,20):""}<span class="n"><b>${esc(x.sName)}</b>${x.tmIdx!=null&&T[x.tmIdx]?` <small class="pm">${esc(T[x.tmIdx].n)}</small>`:""}</span><span class="sqst">${x.g||x.a||x.mom?`<i class="sg">${x.g}G</i>${x.a?`<i class="sa">${x.a}A</i>`:""}${x.mom?`<i class="sm">${x.mom}★</i>`:""}`:`<i class="sg">${x.m}M</i>${x.cs?`<i class="sa">${x.cs} TK</i>`:""}`}</span></div>`).join("")+`</div>`:"";
   return `<div class="dlg ti"><button class="tibk" data-a="no" aria-label="Kapat"></button><div class="dbox tisheet plsheet"${sty} role="dialog" aria-modal="true" aria-label="${esc(d.name)} oyuncu profili">`+
     `<div class="tih">${ti!=null?badge(ti,46):`<span class="aci">${UICO.boot}</span>`}<div class="tim"><b>${esc(d.name)}</b><span>${sub}</span></div>${db?`<div class="tmo2"><b>${db.p.o}</b><i>GEN</i></div>`:""}</div>`+
+    (d.others.length?`<div class="sf-chips">${d.others.map(i=>`<button class="chip" data-a="pinfo" data-n="${esc(d.name)}" data-club="${i}">Aynı adlı: ${esc(T[i].n)}</button>`).join("")}</div>`:"")+
     kpis+metaPills+chartHtml+oppHtml+partHtml+snHtml+
     `<div class="bar"><button class="btn p" data-a="no" style="flex:1">Kapat</button></div>`+
   `</div></div>`;
@@ -571,7 +584,7 @@ function awardsCard(s,inFold){
   const mvpSub=mvpInfo?`<span class="aw-sub"><i class="sqp p-${mvpInfo.g}">${esc(mvpInfo.p)}</i>${mvpInfo.a} yaş · ${mvpInfo.o} GEN</span>`:"";
   const mvpPills=[`<span class="awp"><b>${aw.mvp.g}</b><em>G</em></span>`,`<span class="awp"><b>${aw.mvp.a}</b><em>A</em></span>`];
   if(aw.mvp.mom)mvpPills.push(`<span class="awp gld"><b>${aw.mvp.mom}</b><em>★</em></span>`);
-  const hero=`<button class="awd mvp tap" data-a="pinfo" data-n="${esc(aw.mvp.n)}" aria-label="${esc(aw.mvp.n)} profilini aç">`+
+  const hero=`<button class="awd mvp tap" data-a="pinfo" data-n="${esc(aw.mvp.n)}"${plClub(s.my)} aria-label="${esc(aw.mvp.n)} profilini aç">`+
     `<span class="awic">${UICO.trophy}</span>`+
     `<div class="awm"><div class="awi">★ Sezonun MVP’si</div><b>${esc(aw.mvp.n)}</b>${mvpSub}<div class="awps">${mvpPills.join("")}</div></div>`+
   `</button>`;
@@ -582,7 +595,7 @@ function awardsCard(s,inFold){
     const inner=`<div class="awtop"><span class="awic sm">${UICO[ic]}</span><span class="awi">${lbl}</span>${badgeTxt?`<span class="aw-bdg">${badgeTxt}</span>`:""}</div>`+
       `<div class="aw-body"><b>${esc(nm)}</b>${subTxt?`<span class="awst">${subTxt}</span>`:""}</div>`;
     return single
-      ? `<button class="awd ${cls}${wCls} tap" data-a="pinfo" data-n="${esc(nm)}" aria-label="${esc(nm)} profilini aç">${inner}</button>`
+      ? `<button class="awd ${cls}${wCls} tap" data-a="pinfo" data-n="${esc(nm)}"${plClub(s.my)} aria-label="${esc(nm)} profilini aç">${inner}</button>`
       : `<div class="awd ${cls}${wCls}">${inner}</div>`;
   };
   const items=[];
@@ -598,8 +611,11 @@ function awardsCard(s,inFold){
 function careerData(mode){
   const S=store.seasons.filter(x=>!mode||mode=="all"||(mode=="lg"?isLg(x.cfg):!isLg(x.cfg)));
   const f=S.filter(x=>x.res),act=S.filter(x=>x.res||(x.mt||[]).length||(x.ts&&((x.ts.w||0)+(x.ts.d||0)+(x.ts.l||0)))),t={w:0,d:0,l:0,gf:0,ga:0},P=nob();
-  S.forEach(x=>{const q=x.ts||{};for(const k in t)t[k]+=q[k]||0;(x.pl||[]).forEach(p=>{const q=nz(p.n),o=P[q]=P[q]||{n:p.n,g:0,a:0,mom:0,ga:0};o.g+=p.g||0;o.a+=p.a||0;o.mom+=p.mom||0;o.ga=(o.g||0)+(o.a||0)})});
-  const pl=Object.values(P),top=k=>pl.filter(p=>p[k]>0).sort((a,b)=>b[k]-a[k]),topT=k=>{const L=top(k);if(!L.length)return null;const mx=L[0][k],ties=L.filter(p=>p[k]==mx);return{n:ties.map(p=>p.n).join(", "),v:mx}};
+  S.forEach(x=>{const q=x.ts||{};for(const k in t)t[k]+=q[k]||0;(x.pl||[]).forEach(p=>{const k=nz(p.n),ti=plNamesake(k)?x.my:null,q=ti==null?k:k+"@"+ti,o=P[q]=P[q]||{n:p.n,k,ti,g:0,a:0,mom:0,ga:0};o.g+=p.g||0;o.a+=p.a||0;o.mom+=p.mom||0;o.ga=(o.g||0)+(o.a||0)})});
+  const pl=Object.values(P);
+  /* aynı ad iki ayrı kayıtsa yanına kulüp yazılır */
+  pl.forEach(p=>{if(T[p.ti]&&pl.some(o=>o!==p&&o.k===p.k))p.n+=` (${T[p.ti].n})`});
+  const top=k=>pl.filter(p=>p[k]>0).sort((a,b)=>b[k]-a[k]),topT=k=>{const L=top(k);if(!L.length)return null;const mx=L[0][k],ties=L.filter(p=>p[k]==mx);return{n:ties.map(p=>p.n).join(", "),v:mx}};
   const ds=duoStats(S);
   return{mode:mode||"all",n:f.length||act.length,finN:f.length,ch:f.filter(x=>x.res.st==7).length,fin:f.filter(x=>x.res.st>=6).length,pod:f.filter(x=>x.res.st>=5).length,t,best:f.length?Math.max(...f.map(x=>x.res.st)):-1,g:topT("g"),a:topT("a"),ga:topT("ga"),mom:topT("mom"),duo:ds.duos[0]||null}}
 function careerCard(mode){const d=careerData(mode);if(!d.n&&!(d.t.w+d.t.d+d.t.l))return "";
@@ -848,28 +864,9 @@ function calcTacticalDNA(s,opt){
   const miss=[["Topla oynama",covd.pos],["Pas isabeti",covd.pass],["Şut",covd.shots],["İsabetli şut",covd.sot],["xG",covd.xg],["Rakip şutu",covd.oShots],["Rakip xG",covd.oXg]].filter(x=>!x[1]).map(x=>x[0]);
   return{n,scope:scopeLbl,isCareer,atk,ctrl,aggr,eff,title,subTag,desc,icon,mPos,mPass,mShots,mSot,mXg,oShots,oXg,mGf,mGa,oSot,conv,gxRatio,finPm,miss,cov:covd,xgDiff,xgPairCnt,fairCnt,unluckyCnt,stealCnt,deservedCnt};
 }
-function radarSvg(dna){
-  const W=320,H=222,cx=160,cy=111,R=60;
-  const pts=[[0,-1,"HÜCUM",dna.atk],[1,0,"KONTROL",dna.ctrl],[0,1,"DİRENÇ",dna.aggr],[-1,0,"BİTİRİCİLİK",dna.eff]];
-  const rings=[0.25,0.5,0.75,1].map(k=>{
-    const r=R*k;
-    return `<polygon points="${cx},${cy-r} ${cx+r},${cy} ${cx},${cy+r} ${cx-r},${cy}" fill="none" stroke="var(--bd)" stroke-width="${k==1?1.5:1}" stroke-dasharray="${k<1?"2 2":"0"}"/>`;
-  }).join("");
-  const axes=`<line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" stroke="var(--bd)" stroke-width="1"/><line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="var(--bd)" stroke-width="1"/>`;
-  const poly=pts.map(([dx,dy,,v])=>{const r=R*(v/100);return `${(cx+dx*r).toFixed(1)},${(cy+dy*r).toFixed(1)}`}).join(" ");
-  const dots=pts.map(([dx,dy,,v])=>{const r=R*(v/100);return `<circle cx="${(cx+dx*r).toFixed(1)}" cy="${(cy+dy*r).toFixed(1)}" r="4.5" fill="var(--gold)" stroke="var(--card)" stroke-width="1.5"/>`}).join("");
-  const lx=cx-R-12,rx=cx+R+12;
-  const labels=`
-    <text x="${cx}" y="${cy-R-24}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--mut)">HÜCUM<tspan x="${cx}" dy="12" font-size="11.5" font-weight="800" fill="var(--tx)">${dna.atk}</tspan></text>
-    <text x="${rx}" y="${cy-2}" text-anchor="start" font-size="9.5" font-weight="700" fill="var(--mut)">KONTROL<tspan x="${rx}" dy="12.5" font-size="11.5" font-weight="800" fill="var(--tx)">${dna.ctrl}</tspan></text>
-    <text x="${cx}" y="${cy+R+17}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--mut)">DİRENÇ<tspan x="${cx}" dy="12" font-size="11.5" font-weight="800" fill="var(--tx)">${dna.aggr}</tspan></text>
-    <text x="${lx}" y="${cy-2}" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--mut)">BİTİRİCİLİK<tspan x="${lx}" dy="12.5" font-size="11.5" font-weight="800" fill="var(--tx)">${dna.eff}</tspan></text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Taktiksel DNA Radar Grafiği">${rings}${axes}<polygon points="${poly}" fill="var(--ac)" fill-opacity=".24" stroke="var(--ac)" stroke-width="2.5"/>${dots}${labels}</svg>`;
-}
 /* ---------- v18.25: AÇIKLAYICI İSTATİSTİK KARTLARI (Oyun Tarzın + xG/xPts Analizi) ---------- */
 const xgN1=v=>(+v).toFixed(1).replace(".",","),xgN2=v=>(+v).toFixed(2).replace(".",",");
 const xgS1=v=>{const r=Math.round(v*10)/10;return (r>0?"+":"")+xgN1(r)},xgS2=v=>{const r=Math.round(v*100)/100;return (r>0?"+":"")+xgN2(r)};
-function xgLvl(v){return v>=80?["Elit","l5"]:v>=65?["Çok iyi","l4"]:v>=50?["İyi","l3"]:v>=35?["Orta","l2"]:["Geliştirilmeli","l1"]}
 const XGI={
   fin:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
   pts:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.2 1 5.8L12 16.4 6.8 19.2l1-5.8-4.3-4.2 5.9-.9z"/></svg>',
@@ -879,18 +876,6 @@ const XGI={
   hak:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14M7 8l-2.5 5h5zM17 8l-2.5 5h5z"/></svg>',
   tr:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15v-4M10 15V9M14 15v-6M18 15V6"/></svg>'
 };
-const xgTile=(v,l,sub,hint,cls)=>`<div class="xt${cls?" "+cls:""}"><span class="xtl">${l}</span><b>${v}</b>${sub?`<span class="xtsub">${sub}</span>`:""}${hint?`<em>${hint}</em>`:""}</div>`;
-const xgSec=(t,d,body,fold,ic,pill)=>{
-  if(!body)return "";
-  const icon=ic&&XGI[ic]?`<span class="xshi">${XGI[ic]}</span>`:"";
-  const txt=`<span class="xsht"><b>${t}</b>${d?`<small>${d}</small>`:""}</span>`;
-  if(fold){
-    const pHtml=pill?`<span class="xfpill">${esc(pill)}</span>`:"";
-    return `<details class="xsec xfold"><summary class="xsh"><span class="xshl">${icon}${txt}</span><span class="xshr">${pHtml}<span class="xfc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></span></summary><div class="xfb">${body}</div></details>`;
-  }
-  return `<div class="xsec"><div class="xsh"><span class="xshl">${icon}${txt}</span></div>${body}</div>`;
-};
-const xgVc=(d,th)=>d>=th?"pos":d<=-th?"neg":"neu";
 function deserveWhy(m,d){
   d=d||matchDeserve(m);if(!d)return "";
   const r=mres(m),act=r=="w"?3:r=="d"?1:0,ad=xgN2(Math.abs(d.d)),pts=d.xPts!=null?` (beklenen ${xgN1(d.xPts)} puan, alınan ${act})`:"";
@@ -899,284 +884,7 @@ function deserveWhy(m,d){
   if(d.k=="deserved")return `${ad} xG'lik pozisyon üstünlüğün skora yansıdı${pts}.`;
   return r=="l"&&d.d<=-.25?`Rakip daha çok ve daha net pozisyon buldu${pts}.`:`Pozisyonlar dengeliydi${pts}.`;
 }
-const DNAX={
-  atk:{n:"Hücum Tehdidi",hi:"Rakip kaleyi sürekli yokluyorsun: çok şut çekiyor ve yüksek değerli (net) pozisyonlara giriyorsun.",mid:"Hücumun dengeli: fırsat üretiyorsun ama net pozisyon sayını artırma payı var.",lo:"Az şut çekiyor ya da düşük değerli pozisyonlara giriyorsun. Ceza sahasına daha çok girmek skoru yükseltir.",tip:"Yükseltmek için: daha çok şut, ceza sahası içinden ve isabetli şut."},
-  ctrl:{n:"Top & Pas Kontrolü",hi:"Topu rakipten çok kullanıyor ve paslarını yerine ulaştırıyorsun; maçın temposunu sen belirliyorsun.",mid:"Top kontrolün dengede; maçın büyük bölümünde rakiple eşit oynuyorsun.",lo:"Top çoğunlukla rakipte ya da pas isabetin düşük. Kısa paslarla topu tutmak puanı artırır.",tip:"Yükseltmek için: topla oynama oranı (%30'dan %70'e) ve pas isabeti (%65'ten %93'e)."},
-  aggr:{n:"Savunma Direnci",hi:"Rakibi çok düşük xG’de tutuyor, ceza sahasına sokmuyor ve kaleye gelen isabetli şutları kısıtlıyorsun.",mid:"Savunman orta seviyede; rakibe zaman zaman tehlikeli xG fırsatları verebiliyorsun.",lo:"Rakip yüksek xG ve net şut fırsatları buluyor. Blokları daraltıp ceza sahası şutlarını kesmek puanı yükseltir.",tip:"Yükseltmek için: rakibin xG’sini (%50), şut başına xG kalitesini (%25) ve isabetli şutlarını (%25) düşür."},
-  eff:{n:"Bitiricilik Verimi",hi:"Pozisyonları gole çevirmede çok iyisin: beklenenden fazla gol atıyorsun.",mid:"Bitiriciliğin pozisyonlarınla uyumlu; ne şanslı ne şanssızsın.",lo:"Pozisyonlar gole dönüşmüyor, beklenenden az gol atıyorsun. Sakin ve köşeye vuruş denemeye değer.",tip:"Yükseltmek için: gol / xG oranı ve gol / şut oranı yüksek olmalı."}
-};
 const DNASH={atk:"Hücum",ctrl:"Kontrol",aggr:"Direnç",eff:"Bitiricilik"};
-const DNAI={
-  atk:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
-  ctrl:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="12" cy="6" r="2.5"/><path d="M7.5 15.8L10.8 8.3M16.5 15.8L13.2 8.3M8.5 18h7"/></svg>',
-  aggr:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V6z"/><path d="M9.5 12.2l1.8 1.8 3.6-3.8"/></svg>',
-  eff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4.5 13.5h6L9.5 22 19.5 10.5h-6z"/></svg>'
-};
-const DHKI={
-  ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.3l2.3 2.4 4.8-5"/></svg>',
-  st:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V6z"/></svg>',
-  un:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L3.5 19h17z"/><path d="M12 10v4M12 16.8v.4"/></svg>'
-};
-function tacticalDeltaHtml(s){
-  if(!s)return "";
-  const curM=(s.mt||[]).filter(m=>m.stats);
-  if(!curM.length)return "";
-  const idx=store.seasons.findIndex(x=>x.id===s.id);
-  let prevS=null;
-  for(let k=(idx>0?idx-1:store.seasons.length-1);k>=0;k--){
-    if(store.seasons[k].id!==s.id&&(store.seasons[k].mt||[]).some(m=>m.stats)){prevS=store.seasons[k];break}
-  }
-  if(!prevS)return "";
-  const prevM=(prevS.mt||[]).filter(m=>m.stats);
-  const avgM=(arr,fn)=>{const v=arr.map(fn).filter(x=>x!=null&&Number.isFinite(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
-  const xgs=arr=>{const sh=arr.filter(m=>m.stats.myShots>0&&m.stats.myXg!=null);const ts=sh.reduce((a,m)=>a+m.stats.myShots,0);return ts>0?sh.reduce((a,m)=>a+(+m.stats.myXg||0),0)/ts:null};
-  const fin=arr=>{const xm=arr.filter(m=>m.stats.myXg!=null);return xm.length?xm.reduce((a,m)=>a+((+m.gf||0)-(+m.stats.myXg||0)),0)/xm.length:null};
-  const metrics=[
-    ["Topla Oynama",avgM(curM,m=>m.stats.myPos),avgM(prevM,m=>m.stats.myPos),v=>"%"+Math.round(v),d=>(d>0?"+":"")+Math.round(d),1],
-    ["Pas İsabeti",avgM(curM,m=>m.stats.myPass),avgM(prevM,m=>m.stats.myPass),v=>"%"+Math.round(v),d=>(d>0?"+":"")+Math.round(d),1],
-    ["xG / Şut",xgs(curM),xgs(prevM),v=>xgN2(v),d=>xgS2(d),0.015],
-    ["Bitiricilik/M",fin(curM),fin(prevM),v=>xgS2(v),d=>xgS2(d),0.08]
-  ].filter(x=>x[1]!=null&&x[2]!=null);
-  if(!metrics.length)return "";
-  const cells=metrics.map(([lbl,cV,pV,fmtV,fmtD,th])=>{
-    const d=cV-pV,cls=d>=th?"pos":d<=-th?"neg":"neu",arr=d>=th?"↑":d<=-th?"↓":"=";
-    return `<div class="tdel-c"><span>${lbl}</span><b>${fmtV(cV)}</b><em class="${cls}">${arr} ${fmtD(d)}</em></div>`;
-  }).join("");
-  return `<div class="tdel-box"><div class="tdel-h"><b>Sezon Gelişimi</b><small>${esc(prevS.name)} → ${esc(s.name)}</small></div><div class="tdel-g">${cells}</div></div>`;
-}
-function tacticalDnaCard(s,careerOpt){
-  const isCareer=!!(careerOpt&&careerOpt.career);
-  const dna=calcTacticalDNA(s,isCareer?careerOpt:false);
-  if(!dna){
-    return `<div class="dnacard"><div class="dnahd"><h3 class="ui-lbl" style="margin:0">${uiIco("dna")}<span>${isCareer?"Genel Menajer Profili":"Oyun Tarzın & Menajer Kimliği"}</span></h3><span class="lb">${isCareer?"Kariyer Analizi":"Taktiksel Analiz"}</span></div><div class="note" style="margin:6px 0">Maç skoru girerken <b>“Gelişmiş İstatistik Ekle”</b> bölümünden girdiğin verilerle (Topla Oynama, Şut, Pas, xG) ${isCareer?"tüm kariyerindeki genel menajer profilini":"nasıl bir futbol oynadığını"} 100 üzerinden puanlar ve menajer kimliğini belirler.</div></div>`;
-  }
-  const xd=xgS2(dna.xgDiff),effCol=dna.xgDiff>=0?"pos":"neg";
-  const ax=[
-    {k:"atk",v:dna.atk,pills:[[xgN1(dna.mShots),"Şut/M"],[xgN1(dna.mSot),"İsabet"],[xgN2(dna.mXg),"xG/M"]]},
-    {k:"ctrl",v:dna.ctrl,pills:[["%"+Math.round(dna.mPos),"Topla Oynama"],["%"+Math.round(dna.mPass),"Pas İsabeti"]]},
-    {k:"aggr",v:dna.aggr,pills:[[xgN1(dna.oShots),"Rakip Şut"],[xgN1(dna.oSot),"İsabet"],[xgN2(dna.oXg),"Rakip xG"]]},
-    {k:"eff",v:dna.eff,pills:[[xd,"Gol − xG",effCol],["%"+Math.round(dna.conv*100),"Şut Dönüşümü"]]}
-  ];
-  const srt=ax.slice().sort((a,b)=>b.v-a.v),best=srt[0],worst=srt[srt.length-1];
-  const items=ax.map(a=>{
-    const d=DNAX[a.k],lv=xgLvl(a.v),tier=a.v>=65?"hi":a.v>=45?"mid":"lo";
-    const pills=a.pills.map(([val,lbl,cls])=>`<span class="dnam${cls?" "+cls:""}"><b>${val}</b><em>${lbl}</em></span>`).join("");
-    return `<div class="dnaitem ${lv[1]}">
-      <div class="dnai-hd">
-        <span class="dnai-ic">${DNAI[a.k]}</span>
-        <div class="dnai-tt"><b>${d.n}</b><span class="dlv ${lv[1]}">${lv[0]}</span></div>
-        <div class="dnasc"><b>${a.v}</b><small>/100</small></div>
-      </div>
-      <div class="dnamets">${pills}</div>
-      <div class="dnabar" role="progressbar" aria-label="${d.n}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${a.v}">
-        <i style="width:${a.v}%"></i>
-        <s style="left:35%"></s><s style="left:50%"></s><s style="left:65%"></s><s style="left:80%"></s>
-      </div>
-      <div class="dnx">${d[tier]}</div>
-      <details class="dnatip"><summary>Nasıl yükselir?</summary><p>${d.tip}</p></details>
-    </div>`;
-  }).join("");
-  const cf=dna.n>=8?["Yüksek güven","l4"]:dna.n>=3?["Orta güven","l3"]:["Erken sinyal","l1"];
-  const notes=[];
-  if(dna.n<3)notes.push(`Erken sinyal: yalnızca ${dna.n} maçlık veri var; menajer kimliği en az 3 maçta netleşir.`);
-  if(dna.miss&&dna.miss.length)notes.push(`Hiç girilmeyen veriler (${dna.miss.join(", ")}) için nötr varsayılan değer kullanıldı.`);
-  const totDes=dna.deservedCnt+dna.stealCnt+dna.unluckyCnt,pairN=dna.xgPairCnt||totDes;
-  const dhkBar=totDes>0?`<div class="dhkbar" role="img" aria-label="Hak ediş dağılımı: ${dna.deservedCnt} hak edilmiş, ${dna.stealCnt} şanslı, ${dna.unluckyCnt} şanssız">${dna.deservedCnt?`<i class="ok" style="flex:${dna.deservedCnt}"></i>`:""}${dna.stealCnt?`<i class="st" style="flex:${dna.stealCnt}"></i>`:""}${dna.unluckyCnt?`<i class="un" style="flex:${dna.unluckyCnt}"></i>`:""}</div>`:"";
-  const subHtml=dna.subTag?`<div class="dnasub"><span>İkincil tarz:</span> <b>${esc(dna.subTag)}</b></div>`:"";
-  return `<div class="dnacard">
-    <div class="dnahd"><div><div class="lb" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700">${isCareer?"Genel Menajer Profili":"Oyun Tarzın"} · ${esc(dna.scope)}</div><div class="dnabdg" style="margin-top:4px"><span>${dna.icon}</span><span>${esc(dna.title)}</span></div>${subHtml}</div><span class="dlv ${cf[1]}" title="Puanların kaç maça dayandığına göre güven düzeyi">${cf[0]} · ${dna.n} maç</span></div>
-    <div class="note" style="margin:0 0 10px">${esc(dna.desc)}</div>
-    <div class="dnasum"><span class="ui-lbl">${uiIco("up")}<span>En güçlü: <b>${DNASH[best.k]}</b> (${best.v})</span></span><span class="ui-lbl">${uiIco("wrench")}<span>Geliştirilecek: <b>${DNASH[worst.k]}</b> (${worst.v})</span></span></div>
-    <div class="dnagrid">
-      <div class="dnaradar">${radarSvg(dna)}</div>
-      <div class="dnalist">${items}</div>
-    </div>
-    ${isCareer?"":tacticalDeltaHtml(s)}
-    <div class="dhkbox">
-      <div class="dhkh"><b>Maç sonuçların hak edildi mi?</b>${pairN?`<span class="lb">${pairN} xG maçı</span>`:""}</div>
-      ${dhkBar}
-      <div class="dhk3">
-        <div class="dhkc ok${dna.deservedCnt?"":" z"}"><span class="dhki">${DHKI.ok}</span><b>${dna.deservedCnt}</b><span>Hak Edilmiş</span></div>
-        <div class="dhkc st${dna.stealCnt?"":" z"}"><span class="dhki">${DHKI.st}</span><b>${dna.stealCnt}</b><span>Şanslı</span></div>
-        <div class="dhkc un${dna.unluckyCnt?"":" z"}"><span class="dhki">${DHKI.un}</span><b>${dna.unluckyCnt}</b><span>Şanssız</span></div>
-      </div>
-      <div class="note" style="margin:6px 0 0">${dna.fairCnt?`Diğer <b>${dna.fairCnt} maç</b> dengeli veya beklenen sonuçla bitti. `:""}Her maçta toplam xG’ye orantılı farkla hesaplanır; ayrıntı için aşağıdaki xG analizine bak.</div>
-    </div>
-    ${notes.length?`<div class="note dnawarn">${notes.map(esc).join(" ")}</div>`:""}
-    <details class="xgl"><summary>Puanlar nasıl hesaplanıyor?</summary><dl>
-      <div><dt>Puan Ölçeği (0–100)</dt><dd><b>35 altı</b> Geliştirilmeli · <b>35–49</b> Orta · <b>50–64</b> İyi · <b>65–79</b> Çok iyi · <b>80+</b> Elit.</dd></div>
-      <div><dt>Hücum Tehdidi</dt><dd>Maç başı şut sayısı (%40; 16 şut = tam puan) + xG (%45; 3,0 xG = tam puan) + isabetli şut (%15; 9 isabetli şut = tam puan).</dd></div>
-      <div><dt>Top & Pas Kontrolü</dt><dd>Topla oynama (%55; %30 = 0 puan, %70 = tam puan) + pas isabeti (%45; %65 = 0 puan, %93 = tam puan).</dd></div>
-      <div><dt>Savunma Direnci</dt><dd>Rakip xG’sini baskılama (%50; 0,50 xG = tam puan) + rakip şut kalitesini düşürme (%25) + rakip isabetli şutunu kısıtlama (%25).</dd></div>
-      <div><dt>Bitiricilik Verimi</dt><dd>Maç başı (Gol − xG) farkı ve gol / şut dönüşümü. Beklentiyle aynı gol sayısı yaklaşık 55 puan verir; fazlası puanı yükseltir.</dd></div>
-      <div><dt>Hangi maçlar sayılır?</dt><dd>${isCareer?"Kariyerindeki istatistik girilmiş tüm maçlar genel menajer profiline dahil edilir.":"Bu sezonda istatistik girilmiş tüm maçlar dahil edilir. Bu sezonda henüz veri yoksa tüm kariyerin kullanılır."}</dd></div>
-    </dl></details>
-  </div>`;
-}
-
-function xgTrendSvg(arr){
-  const W=300,H=136,pl=6,pr=6,pt=16,pb=24,n=arr.length;
-  const mx=Math.max(1,...arr.flatMap(m=>[+m.stats.myXg||0,+m.stats.oppXg||0])),sl=(W-pl-pr)/n,bw=Math.max(5,Math.min(14,sl*.34)),hh=H-pt-pb;
-  const defs=`<defs><linearGradient id="xgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ac)"/><stop offset="100%" stop-color="var(--ac)" stop-opacity=".42"/></linearGradient><linearGradient id="xgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="100%" stop-color="#f97316" stop-opacity=".42"/></linearGradient></defs>`;
-  const midY=(pt+hh/2).toFixed(1);
-  const bars=arr.map((m,i)=>{
-    const cx=pl+sl*(i+.5),a=(+m.stats.myXg||0),b=(+m.stats.oppXg||0),ha=a/mx*hh,hb=b/mx*hh,r=mres(m),L={w:"G",d:"B",l:"M"}[r];
-    return `<g><title>${esc(m.on)} ${m.gf}–${m.ga} · xG ${xgN2(a)} – ${xgN2(b)}</title><rect x="${(cx-bw-1).toFixed(1)}" y="${(pt+hh-ha).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2,ha).toFixed(1)}" rx="3" fill="url(#xgA)"/><rect x="${(cx+1).toFixed(1)}" y="${(pt+hh-hb).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2,hb).toFixed(1)}" rx="3" fill="url(#xgB)"/><text class="${r}" x="${cx.toFixed(1)}" y="${H-8}" text-anchor="middle" font-weight="700">${L}</text></g>`;
-  }).join("");
-  return `<div class="svgbox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Maç maç xG karşılaştırması">${defs}<line x1="${pl}" y1="${midY}" x2="${W-pr}" y2="${midY}" stroke-dasharray="3 3" opacity=".6"/><line x1="${pl}" y1="${pt+hh}" x2="${W-pr}" y2="${pt+hh}"/><text x="${pl}" y="10" text-anchor="start">en yüksek ${xgN1(mx)} xG</text>${bars}</svg></div>`;
-}
-
-function xgSummaryCard(ML){
-  ML=(ML||[]).filter(Boolean);
-  const totalM=ML.length,hasSt=m=>m.stats&&typeof m.stats=="object",A=ML.filter(hasSt);
-  if(!A.length)return "";
-  const L=A.filter(m=>m.stats.myXg!=null),shAll=A.filter(m=>m.stats.myShots!=null&&m.stats.myShots>0),gkAll=A.filter(m=>m.stats.oppSot!=null);
-  const posL=A.filter(m=>m.stats.myPos!=null),pasL=A.filter(m=>m.stats.myPass!=null);
-  if(!L.length&&!shAll.length&&!gkAll.length&&!posL.length&&!pasL.length)return "";
-  const sumF=(arr,f)=>arr.reduce((a,m)=>a+f(m),0),avgF=(arr,f)=>arr.length?sumF(arr,f)/arr.length:null;
-  const gf=m=>+m.gf||0,ga=m=>+m.ga||0,pts=m=>{const r=mres(m);return r=="w"?3:r=="d"?1:0};
-  const n=L.length,totGf=sumF(L,gf),totXg=sumF(L,m=>+m.stats.myXg||0),diff=totGf-totXg;
-  const XA=L.filter(m=>m.stats.oppXg!=null),nx=XA.length;
-  const xaX=sumF(XA,m=>+m.stats.oppXg||0),xaGa=sumF(XA,ga),xaMyX=sumF(XA,m=>+m.stats.myXg||0);
-  const totXpts=sumF(XA,m=>calcMatchXpts(m.stats.myXg,m.stats.oppXg).xPts),actPts=sumF(XA,pts),xpDiff=actPts-totXpts;
-  const avgPos=avgF(posL,m=>m.stats.myPos),avgPas=avgF(pasL,m=>m.stats.myPass);
-  const oppPasL=A.filter(m=>m.stats.oppPass!=null),avgOppPas=avgF(oppPasL,m=>m.stats.oppPass),oppPosAvg=avgPos!=null?100-avgPos:null;
-  const totSh=sumF(shAll,m=>m.stats.myShots),totShGf=sumF(shAll,gf);
-  const shXg=shAll.filter(m=>m.stats.myXg!=null),totShXg=sumF(shXg,m=>+m.stats.myXg||0),totShXgCnt=sumF(shXg,m=>m.stats.myShots);
-  const sotL=shAll.filter(m=>m.stats.mySot!=null),totSot=sumF(sotL,m=>m.stats.mySot),totShForSot=sumF(sotL,m=>m.stats.myShots);
-  const xgPSv=totShXgCnt>0?totShXg/totShXgCnt:null,sotV=totShForSot>0?totSot/totShForSot*100:null,convV=totSh>0?totShGf/totSh*100:null;
-  const avgSh=shAll.length?totSh/shAll.length:null,avgSot=sotL.length?totSot/sotL.length:null;
-  const SD=A.filter(m=>m.stats.myShots!=null&&m.stats.oppShots!=null),shDiff=avgF(SD,m=>m.stats.myShots-m.stats.oppShots);
-  const oppShL=A.filter(m=>m.stats.oppShots!=null),avgOppSh=avgF(oppShL,m=>m.stats.oppShots),oppSotL=A.filter(m=>m.stats.oppSot!=null),avgOppSot=avgF(oppSotL,m=>m.stats.oppSot);
-  const totOppSot=sumF(gkAll,m=>Math.max(0,+m.stats.oppSot||0)),totSaves=sumF(gkAll,m=>Math.max(0,(+m.stats.oppSot||0)-ga(m))),gkV=totOppSot>0?totSaves/totOppSot*100:null;
-  const cs=A.filter(m=>ga(m)==0).length,posG=posL.length&&avgPos>0?avgF(posL,gf)/(avgPos/50):null;
-  const covCnt=Math.max(n,shAll.length,gkAll.length,posL.length,pasL.length);
-  const D=XA.map(m=>({m,d:matchDeserve(m)})).filter(x=>x.d);
-  // --- Koç notları (tek birleşik cam kart + özel SVG ikonlar) ---
-  const ins=[];
-  const finPm=n?diff/n:0,avgMyXg=n?totXg/n:0;
-  if(n>=2){
-    if(finPm>=.18&&diff>=.5)ins.push(["pos","fin",`<b>Bitiriciliğin güçlü:</b> ${xgN2(totXg)} xG'lik pozisyondan ${totGf} gol çıkardın (${xgS2(diff)}, maç başı ${xgS2(finPm)}).`]);
-    else if(finPm<=-.18&&diff<=-.5)ins.push(["neg","fin",`<b>Bitiricilik beklentinin altında:</b> ${xgN2(totXg)} xG'ye karşı ${totGf} gol (${xgS2(diff)}, maç başı ${xgS2(finPm)}). Sakin bitirmeye odaklan.`]);
-    else if(avgMyXg<1.0)ins.push(["neu","fin",`<b>Bitiricilik normal ama üretim düşük:</b> ${totGf} gol, ${xgN2(totXg)} xG (maç başı ${xgN2(avgMyXg)} xG). Öncelik daha fazla net pozisyon üretmek.`]);
-    else ins.push(["neu","fin",`<b>Gollerin pozisyonlarınla uyumlu:</b> ${totGf} gol, ${xgN2(totXg)} xG (maç başı ${xgS2(finPm)}). Belirgin bir sapma yok.`]);
-  }
-  if(nx>=2){
-    if(xpDiff>=1.5)ins.push(["pos","pts",`<b>Puanların oyununun önünde:</b> beklenen ${xgN1(totXpts)} puana karşı ${actPts} topladın (${xgS1(xpDiff)}).`]);
-    else if(xpDiff<=-1.5)ins.push(["neg","pts",`<b>Hak ettiğinden az puan topladın:</b> beklenen ${xgN1(totXpts)} puana karşı ${actPts} (${xgS1(xpDiff)}). Oyununu bozma.`]);
-    else ins.push(["neu","pts",`<b>Puanların oyununla uyumlu:</b> ${xgN1(totXpts)} puan beklenirken ${actPts} topladın.`]);
-    const dd=xaX-xaGa;
-    if(dd>=.75)ins.push(["pos","def",`<b>Savunma beklentinin üstünde:</b> rakip ${xgN2(xaX)} xG buldu, sen ${xaGa} gol yedin (${xgN2(dd)} gol önlendi).`]);
-    else if(dd<=-.75)ins.push(["neg","def",`<b>Beklenenden fazla gol yedin:</b> rakip ${xgN2(xaX)} xG'den ${xaGa} gol buldu (${xgN2(-dd)} fazla).`]);
-  }
-  if(xgPSv!=null){
-    if(xgPSv>=.2)ins.push(["pos","fin",`<b>Net pozisyondan şut çekiyorsun:</b> şut başına ${xgN2(xgPSv)} xG ile yüksek gol olasılığı yakalıyorsun.`]);
-    else if(xgPSv<.1)ins.push(["neg","fin",`<b>Şut kalitesi düşük:</b> şut başına ${xgN2(xgPSv)} xG. Ceza sahasına girip şut çekmek bunu yükseltir.`]);
-  }
-  if(shDiff!=null&&Math.abs(shDiff)>=2)ins.push([shDiff>0?"pos":"neg","shot",shDiff>0?`<b>Şut üstünlüğün var:</b> rakipten maç başı ${xgN1(shDiff)} şut fazla çekiyorsun.`:`<b>Rakip daha çok şut çekiyor:</b> maç başı ${xgN1(-shDiff)} şut geride kalıyorsun.`]);
-  if(gkAll.length>=2&&gkV!=null){
-    if(gkV>=75)ins.push(["pos","def",`<b>Kaleci çok iyi:</b> rakibin isabetli şutlarının %${Math.round(gkV)}'ini çıkardın.`]);
-    else if(gkV<=55)ins.push(["neg","def",`<b>Kaleci kurtarışı düşük:</b> isabetli şutların yalnızca %${Math.round(gkV)}'i çıkarıldı.`]);
-  }
-  const insHtml=ins.length?`<div class="xinsbox"><div class="xinsh"><b>Koç Özeti</b><span>${Math.min(5,ins.length)} bulgu</span></div><ul class="xins">${ins.slice(0,5).map(([c,ic,t])=>`<li class="${c}"><span class="xini">${XGI[ic]||XGI.fin}</span><span class="xint">${t}</span></li>`).join("")}</ul></div>`:"";
-  const vdCls=n?(finPm>=.18&&diff>=.5?"pos":finPm<=-.18&&diff<=-.5?"neg":"neu"):"neu";
-  const statusTtl=!n?"Gelişmiş Analiz Hazır":vdCls=="pos"?"Mükemmel Bitiricilik":vdCls=="neg"?"Bitiricilik Sorunu":"Dengeli Bitiricilik";
-  const statusSub=!n?"Girilen maç istatistiklerine göre özet çıkarıldı.":vdCls=="pos"?"Beklentinin üzerinde gol üretiyorsun.":vdCls=="neg"?"Üretilen pozisyonlara göre gol dönüşümü düşük kalıyor.":avgMyXg<1.0?"Bitiricilik normal; asıl odak daha fazla pozisyon (xG) üretmek.":"xG beklentisiyle paralel skor üretiyorsun.";
-  const head=`<div class="xvd pxvd ${vdCls}"><span class="xvdi">${XGI.fin}</span><div class="xvdm"><b>${statusTtl}</b><span>${statusSub}</span><div class="xvdp"><span class="xvp"><b>${n}/${totalM}</b> xG maçı</span>${nx?`<span class="xvp"><b>${nx}</b> xPts maçı</span>`:""}${n?`<span class="xvp ${vdCls}"><b>${xgS2(diff)}</b> Gol−xG</span>`:""}</div></div></div>`;
-  // --- 1. Gol beklentisi ---
-  let gol="";
-  if(n){
-    const t=[xgTile(xgN2(totXg),"Üretilen xG",`gerçekte ${totGf} gol (${xgS2(diff)})`,vdCls=="pos"?"Beklentinin üstünde gol attın: bitiricilik çok iyi.":vdCls=="neg"?"Pozisyonlar golle sonuçlanmadı: bitiricilik düşük.":"Gol sayın pozisyonlarınla uyumlu.",vdCls)];
-    if(nx){
-      const gd=xaX-xaGa,xd=(xaMyX-xaX)/nx,sh=xaMyX+xaX>0?Math.round(xaMyX/(xaMyX+xaX)*100):null;
-      t.push(xgTile(xgN2(xaX),"Yenen xG (rakibin xG'si)",`gerçekte ${xaGa} gol yedin (${xgS2(xaGa-xaX)})`,gd>=.75?"Beklenenden az gol yedin: savunma ve kaleci iyi.":gd<=-.75?"Beklenenden çok gol yedin: kaleci ya da savunma zayıf kaldı.":"Yediğin goller rakibin pozisyonlarıyla uyumlu.",xgVc(gd,.75)));
-      t.push(xgTile(xgS2(xd),"xG Farkı (maç başı)",`toplam ${xgS2(xaMyX-xaX)}`,xd>=.3?"Pozisyon üretiminde rakipten üstünsün.":xd<=-.3?"Rakip senden daha çok pozisyon üretiyor.":"Pozisyon üretimi başa baş.",xgVc(xd,.3)));
-      if(sh!=null)t.push(xgTile("%"+sh,"Pozisyon Payı",`senin xG'nin toplam içindeki payı`,sh>=55?"Net üstünlük: pozisyonların çoğu sende.":sh<=45?"Pozisyonların çoğu rakipte.":"Pozisyonlar dengeli paylaşılıyor.",sh>=55?"pos":sh<=45?"neg":"neu"));
-    }
-    gol=`<div class="xtg">${t.join("")}</div>`;
-    if(nx&&xaMyX+xaX>0){const sh=xaMyX/(xaMyX+xaX)*100,shR=Math.round(sh);gol+=`<div class="xbarbox"><div class="xbarl"><span><b>${xgN2(xaMyX)}</b> xG <em>(%${shR} Sen)</em></span><span><em>(Rakip %${100-shR})</em> <b>${xgN2(xaX)}</b> xG</span></div><div class="xbar" role="img" aria-label="xG payı: sen ${xgN2(xaMyX)}, rakip ${xgN2(xaX)}"><i class="a" style="width:${sh.toFixed(1)}%"></i><i class="b" style="width:${(100-sh).toFixed(1)}%"></i></div></div>`;}
-  }
-  // --- 2. Beklenen puan ---
-  let puan="";
-  if(nx){
-    const ppm=actPts/nx,xpm=totXpts/nx;
-    puan=`<div class="xtg">${xgTile(xgN1(totXpts),"Beklenen Puan (xPts)",`gerçekte ${actPts} puan (${xgS1(xpDiff)})`,xpDiff>=1.5?"Oyunundan fazla puan topladın: biraz şans ya da etkinlik var.":xpDiff<=-1.5?"Oyununun hak ettiğinden az puan topladın: şanssızsın.":"Puan toplamın oyununla uyumlu.",xgVc(xpDiff,1.5))}${xgTile(xgN2(ppm),"Maç Başı Puan",`beklenen ${xgN2(xpm)}`,ppm>=2?"Çok yüksek puan ortalaması (3 = hep galibiyet).":ppm>=1.3?"Dengeli ve üst düzey bir puan ortalaman var.":"Puan ortalaman düşük; bir galibiyet ortalamayı belirgin yükseltir.",xgVc(ppm-xpm,.3))}</div>`;
-  }
-  // --- 3. Şut kalitesi ---
-  let sut="";
-  if(shAll.length){
-    const t=[],expConv=xgPSv!=null?xgPSv*100:null;
-    t.push(xgTile(convV!=null?"%"+Math.round(convV):"—","Şut Dönüşümü",`${totShGf}/${totSh} gol/şut`,expConv!=null?`Şut kalitene göre beklenen dönüşüm %${Math.round(expConv)}.`:"Şutların yüzde kaçı gol oluyor.",expConv!=null?xgVc(convV-expConv,3):"neu"));
-    if(sotV!=null)t.push(xgTile("%"+Math.round(sotV),"Şut İsabeti",`${totSot}/${totShForSot} şut kaleyi buldu`,sotV>=50?"Şutların çoğu kaleyi buluyor.":"Şutların çoğu dışarı gidiyor; daha sakin ve seçici şut dene.",sotV>=50?"pos":sotV<35?"neg":"neu"));
-    if(xgPSv!=null)t.push(xgTile(xgN2(xgPSv),"Şut Kalitesi",`şut başına xG`,xgPSv>=.2?"Şutların çoğu net pozisyondan.":xgPSv<.1?"Uzak, düşük kaliteli şutlar ağırlıkta.":"Orta kalitede şutlar çekiyorsun.",xgPSv>=.2?"pos":xgPSv<.1?"neg":"neu"));
-    t.push(xgTile(xgN1(avgSh),"Maç Başı Şut",avgSot!=null?`${xgN1(avgSot)} isabetli`:`${shAll.length} maçta`,shDiff!=null?(shDiff>=2?`Rakipten maç başı ${xgN1(shDiff)} şut fazla.`:shDiff<=-2?`Rakipten maç başı ${xgN1(-shDiff)} şut az.`:"Rakiple benzer şut sayısı."):"Rakip şutu girilirse kıyas yapılır.",shDiff!=null?xgVc(shDiff,2):"neu"));
-    sut=`<div class="xtg">${t.join("")}</div>`;
-  }
-  // --- 4. Savunma & kaleci ---
-  let sav="";
-  {
-    const t=[];
-    if(gkV!=null)t.push(xgTile("%"+Math.round(gkV),"Kaleci Kurtarış",`${totSaves}/${totOppSot} kurtarış`,gkV>=75?"Kaleci çok iyi: isabetli şutların çoğunu çıkarıyor.":gkV<=55?"Kaleci zayıf: isabetli şutların yarısından azı çıkıyor.":"Kaleci performansı normal.",gkV>=75?"pos":gkV<=55?"neg":"neu"));
-    if(nx){const pv=xaX-xaGa;t.push(xgTile(xgS2(pv),"Önlenen Gol",`yenen xG − yenen gol`,pv>=.75?"Savunma ve kaleci sayesinde beklenenden az gol yedin.":pv<=-.75?"Beklenenden fazla gol yedin.":"Yediğin goller beklenenle uyumlu.",xgVc(pv,.75)));}
-    if(avgOppSh!=null)t.push(xgTile(xgN1(avgOppSh),"Rakip Şutu (maç başı)",avgOppSot!=null?`${xgN1(avgOppSot)} isabetli`:`${oppShL.length} maçta`,avgOppSh<=8?"Rakibe az şut izni veriyorsun.":avgOppSh>=13?"Rakip çok şut çekiyor: savunma baskı altında.":"Rakip şut sayısı orta düzeyde.",avgOppSh<=8?"pos":avgOppSh>=13?"neg":"neu"));
-    t.push(xgTile("%"+Math.round(cs/A.length*100),"Temiz Kasa",`${cs}/${A.length} maçta gol yemedin`,cs/A.length>=.4?"Kaleni sık sık kapatıyorsun.":cs===0?"Henüz gol yemediğin maç yok.":"Arada kaleni kapatabiliyorsun.",cs/A.length>=.4?"pos":"neu"));
-    sav=`<div class="xtg">${t.join("")}</div>`;
-  }
-  // --- 5. Oyun kontrolü ---
-  let kont="";
-  if(posL.length||pasL.length){
-    const t=[];
-    if(avgPos!=null)t.push(xgTile("%"+Math.round(avgPos),"Topla Oynama",`rakip %${Math.round(oppPosAvg)}`,avgPos>=55?"Maçların çoğunda topa sen hükmediyorsun.":avgPos<=45?"Topu çoğunlukla rakibe bırakıyorsun.":"Top paylaşımı dengeli.",avgPos>=55?"pos":"neu"));
-    if(avgPas!=null)t.push(xgTile("%"+Math.round(avgPas),"Pas İsabeti",avgOppPas!=null?`rakip %${Math.round(avgOppPas)}`:`${pasL.length} maçta`,avgPas>=85?"Paslarını çok temiz kullanıyorsun.":avgPas<75?"Çok pas kaybediyorsun; oyun kurmayı sadeleştir.":"Pas isabetin makul.",avgPas>=85?"pos":avgPas<75?"neg":"neu"));
-    if(avgPas!=null&&avgOppPas!=null){const pd=avgPas-avgOppPas;t.push(xgTile((pd>0?"+":"")+Math.round(pd)+" puan","Pas Üstünlüğü","rakibe göre pas isabeti farkı",pd>=3?"Paslaşmada rakipten daha temizsin.":pd<=-3?"Rakip paslaşmada senden daha temiz.":"Pas isabetinde fark yok.",xgVc(pd,3)));}
-    if(posG!=null)t.push(xgTile(xgN2(posG),"Top Verimi",`%50 top başına maç başı gol`,posG>=2?"Az topla bile çok gol üretiyorsun.":posG<1?"Topu tutuyorsun ama gole çeviremiyorsun.":"Topu makul bir verimle kullanıyorsun.",posG>=2?"pos":posG<1?"neg":"neu"));
-    kont=`<div class="xtg">${t.join("")}</div>`;
-  }
-  // --- 6. Hak ediş ---
-  let hak="";
-  if(D.length){
-    const cnt=k=>D.filter(x=>x.d.k==k).length,seg=[["deserved","Hak edilmiş galibiyet"],["fair","Dengeli / hak edilmiş sonuç"],["undeserved","Şanslı sonuç"],["unlucky","Şanssız sonuç"]];
-    const bar=seg.map(([k])=>cnt(k)?`<i class="k-${k}" style="flex:${cnt(k)}" title="${cnt(k)} maç"></i>`:"").join("");
-    const lg=seg.map(([k,l])=>`<span><i class="k-${k}"></i>${l}: <b>${cnt(k)}</b></span>`).join("");
-    const hl=D.filter(x=>x.d.k=="unlucky"||x.d.k=="undeserved").slice(-5).reverse();
-    hak=`<div class="xdist" role="img" aria-label="Maçların hak ediş dağılımı">${bar}</div><div class="xlg">${lg}</div>`+
-      (hl.length?hl.map(({m,d})=>`<div class="xhl"><div class="xhh"><span class="desbdg ${d.k}">${d.ic} ${esc(d.t)}</span><span class="n">${esc(m.on)} (${m.gf}–${m.ga})</span></div><div class="lb" style="margin-top:4px">xG ${xgN2(m.stats.myXg)} – ${xgN2(m.stats.oppXg)}</div><div class="note" style="margin:2px 0 0">${esc(deserveWhy(m,d))}</div></div>`).join(""):`<div class="note" style="margin:8px 0 0">Şans ya da şanssızlıkla belirlenmiş maç yok: sonuçların çoğu oyuna uygun.</div>`);
-  }
-  // --- 7. xG trendi ---
-  let trend="";
-  if(XA.length>=3){
-    const T10=XA.slice(-10);
-    let tr="";
-    if(XA.length>=6){
-      const k=Math.min(5,Math.floor(XA.length/2)),rec=XA.slice(-k),old=XA.slice(-2*k,-k),dfn=a=>sumF(a,m=>(+m.stats.myXg||0)-(+m.stats.oppXg||0))/a.length,dl=dfn(rec)-dfn(old);
-      tr=dl>=.3?`Son ${k} maçta xG farkın öncekilere göre <b>yükselişte</b> (${xgS2(dl)}).`:dl<=-.3?`Son ${k} maçta xG farkın öncekilere göre <b>düşüşte</b> (${xgS2(dl)}).`:`Son ${k} maçta xG farkın öncekilerle <b>benzer</b> seviyede.`;
-    }
-    trend=`<div class="xtr">${xgTrendSvg(T10)}</div><div class="xlg"><span><i class="k-deserved"></i>Senin xG'n</span><span><i class="k-unlucky"></i>Rakip xG'si</span><span>G / B / M: maç sonucu</span></div>${tr?`<div class="note" style="margin:6px 0 0">${tr}</div>`:""}`;
-  }
-  const gls=`<details class="xgl"><summary>Terimler nasıl okunur?</summary><dl>
-    <div><dt>xG (gol beklentisi)</dt><dd>Çekilen şutların pozisyon kalitesine göre kaç gol getirmesi beklendiği. Gerçek gol xG'den fazlaysa şanslı ya da çok iyi bitiriyorsun.</dd></div>
-    <div><dt>Yenen xG</dt><dd>Rakibin pozisyonlarının değeri. Yediğin gol bundan azsa savunma ya da kaleci iyi iş çıkarmış demektir.</dd></div>
-    <div><dt>xG Farkı</dt><dd>Senin xG'n eksi rakibin xG'si. Pozitif fark, oyunda rakipten üstün olduğunu gösterir.</dd></div>
-    <div><dt>xPts (beklenen puan)</dt><dd>İki takımın xG'sine bakılarak o maçtan istatistiksel olarak ortalama kaç puan çıkması gerektiği.</dd></div>
-    <div><dt>Şut Dönüşümü / İsabeti</dt><dd>Dönüşüm: şutların yüzde kaçı gol. İsabet: şutların yüzde kaçı kaleyi buldu.</dd></div>
-    <div><dt>Kaleci Kurtarış</dt><dd>Rakibin isabetli şutlarının yüzde kaçı gole dönüşmedi (isabetli şut − yenen gol).</dd></div>
-    <div><dt>Önlenen Gol</dt><dd>Yenen xG eksi yenen gol. Pozitifse kaleci ve savunma beklentinin üstünde performans veriyor.</dd></div>
-    <div><dt>Top Verimi</dt><dd>%50 topla oynama başına maç başı gol. Yüksekse az topla çok gol üretiyorsun.</dd></div>
-    <div><dt>Hak Ediş</dt><dd>Maçın sonucu ile xG ve xPts dağılımının uyumu. Şanslı: rakip daha tehlikeliyken aldığın puan. Şanssız: daha çok pozisyon bulup kaybettiğin puan.</dd></div>
-  </dl></details>`;
-  return cd(`xG, xPts & Verimlilik Analizi<small>${covCnt}/${totalM} maç kapsama</small>`,
-    head+insHtml+
-    xgSec("Gol Beklentisi","Pozisyon değeri ve goller",gol,false,"fin")+
-    xgSec("Puan Beklentisi","Oyuna göre hak edilen puan",puan,false,"pts")+
-    xgSec("Şut Kalitesi","Şut kalitesi ve isabet",sut,true,"shot",convV!=null?`%${Math.round(convV)}`:(avgSh!=null?`${xgN1(avgSh)}/M`:""))+
-    xgSec("Savunma & Kaleci","Rakip şut ve kurtarış",sav,true,"def",gkV!=null?`%${Math.round(gkV)}`:`${cs} temiz`)+
-    xgSec("Oyun Kontrolü","Top ve pas hakimiyeti",kont,true,"ctrl",avgPos!=null?`%${Math.round(avgPos)} top`:(avgPas!=null?`%${Math.round(avgPas)} pas`:""))+
-    xgSec("Hak Ediş Dağılımı","Sonuç ve oyun dengesi",hak,true,"hak",D.length?`${D.length} maç`:"")+
-    xgSec("xG Trendi","Son maçlarda xG akışı",trend,true,"tr",XA.length>=3?`${Math.min(10,XA.length)} maç`:"")+
-    gls);
-}
-
-
 /* ---------- v21.2: TURNUVA EVRENİ TARİHİ (Tüm Sezonlar — Kupa/Lig Filtreli) ---------- */
 let _UV_ALIAS_MAP=null,_UV_NAME_CNT=null;
 function uvNameCount(k){
@@ -1381,7 +1089,7 @@ function collectUniversePlayers(mode){
     if(ruTi!=null)koDepth[ruTi]=Math.max(koDepth[ruTi]||0,2.2);
     if(s.sim&&s.sim.ko){
       Object.entries(s.sim.ko).forEach(([rd,pairs])=>{
-        const b=rd==="Final"?2.2:rd==="Yarı Final"?1.3:0.5;
+        const b=rd==="Final"?2.2:rd===RN[4]?1.3:0.5;
         (Array.isArray(pairs)?pairs:[]).forEach(pr=>{
           if(!pr)return;
           if(pr.t1!=null)koDepth[pr.t1]=Math.max(koDepth[pr.t1]||0,b);
@@ -1873,7 +1581,7 @@ function universeView(){
   const totsRows=tsShow.map((p,i)=>{
     const clTxt=p.clubList.slice(0,2).join(" / ");
     const stTxt2=`${p.g}G · ${p.a}A${p.mom?` · ${p.mom}★`:""}`;
-    const btnAttrs=p.mineCnt>0?`data-a="pinfo" data-n="${esc(p.n)}"`:(p.ti!=null&&T[p.ti]?`data-a="tpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-s="${p.sid||""}"`:"");
+    const btnAttrs=p.mineCnt>0?`data-a="pinfo" data-n="${esc(p.n)}"${plClub(p.ti)}`:(p.ti!=null&&T[p.ti]?`data-a="tpinfo" data-n="${esc(p.n)}" data-i="${p.ti}" data-s="${p.sid||""}"`:"");
     const posTag=p.pos?`<span class="sqp p-${p.grp}" style="width:auto;padding:1px 6px;font-size:11px">${esc(p.pos)}</span>`:"";
     const inner=`${i<3?`<span class="mdl m${i+1}">${i+1}</span>`:`<span class="hof-rk">${i+1}</span>`}`+
       `${p.ti!=null&&T[p.ti]?badge(p.ti,24):""}`+
@@ -1886,7 +1594,7 @@ function universeView(){
   // 4) Gol Krallığı & MVP Onur Listesi (2'li sekme + ilk 5 katlanabilir)
   const honRow=(o,i,val,sub)=>{
     const bdg=o.ti!=null&&T[o.ti]?badge(o.ti,22):"";
-    const tap=o.mineCnt>0?` data-a="pinfo" data-n="${esc(o.n)}"`:(o.ti!=null&&T[o.ti]?` data-a="tpinfo" data-n="${esc(o.n)}" data-i="${o.ti}" data-s="${o.sid||""}"`:"");
+    const tap=o.mineCnt>0?` data-a="pinfo" data-n="${esc(o.n)}"${plClub(o.ti)}`:(o.ti!=null&&T[o.ti]?` data-a="tpinfo" data-n="${esc(o.n)}" data-i="${o.ti}" data-s="${o.sid||""}"`:"");
     const inner=`${i<3?`<span class="mdl m${i+1}">${i+1}</span>`:`<span class="hof-rk">${i+1}</span>`}${bdg}<span class="hof-nm"><b>${esc(o.n)}</b><small>${esc(sub)}</small></span><span class="hof-v">${val}</span>`;
     return tap?`<button class="hof-r tap${i===0?" r1":""}"${tap}>${inner}</button>`:`<div class="hof-r${i===0?" r1":""}">${inner}</div>`;
   };
@@ -2006,7 +1714,7 @@ function seasonPaceStrip(s){
   if(!s||!Array.isArray(store.seasons)||store.seasons.length<2)return "";
   const curM=s.mt||[];
   if(curM.length<2)return "";
-  const prevM=store.seasons.filter(x=>x&&x.id!==s.id).flatMap(x=>x.mt||[]);
+  const prevM=store.seasons.filter(x=>x&&+x.id<+s.id).flatMap(x=>x.mt||[]);
   if(prevM.length<3)return "";
   const calc=ms=>{
     let gf=0,ga=0,pts=0;
@@ -2498,6 +2206,7 @@ function rankRaceCard(s){
   g.forEach(ti=>{tbl[ti]={ti,pts:0,gf:0,ga:0,w:0}});
   const addM=(t1,t2,g1,g2)=>{
     const r1=tbl[t1],r2=tbl[t2];
+    if(r1&&r2){(r1.x=r1.x||[]).push([t2,g1]);(r2.x=r2.x||[]).push([t1,g2])}
     if(r1){r1.gf+=g1;r1.ga+=g2;if(g1>g2){r1.w++;r1.pts+=3}else if(g1===g2)r1.pts+=1}
     if(r2){r2.gf+=g2;r2.ga+=g1;if(g2>g1){r2.w++;r2.pts+=3}else if(g1===g2)r2.pts+=1}
   };
@@ -2517,7 +2226,7 @@ function rankRaceCard(s){
     }
     const wkM=gSim[w-1];
     if(Array.isArray(wkM))wkM.forEach(a=>{if(Array.isArray(a)&&a.length>=4)addM(a[0],a[1],+a[2]||0,+a[3]||0)});
-    const ord=g.map(ti=>tbl[ti]).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||(ucl?b.w-a.w:0)||V(RT(s,b.ti))-V(RT(s,a.ti)));
+    const ord=g.map(ti=>tbl[ti]).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||(cfg.sw?swTie(a,b,tbl,s.ucl&&s.ucl.fx):ucl?b.w-a.w:0)||V(RT(s,b.ti))-V(RT(s,a.ti)));
     ord.forEach((r,idx)=>{hist[r.ti].push(idx+1)});
   }
 
@@ -2865,7 +2574,7 @@ function careerNode(xi){
   const mvpP=xi.mvp;
   return p=>{
     const isMvp=mvpP&&p.n===mvpP.n&&p.ti===mvpP.ti,st=xiEtiket(p);
-    return{cls:isMvp?" mvp":"",tag:isMvp?"EFSANE":"",stats:st,aria:"kariyer profili",attr:`data-a="pinfo" data-n="${esc(p.n)}"`};
+    return{cls:isMvp?" mvp":"",tag:isMvp?"EFSANE":"",stats:st,aria:"kariyer profili",attr:`data-a="pinfo" data-n="${esc(p.n)}"${plClub(p.ti)}`};
   };
 }
 function careerLegendsCard(forcedMode){

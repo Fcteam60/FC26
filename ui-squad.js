@@ -195,11 +195,17 @@ function trBox(kind,s){
   const isSc=kind.startsWith("sc:"),isAs=kind.startsWith("as:"),gIdx=isSc||isAs?(+kind.split(":")[1]+1):0;
   const lbl=isSc?`${gIdx}. gol için golcü`:isAs?`${gIdx}. gol için asistçi`:"Maçın Adamı";
   return `<div class="gq" style="margin:6px 0 8px"><div class="pt" style="margin-bottom:6px"><b>Başka takımdan / transfer (${lbl})</b><button class="chip" data-a="trclose" style="min-height:30px;padding:2px 8px">Kapat</button></div><div class="lb">1. Oyuncu ara veya adını direkt yaz (tüm FC 27 veritabanı):</div><div class="bar" style="margin:4px 0 8px"><input id="trinp" class="f" style="flex:1;margin:0" maxlength="30" placeholder="Örn: Osimhen, Mbappé, Haaland…" list="allpl" autocomplete="off"><button class="btn p" data-a="tradd" data-k="${kind}">Seç</button></div><div class="lb">2. Veya kulüp seçip kadrosundan bul:</div><div class="rr" style="margin:4px 0 0"><select id="trtm" class="sel" style="flex:1">${tOpts}</select><select id="trpl" class="sel" data-k="${kind}" style="flex:1"><option value="">Oyuncu seç…</option>${pOpts}</select></div></div>`}
+/* Kadro dışı adlar: kayıtlı olanlar + bu maçta seçilip henüz kaydedilmemiş olanlar */
+function extraPl(s,L){
+  const out=s.pl.filter(p=>!isKK(p.n)&&!L.some(x=>nz(x.n)==nz(p.n)));
+  [...(st.mgls||[]).flatMap(g=>g?[g.sc,g.as]:[]),st.mmom].forEach(n=>{
+    if(n&&!isKK(n)&&![...L,...out].some(x=>nz(x.n)==nz(n)))out.push({n,g:0,a:0,m:0,mom:0})});
+  return out}
 function scorerUI(s,gf,sc){
   ensureMgls(gf);
   const L=squadOf(s.my),gls=st.mgls||[];
   const opts=["F","M","D","K"].map(g=>{const G=L.filter(p=>p.g==g);return G.length?`<optgroup label="${SQL[g]}">${G.map(p=>`<option value="${esc(p.n)}">${esc(p.n)} · ${trp(p.p)} ${p.o}</option>`).join("")}</optgroup>`:""}).join("");
-  const ex=s.pl.filter(p=>!isKK(p.n)&&!L.some(x=>nz(x.n)==nz(p.n)));
+  const ex=extraPl(s,L);
   const stPl=s.pl.filter(p=>!isKK(p.n)&&(p.g||0)+(p.a||0)+(p.mom||0)>0).sort((a,b)=>((b.g||0)*2+(b.a||0))-((a.g||0)*2+(a.a||0)));
   const stOpt=stPl.length?`<optgroup label="Bu sezon skora katkı verenler">${stPl.map(p=>`<option value="${esc(p.n)}">${esc(p.n)} (${p.g||0}G · ${p.a||0}A)</option>`).join("")}</optgroup>`:"";
   const exOpt=ex.length?`<optgroup label="Transferler / Eklenenler">${ex.map(p=>`<option value="${esc(p.n)}">${esc(p.n)}${p.g||p.a?` (${p.g||0}G · ${p.a||0}A)`:""}</option>`).join("")}</optgroup>`:"";
@@ -265,7 +271,7 @@ function scorerUI(s,gf,sc){
   });
   return h}
 function motmUI(s){
-  const L=squadOf(s.my),ex=s.pl.filter(p=>!isKK(p.n)&&!L.some(x=>nz(x.n)==nz(p.n)));
+  const L=squadOf(s.my),ex=extraPl(s,L);
   const mom=st.mmom||"",selOpen=st.glsel==="mom";
   // Quick MOTM candidates: match scorers/assisters + GK + top rated XI
   const qM=[],addM=n=>{if(n&&!isKK(n)&&!qM.includes(n)&&qM.length<5)qM.push(n)};
@@ -330,8 +336,8 @@ addEventListener("keydown",e=>{
     return;
   }
   if(e.key=="Tab"){const modal=document.querySelector("#dlg .dbox, #qs .sheet");if(modal){const f=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href]')];if(f.length){const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}return}}
-  if(e.key=="Escape"){if(st.cpRoomDlg){st.cpRoomDlg=false;render();return}if(st.cpM){st.cpM=null;st.cpErr="";render();return}if(st.uvpi){st.uvpi=null;render();return}if(st.tpi){st.tpi=null;render();return}if(st.dlLive||st.pi||st.totsv||st.guide||st.ti!=null||st.gs||st.ask||st.img||st.ren||st.imp){st.dlLive=null;st.pi=null;st.tpi=null;st.uvpi=null;st.totsv=null;st.guide=false;st.ti=null;st.gs=false;st.ask=null;if(typeof clrImg==="function")clrImg();else st.img=null;st.ren=null;st.imp=null;st.tiq="";render();return}if(st.qs){st.qs=false;st.med=null;st.glsel=null;render();return}}
-  if(e.target&&e.target.id=="rn"){if(e.key=="Enter"){e.preventDefault();document.querySelector('[data-a="rens"]').click()}else if(e.key=="Escape"){document.querySelector('[data-a="no"]').click()}return}
+  if(e.key=="Escape"){if(closeTop())render();return}
+  if(e.target&&e.target.id=="rn"){if(e.key=="Enter"){e.preventDefault();document.querySelector('[data-a="rens"]').click()}return}
   if(e.key=="Enter"&&e.target&&e.target.id=="trinp"){e.preventDefault();const b=document.querySelector('[data-a="tradd"]');if(b)b.click()}
   if(e.key=="Enter"&&e.target&&(e.target.id=="dl_rm"||e.target.id=="dl_nm")){e.preventDefault();const b=document.querySelector('[data-a="dljoin"]');if(b)b.click()}
 });

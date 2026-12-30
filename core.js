@@ -66,6 +66,8 @@ const lmW=c=>c.lm||8,potsOf=(a,c)=>{const n=lmW(c)===6?6:4,z=36/n;return Array.f
 const swName=c=>c.sw==="uel"?"Avrupa Ligi":c.sw==="uecl"?"Konferans Ligi":"Şampiyonlar Ligi";
 /* AL/KL eşitlik: deplasman golü, galibiyet, rakip puanı */
 function swTie(a,b,tbl,fx){const H=new Set((fx||[]).flat().map(p=>p[0]+"-"+p[1])),ag=r=>(r.x||[]).reduce((n,[o,g])=>n+(H.has(o+"-"+r.ti)?g:0),0),op=r=>(r.x||[]).reduce((n,[o])=>n+(tbl[o]?tbl[o].pts:0),0);return ag(b)-ag(a)||b.w-a.w||op(b)-op(a)}
+/* Ülke koruması yalnız 8 haftalık ŞL kurasında çalışır, orada da her eşleşmeyi engelleyemez (genUclDraw) */
+const cProtOn=c=>!c.sw&&lmW(c)!==6;
 const swShort=c=>c.sw==="uel"?"AL":c.sw==="uecl"?"KL":"ŞL",swUp=c=>swName(c).toLocaleUpperCase("tr");
 const isUcl=c=>!!(c&&c.ucl);
 const isLg=c=>!!(c&&!c.ucl&&(c.lg||(c.q===0&&c.gs>0)));
@@ -156,7 +158,7 @@ function ruleLines(s){
   if(r.mmin)o.push("Orta saha "+r.mmin+"+");
   if(r.dmin)o.push("Defans "+r.dmin+"+");
   if(r.cap)o.push("Turnuvada ülke başına en fazla "+r.cap+" takım");
-  o.push(isUcl(s.cfg)?(r.gcap?"Lig aşamasında aynı ülke eşleşmesin (en fazla 2 yabancı rakip)":"Lig aşamasında ülke koruması kapalı"):(isLg(s.cfg)||nG(s.cfg)<=1)?(r.cap?"Tek tabloda ülke başına en fazla "+r.cap+" takım":"Tek tabloda ülke sınırı yok"):s.cfg.gs?(r.gcap?"Aynı grupta aynı ülkeden en fazla "+r.gcap+" takım":"Gruplarda ülke sınırı yok"):(r.gcap?"İlk turda aynı ülke eşleşmesin":"Eşleşmelerde ülke sınırı yok"));
+  o.push(isUcl(s.cfg)?(!cProtOn(s.cfg)?"Lig aşamasında ülke koruması uygulanmıyor":r.gcap?"Lig aşamasında aynı ülke eşleşmeleri azaltılır (tamamen engellenmez)":"Lig aşamasında ülke koruması kapalı"):(isLg(s.cfg)||nG(s.cfg)<=1)?(r.cap?"Tek tabloda ülke başına en fazla "+r.cap+" takım":"Tek tabloda ülke sınırı yok"):s.cfg.gs?(r.gcap?"Aynı grupta aynı ülkeden en fazla "+r.gcap+" takım":"Gruplarda ülke sınırı yok"):(r.gcap?"İlk turda aynı ülke eşleşmesin":"Eşleşmelerde ülke sınırı yok"));
   o.push("Katılımcılar: "+(r.pick=="rnd"?"rastgele seçilir":tplOf(s)==="ucl"?"en güçlü 26 sabit, 10 takım rotasyonla":"en güçlü takımlar"));
   if(tplOf(s)==="uel")o.push("79 güçten yalnızca Newcastle, Nottingham Forest, Sunderland, Crystal Palace; son ŞL'de yer alan seçilmez, almayan kesin seçilir");
   o.push("Kura: "+(r.dm=="rnd"?"tamamen rastgele":"torbalı (güç dengeli)"));

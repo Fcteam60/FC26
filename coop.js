@@ -979,7 +979,7 @@ function coopSetupView(S){
   const sc=[[0,"Yok"],70,72,74,75,76,77,78,80,82,84,86,88].map(v=>Array.isArray(v)?v:[v,v+"+"]);
   const gmn=[[0,"Yok"]].concat(rg(15).map(i=>[71+i,71+i])),gmx=[[99,"Yok"]].concat(rg(15).map(i=>[85-i,85-i]));
   const capO=[[0,"Sınırsız"]].concat([1,2,3,4,5,6,8,10,12].map(v=>[v,"En fazla "+v]));
-  const gcO=uclMode?[[1,"UEFA Ülke Koruması (Aynı ülke yok)"],[0,"Sınırsız"]]:c.gs?[[0,"Sınırsız"],[1,"En fazla 1"],[2,"En fazla 2"],[3,"En fazla 3"],[4,"En fazla 4"],[5,"En fazla 5"]]:[[0,"Sınırsız"],[1,"Aynı ülke eşleşmesin"]];
+  const gcO=uclMode?[[1,cProtOn(c)?"Azalt (tam engellemez)":"Bu kupada uygulanmıyor"],[0,"Sınırsız"]]:c.gs?[[0,"Sınırsız"],[1,"En fazla 1"],[2,"En fazla 2"],[3,"En fazla 3"],[4,"En fazla 4"],[5,"En fazla 5"]]:[[0,"Sınırsız"],[1,"Aynı ülke eşleşmesin"]];
   const isDefRl=r.rg==="all"&&!(r.xc&&r.xc.length)&&!r.gmin&&r.gmax===99&&!r.amin&&!r.mmin&&!r.dmin&&!r.cap&&(lgMode||r.gcap===DEFR.gcap)&&r.pick==="top"&&(lgMode||r.dm==="pot");
   const actC=cs.length-(r.xc||[]).filter(k=>cs.includes(k)).length;
   const limCnt=[r.gmin>0,r.gmax<99,r.amin>0,r.mmin>0,r.dmin>0,r.cap>0,!lgMode&&r.gcap!==DEFR.gcap].filter(Boolean).length;

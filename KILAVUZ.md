@@ -45,3 +45,13 @@ FC 27 Grup Ligi; 108 kulüplü güncel kadro veritabanı, çevrimdışı PWA des
 
 ## 6. Yedekleme & Kurtarma
 * Tüm bireysel veriler cihazındaki **IndexedDB** içinde saklanır. **Ayarlar › Yedekleme** üzerinden sezon sonlarında `.json` yedeği alman önerilir; kritik işlemler öncesi alınan son 5 otomatik kopyaya **Ayarlar › Sistem & Tanılama** içinden ulaşabilirsin.
+
+
+---
+
+## 7. Avrupa Döngüsü & Döngü Postası
+* **Başlatma:** **Sezon › Kurulum** ekranındaki **Döngüyü başlat** düğmesi. Bir döngü sırayla üç turnuvadır: Konferans Ligi → Avrupa Ligi → Şampiyonlar Ligi. Her biri 36 takımlıdır ve formatı sabittir.
+* **Yükselme ve düşme:** Konferans ve Avrupa’da ilk 8 bir üst kupaya çıkar (şampiyon ilk 8 dışındaysa 8.’nin yerine). Son 8 bir alta iner: ŞL → Avrupa, Avrupa → Konferans, Konferans → Rezerv. Değişiklikler döngü sonunda, ŞL bitince uygulanır.
+* **Ülke sınırı:** Bir kupada aynı ülkeden en fazla 10 takım olur; fazlası yeni döngü başında alt kademedeki takımla değiştirilir.
+* **Takip:** **Geçmiş › Döngü** sekmesinde güncel kademeler, katsayılar ve döngü geçmişi durur. Üç kupa da bitince **Döngü Posteri** alınabilir.
+* **Döngü Postası:** İlk döngü turnuvası bitince aynı sekmede açılan gazete: Manşet, Senin sezonun, Avrupa, İstatistik, Arşiv ve köşe. Ödül gecesi ŞL bitince açılır.

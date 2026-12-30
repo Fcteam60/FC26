@@ -25,7 +25,9 @@ const RCV = [
   ["fc26lig4_liste_oncesi", "Takım listesi değişmeden önceki kayıt"],
   ["fc26lig4_degisim_oncesi", "Değiştirmeden önceki kayıt"],
   ["fc26lig4_bozuk", "Okunamayan kayıt"],
+  ["fc26lig4_bozuk_onceki", "Önceki okunamayan kayıt"],
   ["fc26lig4_sifirlanan", "Sıfırlamadan önceki kayıt"],
+  ["fc26lig4_sifirlanan_onceki", "Bir önceki sıfırlamadan kalan kayıt"],
   ["fc26lig4_birlesme_oncesi", "Birleştirmeden önceki kayıt"]
 ];
 
@@ -322,6 +324,7 @@ const kv = {
         if (RCV.some(x => x[0] === k)) rcvCache[k] = s;
         return true;
       } catch (e) {
+        _logIdb(e, "set:" + k);
         return false;
       }
     }
@@ -429,6 +432,16 @@ function flushSaveQueue() {
     return processWriteQueue();
   }
   return Promise.resolve(true);
+}
+
+/* Henüz başlamamış yazmayı iptal eder (sekme eskidiğinde). Başlamış yazma durdurulamaz. */
+function cancelSaveQueue() {
+  if (qTimer !== null) {
+    clearTimeout(qTimer);
+    qTimer = null;
+  }
+  qPendingRaw = null;
+  qWaiters.splice(0, qWaiters.length).forEach(r => r(false));
 }
 
 function hadMainReadFailure() {

@@ -49,11 +49,23 @@ function duelBaseUrl(cfg){
   const u=String((cfg&&cfg.url)||DUEL_DEFAULT_URL).trim().replace(/\/+$/,"");
   return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebasedatabase\.app|firebaseio\.com)$/i.test(u)?u:DUEL_DEFAULT_URL;
 }
+let _duelUidMem="",_duelStoreLogged=false;
+function duelStore(k,v){
+  try{localStorage.setItem(k,JSON.stringify(v));return true}
+  catch(e){
+    if(!_duelStoreLogged){_duelStoreLogged=true;elog("duelStore",e&&e.message?e.message:String(e),k)}
+    return false;
+  }
+}
 function duelLoadCfg(){
   let c=null;
   try{c=JSON.parse(localStorage.getItem(DUEL_CFG_K)||"null")}catch(e){}
   if(!c||typeof c!=="object")c={};
-  if(!c.uid||c.uid.length<6){c.uid=duelUid();try{localStorage.setItem(DUEL_CFG_K,JSON.stringify(c))}catch(e){}}
+  if(!c.uid||c.uid.length<6){
+    /* Depo yazılamasa da bu oturumda aynı kimlik kullanılır */
+    c.uid=_duelUidMem||(_duelUidMem=duelUid());
+    duelStore(DUEL_CFG_K,c);
+  }else _duelUidMem=c.uid;
   if(c.auto===undefined)c.auto=true;
   return c;
 }
@@ -64,18 +76,58 @@ function duelInvalidateSummary(){
   _duelSumKey="";
 }
 function duelSaveCfg(c){
-  try{localStorage.setItem(DUEL_CFG_K,JSON.stringify(c))}catch(e){}
+  duelStore(DUEL_CFG_K,c);
   duelInvalidateSummary();
+}
+/* Gelen rakip özetinde yalnız TÜRÜ denetlenir: yanlış türdeki alan atılır, ekran çökmez. İçerik değiştirilmez. */
+const duelIsSc=v=>v===null||typeof v==="string"||typeof v==="number"||typeof v==="boolean";
+const duelIsObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
+const duelTxt=v=>v!=null&&duelIsSc(v)?String(v):"";
+function duelShape(o,sub){
+  if(!duelIsObj(o))return null;
+  const r={};
+  Object.keys(o).forEach(k=>{
+    if(k==="__proto__")return;
+    if(sub&&Object.prototype.hasOwnProperty.call(sub,k)){const v=o[k]===null?null:sub[k](o[k]);if(v!=null||o[k]===null)r[k]=v}
+    else if(duelIsSc(o[k]))r[k]=o[k];
+  });
+  return r;
+}
+const duelList=f=>a=>Array.isArray(a)?a.map(f).filter(x=>x!=null):null;
+const duelCells=a=>Array.isArray(a)?a.map(c=>duelIsSc(c)?c:(Array.isArray(c)?c.map(x=>duelIsSc(x)?x:null):null)):null;
+/* Satır dizisinde verilen sıradaki hücre takım/oyuncu adıdır: metne çevrilir */
+const duelRows=(...names)=>duelList(a=>{const r=duelCells(a);if(r)names.forEach(i=>{r[i]=duelTxt(r[i])});return r});
+const duelFlat=o=>duelShape(o);
+const duelTexts=keys=>Object.fromEntries(keys.map(k=>[k,duelTxt]));
+function duelCleanPeer(p){
+  if(!duelIsObj(p))return null;
+  const block={car:duelFlat,xp:duelFlat};
+  const mode=o=>duelShape(o,block);
+  const stars=o=>duelShape(o,{g:duelRows(0),a:duelRows(0),m:duelRows(0)});
+  const ko=duelList(x=>Array.isArray(x)?[duelTxt(x[0]),duelRows(0,1)(x[1])||[]]:null);
+  const r=duelShape(p,Object.assign({
+    star:o=>duelShape(o,duelTexts(["n","gn"])),
+    modes:o=>duelShape(o,{cup:mode,lg:mode}),
+    seasons:duelList(o=>duelShape(o,duelTexts(["id","n","tm","res","mvp"]))),
+    dna:duelFlat,
+    cur:o=>duelShape(o,Object.assign({form:duelList(duelTxt)},duelTexts(["sName","team","stage"]))),
+    live:o=>duelShape(o,Object.assign({tbl:duelRows(0),mt:duelRows(0,3),rem:duelRows(0),ko,stars,dna:duelFlat},duelTexts(["fmt","gName"])))
+  },block,duelTexts(["uid"])));
+  r.name=duelTxt(r.name)||"Rakip";
+  if(!r.car)r.car={};
+  return r;
 }
 function duelLoadCache(){
   let d=null;
   try{d=JSON.parse(localStorage.getItem(DUEL_CACHE_K)||"null")}catch(e){}
   if(!d||typeof d!=="object")d={peers:{},lastSync:0,sel:""};
-  if(!d.peers||typeof d.peers!=="object")d.peers={};
+  const peers={};
+  if(duelIsObj(d.peers))Object.keys(d.peers).forEach(k=>{const p=duelCleanPeer(d.peers[k]);if(p&&k!=="__proto__")peers[k]=p});
+  d.peers=peers;
   return d;
 }
 function duelSaveCache(d){
-  try{localStorage.setItem(DUEL_CACHE_K,JSON.stringify(d))}catch(e){}
+  return duelStore(DUEL_CACHE_K,d);
 }
 function duelRelTime(ts){
   if(!ts)return "Henüz eşitlenmedi";
@@ -430,7 +482,11 @@ async function duelFetch(url,opts,ms){
   const ctrl=new AbortController();
   const tid=setTimeout(()=>ctrl.abort(),limit);
   try{
-    return await fetch(url,Object.assign({},opts,{signal:ctrl.signal}));
+    const r=await fetch(url,Object.assign({},opts,{signal:ctrl.signal}));
+    if(typeof r.text!=="function")return r;
+    /* Gövde de süre sınırı içinde okunur */
+    const body=await r.text();
+    return{ok:r.ok,status:r.status,text:async()=>body,json:async()=>JSON.parse(body)};
   }catch(e){
     if(e&&e.name==="AbortError")throw new Error("zaman aşımı ("+Math.round(limit/1000)+" sn)");
     throw e;
@@ -441,8 +497,30 @@ async function duelFetch(url,opts,ms){
 /* Ağ hatasında iki sessiz deneme (5 ve 30 sn); hata günlüğüne yalnız hepsi düşerse yazılır */
 const DUEL_RETRY_MS=[5000,30000];
 let duelRetryTimer=null,duelPushGen=0;
+let duelLeaving=false;
+const duelInflight=new Set();
+/* Kendi kaydını siler: önce bekleyen gönderimler iptal edilir, süren gönderimin bitmesi beklenir. */
+async function duelRemoveOwn(cfg,onOk){
+  duelLeaving=true;
+  try{
+    if(duelPushTimer){clearTimeout(duelPushTimer);duelPushTimer=null}
+    if(duelOnlineTimer){clearTimeout(duelOnlineTimer);duelOnlineTimer=null}
+    duelCancelRetry();
+    await Promise.all(Array.from(duelInflight));
+    const ok=await duelDeleteRemote(cfg);
+    if(ok&&onOk)onOk();
+    return ok;
+  }finally{duelLeaving=false}
+}
 function duelCancelRetry(){duelPushGen++;if(duelRetryTimer){clearTimeout(duelRetryTimer);duelRetryTimer=null}}
-async function duelPush(silent,attempt){
+function duelPush(silent,attempt){
+  if(duelLeaving)return Promise.resolve(false);
+  const p=duelPushNow(silent,attempt);
+  duelInflight.add(p);
+  p.finally(()=>duelInflight.delete(p)).catch(()=>{});
+  return p;
+}
+async function duelPushNow(silent,attempt){
   const n=attempt||0;
   const cfg=duelLoadCfg();
   if(!cfg.room||cfg.room.length<6)return false;
@@ -520,6 +598,7 @@ async function duelPull(silent){
       throw new Error("HTTP "+r.status+(detail?" · "+detail:""));
     }
     const data=await r.json();
+    if(duelLeaving||duelLoadCfg().room!==cfg.room)return false; /* bu arada odadan çıkıldı ya da oda değişti */
     const cache=duelLoadCache();
     const nextPeers={};
     Object.entries(cache.peers||{}).forEach(([k,v])=>{if(v&&v.manual)nextPeers[k]=v});
@@ -533,7 +612,7 @@ async function duelPull(silent){
     }
     cache.peers=nextPeers;
     cache.lastSync=Date.now();
-    duelSaveCache(cache);
+    if(!duelSaveCache(cache))throw new Error("telefon deposu dolu");
     st.duelPullErr="";
     return true;
   }catch(e){
@@ -557,8 +636,17 @@ async function duelDeleteRemote(cfg){
   }catch(e){return false}
 }
 
+/* Bu cihazda odayı unutur; manuel rakipler kalır */
+function duelForgetRoom(){
+  const cfg=duelLoadCfg();cfg.room="";duelSaveCfg(cfg);
+  const cache=duelLoadCache(),keep={};
+  Object.entries(cache.peers).forEach(([k,v])=>{if(v.manual)keep[k]=v});
+  cache.peers=keep;cache.sel=keep[cache.sel]?cache.sel:(Object.keys(keep)[0]||"");cache.lastSync=0;duelSaveCache(cache);
+  st.duelEdit=false;st.duelErr="";st.duelPushErr="";st.duelPendingPush=false;st.duelLastAuto=0;
+}
+
 async function duelSyncNow(silent){
-  if(st.duelBusy)return;
+  if(st.duelBusy||duelLeaving)return;
   const cfg=duelLoadCfg();
   if(!cfg.room||cfg.room.length<6)return;
   if(silent&&duelIsHidden())return;
@@ -1146,11 +1234,12 @@ function duelView(){
   }else{
     const synced=!!cache.peers[cfg.uid];
     const regCnt=rivals.length+(synced?1:0);
+    const fresh=synced&&!st.duelPendingPush&&!st.duelPushErr,errTxt=st.duelErr||st.duelPushErr;
     connHtml=`<div class="dl-strip">`+
       `<div class="dl-strip-l">`+
-        `<span class="dl-beacon${synced?"":" warn"}"></span>`+
+        `<span class="dl-beacon${fresh?"":" warn"}"></span>`+
         `<div class="dl-strip-t">`+
-          `<div class="dl-strip-top"><b class="dl-roomcode">${esc(cfg.room)}</b><span class="dl-sbadge ${synced?"ok":"wr"}">${synced?DLI.check:DLI.warn}${synced?"Eşit":"Bekliyor"}</span></div>`+
+          `<div class="dl-strip-top"><b class="dl-roomcode">${esc(cfg.room)}</b><span class="dl-sbadge ${fresh?"ok":"wr"}">${fresh?DLI.check:DLI.warn}${fresh?"Eşit":"Bekliyor"}</span></div>`+
           `<small>${regCnt} menajer · ${esc(duelRelTime(cache.lastSync))}</small>`+
         `</div>`+
       `</div>`+
@@ -1159,7 +1248,7 @@ function duelView(){
         `<button class="dl-icbtn" data-a="dledit" aria-label="Oda ayarları" title="Oda ayarları">${DLI.sliders}</button>`+
       `</div>`+
     `</div>`+
-    (st.duelErr?`<div class="dl-errbar">${DLI.warn}<span>${esc(st.duelErr)}</span></div>`:"");
+    (errTxt?`<div class="dl-errbar">${DLI.warn}<span>${esc(errTxt)}</span></div>`:"");
   }
 
   // 2) Oda Sıralaması (3+ kişi varsa kompakt seçici)
@@ -1472,10 +1561,21 @@ async function handleDuelAction(a,dv){
     const nm=(nmEl?nmEl.value:"").replace(/\s+/g," ").trim().slice(0,32)||(store.owner||"Menajer");
     const rm=duelNormRoom(rmEl?rmEl.value:"");
     if(rm.length<6){ask("Oda kodu en az 6 karakter olmalı (örn: fc27-duello-2026).");render();return true}
-    const cfg=duelLoadCfg();
-    cfg.name=nm;cfg.room=rm;cfg.auto=true;
-    duelSaveCfg(cfg);
-    st.duelEdit=false;st.duelErr="";st.duelLastAuto=0;
+    if(duelLeaving)return true;
+    const old=duelLoadCfg();
+    const moved=!!(old.room&&old.room.length>=6&&old.room!==rm);
+    const apply=()=>{
+      if(moved)duelForgetRoom();
+      const cfg=duelLoadCfg();
+      cfg.name=nm;cfg.room=rm;cfg.auto=true;
+      duelSaveCfg(cfg);
+      st.duelEdit=false;st.duelErr="";st.duelLastAuto=0;
+    };
+    if(!moved)apply();
+    else if(!await duelRemoveOwn(old,apply)){
+      ask("Eski odadaki özetin silinemedi (bağlantı yok ya da sunucu reddetti). Yine de geçersen özetin eski odada kalır ve buradan silemezsin. Yeni odaya geçilsin mi?",async()=>{duelCancelRetry();apply();await duelSyncNow(false)});
+      render();return true;
+    }
     await duelSyncNow(false);
     return true;
   }
@@ -1485,11 +1585,8 @@ async function handleDuelAction(a,dv){
   if(a=="dlleave"){
     ask("Bu düello odasından ayrılmak istiyor musun? Odadaki özet kaydın silinir, telefonundaki sezonların etkilenmez.",async()=>{
       const cfg=duelLoadCfg();
-      await duelDeleteRemote(cfg);
-      cfg.room="";duelSaveCfg(cfg);
-      const cache=duelLoadCache();const keep={};Object.entries(cache.peers||{}).forEach(([k,v])=>{if(v&&v.manual)keep[k]=v});cache.peers=keep;cache.sel=keep[cache.sel]?cache.sel:(Object.keys(keep)[0]||"");cache.lastSync=0;duelSaveCache(cache);
-      st.duelEdit=false;st.duelErr="";st.duelLastAuto=0;
-      return "Düello odasından ayrıldın";
+      if(await duelRemoveOwn(cfg,duelForgetRoom))return "Düello odasından ayrıldın";
+      ask("Odadaki özetin silinemedi (bağlantı yok ya da sunucu reddetti), bu yüzden odadan ayrılmadın. Yine de ayrılırsan özetin odada kalır ve buradan silemezsin. Yine de ayrılınsın mı?",async()=>{duelCancelRetry();duelForgetRoom();return "Odadan ayrıldın, özetin odada kaldı"});
     });
     render();return true;
   }

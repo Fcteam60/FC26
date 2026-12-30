@@ -1,9 +1,9 @@
 {
   "name": "fc27-lig",
-  "version": "32.16.0",
+  "version": "32.35.0",
   "private": true,
   "description": "FC 27 Grup Ligi ve Turnuva Takip Uygulamas\u0131 (PWA)",
   "scripts": {
-    "test": "node tests/smoke.mjs && node tests/behavior.mjs && node tests/features.mjs && node tests/sim.mjs"
+    "test": "node tests/smoke.mjs && node tests/behavior.mjs && node tests/features.mjs && node tests/sim.mjs && node tests/bakim.mjs"
   }
 }

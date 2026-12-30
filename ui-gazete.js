@@ -55,13 +55,15 @@ function gzCurses(c){
 function gzAwards(c,list){
   const pts=new Map(),g=new Map(),as=new Map(),up=[],down=[];
   const add=(m,n,v)=>{if(v)m.set(n,(m.get(n)||0)+v)};
+  /* oyuncular ad+kulüp ile toplanır: farklı kulüplerdeki aynı adlılar birleşmez */
+  const addP=(m,p,my,v)=>{if(!v)return;const k=nz(p.n)+"|"+my,q=m.get(k)||[p.n,0];q[1]+=v;m.set(k,q)};
   list.forEach(s=>{
     loopPts(s).forEach((v,n)=>add(pts,n,v));
-    (s.pl||[]).forEach(p=>{add(g,p.n,+p.g||0);add(as,p.n,+p.a||0)});
+    (s.pl||[]).forEach(p=>{addP(g,p,s.my,+p.g||0);addP(as,p,s.my,+p.a||0)});
     const m=loopActual(s);up.push(...m.up);down.push(...m.down);
   });
   const str=n=>{const i=ixOf(n);return i!=null&&T[i]?V(T[i]):0},top=m=>[...m].sort((a,b)=>b[1]-a[1])[0];
-  const best=top(pts),sur=up.sort((a,b)=>str(a)-str(b))[0],flop=down.sort((a,b)=>str(b)-str(a))[0],gk=top(g),ak=top(as);
+  const best=top(pts),sur=up.sort((a,b)=>str(a)-str(b))[0],flop=down.sort((a,b)=>str(b)-str(a))[0],most=m=>[...m.values()].sort((a,b)=>b[1]-a[1])[0],gk=most(g),ak=most(as);
   return[["Yılın kulübü",best&&best[0],best&&gzPick(["Döngünün en çok puan toplayanı","Puan tablosunun gerçek patronu","İstikrarın öbür adı"],gzSeed(),c),1],
     ["En büyük sürpriz",sur,gzPick(["Yükselenler arasında en mütevazı kadro","Küçük bütçe, büyük sıçrama","Kâğıt üstünde şansı en azdı"],gzSeed(),c),1],
     ["Büyük hayal kırıklığı",flop,gzPick(["Düşenler arasında en güçlü kadro","İsim vardı, sonuç yoktu","Bu kadroyla bu son beklenmiyordu"],gzSeed(),c),1],
@@ -343,7 +345,7 @@ function gzArchive(c,list){
   const riv=[...faced].sort((a,b)=>b[1][0]+b[1][1]+b[1][2]-a[1][0]-a[1][1]-a[1][2]).slice(0,3).map(([n,r])=>`<b>${esc(n)}</b>: ${r[0]} galibiyet, ${r[1]} beraberlik, ${r[2]} yenilgi`);
   const next=list.map(s=>{const m=loopActual(s);return[m.up.length?`${esc(loopNm(s.loop.k))} kulvarından yükselenler: ${m.up.map(esc).join(", ")}`:"",m.down.length?`Düşenler: ${m.down.map(esc).join(", ")}`:""].filter(Boolean).join("<br>")}).filter(Boolean);
   const curse=gzCurses(c).map(x=>`<b>${esc(x.t)}</b>: ${esc(x.p)}`);
-  return gzSec("Köşe yazıları",gzColumns(c,list))+gzSec("Hanedanlar",gzUl(top(titles).map(([n,v])=>`<b>${esc(n)}</b>: ${v} kupa`)))+gzSec("Rekorlar",gzUl(rec))+gzSec("Ezeli rakiplerin",gzUl(riv))+gzSec("Ülke yarışı (son 3 döngü)",gzUl(top(nat).map(([k,v])=>`${esc(CN[k])}: ${Math.round(v)} puan`)))+gzSec("Lanetler köşesi",gzUl(curse))+gzSec("Gelecek döngü beklentileri",gzUl(next));
+  return gzSec("Köşe yazıları",gzColumns(c,list))+gzSec("Hanedanlar",gzUl(top(titles).map(([n,v])=>`<b>${esc(n)}</b>: ${v} kupa`)))+gzSec("Rekorlar",gzUl(rec))+gzSec("Ezeli rakiplerin",gzUl(riv))+gzSec("Ülke yarışı (son 3 döngü)",gzUl(top(nat).map(([k,v])=>`${esc(CN[k][0])}: ${Math.round(v)} puan`)))+gzSec("Lanetler köşesi",gzUl(curse))+gzSec("Gelecek döngü beklentileri",gzUl(next));
 }
 function loopGazetteHtml(){
   const done=store.seasons.filter(x=>x.loop&&x.res);
