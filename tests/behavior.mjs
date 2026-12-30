@@ -42,12 +42,14 @@ ev("st.rdos=null");
 /* Isı haritası: 3 görünüm × 2 ölçü */
 let heatOk = true, heatInfo = "";
 for (const m of ["c", "r", "s"]) for (const t of ["p", "g"]) {
-  const h = ev(`st.hxm='${m}';st.hxt='${t}';pgOldHeat()`);
+  const h = ev(`st.hxm='${m}';st.hxt='${t}';st.hxo=undefined;heatCard()`);
   if (!h || !/hx-c/.test(h) || /NaN|undefined/.test(h)) { heatOk = false; heatInfo += m + t + " "; }
 }
 check("Isı haritası: 6 görünüm/ölçü kombinasyonu geçerli HTML üretir", heatOk, heatInfo);
-check("Isı haritası: sezon×aşama sütunları sıralı (Grup … Final)", /Grup Son 16 ÇF YF Final/.test(plain(ev("st.hxm='s';st.hxt='p';pgOldHeat()"))));
-check("Isı haritası: ekranda poster çizimi kullanılır", /data-pg="isi"/.test(ev("heatCard()")) && !/hx-wrap/.test(ev("heatCard()")));
+check("Isı haritası: sezon×aşama sütunları sıralı (Grup … Final)", /Grup Son 16 ÇF YF Final/.test(ev("hxData('s').cols.map(c=>c.lbl).join(' ')")));
+check("Güç sıralaması: satırlar en iyiden en zora", ev("['c','r','s'].every(m=>['p','g'].every(t=>{const v=hxRank(hxData(m),t).map(e=>hxVal(e.t,t));return v.every((x,i)=>!i||v[i-1]>=x)}))"));
+check("Güç sıralaması: varsayılan tek satır açık, kapatılınca hiçbiri", ev("st.hxm='c';st.hxo=undefined;(heatCard().match(/hx-det/g)||[]).length") === 1 && !/hx-det/.test(ev("st.hxo='';heatCard()")));
+ev("st.hxo=undefined");
 
 /* Canvas gerektiren yardımcılar için kayıt yapan sahte bağlam */
 ev(`globalThis.__stub=()=>{const calls=[];const c=new Proxy({}, {get:(t,k)=>{if(k==='measureText')return s=>({width:String(s).length*10});if(k==='createLinearGradient'||k==='createRadialGradient')return()=>({addColorStop(){}});if(k==='createImageData')return()=>({data:new Uint8ClampedArray(64*64*4)});return()=>{calls.push(k)}},set:()=>true});

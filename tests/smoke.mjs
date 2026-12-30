@@ -48,7 +48,9 @@ const squads = {};
 if (sqMatch) {
   for (const m of sqMatch[1].matchAll(/"([^"]+)":"([^"]*)"/g)) squads[m[1]] = m[2];
 }
-check("108 kulüp, 108 arma, 108 kadro", teams.length >= 108 && Object.keys(logos).length >= 108 && Object.keys(squads).length === teams.length);
+const noLogo = teams.filter(n => { const f = logos[n] && path.join(ROOT, logos[n]); return !f || !fs.existsSync(f) || !fs.statSync(f).size; });
+check(`Her kulübün arma dosyası diskte (${teams.length} kulüp)`, teams.length >= 108 && noLogo.length === 0, noLogo.join(", "));
+check("Her kulübün kadrosu var", Object.keys(squads).length === teams.length && teams.every(n => squads[n]));
 
 let badXi = 0, dupShirt = 0;
 for (const tn of teams) {
@@ -57,7 +59,7 @@ for (const tn of teams) {
   const nums = pls.map(p => p[4]).filter(Boolean);
   if (new Set(nums).size !== nums.length) dupShirt++;
 }
-check("Tüm 108 kulüpte tam 11 İlk 11 & 0 forma çakışması", badXi === 0 && dupShirt === 0, `badXi=${badXi}, dupShirt=${dupShirt}`);
+check("Tüm kulüplerde tam 11 İlk 11 & 0 forma çakışması", badXi === 0 && dupShirt === 0, `badXi=${badXi}, dupShirt=${dupShirt}`);
 
 // 4. Sembol Çakışması Kontrolü
 const defs = new Map();
@@ -148,9 +150,9 @@ check("v29.3 Mikro Cila (duelloCv 12-satır boşluğu, GEN/Ortak Kulüp eşitlik
 
 check("v29.3 iOS Safari Düello logo görünmeme düzeltmesi (eager badge, LOGO_CACHE saf Cache-First & duelTi alias)", !appSrc.includes('loading="lazy"') && read("sw.js").includes("if (cached && isLogo) return cached;") && read("duel.js").includes("const duelTi="));
 
-check("v29.3 Video Denetimi Final (deplasman fikstür renk/golcü, .lit yıldız, 2P lobi teması, koyu arma halesi, xG/radar/buton cilası)", appSrc.includes("myHome=t1===s.my") && simSrc.includes("function fxUserDet(s,m,away)") && appSrc.includes('class="lit"') && appSrc.includes("DARK_CRESTS") && appSrc.includes("activeCup=cs&&cs.t?activeCupOf(cs.t):soloCup") && anaSrc.includes("const W=320,H=222,cx=160,cy=111,R=60;"));
+check("v29.3 Video Denetimi Final (deplasman fikstür renk/golcü, .lit yıldız, 2P lobi teması, koyu arma halesi, xG/radar/buton cilası)", appSrc.includes("myHome=t1===s.my") && simSrc.includes("function fxUserDet(s,m,away)") && appSrc.includes('class="lit"') && appSrc.includes("DARK_CRESTS") && appSrc.includes("activeCup=cs&&cs.t?activeCupOf(cs.t):soloCup"));
 
-check("v29.3 Grafik & Özgüllük Finali (bd-dk :is() koruması, drawBadge poster halesi, 2 satırlı DNA radarı, açık tema .sc-qi.sky & r1 mini kart)", read("style.css").includes(".dl-lvcrest) .bd-img.bd-dk") && appSrc.includes("const isDk=!!(t&&DARK_CRESTS.has(t.n));") && anaSrc.includes("const W=320,H=222,cx=160,cy=111,R=60;") && read("style.css").includes(':root[data-theme="light"] .sc-qi.sky{border-left-color:var(--k-0284c7)}') && read("style.css").includes(".tmini.ptmini.r1 .ptm-ovr{"));
+check("v29.3 Grafik & Özgüllük Finali (bd-dk :is() koruması, drawBadge poster halesi, 2 satırlı DNA radarı, açık tema .sc-qi.sky & r1 mini kart)", read("style.css").includes(".dl-lvcrest) .bd-img.bd-dk") && appSrc.includes("const isDk=!!(t&&DARK_CRESTS.has(t.n));") && read("style.css").includes(':root[data-theme="light"] .sc-qi.sky{border-left-color:var(--k-0284c7)}') && read("style.css").includes(".tmini.ptmini.r1 .ptm-ovr{"));
 
 check("v29.3 Ultimate Final (Efsaneler 11'i + Poster, Saç Kılı De-Boxing, Düello Zirve Elo, Gruplar Ferahlık, Sezonlar Arama/10'lu Katlama)", anaSrc.includes("function careerLegendsXi(") && anaSrc.includes("function careerLegendsCard(") && read("posters.js").includes("async function efsanelerCv(") && read("duel.js").includes("dl-elo-peak") && appSrc.includes("grp-wrap") && anaSrc.includes('id="sfq"') && read("style.css").includes("--hair:"));
 

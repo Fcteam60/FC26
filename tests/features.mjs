@@ -54,7 +54,7 @@ check("Karne: dört kıyas satırı (gol, savunma, galibiyet, temiz kasa)", /Gol
 check("Karne: 'sezonlarının %N’inden iyi' okunur ve tek harf+ not var", /sezonlarının %\d+’(?:inden|sinden|ünden|ından|undan|sından) iyi|tüm sezonlarından iyi|hiçbirinden iyi değil/.test(krp) && /^[A-DF][+]? Ön not/.test(kh), kh);
 check("Karne: yüzdelik hesabı (savunma: 4. sezon en az yiyen → tüm sezonlardan iyi)", /Savunman tüm sezonlarından iyi/.test(krp));
 check("Karne: 3 sezondan azında üretilmez", ev("(()=>{const sv=store.seasons;store.seasons=sv.slice(0,2);const r=careerReportCard()+careerReportHero();store.seasons=sv;return r})()") === "");
-check("Özet: Kupa Dolabı en üstte, sonra hero + karne", (() => { const o = ev("st.ht='o';st.hmod='all';histView()"); return o.indexOf("vz-hero") > 0 && o.indexOf("Kupa Dolabı") < o.indexOf("vz-hero") && o.indexOf("vz-hero") < o.indexOf("Kariyer Karnesi"); })());
+check("Özet: hero en üstte, sonra Kupa Dolabı + karne", (() => { const o = ev("st.ht='o';st.hmod='all';histView()"); return o.indexOf("vz-hero") > 0 && o.indexOf("vz-hero") < o.indexOf("Kupa Dolabı") && o.indexOf("Kupa Dolabı") < o.indexOf("Kariyer Karnesi"); })());
 check("Not eşikleri: 95→A+, 85→A, 72→B+, 63→B, 52→C+, 41→C, 33→D+, 22→D, 5→F", ev("[95,85,72,63,52,41,33,22,5].map(krGrade).join(',')") === "A+,A,B+,B,C+,C,D+,D,F");
 check("Türkçe -den eki: %0 %20 %35 %72 %100", ev("[0,20,35,72,100].map(trPctAbl).join(' ')") === "%0’ından %20’sinden %35’inden %72’sinden %100’ünden");
 /* Hücum–Savunma Haritası */
@@ -102,7 +102,7 @@ for (const [ht, re] of [["o", /[A-DF]\+? (Ön not|Kariyer notu)/], ["r", /\d+–
   check(`Hero (${ht}): sekme tepesinde tek büyük sayı/not`, r.h.indexOf("vz-hero") > -1 && re.test(txt.replace(/^[^>]*"?\s*/, "")) || re.test(txt), txt.slice(0, 90));
 }
 ev("st.ht='d'");
-check("Hero: tepede, ayrıntılardan önce (Özet: Kupa Dolabı < hero < Karne < filtre)", (() => { const o = ev("st.ht='o';histView()"); return o.indexOf("Kupa Dolabı") < o.indexOf("vz-hero") && o.indexOf("vz-hero") < o.indexOf("Kariyer Karnesi") && o.indexOf("Kariyer Karnesi") < o.indexOf("hmod-grp"); })());
+check("Hero: tepede, ayrıntılardan önce (Özet: hero < seçici < Kupa Dolabı < Karne < filtre)", (() => { const o = ev("st.ht='o';histView()"); return o.indexOf("vz-hero") < o.indexOf('class="ovg"') && o.indexOf('class="ovg"') < o.indexOf("Kupa Dolabı") && o.indexOf("Kupa Dolabı") < o.indexOf("Kariyer Karnesi") && o.indexOf("Kariyer Karnesi") < o.indexOf("hmod-grp"); })());
 check("Hero tonları: Rekorlar galibiyet=yeşil, Koleksiyon=altın, Özet=nötr", /vz-hero win/.test(ev("st.ht='r';histView()")) && /vz-hero gold/.test(ev("st.ht='k';histView()")) && /class="card pglass vz-hero( prelim)?" /.test(ev("st.ht='o';histView()")));
 ev("st.ht='o'");
 for (const [k, re] of [["m", /%\d+ Galibiyet oranın/], ["a", /[A-DF]\+? (Ön not|Sezon notu)/]]) {
