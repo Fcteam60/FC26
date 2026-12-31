@@ -443,19 +443,22 @@ function matchCard(s,sheet){
   const LG=legInfo(s),pv=ms.filter(m=>m.id!==st.med&&m.opp===st.mop&&m.rd==st.mrd&&m.lg!==LG.lg),gf=st.mg||0,ga=st.mo||0,sc=st.msc||{};
   const uclMap=isUcl(c)?new Map(uclMySchedule(s).map(x=>[x.opp,x])):null;
   const opt=i=>{const um=uclMap&&uclMap.get(i);const uTag=um?` (H${um.w} · ${um.home?"EV":"DEP"})`:"";return `<option value="${i}" ${st.mop===i?"selected":""}>${esc(T[i].n)}${uTag}${!uclMap&&qSet.has(i)?" (Çıktı ✓)":""}${riv.includes(i)&&gp(i)?(gp(i)>=c.gl?" ✓":" "+gp(i)+"/"+c.gl):""}</option>`};
-  const cnt=(a,v)=>`<div class="ct"><button class="mb" data-a="${a}" data-d="-1">−</button><b class="sc2${st.bump===a?(st.bumpUp?" bump up":" bump"):""}">${v}</b><button class="mb" data-a="${a}" data-d="1">+</button></div>`;
+  const cnt=(a,v)=>`<b class="sc2${st.bump===a?(st.bumpUp?" bump up":" bump"):""}">${v}</b><div class="ct"><button class="mb" data-a="${a}" data-d="-1" aria-label="${a=="mg"?"Takımının":"Rakibin"} golünü azalt">−</button><button class="mb mh-add" data-a="${a}" data-d="1" aria-label="${a=="mg"?"Takımına":"Rakibe"} gol ekle">+</button></div>`;
   const FD=dotsOf(ms);
   const oppSelHtml=uclGrp
     ? (edM?`<optgroup label="Bu haftanın fikstür rakibi">${opt(edM.opp)}</optgroup>`:(uclNext?`<optgroup label="${uclNext.w}. Hafta Fikstür Rakibin">${opt(uclNext.opp)}</optgroup>`:`<optgroup label=lmW(c)+" Lig Rakibin">${riv.map(opt).join("")}</optgroup>`))
     : `${riv.length?`<optgroup label="${isUcl(c)?lmW(c)+" Lig Rakibin":"Grup rakipleri"}">${riv.map(opt).join("")}</optgroup>`:""}${qList.length?`<optgroup label="Gruptan çıkanlar (${qList.length})">${qList.map(opt).join("")}</optgroup>`:""}<optgroup label="Diğer takımlar">${oth.map(opt).join("")}</optgroup>`;
   const um=uclMap&&uclMap.get(st.mop),pr=predict(s,st.mop);
-  const mSum=[um?`H${um.w} · ${um.home?"Ev":"Deplasman"}`:"",st.mrd==="Grup"&&isUcl(c)?"Lig Aşaması":st.mrd,LG.L>1?`${LG.lg}. maç`:""].filter(Boolean).join(" · ");
-  let h=`<div class="qh"><span class="rs">${edM?"Maçı Düzenle":"Maç Sonucu"}</span><span class="fm">${FD}</span>${!edM&&st.mop!=null?`<button class="chip qs-mdb" data-a="mdpos" data-i="${st.mop}" data-v="${esc(st.mrd)}" data-k="${LG.lg||0}" aria-label="Maç günü afişi oluştur">Afiş</button>`:""}<button class="mb sc-ic" data-a="qx" aria-label="Kapat">✕</button></div>
-  <button type="button" class="advbtn ${st.mmeta?"open":""}" data-a="mmeta" aria-expanded="${!!st.mmeta}"><span>${esc(mSum)}</span><span>${st.mmeta?"Gizle ▴":"Değiştir ▾"}</span></button>
+  const mTtl=edM?"Maçı düzenle":st.mrd==="Grup"?(isUcl(c)||isLg(c)?"Lig maçı":"Grup maçı"):`${st.mrd} maçı`;
+  const mSub=[um?`H${um.w} · ${um.home?"Ev":"Deplasman"}`:"",LG.L>1?`${LG.lg}. maç`:""].filter(Boolean).join(" · ")||"Maç sonucu";
+  const side=(i,a,v)=>`<div class="mh-side">${crs(i,56)}<div class="lb">${esc(T[i].n)}</div>${cnt(a,v)}</div>`;
+  let h=`<div class="mh" style="--t1:${bspec(s.my).c1};--t2:${bspec(st.mop).c1}">
+  <div class="mh-wm" aria-hidden="true"><div>${badge(s.my,190)}</div><div>${badge(st.mop,190)}</div></div>
+  <div class="mh-top"><button class="mh-sq" data-a="qx" aria-label="Kapat">✕</button><div class="mh-ttl"><b class="rs">${esc(mTtl)}</b><button type="button" class="mh-meta" data-a="mmeta" aria-expanded="${!!st.mmeta}">${esc(mSub)} · ${st.mmeta?"gizle":"değiştir"}</button></div>${!edM&&st.mop!=null?`<button class="mh-sq" data-a="mdpos" data-i="${st.mop}" data-v="${esc(st.mrd)}" data-k="${LG.lg||0}" aria-label="Maç günü afişi oluştur">Afiş</button>`:"<span></span>"}</div>
+  <div class="mh-teams">${side(s.my,"mg",gf)}${side(st.mop,"mo",ga)}</div></div>
   <div style="display:${st.mmeta?"block":"none"}"><div class="qs-meta"><div class="qs-row"><select id="mop" class="sel" aria-label="Rakip">${oppSelHtml}</select><button class="btn pset-sec qs-sq" data-a="tinfo" data-i="${st.mop}" aria-label="Rakip kadrosunu incele">Kadro</button></div><div class="qs-row qs-rd"><select id="mrd" class="sel" aria-label="Aşama">${RD.map(x=>`<option value="${esc(x)}" ${st.mrd==x?"selected":""}>${x==="Grup"&&isUcl(c)?"Lig Aşaması":x}</option>`).join("")}</select>${LG.L>1?`<select id="mlg" class="sel qs-lg" aria-label="Maç ayağı">${[1,2].map(n=>`<option value="${n}" ${LG.lg==n?"selected":""}>${n}. maç</option>`).join("")}</select>`:""}</div></div></div>${LG.L>1&&pv.length?`<div class="note" style="margin:4px 0">Önceki maç: <b>${pv.map(m=>m.gf+"–"+m.ga).join(", ")}</b></div>`:""}
-  <div class="msc scb" style="--t1:${bspec(s.my).c1};--t2:${bspec(st.mop).c1}"><div>${crs(s.my,48)}<div class="lb">${esc(T[s.my].n)}</div>${cnt("mg",gf)}</div><b class="vsx">VS</b><div>${crs(st.mop,48)}<div class="lb">${esc(T[st.mop].n)}</div>${cnt("mo",ga)}</div></div>
   <button type="button" class="advbtn ${st.man?"open":""}" data-a="man" aria-expanded="${!!st.man}"><span class="ui-lbl">${uiIco("chart")}<span>Maç Analizi${pr?` · %${pr.w} galibiyet`:""}</span></span><span>${st.man?"▴":"▾"}</span></button>
-  <div style="display:${st.man?"block":"none"}">${vsLine(s,st.mop)}${predLine(s,st.mop)}${!edM?mcWhatIfBox(s,st.mop,st.mrd,LG.lg):""}</div>`;
+  <div style="display:${st.man?"block":"none"}">${FD?`<div class="mh-form"><span class="lb">Son maçlar</span><span class="fm">${FD}</span></div>`:""}${vsLine(s,st.mop)}${predLine(s,st.mop)}${!edM?mcWhatIfBox(s,st.mop,st.mrd,LG.lg):""}</div>`;
   if(st.mrd!="Grup"){
     const totF=pv.reduce((a,m)=>a+m.gf,0)+gf,totA=pv.reduce((a,m)=>a+m.ga,0)+ga;
     const isDecidingLeg=LG.L===1||(LG.L>1&&LG.lg===LG.L&&pv.length>=LG.L-1);

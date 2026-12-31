@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.41
+- Maç girişi yeni skor kartıyla açılır: takım renkleri ve armalar, büyük skor, skorun altında − / +, kartın içinde Kapat, Afiş ve “değiştir”. Son maç form noktaları Maç Analizi içine taşındı.
+
 ## v32.40
 - Geçmiş › Sezonlar kartları kapalı gelir (arma, ad, sonuç); dokununca ayrıntılar ve düğmeler açılır.
 

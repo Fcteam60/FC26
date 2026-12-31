@@ -3,7 +3,7 @@
 /* Yazı boyutları: metin (en küçük 11px) */
 --fs-xs:11px;--fs-sm:12px;--fs-md:13px;--fs-lg:15px;--fs-xl:17px;
 /* Büyük rakam ölçeği */
---fs-n1:20px;--fs-n2:24px;--fs-n3:28px;--fs-n4:34px;--fs-n5:44px;--fs-n6:56px;
+--fs-n1:20px;--fs-n2:24px;--fs-n3:28px;--fs-n4:34px;--fs-n5:44px;--fs-n6:56px;--fs-n7:96px;
 /* Köşe: küçük, kart, hap */
 --r-sm:8px;--r-card:14px;--r-pill:99px;
 /* Boşluklar */
@@ -576,11 +576,22 @@ html[data-club] .gtbl.row.myrow::after{content:"";position:absolute;inset:0;poin
 .lead .lnum i{font-style:normal;font-size:var(--fs-sm);font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:var(--sp-3)}
 
 /* 4) Dev Maç / Broadcast skor tabelası */
-.msc.scb{position:relative;isolation:isolate;overflow:hidden;padding:var(--sp-10) var(--sp-6);border-radius:var(--r-card)}
-.msc.scb::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,var(--t1),transparent 38%,transparent 62%,var(--t2));opacity:.3}
-.msc.scb::after{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:1px;pointer-events:none;background:linear-gradient(transparent,rgba(128,128,128,.45),transparent)}
-.msc.scb .vsx{font-family:var(--num);font-size:var(--fs-n1);letter-spacing:.14em;color:var(--mut);font-weight:700}
-.msc.scb .bd{filter:drop-shadow(0 3px 6px var(--k-0-0-0-a28))}
+.mh{--mh-bg:#07130e;--mh-tx:#fff;position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r-card);padding:var(--sp-14) var(--sp-12) var(--sp-16);color:var(--mh-tx);text-align:center;background:linear-gradient(180deg,transparent 20%,var(--mh-bg) 92%),linear-gradient(90deg,color-mix(in srgb,var(--t1) 55%,var(--mh-bg)),var(--mh-bg) 50%,color-mix(in srgb,var(--t2) 45%,var(--mh-bg)))}
+.mh-wm{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.16}
+.mh-wm>div{position:absolute;top:72px;left:-60px}.mh-wm>div+div{left:auto;right:-60px}
+.mh-top{display:grid;grid-template-columns:44px 1fr 44px;gap:var(--sp-8);align-items:start}
+.mh .mh-sq{width:44px;height:44px;padding:0;border-radius:var(--r-card);border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.22);color:var(--mh-tx);font:700 var(--fs-lg) var(--num);cursor:pointer}
+.mh-ttl .rs{display:block;background:none;padding:0;color:var(--mh-tx);font-size:var(--fs-n2)}
+.mh .mh-meta{min-height:28px;padding:0 var(--sp-8);border:0;background:none;color:rgba(255,255,255,.78);font:600 var(--fs-md) inherit;font-family:inherit;cursor:pointer}
+.mh-teams{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-6);margin-top:var(--sp-6)}
+.mh-side{display:flex;flex-direction:column;align-items:center;min-width:0}
+.mh-side .lb{color:var(--mh-tx);font:700 var(--fs-n1) var(--num);overflow-wrap:anywhere}
+.mh .sc2{font-size:var(--fs-n7);line-height:1.05}
+.mh .ct{display:flex;justify-content:center;gap:var(--sp-16)}
+.sheet .mh .mb{width:44px;height:44px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.28);color:var(--mh-tx)}
+.sheet .mh .mb.mh-add{width:54px;height:54px;border-color:color-mix(in srgb,var(--t1) 65%,var(--mh-tx));background:color-mix(in srgb,var(--t1) 30%,var(--mh-bg))}
+.sheet .mh .mh-side+.mh-side .mb.mh-add{border-color:color-mix(in srgb,var(--t2) 65%,var(--mh-tx));background:color-mix(in srgb,var(--t2) 30%,var(--mh-bg))}
+.mh-form{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-8) var(--sp-4) 0}
 .sc2.bump.up{position:relative}
 .sc2.bump.up::after{content:"";position:absolute;inset:-4px -8px;border-radius:var(--r-card);border:2px solid var(--k-f0c24b);box-shadow:0 0 18px rgba(240,194,75,.85),inset 0 0 12px var(--k-240-194-75-a45);pointer-events:none;animation:goalring .75s ease-out both}
 @keyframes goalring{0%{opacity:1;transform:scale(.8)}60%{opacity:.9}100%{opacity:0;transform:scale(1.4)}}
@@ -6671,7 +6682,7 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
    1) Menajer Elo (.elo-*), 2) Nasıl Kazanıyorsun? (.wls-*),
    3) xG vs xGA Matrisi (.sc-*), 4) Sıra Yarışı (.rr-svg),
    5) Fikstür Zorluk Haritası (.fdr-*), 6) Dokunmatik Forma Çipleri (.jchip*),
-   7) Maç Günü Afiş Butonu (.ph-mdbtn, .qs-mdb),
+   7) Maç Günü Afiş Butonu (.ph-mdbtn),
    8) Koyu Cam Yayın Skor Tabelası (.sbcard/.sbsc) & İç Çerçeve Sadeleştirmesi
    ========================================================================== */
 
@@ -6781,9 +6792,8 @@ header .btn.cp-hdref.spin svg{animation:dlSpin .85s linear infinite}
 .mom-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);margin-bottom:var(--sp-7)}
 .mom-cur{font-size:var(--fs-sm);font-weight:700;color:var(--gold)}
 
-/* 7) Maç Günü Afişi Tetikleyicileri (.ph-mdbtn, .qs-mdb) */
+/* 7) Maç Günü Afişi Tetikleyicileri (.ph-mdbtn) */
 .ph-topr{display:inline-flex;align-items:center;gap:var(--sp-6);flex-wrap:wrap;justify-content:flex-end}
-.qs-mdb{min-height:30px;padding:var(--sp-3) var(--sp-10);font-size:var(--fs-sm);font-weight:700;margin-right:var(--sp-4)}
 
 /* 8) Koyu Cam Yayın Skor Tabelası (.sbcard / .sbsc) & İç Çerçeve Sadeleştirmesi */
 .sbcard{
