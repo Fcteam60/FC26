@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.36
+- Ana ekranda lig/grup durumu, sıradaki maç kartı ve Maç Dosyası’nın hemen altına alındı; takım kartı ve tempo onun altında.
+
 ## v32.35
 - Turnuva MVP’si ve diğer lider kartlarında isim arkasındaki koyu kutu kaldırıldı (Döngü kartı `.ln-card` oldu; `.ln` adı çakışıyordu).
 - Tamamlanan aşamalı bakım günlüğü `BAKIM.md` silindi.

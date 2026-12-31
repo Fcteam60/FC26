@@ -819,12 +819,13 @@ function homeView(s){
   if(mk)h+=nextMatchCard(s,mk,mdBtn,main);
   else h+=`<div class="big hero phero${fin&&s.res.st==7?" gold":""}">${wmHtml}${topBar}${mid}${acts}</div>`;
   if(mk){const op=!!(st.hm&&st.hm.mf);h+=uvFold("mf","sky","radar","Maç Dosyası",esc(mk.op.n)+" hakkında",mk.op.g+" GEN",op?matchFileBody(s,mk.opp):"")}
+  if(has)h+=grpBox(s)+tmini(s)+seasonPaceStrip(s);
   const nr=nearRecords(s);if(nr.length)h+=psetCard("trophy","emr","Rekora Yaklaşıyorsun","Bu sezon kırılabilecekler",String(nr.length),`<ul class="nr">${nr.map(t=>`<li>${t}</li>`).join("")}</ul>`);
   h+=lockerStrip(s,st.lk)+goalCard(s);st.lk=null;
   if(!s.lk)h+=PITCH_ART;h+=iosPwaRemind()+bkRemind();
   const fold=(id,ic,tone,ttl,sub,pill,bodyFn)=>{const op=!!(st.hm&&st.hm[id]);return `<div class="pfold ${tone}${op?" open":""}"><button class="acbtn${op?" open":""}" data-a="hm" data-k="${id}" aria-expanded="${op}"><span class="aci">${UICO[ic]}</span><span class="act"><b>${ttl}</b>${sub?`<small>${sub}</small>`:""}</span><span class="acr">${pill?`<span class="xfpill">${pill}</span>`:""}<span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>${op?`<div class="acbody">${bodyFn()}</div>`:""}</div>`};
   if(has){
-    h+=tmini(s)+seasonPaceStrip(s)+grpBox(s)+koBox(s)+seasonStatBox(s);
+    h+=koBox(s)+seasonStatBox(s);
     const hasAw=(s.pl||[]).some(p=>(p.g||0)+(p.a||0)+(p.mom||0)+(p.m||0)>0);
     if(hasAw){const aw=seasonAwards(s);if(aw)h+=fold("aw","trophy","gold","Sezon Ödülleri",s.res?"Kesinleşti":"Canlı liderler",esc(aw.mvp.n.split(" ").pop())+" · "+aw.mvp.g+"G",()=>awardsCard(s,true))}
     const rvL=!fin?rivals(s):[];
