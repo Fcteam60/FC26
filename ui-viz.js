@@ -192,9 +192,9 @@ function goalCard(s){
     st0=!s.res?["Sürüyor","go"]:g.done?["Başarıldı","ok"]:["Tutmadı","no"],
     row=(n,v,goal)=>{const c=Math.min(v,goal),ok=v>=goal;
       return `<div class="vzg-r${ok?" ok":""}"><span class="vzg-ck">${ok?UICO.check:""}</span><span class="vzg-n">${n}</span><b>${c}<small>/${goal}</small></b><i class="vzg-b"><u style="width:${Math.round(c/goal*100)}%"></u></i></div>`};
-  return `<div class="card pglass vz-sec vz-goal${g.done?" ok":""}"><div class="pset-h"><span class="aci">${UICO.boot}</span><div class="pset-t"><b>Sezon Hedefi</b></div><em class="vzs-pill ${st0[1]}">${st0[0]}</em></div>`+
-    `<div class="vzg-main"><div><small>Ana hedef</small><b>${g.txt}</b></div><span class="vzg-tr">${UICO.trophy}</span></div>`+
-    `<div class="vzg-list">`+row("5 galibiyet al",w,5)+row("3 maçta gol yeme",cs,3)+row("15 gol at",gf,15)+`</div></div>`;
+  const G=[["5 galibiyet al",w,5],["3 maçta gol yeme",cs,3],["15 gol at",gf,15]],n=G.filter(([,v,t])=>v>=t).length,open=!!(st.hm&&st.hm.goal);
+  return `<div class="pfold gold vz-goal${g.done?" ok":""}${open?" open":""}"><button class="acbtn${open?" open":""}" data-a="hm" data-k="goal" aria-expanded="${open}"><span class="aci">${UICO.boot}</span><span class="act"><b>Ana hedef · ${n}/3 hedef tamam</b></span><span class="acr"><span class="acc" aria-hidden="true">${UICO.chev}</span></span></button>`+
+    (open?`<div class="acbody"><div class="vzg-main"><div><small>Ana hedef</small><b>${g.txt}</b></div><em class="vzs-pill ${st0[1]}">${st0[0]}</em><span class="vzg-tr">${UICO.trophy}</span></div><div class="vzg-list">${G.map(x=>row(...x)).join("")}</div></div>`:"")+`</div>`;
 }
 /* Rozet madalyaları: tek çizgi stili; glif 24×24 alanda çizilir, madalyanın içine yerleşir */
 const ACH_GL={
@@ -242,11 +242,17 @@ const wdlBar=o=>`<span class="vz-wdl" role="img" aria-label="${o.w} galibiyet, $
 function heroCard(val,lbl,sub,tone,extra){
   return `<div class="card pglass vz-hero${tone?" "+tone:""}" role="group" aria-label="${esc(lbl)}"><b class="vz-hv">${val}</b><div class="vz-ht"><b>${esc(lbl)}</b>${sub?`<small>${esc(sub)}</small>`:""}${extra||""}</div></div>`;
 }
+/* Koleksiyon üç grupta: Albüm (a), Ülkeler (u), Rozetler (z) */
 function collectionView(){
-  const A=achList(),done=A.filter(a=>a.done).length;
-  return starsCard()+albumCard()+countryRankCard()+passportCard()+
-    heroCard(`${done}/${A.length}`,"Rozet kazandın",A.length&&done==A.length?"Koleksiyon tamam":"Ayrıntılar aşağıda","gold")+
+  const A=achList(),done=A.filter(a=>a.done).length,grp=st.kkg||"a";
+  const{won,mine}=albumData(),got=T.filter((t,i)=>won.has(i)||mine.has(i)).length;
+  const bar=ovgGroups("Koleksiyon grupları","kkg",grp,[["a","Albüm",`${got}/${T.length} arma`,'<path d="M5 4h14v16H5zM9 4v16M12 9h4"/>'],
+    ["u","Ülkeler",`${new Set([...won].map(i=>T[i].c)).size}/${new Set(T.map(t=>t.c)).size} damga`,'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'],
+    ["z","Rozetler",`${done}/${A.length} kazanıldı`,'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-3 5 3-1.5-7"/>']]);
+  if(grp==="u")return bar+countryRankCard()+passportCard();
+  if(grp==="z")return bar+heroCard(`${done}/${A.length}`,"Rozet kazandın",A.length&&done==A.length?"Koleksiyon tamam":"Ayrıntılar aşağıda","gold")+
     psetCard("trophy","gold","Rozetler","Kariyer başarımları",`${done}/${A.length}`,achCard());
+  return bar+starsCard()+albumCard();
 }
 
 /* ===== v30.17 · Yeni istatistikler (kayıt tutmaz, mevcut maç ve oyuncu verisinden anlık hesaplanır) ===== */

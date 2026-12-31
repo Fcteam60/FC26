@@ -103,7 +103,7 @@ function gzLead(c,list){
 const GZ_KEY="fc26lig4_gzseen";
 const gzSig=()=>{const d=store.seasons.filter(x=>x.loop&&x.res);if(!d.length)return 0;const c=Math.max(...d.map(x=>x.loop.c));return c*10+new Set(d.filter(x=>x.loop.c===c).map(x=>x.loop.k)).size};
 const gzSeen=()=>{try{return +localStorage.getItem(GZ_KEY)||0}catch(e){return 0}};
-const gzNew=()=>!(st.ht==="dg"&&st.hm&&st.hm.lgz)&&gzSig()>gzSeen();
+const gzNew=()=>!(st.ht==="dg"&&st.dgg==="a"&&st.hm&&st.hm.lgz)&&gzSig()>gzSeen();
 const gzRead=()=>{try{localStorage.setItem(GZ_KEY,gzSig())}catch(e){console.warn("Gazete okunma bilgisi yazılamadı",e)}};
 /* Final: skor şampiyona göre. Kayıtlar tutarsızsa haber basılmaz */
 function gzFinal(s){

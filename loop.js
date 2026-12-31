@@ -333,7 +333,7 @@ function loopHonoursHtml(){
 }
 function loopStatsHtml(){
   const done=store.seasons.filter(x=>x.loop&&x.res);
-  if(!done.length)return"";
+  if(!done.length)return{};
   const hm=st.hm||{};
   const mine=n=>done.some(s=>s.my!=null&&T[s.my]&&T[s.my].n===n);
   const crest=(n,sz)=>{const i=ixOf(n);return i!=null&&T[i]?badge(i,sz):""};
@@ -362,7 +362,14 @@ function loopStatsHtml(){
     lift=grp("up","▲","En çok yükselen",m.up.map(([n,v])=>tile(n,v+" kez")))+grp("down","▼","En çok düşen",m.down.map(([n,v])=>tile(n,v+" kez")))+
       grp("stay","★",`ŞL’den hiç inmeyen (${m.stay.length})`,m.stay.slice(0,10).map(n=>tile(n,"")),m.stay.length>10?`<p class="lk-more">ve ${m.stay.length-10} kulüp daha</p>`:"");
   }
-  return uvFold("lkl","emr","shield","Güncel Kademeler","Hangi kulüp nerede","4 seviye",tiers)+uvFold("lkg","gold","up","Katsayı Grafiği","Döngü döngü yükseliş","Grafik",trend)+uvFold("lks","gold","trophy","Şeref Listesi","Kupa sayıları","Tüm döngüler",hon)+uvFold("lkc","gold","trophy","Kulüp Katsayısı","Son 3 döngünün sıralaması","İlk 15",coef)+uvFold("lkn","gold","trophy","Ülke Katsayısı","Kulüp başına ortalama puan","Son 3 döngü",nat)+uvFold("lkk","emr","up","Külkedisi Hikâyeleri","Alt kademeden ŞL’ye","Zirveye",cin)+uvFold("lkm","gold","shield","Menajer Etkisi","Yükselttiğin kulüpler tutundu mu?","Sonrası",imp)+uvFold("lka","emr","up","Asansör Takımları","En çok çıkan ve inen kulüpler",done.length+" turnuva",lift);
+  return{lkl:uvFold("lkl","emr","shield","Güncel Kademeler","Hangi kulüp nerede","4 seviye",tiers),
+    lkg:uvFold("lkg","gold","up","Katsayı Grafiği","Döngü döngü yükseliş","Grafik",trend),
+    lks:uvFold("lks","gold","trophy","Şeref Listesi","Kupa sayıları","Tüm döngüler",hon),
+    lkc:uvFold("lkc","gold","trophy","Kulüp Katsayısı","Son 3 döngünün sıralaması","İlk 15",coef),
+    lkn:uvFold("lkn","gold","trophy","Ülke Katsayısı","Kulüp başına ortalama puan","Son 3 döngü",nat),
+    lkk:uvFold("lkk","emr","up","Külkedisi Hikâyeleri","Alt kademeden ŞL’ye","Zirveye",cin),
+    lkm:uvFold("lkm","gold","shield","Menajer Etkisi","Yükselttiğin kulüpler tutundu mu?","Sonrası",imp),
+    lka:uvFold("lka","emr","up","Asansör Takımları","En çok çıkan ve inen kulüpler",done.length+" turnuva",lift)};
 }
 /* r:2'de hareketler sonraki döngü başlayınca uygulanır; o ana kadar gelecek zaman yazılır */
 const loopPending=s=>s.loop.r===2&&!store.seasons.some(x=>x.loop&&x.loop.c>s.loop.c);
@@ -370,7 +377,12 @@ function loopMoveTxt(s){
   const k=s.loop.k,p=loopPending(s),go=p?"yükselecek":"yükselen",fall=p?"düşecek":"düşen";
   return{up:k<2?loopNm(k+1)+"’ne "+go:"",down:(k===0?"Rezerve ":k===1?(p?"":"Sonraki ")+"Konferans’a ":(p?"":"Sonraki ")+"Avrupa’ya ")+fall};
 }
-/* Geçmiş › Sezonlar: kapanır açılır döngü geçmişi (döngü seç → kupaya dokun) */
+/* Geçmiş › Döngü üç grupta: Durum (d), Sıralamalar (s), Arşiv (a) */
+function loopGroupBar(sel,c,done){
+  const fresh=gzNew();
+  return`<div class="ovg" role="tablist" aria-label="Döngü grupları">${[["d","Durum",`Döngü ${c}`,'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>'],["s","Sıralamalar",`${done} turnuva`,'<path d="M5 20V10M12 20V4M19 20v-7"/>'],["a","Arşiv",fresh?"Yeni sayı":"Geçmiş, Posta",'<path d="M4 5h16v4H4zM5.500 9v10h13V9M10 13h4"/>']].map(([k,l,sm,ic])=>`<button class="ovg-t${sel===k?" on":""}" role="tab" aria-selected="${sel===k}" data-a="dgg" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><b>${l}${k==="a"&&fresh?`<i class="gz-dot" role="img" aria-label="Yeni sayı"></i>`:""}</b><small>${sm}</small></button>`).join("")}</div>`;
+}
+/* Döngü sekmesi: seçili grubun kartları (geçmişte döngü seç → kupaya dokun) */
 function loopHistoryHtml(){
   const L=store.seasons.filter(x=>x.loop);
   if(!L.length)return"";
@@ -395,7 +407,11 @@ function loopHistoryHtml(){
   }).join("");
   const tabs=cs.length>1?`<div class="lh-tabs">${[...cs].reverse().map(c=>`<button class="chip ${c===sel?"on":""}" data-a="lhc" data-v="${c}">Döngü ${c}</button>`).join("")}</div>`:"";
   const foot=blanks?`<div class="lh-foot"><button class="btn pset-sec" data-a="loopclean">${blanks} boş sezonu temizle</button></div>`:"";
-  return loopNowHtml()+loopKarneHtml()+loopStatsHtml()+uvFold("lh","gold","trophy","Döngü Geçmişi","Şampiyonlar ve hareketler",`Döngü ${cs[cs.length-1]}`,tabs+cups+foot+(loopFull(sel)?pgHolder("dg",sel):""))+loopGazetteHtml();
+  const grp=st.dgg||"d",bar=loopGroupBar(grp,cs[cs.length-1],L.filter(x=>x.res).length);
+  const k=loopStatsHtml();
+  if(grp==="a")return bar+uvFold("lh","gold","trophy","Döngü Geçmişi","Şampiyonlar ve hareketler",`Döngü ${cs[cs.length-1]}`,tabs+cups+foot+(loopFull(sel)?pgHolder("dg",sel):""))+loopGazetteHtml()+(k.lkk||"");
+  if(grp==="s")return bar+(k.lkc?k.lkc+k.lkn+k.lkg+k.lks+k.lka:emp("Sıralamalar ilk turnuva bitince açılır."));
+  return bar+loopNowHtml()+loopKarneHtml()+(k.lkl?k.lkl+k.lkm:"");
 }
 /* Üç kupada da ülke başına en fazla 10 takım: fazlalık, alt listedeki en güçlü uygun takımla yer değiştirir.
    Yeni yükselenler korunur; önce aynı kupada en son sırada bitiren eski takım çıkar. */

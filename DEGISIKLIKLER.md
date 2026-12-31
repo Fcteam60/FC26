@@ -1,5 +1,18 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.40
+- Geçmiş › Sezonlar kartları kapalı gelir (arma, ad, sonuç); dokununca ayrıntılar ve düğmeler açılır.
+
+## v32.39
+- Rekorlar üç gruba ayrıldı: Rekorlar, Oyuncular, Analiz. Koleksiyon üç gruba ayrıldı: Albüm, Ülkeler, Rozetler.
+- Rozet bildirimindeki “Rozetleri Gör” doğrudan Rozetler grubunu açar.
+
+## v32.38
+- Döngü sekmesi üç gruba ayrıldı: Durum, Sıralamalar, Arşiv. Yeni Döngü Postası noktası Arşiv düğmesinde de görünür.
+
+## v32.37
+- Sezon Hedefi kapalıyken tek satır (“Ana hedef · n/3 hedef tamam”); dokununca hedef ve ilerleme açılır.
+
 ## v32.36
 - Ana ekranda lig/grup durumu, sıradaki maç kartı ve Maç Dosyası’nın hemen altına alındı; takım kartı ve tempo onun altında.
 

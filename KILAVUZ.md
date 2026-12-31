@@ -53,5 +53,5 @@ FC 27 Grup Ligi; 108 kulüplü güncel kadro veritabanı, çevrimdışı PWA des
 * **Başlatma:** **Sezon › Kurulum** ekranındaki **Döngüyü başlat** düğmesi. Bir döngü sırayla üç turnuvadır: Konferans Ligi → Avrupa Ligi → Şampiyonlar Ligi. Her biri 36 takımlıdır ve formatı sabittir.
 * **Yükselme ve düşme:** Konferans ve Avrupa’da ilk 8 bir üst kupaya çıkar (şampiyon ilk 8 dışındaysa 8.’nin yerine). Son 8 bir alta iner: ŞL → Avrupa, Avrupa → Konferans, Konferans → Rezerv. Değişiklikler döngü sonunda, ŞL bitince uygulanır.
 * **Ülke sınırı:** Bir kupada aynı ülkeden en fazla 10 takım olur; fazlası yeni döngü başında alt kademedeki takımla değiştirilir.
-* **Takip:** **Geçmiş › Döngü** sekmesinde güncel kademeler, katsayılar ve döngü geçmişi durur. Üç kupa da bitince **Döngü Posteri** alınabilir.
-* **Döngü Postası:** İlk döngü turnuvası bitince aynı sekmede açılan gazete: Manşet, Senin sezonun, Avrupa, İstatistik, Arşiv ve köşe. Ödül gecesi ŞL bitince açılır.
+* **Takip:** **Geçmiş › Döngü** sekmesi üç gruptur: **Durum** (karne ve güncel kademeler), **Sıralamalar** (katsayılar, grafik, şeref listesi) ve **Arşiv** (döngü geçmişi ve Döngü Postası). Üç kupa da bitince **Döngü Posteri** alınabilir.
+* **Döngü Postası:** İlk döngü turnuvası bitince **Arşiv** grubunda açılan gazete: Manşet, Senin sezonun, Avrupa, İstatistik, Arşiv ve köşe. Ödül gecesi ŞL bitince açılır.

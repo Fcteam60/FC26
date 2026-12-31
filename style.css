@@ -1612,18 +1612,24 @@ details.xfold .xfb{margin-top:var(--sp-12);padding-top:var(--sp-10);border-top:1
 
 /* 2) Sezonlar: Premium Kulüp Işıklı Sezon Kartı (.scard) */
 .card.scard{
-  position:relative;overflow:hidden;
+  position:relative;overflow:hidden;padding:0;
   border-color:color-mix(in srgb,var(--sc1,var(--ac)) 32%,var(--gbd));
   background:radial-gradient(110% 100% at 0% 0%,color-mix(in srgb,var(--sc1,var(--ac)) 20%,transparent) 0%,transparent 60%),radial-gradient(90% 90% at 100% 100%,color-mix(in srgb,var(--sc2,var(--gold)) 12%,transparent) 0%,transparent 65%),var(--gcard);
 }
 .card.scard.iscur{border-color:color-mix(in srgb,var(--ac) 52%,var(--gbd));box-shadow:var(--gsh-hi)}
 .card.scard.champ{border-color:color-mix(in srgb,var(--gold) 65%,var(--gbd));background:radial-gradient(110% 100% at 0% 0%,var(--k-240-194-75-a22) 0%,transparent 62%),var(--gcard)}
-.sc-hd{display:flex;align-items:center;gap:var(--sp-11)}
+.sc-hd{display:flex;align-items:center;gap:var(--sp-11);padding:var(--sp-11) var(--sp-14);cursor:pointer;list-style:none}
+.sc-hd::-webkit-details-marker{display:none}
+.sc-ch{flex:0 0 auto;width:30px;height:30px;border-radius:var(--r-pill);display:grid;place-items:center;border:1px solid var(--gbd);color:var(--mut)}
+.sc-ch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.scard[open] .sc-ch{transform:rotate(180deg)}
+.sc-b{padding:var(--sp-10) var(--sp-14) var(--sp-12);border-top:1px solid var(--bd)}
+.sc-info{display:flex;align-items:center;gap:var(--sp-8)}
 .sc-bdg{
   flex:0 0 auto;width:48px;height:52px;border-radius:var(--r-card);display:grid;place-items:center;
   background:var(--k-127-150-140-a1);border:1px solid color-mix(in srgb,var(--sc1,var(--bd)) 32%,var(--gbd));
 }
-.sc-m{flex:1;min-width:0}
+.sc-m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-3)}
 .sc-nm{display:flex;align-items:center;gap:var(--sp-6)}
 .sc-nm b{font-family:var(--num);font-size:var(--fs-n2);line-height:1.05;color:var(--tx)}
 .sc-cur{
@@ -1631,10 +1637,9 @@ details.xfold .xfb{margin-top:var(--sp-12);padding-top:var(--sp-10);border-top:1
   padding:var(--sp-2) var(--sp-7);border-radius:var(--r-pill);background:color-mix(in srgb,var(--ac) 18%,transparent);
   color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);
 }
-.sc-tm{display:flex;align-items:center;gap:var(--sp-6);margin-top:var(--sp-3);font-size:var(--fs-md);font-weight:600;color:var(--tx);opacity:.9}
+.sc-tm{display:flex;align-items:center;gap:var(--sp-6);font-size:var(--fs-md);font-weight:600;color:var(--tx);opacity:.9}
 .sc-r{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-3)}
 .sc-r small{font-size:var(--fs-sm);color:var(--mut);font-variant-numeric:tabular-nums}
-.sc-mid{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-8);flex-wrap:wrap;margin-top:var(--sp-10);padding-top:var(--sp-9);border-top:1px solid var(--bd)}
 .sc-st{
   display:inline-flex;align-items:center;padding:var(--sp-3) var(--sp-10);border-radius:var(--r-pill);
   font-size:var(--fs-md);font-weight:700;
@@ -7369,7 +7374,7 @@ button.rec-tile:active{transform:scale(.985)}
 .pshelf.vzp.solo .plq::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:linear-gradient(90deg,transparent,rgba(255,240,190,.22),transparent);animation:vzsh 4s ease-in-out infinite}
 @keyframes vzsh{0%,60%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(380px) skewX(-18deg)}}
 @media (prefers-reduced-motion:reduce){.pshelf.vzp.solo .plq::after{animation:none}}
-.vz-goal.ok{border-color:#2bc48a}.vz-end.fin .vz-card{border:2px solid var(--k-f0c24b);background:linear-gradient(170deg,#2c230d,#0f0d08)}
+.vz-end.fin .vz-card{border:2px solid var(--k-f0c24b);background:linear-gradient(170deg,#2c230d,#0f0d08)}
 .pshelf.vzp.solo .cup-cr{transform:scale(1.5);right:-4px;bottom:0}
 
 
@@ -7651,7 +7656,8 @@ button.rec-tile:active{transform:scale(.985)}
 .vzg-r.ok>b{color:var(--ac)}
 .vzg-b{grid-column:2/-1;display:block;height:5px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--tx) 11%,transparent);overflow:hidden}
 .vzg-b u{display:block;height:100%;border-radius:var(--r-pill);text-decoration:none;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 70%,var(--k-000000)),var(--ac))}
-:root .vz-goal.ok{border-color:color-mix(in srgb,var(--ac) 42%,var(--gbd))}
+.vz-goal .act b{white-space:nowrap}.vzg-main>.vzs-pill{margin-left:auto}
+:root .vz-goal.ok>.acbtn{border-color:color-mix(in srgb,var(--ac) 42%,var(--gbd))}
 
 /* Takım kartı: grup etiketi kendi satırında hap, yetim nokta yok */
 .ptm-sub .ptm-grp{font-style:normal;font-size:var(--fs-xs);font-weight:700;letter-spacing:.02em;padding:var(--sp-3) var(--sp-9);border-radius:var(--r-pill);
