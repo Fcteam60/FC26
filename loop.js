@@ -80,7 +80,7 @@ function loopKarneHtml(){
 function loopActual(s){
   const L=store.seasons.filter(x=>x.loop),k=s.loop.k,late=s.loop.r===2;
   const nx=late?L.find(x=>x.loop.c===s.loop.c+1&&x.loop.k===0):L[L.indexOf(s)+1];
-  if(!nx||(!late&&(nx.loop.k!==(k+1)%3||nx.loop.c!==(k===2?s.loop.c+1:s.loop.c))))return withSn(s,()=>loopMoves(s));
+  if(!nx||(!late&&(nx.loop.k!==(k+1)%3||nx.loop.c!==(k===2?s.loop.c+1:s.loop.c))))return withSn(s,()=>{const m=loopMoves(s);return{up:k<2?m.up:[],down:m.down}});
   const a=loopNorm(cp(s.loop)),b=loopNorm(cp(nx.loop));
   [...(b.sw||[])].reverse().forEach(([o,i])=>["cl","eu","co","pool"].forEach(key=>{b[key]=b[key].map(n=>n===o?i:n===i?o:n)}));
   const moved=to=>a[LOOP_LBL[k]].filter(n=>b[to].includes(n));

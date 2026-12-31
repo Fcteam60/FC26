@@ -1,5 +1,8 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.42
+- ŞL’yi ilk 8’de bitirince ya da kazanınca Döngü ekranı artık hata vermiyor (ŞL’nin üstünde kupa adı aranıyordu).
+
 ## v32.41
 - Maç girişi yeni skor kartıyla açılır: takım renkleri ve armalar, büyük skor, skorun altında − / +, kartın içinde Kapat, Afiş ve “değiştir”. Son maç form noktaları Maç Analizi içine taşındı.
 
