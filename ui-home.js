@@ -360,13 +360,13 @@ function fixtureView(s){
   const koHtml=koBracketCard(s);
   if(!totW)return koHtml?(mcLiveBar(s)+koHtml):emp("Bu turnuvada oynanacak grup/lig maçı bulunamadı.");
   const selW=(st.fxw===999||(st.fxw>=1&&st.fxw<=totW))?st.fxw:(maxW||1);
-  const fxSide=(i,cls,st2)=>`<button class="ftm ${cls}${st2?" "+st2:""}" data-a="tinfo" data-i="${i}" aria-label="${esc(T[i].n)} kadrosunu incele">${badge(i,34)}<span class="nm">${esc(T[i].n)}</span></button>`;
+  const fxSide=(i,cls,st2)=>`<button class="ftm ${cls}${st2?" "+st2:""}" data-a="tinfo" data-i="${i}" aria-label="${esc(T[i].n)} kadrosunu incele">${badge(i,44)}<span class="nm">${esc(T[i].n)}</span></button>`;
   const row=(t1,t2,done,g1,g2,mine,det)=>{
     const w1=done&&g1>g2,w2=done&&g2>g1,myHome=t1===s.my,myG=myHome?g1:g2,opG=myHome?g2:g1,res=mine&&done?(myG>opG?" w":myG<opG?" l":" d"):"";
     const sc=done
       ?`<div class="fsc" role="img" aria-label="${esc(T[t1].n)} ${g1}, ${esc(T[t2].n)} ${g2}"><span${w2?' class="lose"':""}>${g1}</span><i></i><span${w1?' class="lose"':""}>${g2}</span></div>`
       :`<div class="fsc vs"><span>vs</span></div>`;
-    return `<div class="fxm${mine?" mine":""}${res}"><div class="fmt">${fxSide(t1,"h",w1?"win":w2?"lose":"")}${sc}${fxSide(t2,"a",w2?"win":w1?"lose":"")}</div>${det||""}</div>`};
+    return `<div class="fxm${mine?" mine":""}${res}" style="--c1:${teamCols(t1)[0]};--c2:${teamCols(t2)[0]===teamCols(t1)[0]?teamCols(t2)[1]:teamCols(t2)[0]}"><div class="fmt">${fxSide(t1,"h",w1?"win":w2?"lose":"")}${sc}${fxSide(t2,"a",w2?"win":w1?"lose":"")}</div>${det||""}</div>`};
   const seqC=nob();
   const nextOpp=(gi,w)=>{
     if(!seqC[gi]){
@@ -408,14 +408,16 @@ function fixtureView(s){
     if(wkM&&wkM.length){wkM.forEach(m=>{const[t1,t2,g1,g2,s1,s2,a1,a2]=m;if(T[t1]&&T[t2]){played++;total++;its.push(row(t1,t2,true,g1,g2,false,fxSimDet(t1,t2,g1,g2,s1,s2,a1,a2)))}})}
     else (mn?othersPairs(gi,w,myOpp):simWeekPairs(s,gi,w)).forEach(([t1,t2])=>{if(T[t1]&&T[t2]){total++;its.push(row(t1,t2,false,0,0,false,""))}});
     return {h:its.join(""),played,total}};
-  const wkTabs=`<div class="wktabs" role="group" aria-label="Hafta seç">${rg(totW).map(i=>`<button class="chip ${selW===i+1?"on":""}${i+1>maxW?" up":""}" data-a="fxw" data-v="${i+1}" ${selW===i+1?'aria-current="true"':""}>${i+1}. Hafta</button>`).join("")}${totW>1?`<button class="chip ${selW===999?"on":""}" data-a="fxw" data-v="999">Tümü</button>`:""}</div>`;
   const weeks=selW===999?rg(totW).map(i=>i+1):[selW];
   const order=s.G.map((g,gi)=>gi).sort((a,b)=>(s.G[b].includes(s.my)?1:0)-(s.G[a].includes(s.my)?1:0));
+  const done={};
   const body=weeks.map(w=>{
     let pl=0,tt=0;
     const blks=order.map(gi=>{const d=wkData(gi,w);pl+=d.played;tt+=d.total;return d.h?`<div class="wkblk">${s.G.length>1?`<div class="fgh"><span>${gname(s,gi)}</span></div>`:""}<div class="fml">${d.h}</div></div>`:""}).join("");
+    const full=tt>0&&pl===tt;done[w]=full;
     const pct=tt?Math.round(pl/tt*100):0;
-    return `<section class="fxw"><div class="fwh"><h3>${w}. Hafta</h3>${tt?`<span class="fwp"><b>${pl}/${tt}</b> maç oynandı</span>`:""}</div>${tt?`<div class="fwbar" role="progressbar" aria-label="Oynanan maç" aria-valuemin="0" aria-valuemax="${tt}" aria-valuenow="${pl}"><i style="width:${pct}%"></i></div>`:""}${blks||`<div class="note">Bu hafta için maç yok.</div>`}</section>`}).join("");
+    return `<section class="fxw"><div class="fwh"><h3>${w}. Hafta</h3>${tt?`<span class="fwp"><b>${pl}/${tt}</b> maç oynandı${full?"<small>BİTTİ / MS</small>":""}</span>`:""}</div>${tt&&!full?`<div class="fwbar" role="progressbar" aria-label="Oynanan maç" aria-valuemin="0" aria-valuemax="${tt}" aria-valuenow="${pl}"><i style="width:${pct}%"></i></div>`:""}${blks||`<div class="note">Bu hafta için maç yok.</div>`}</section>`}).join("");
+  const wkTabs=`<div class="wktabs" role="group" aria-label="Hafta seç">${rg(totW).map(i=>`<button class="chip ${selW===i+1?"on":""}${i+1>maxW?" up":""}" data-a="fxw" data-v="${i+1}" ${selW===i+1?'aria-current="true"':""}>${i+1}. Hafta${selW===i+1&&done[i+1]?'<small>✓ Oynandı</small>':""}</button>`).join("")}${totW>1?`<button class="chip ${selW===999?"on":""}" data-a="fxw" data-v="999">Tümü</button>`:""}</div>`;
   if(koHtml){
     const fxv=st.fxv==="grp"?"grp":"ko";
     const swBar=`<div class="stabs seg2" style="margin:0 0 10px" role="tablist" aria-label="Fikstür görünümü"><button class="chip ui-btn ${fxv==="ko"?"on":""}" role="tab" aria-selected="${fxv==="ko"}" data-a="fxv" data-v="ko">${uiIco("tree")}<span>Eleme Ağacı</span></button><button class="chip ui-btn ${fxv==="grp"?"on":""}" role="tab" aria-selected="${fxv==="grp"}" data-a="fxv" data-v="grp">${uiIco("cal")}<span>${ucl?"Lig Aşaması Fikstürü":"Grup Fikstürü"}</span></button></div>`;
@@ -561,7 +563,7 @@ function grpBox(s){
   }
   if(!g.done&&g.rem.length){
     h+=`<div class="pgrem">
-      <div class="pgrl">Kalan ${lg?"lig":"grup"} rakipleri (${g.rem.length})</div>
+      <div class="pgrl">Kalan ${lg?"lig ":ucl?"":"grup "}rakipl${lg||!ucl?"eri":"er"} (${g.rem.length})</div>
       <div class="pgchips">${g.rem.map(i=>`<button class="pgchip" data-a="tinfo" data-i="${i}" aria-label="${esc(T[i].n)} kadrosunu incele">${badge(i,16)}<span>${esc(T[i].n)}</span></button>`).join("")}</div>
     </div>`;
   }
@@ -578,7 +580,7 @@ function grpBox(s){
   }
   const sim=ensureSim(s),totW=totWeeks(s.cfg);
   if(ucl&&!g.done&&hasTbl&&myRk>0){
-    const zMsg=myRk<=8?`✓ İlk 8’desin (${myRk}.) · Doğrudan Son 16 hattı`:myRk<=24?`${myRk}. sırasın · Play-Off hattı (İlk 8’e ${Math.max(0,rows[7].pts-rows[myRk-1].pts+1)} puan)`:`${myRk}. sırasın · Elenme hattı (İlk 24’e ${Math.max(0,rows[23].pts-rows[myRk-1].pts+1)} puan)`;
+    const zMsg=myRk<=8?`✓ İlk 8’desin (${myRk}.) · Doğrudan Son 16 hattı`:myRk<=24?`${myRk}. sırasın · Play-Off hattı (${cutGapTxt(rows[7],rows[myRk-1],8)})`:`${myRk}. sırasın · Elenme hattı (${cutGapTxt(rows[23],rows[myRk-1],24)})`;
     h+=`<div class="pgmath ${myRk<=8?"ok":myRk<=24?"info":"dead"}">${zMsg}</div>`;
   }
   if(g.done&&sim.w<totW&&!s.res){

@@ -1,5 +1,21 @@
 # FC 27 Grup Ligi — Değişiklik Günlüğü (v30.x)
 
+## v32.47
+- Hafta Hafta Sıra Yarışı kartı kapalı gelir; dokununca açılır.
+
+## v32.46
+- Fikstür bölümündeki görsel farklar giderildi (zorluk kartı, sıra kartı, hafta sekmeleri ve başlığı, skor etiketi).
+
+## v32.45
+- Fikstür zorluğu göstergeli iki sütunlu karta, sıra yarışı her zaman görünen trend kartına dönüştü.
+
+## v32.44
+- Fikstür yeniden düzenlendi: takım renkli kart kenarları, büyük arma ve skor, MS etiketi, toplu golcü/asist görünümü, altın maçın adamı şeridi, seçili haftada “Oynandı”.
+
+## v32.43
+- Ana ekranda ve puan tablosunda, baraj takımıyla puanlar eşitken “1 puan” yerine averaj (veya atılan gol) farkı yazar.
+- Kalan rakip düğmeleri ile altındaki durum kutusu arasına boşluk eklendi; lig aşamasında başlık “Kalan rakipler” oldu.
+
 ## v32.42
 - ŞL’yi ilk 8’de bitirince ya da kazanınca Döngü ekranı artık hata vermiyor (ŞL’nin üstünde kupa adı aranıyordu).
 

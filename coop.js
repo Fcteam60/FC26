@@ -1450,7 +1450,7 @@ function coopPlayView(S){
         const sc=done
           ? `<div class="fsc" role="img" aria-label="${esc(T[t1].n)} ${g1}, ${esc(T[t2].n)} ${g2}"><span${w2?' class="lose"':""}>${g1}</span><i></i><span${w1?' class="lose"':""}>${g2}</span></div>`
           : `<div class="fsc vs"><span>vs</span></div>`;
-        return `<div class="fxm${mine?" mine":""}${res}"><div class="fmt"><button class="ftm h${w1?" win":w2?" lose":""}" data-a="tinfo" data-i="${t1}">${badge(t1,34)}<span class="nm">${isH1?"★ ":isG1?"◆ ":""}${esc(T[t1].n)}</span></button>${sc}<button class="ftm a${w2?" win":w1?" lose":""}" data-a="tinfo" data-i="${t2}">${badge(t2,34)}<span class="nm">${isH2?"★ ":isG2?"◆ ":""}${esc(T[t2].n)}</span></button></div>${tag?`<div class="cp-fxtag">${tag}</div>`:""}${det||""}</div>`;
+        return `<div class="fxm${mine?" mine":""}${res}" style="--c1:${teamCols(t1)[0]};--c2:${teamCols(t2)[0]}"><div class="fmt"><button class="ftm h${w1?" win":w2?" lose":""}" data-a="tinfo" data-i="${t1}">${badge(t1,44)}<span class="nm">${isH1?"★ ":isG1?"◆ ":""}${esc(T[t1].n)}</span></button>${sc}<button class="ftm a${w2?" win":w1?" lose":""}" data-a="tinfo" data-i="${t2}">${badge(t2,44)}<span class="nm">${isH2?"★ ":isG2?"◆ ":""}${esc(T[t2].n)}</span></button></div>${tag?`<div class="cp-fxtag">${tag}</div>`:""}${det||""}</div>`;
       };
       const hSc=coopTeamSched(t,S.hTi).find(x=>x.w===selW);
       const gSc=coopTeamSched(t,S.gTi).find(x=>x.w===selW);

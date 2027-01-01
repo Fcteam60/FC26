@@ -82,9 +82,9 @@ function grpCard(g,gi){
   if(ucl&&s.my!=null&&rows.length>=24){
     const myI=rows.findIndex(r=>r.ti===s.my);
     if(myI>=0){
-      const mr=rows[myI],rk=myI+1,p8=rows[7].pts,p24=rows[23].pts;
+      const mr=rows[myI],rk=myI+1;
       const zCls=rk<=8?"ok":rk<=24?"po":"out";
-      const zTxt=rk<=8?"Doğrudan Son 16 Hattında":rk<=24?`Play-Off Hattında · İlk 8’e ${Math.max(0,p8-mr.pts+1)} puan`:`Elenme Hattında · İlk 24’e ${Math.max(0,p24-mr.pts+1)} puan`;
+      const zTxt=rk<=8?"Doğrudan Son 16 Hattında":rk<=24?`Play-Off Hattında · ${cutGapTxt(rows[7],mr,8)}`:`Elenme Hattında · ${cutGapTxt(rows[23],mr,24)}`;
       uclStrip=`<div class="ucl-me ${zCls}"><b>${rk}. Sıra</b><span>${zTxt}</span><em>${mr.pts} P</em></div>`;
     }
   }

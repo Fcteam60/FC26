@@ -470,7 +470,7 @@ function fxGoalItems(ti,sL,aL){
     out.push({n:sc,as:as&&!isKK(as)?as:"",kk});
   });
   return out}
-const fxCol=(items,side)=>`<ul class="fxg ${side}">${items.map(g=>`<li><i class="fxb${g.kk?" kk":""}" aria-hidden="true"></i><span class="fxt"><span class="fxn">${g.kk?"Kendi kalesine":esc(g.n)}</span>${g.as?` <span class="fxa">${esc(g.as)}</span>`:""}</span></li>`).join("")}</ul>`;
+const fxCol=(items,side)=>`<ul class="fxg ${side}">${items.map(g=>`<li><i class="fxb${g.kk?" kk":""}" aria-hidden="true">${uiIco("ball")}</i><span class="fxt"><span class="fxn">${g.kk?"Kendi kalesine":esc(g.n)}</span>${g.as?` <span class="fxa">${esc(g.as)}</span>`:""}</span></li>`).join("")}</ul>`;
 function fxDet(hi,ai,mom){
   if(!hi.length&&!ai.length&&!mom)return "";
   return `<div class="fdet">${hi.length||ai.length?`<div class="fgl">${fxCol(hi,"h")}${fxCol(ai,"a")}</div>`:""}${mom?`<div class="fmom"><span class="st" aria-hidden="true">★</span><span>Maçın adamı</span><b>${esc(mom)}</b></div>`:""}</div>`}
@@ -716,6 +716,11 @@ function calcGroupTable(s,gi){
   const sim=ensureSim(s),gSim=sim.gm[gi]||[];
   gSim.forEach(wkList=>{if(Array.isArray(wkList))wkList.forEach(arr=>{if(Array.isArray(arr)&&arr.length>=4)addM(arr[0],arr[1],+arr[2]||0,+arr[3]||0)})});
   return g.map(ti=>tbl[ti]).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||(s.cfg.sw?swTie(a,b,tbl,s.ucl&&s.ucl.fx):isUcl(s.cfg)?(b.w-a.w):0)||V(RT(s,b.ti))-V(RT(s,a.ti)))}
+/* Barajın altındaki satır için fark metni: puan eşitse neden geride olunduğunu söyler */
+function cutGapTxt(cut,me,top){
+  const d=cut.pts-me.pts;
+  if(d>0)return `İlk ${top}’e ${d+1} puan`;
+  return `İlk ${top} ile puanlar eşit, ${cut.gd!==me.gd?"averajla":cut.gf!==me.gf?"atılan golle":"eşitlik kuralıyla"} geridesin`}
 function simNextWeek(s){
   if(!s.G||(!s.cfg.gs&&!isLg(s.cfg)&&!isUcl(s.cfg)))return null;
   const sim=ensureSim(s),totW=totWeeks(s.cfg);

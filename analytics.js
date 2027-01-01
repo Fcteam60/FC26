@@ -2296,16 +2296,18 @@ function rankRaceCard(s){
   `</svg>`;
 
   const open=!!(st.hm&&st.hm.rrace);
-  return `<div class="pfold sky${open?" open":""}" style="margin:0 0 10px">`+
-    `<button class="acbtn${open?" open":""}" data-a="hm" data-k="rrace" aria-expanded="${open}">`+
-      `<span class="aci">${UICO.up}</span>`+
-      `<span class="act"><b>Hafta Hafta Sıra Yarışı</b><small>${esc(T[s.my].n)} · ${maxW} haftalık sıralama grafiği</small></span>`+
-      `<span class="acr"><span class="xfpill">${trPill}</span><span class="acc" aria-hidden="true">${UICO.chev}</span></span>`+
-    `</button>`+
-    (open?`<div class="acbody">${svg}<div class="note" style="margin:6px 0 0">Kalın çizgi senin sıralamanı${!ucl?", soluk çizgiler üst sıradaki rakiplerini":""} gösterir.</div></div>`:"")+
+  const from=Math.max(0,myH.length-4),last=myH.slice(from);
+  const steps=last.map((rk,i)=>`<span class="rk-s"><small>${from+i+1}.H</small><b>#${rk}</b></span>`).join('<i aria-hidden="true">→</i>');
+  const pts=last.map((rk,i)=>`${(6+i*(108/(last.length-1))).toFixed(1)},${(8+(rk-1)/(N-1)*34).toFixed(1)}`);
+  const spark=`<svg class="rk-sp" viewBox="0 0 120 50" aria-hidden="true"><path class="k" d="M0,8H120M0,25H120M0,42H120"/><path class="a" d="M${pts.join("L")}L114,50L6,50Z"/><polyline points="${pts.join(" ")}"/>${pts.map(p=>`<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="3.4"/>`).join("")}</svg>`;
+  const form=g.length?hist[s.my]&&myGm.slice(0,maxW).slice(-4).map(m=>resBox(+m.gf,+m.ga)).join(""):"";
+  return `<div class="card pglass rk-card">`+
+    `<button class="rk-hd" data-a="hm" data-k="rrace" aria-expanded="${open}"><span class="rk-ic">${UICO.up}</span><span class="rk-t"><b>Hafta Hafta Sıra Yarışı</b><small>${esc(T[s.my].n)} · ${maxW} Haftalık Sıralama Trendi</small></span><span class="rk-now">#${curRk}${trDiff?` <em class="${trDiff>0?"pos":"neg"}">(${trDiff>0?"↑":"↓"} ${Math.abs(trDiff)})</em>`:""}<small>${maxW}. Hafta</small></span></button>`+
+    (open?`<div class="rk-body"><div><div class="rk-steps">${steps}</div>${form?`<div class="fdr-f">Son ${last.length} Maç: ${form.replace(/<\/i><i/g,"</i>-<i")}</div>`:""}</div>${spark}</div>${svg}<div class="note" style="margin:6px 0 0">Kalın çizgi senin sıralamanı${!ucl?", soluk çizgiler üst sıradaki rakiplerini":""} gösterir.</div>`:"")+
   `</div>`;
 }
 
+const resBox=(a,b)=>`<i class="rbx ${a>b?"w":a<b?"l":"d"}">${a>b?"G":a<b?"M":"B"}</i>`;
 function fdrStrip(s){
   if(!s||s.res||!s.G||!s.G.length||s.my==null||!T[s.my])return "";
   const cfg=s.cfg,ucl=isUcl(cfg),lg=isLg(cfg);
@@ -2336,20 +2338,26 @@ function fdrStrip(s){
   const avgGap=avgOpG-myG;
   const sumLbl=avgGap>=3?"Ateş Hattı":avgGap>=1?"Zorlu Seri":avgGap<=-2.5?"Fırsat Serisi":"Dengeli Seri";
   const sumCls=avgGap>=3?"neg":avgGap<=-2.5?"pos":"neu";
-  const pills=show.map(r=>{
-    const op=RT(s,r.opp),gap=op.g-myG;
-    const fdr=gap>=5?5:gap>=2?4:gap>=-1?3:gap>=-4?2:1;
-    const shortN=op.n.length>12?op.n.slice(0,11)+"…":op.n;
-    return `<button class="fdr-it d${fdr}" data-a="tinfo" data-i="${r.opp}" aria-label="${esc(op.n)} (${op.g} GEN)">`+
+  const gi=s.G.findIndex(g=>g.includes(s.my)),sim=ensureSim(s);
+  const formOf=ti=>{const out=[],mine=ms.filter(m=>m.rd==="Grup");
+    const n=Math.max(mine.length,...Object.values(sim.gm).map(g=>(g||[]).length),0);
+    for(let w=0;w<n;w++){
+      const m=mine[w];if(m&&m.opp===ti)out.push(resBox(+m.ga,+m.gf));
+      Object.values(sim.gm).forEach(g=>((g&&g[w])||[]).forEach(a=>{if(a[0]===ti)out.push(resBox(a[2],a[3]));else if(a[1]===ti)out.push(resBox(a[3],a[2]))}))}
+    return out.slice(-3).join("")};
+  const cards=show.map(r=>{
+    const op=RT(s,r.opp),gap=op.g-myG,form=formOf(r.opp);
+    return `<button class="fdr-it" style="--fdr-c:${teamCols(r.opp)[0]}" data-a="tinfo" data-i="${r.opp}" aria-label="${esc(op.n)} (${op.g} GEN)">`+
       (r.tag?`<span class="fdr-w">${r.tag}</span>`:"")+
-      `<span class="fdr-cr">${badge(r.opp,22)}</span>`+
-      `<b class="fdr-n">${esc(shortN)}</b>`+
-      `<span class="fdr-g">${op.g} <em>(${gap>0?"+":gap<0?"−":""}${Math.abs(gap)})</em></span>`+
+      `<span class="fdr-tm">${badge(r.opp,26)}<b>${esc(op.n)}</b><span class="fdr-g">${op.g} <em class="${gap?"neg":""}">(${gap>0?"+":gap<0?"−":""}${Math.abs(gap)})</em></span></span>`+
+      (form?`<span class="fdr-f">Form ${form}</span>`:"")+
     `</button>`;
   }).join("");
+  const pin=Math.max(3,Math.min(97,50+avgGap*8)).toFixed(0);
   return `<div class="card pglass fdr-card" role="region" aria-label="Kalan fikstür zorluk haritası">`+
-    `<div class="fdr-hd"><span class="fdr-ttl">${uiIco("cal")}<span>Kalan Fikstür Zorluğu (${rem.length} Maç)</span></span><span class="fdr-tag ${sumCls}">${sumLbl} · Ort. ${avgOpG.toFixed(1).replace(".",",")}</span></div>`+
-    `<div class="fdr-row">${pills}</div>`+
+    `<div class="fdr-ttl">${uiIco("cal")}<span>Kalan Fikstür Zorluğu (${rem.length} Maç)</span></div>`+
+    `<div class="fdr-hd"><span class="fdr-tag ${sumCls}">${sumLbl} · Ort. ${avgOpG.toFixed(1).replace(".",",")} / 100</span><span class="fdr-meter" aria-hidden="true"><i style="left:${pin}%"></i></span></div>`+
+    `<div class="fdr-row">${cards}</div>`+
   `</div>`;
 }
 
